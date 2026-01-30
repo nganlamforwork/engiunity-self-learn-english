@@ -38,11 +38,9 @@ public class AuthController {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
-                        request.getPassword()
-                )
-        );
+                        request.getPassword()));
 
-        var user =  userRepository.findByEmail(request.getEmail()).orElseThrow();
+        var user = userRepository.findByEmail(request.getEmail()).orElseThrow();
 
         var accessToken = jwtService.generateAccessToken(user);
         var refreshToken = jwtService.generateRefreshToken(user);
@@ -50,15 +48,20 @@ public class AuthController {
         var cookie = new Cookie("refreshToken", refreshToken.toString());
         cookie.setHttpOnly(true);
         cookie.setPath("/auth/refresh");
-        cookie.setMaxAge(jwtConfig.getRefreshTokenExpiration()); // 7d
-        cookie.setSecure(true);
+        // JwtConfig expiration is in milliseconds; Cookie maxAge is in seconds
+        cookie.setMaxAge((int) (jwtConfig.getRefreshTokenExpiration() / 1000));
+        cookie.setSecure(jwtConfig.isCookieSecure());
         response.addCookie(cookie);
 
         return ResponseEntity.ok(new JwtResponse(accessToken.toString()));
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<JwtResponse> refresh(@CookieValue(value="refreshToken") String refreshToken){
+    public ResponseEntity<JwtResponse> refresh(
+            @CookieValue(value = "refreshToken", required = false) String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         var jwt = jwtService.parseToken(refreshToken);
         if (jwt == null || jwt.isExpired()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -71,13 +74,13 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserDto> me(){
+    public ResponseEntity<UserDto> me() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         var userId = (Long) authentication.getPrincipal();
 
         var user = userRepository.findById(userId).orElse(null);
         if (user == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         var userDto = userMapper.toDto(user);
 
@@ -85,7 +88,7 @@ public class AuthController {
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<Void> handleBadCredentialException(){
+    public ResponseEntity<Void> handleBadCredentialException() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 

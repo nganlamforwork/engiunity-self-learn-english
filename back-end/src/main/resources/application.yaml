@@ -6,7 +6,7 @@ spring:
     username: root
     password: 21042003
   flyway:
-    enabled:  true
+    enabled: true
     url: jdbc:mysql://localhost:3306/enginuity?createDatabaseIfNotExist=true
     user: root
     password: 21042003
@@ -16,4 +16,6 @@ spring:
     secret: ${JWT_SECRET}
     accessTokenExpiration: 60000
     refreshTokenExpiration: 300000
+    # Set to false for local dev over HTTP so refresh cookie is sent
+    cookie-secure: false
 #    refreshTokenExpiration: 604800000

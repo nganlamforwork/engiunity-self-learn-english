@@ -1,5 +1,6 @@
 package com.engiunity.modules.user.dtos;
 
+import com.engiunity.modules.user.entities.Role;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,4 +15,5 @@ public class UserDto {
     private String email;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
+    private Role role;
 }

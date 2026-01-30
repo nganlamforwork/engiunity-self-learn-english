@@ -18,8 +18,13 @@ public class JwtConfig {
     private String secret;
     private int accessTokenExpiration;
     private int refreshTokenExpiration;
+    /**
+     * When false, cookie is sent over HTTP (e.g. local dev). When true, cookie is
+     * Secure (HTTPS only).
+     */
+    private boolean cookieSecure = true;
 
-    public SecretKey getSecretKey(){
+    public SecretKey getSecretKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 }
