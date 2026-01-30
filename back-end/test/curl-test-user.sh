@@ -129,13 +129,23 @@ CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
 check_result "$CODE" "400" "Register invalid password" "$BODY"
 
-# --- 4. List Users (Authenticated) ---
+# --- 4. List Users (Limited Access) ---
 echo ""
-echo "[4] List users..."
-RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users" -H "$AUTH_HEADER")
+echo "[4] List users (Normal User)..."
+echo "    Expected: 403 Forbidden"
+RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users" -H "$USER_AUTH")
 CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "200" "List users" "(body hidden, length: ${#BODY})"
+check_result "$CODE" "403" "Prevent normal user from listing" "$BODY"
+
+# --- 4.1 List Users (Admin Access) ---
+echo ""
+echo "[4.1] List users (Admin)..."
+echo "      Expected: 200 OK"
+RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users" -H "$ADMIN_AUTH")
+CODE=$(echo "$RESP" | tail -n 1)
+BODY=$(echo "$RESP" | sed '$d')
+check_result "$CODE" "200" "Admin can list users" "(body hidden, length: ${#BODY})"
 
 # --- 5. List Users (Unauthenticated) ---
 echo ""
