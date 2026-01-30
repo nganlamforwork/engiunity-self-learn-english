@@ -8,6 +8,10 @@ import org.hibernate.annotations.SQLRestriction;
 
 import java.time.LocalDateTime;
 
+/**
+ * The User entity represents a registered user in the system.
+ * It includes core authentication data and handles soft-deletion.
+ */
 @Setter
 @Getter
 @AllArgsConstructor

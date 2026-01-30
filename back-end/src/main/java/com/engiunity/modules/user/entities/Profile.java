@@ -9,6 +9,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+/**
+ * The Profile entity stores extended user information such as bio,
+ * phone number, and preferences. It is linked 1-to-1 with the User.
+ */
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor

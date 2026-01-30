@@ -25,6 +25,11 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/**
+ * SecurityConfig defines the central security policy for the application.
+ * It configures JWT-based authentication, password encoding,
+ * session management, and endpoint authorization rules.
+ */
 @Configuration
 @EnableWebSecurity
 @AllArgsConstructor
@@ -32,11 +37,17 @@ public class SecurityConfig {
     private final UserDetailsService userDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    /**
+     * Configures BCrypt as the standard password hashing algorithm.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Configures the DAO Authentication Provider with custom UserDetailsService.
+     */
     @Bean
     public AuthenticationProvider authenticationProvider() {
         var provider = new DaoAuthenticationProvider();
@@ -50,6 +61,13 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
+    /**
+     * Main security filter chain configuration:
+     * - Disables CSRF (Stateless API)
+     * - Configures CORS
+     * - Permits Auth and Swagger endpoints
+     * - Attaches JwtAuthenticationFilter before standard auth filters
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         // Stateless sessions (token-based authentication)

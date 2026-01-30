@@ -13,11 +13,19 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
+/**
+ * WebConfig provides customized MVC configurations, including CORS settings
+ * and custom argument resolvers for Controller methods.
+ */
 @Configuration
 @AllArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
     private final CurrentUserArgumentResolver currentUserArgumentResolver;
 
+    /**
+     * Configures Cross-Origin Resource Sharing (CORS) to allow requests
+     * from the frontend development server.
+     */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
@@ -27,6 +35,11 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowCredentials(true);
     }
 
+    /**
+     * Registers the CurrentUserArgumentResolver to allow injecting the
+     * currently authenticated User directly into Controller methods
+     * using @CurrentUser.
+     */
     @Override
     public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
         resolvers.add(currentUserArgumentResolver);

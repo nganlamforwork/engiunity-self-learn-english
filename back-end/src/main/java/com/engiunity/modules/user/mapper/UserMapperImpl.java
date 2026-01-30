@@ -8,9 +8,17 @@ import com.engiunity.modules.user.entities.UpdateUserRequest;
 import com.engiunity.modules.user.entities.User;
 import org.springframework.stereotype.Component;
 
+/**
+ * UserMapperImpl handles the conversion between User entities,
+ * Profile entities, and their corresponding DTOs.
+ */
 @Component
 public class UserMapperImpl implements UserMapper {
 
+    /**
+     * Converts a User entity to a UserDto, including the nested ProfileDto if
+     * available.
+     */
     @Override
     public UserDto toDto(User user) {
         if (user == null) {
@@ -28,6 +36,9 @@ public class UserMapperImpl implements UserMapper {
                 profileDto);
     }
 
+    /**
+     * Maps the Profile information of a User to a ProfileDto.
+     */
     @Override
     public ProfileDto toProfileDto(User user) {
         if (user == null || user.getProfile() == null) {
@@ -44,6 +55,10 @@ public class UserMapperImpl implements UserMapper {
                 .build();
     }
 
+    /**
+     * Converts a Registration request to a User entity and initializes a default
+     * Profile.
+     */
     @Override
     public User toEntity(RegisterUserRequest request) {
         if (request == null) {
@@ -62,6 +77,11 @@ public class UserMapperImpl implements UserMapper {
         return user;
     }
 
+    /**
+     * Updates an existing User entity and its Profile using the fields provided in
+     * the Update request.
+     * Only non-null fields from the request are applied.
+     */
     @Override
     public void update(UpdateUserRequest request, User user) {
         if (request == null) {
@@ -71,6 +91,7 @@ public class UserMapperImpl implements UserMapper {
             user.setName(request.getName());
         }
 
+        // Ensure Profile exists before updating
         if (user.getProfile() == null) {
             user.setProfile(new Profile());
             user.getProfile().setUser(user);

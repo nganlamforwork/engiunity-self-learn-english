@@ -16,11 +16,23 @@ import org.springframework.stereotype.Component;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 
+/**
+ * SecurityAspect implements Role-Based Access Control (RBAC) using AspectJ.
+ * it intercepts methods or classes annotated with @RequireRole and verifies
+ * if the authenticated user has the necessary privileges.
+ */
 @Aspect
 @Component
 @AllArgsConstructor
 public class SecurityAspect {
 
+    /**
+     * Intercepts calls to methods/classes with @RequireRole and checks the user's
+     * role.
+     * 1. Extracts the required roles from the annotation.
+     * 2. Checks if the user is authenticated.
+     * 3. Verifies if any of the required roles match the user's assigned role.
+     */
     @Around("@within(com.engiunity.common.annotations.RequireRole) || @annotation(com.engiunity.common.annotations.RequireRole)")
     public Object checkRole(ProceedingJoinPoint joinPoint) throws Throwable {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();

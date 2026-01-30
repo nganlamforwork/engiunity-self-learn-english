@@ -26,6 +26,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * UserController handles user-related HTTP requests such as registration,
+ * listing, profile updates, password changes, and account deletion.
+ */
 @RestController
 @AllArgsConstructor
 @RequestMapping("users")
@@ -34,6 +38,10 @@ public class UserController {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * Retrieves all non-deleted users from the database.
+     * Supports sorting by 'name' or 'email'.
+     */
     @GetMapping
     @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<ApiResponse<List<UserDto>>> getAllUsers(
@@ -48,6 +56,9 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("Users retrieved successfully", users));
     }
 
+    /**
+     * Retrieves detailed information of a specific user by ID.
+     */
     @GetMapping("/{id}")
     @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<?> getUser(@PathVariable Long id) {
@@ -59,6 +70,9 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("User retrieved successfully", userMapper.toDto(user)));
     }
 
+    /**
+     * Retrieves only the profile information of a specific user.
+     */
     @GetMapping("/{id}/profile")
     @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<?> getProfile(@PathVariable Long id) {
@@ -70,6 +84,10 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("Profile retrieved successfully", userMapper.toProfileDto(user)));
     }
 
+    /**
+     * Registers a new user and creates an initial profile.
+     * Password is encrypted before saving.
+     */
     @PostMapping
     public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterUserRequest request,
             UriComponentsBuilder uriBuilder) {
@@ -89,6 +107,10 @@ public class UserController {
                 .body(ApiResponse.success("Registration successful", userDto));
     }
 
+    /**
+     * Updates user information. Users can only update their own profile
+     * unless they have the ADMIN role.
+     */
     @PutMapping("/{id}")
     @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<?> updateUser(@PathVariable(name = "id") Long id,
@@ -100,6 +122,7 @@ public class UserController {
                     .body(ApiError.of("User not found", "USER_NOT_FOUND"));
         }
 
+        // Authorization check: Self or Admin
         if (!Objects.equals(currentUser.getId(), id) && currentUser.getRole() != Role.ADMIN) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(ApiError.of("You are not authorized to update this profile", "FORBIDDEN"));
@@ -111,6 +134,10 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("Profile updated successfully", userMapper.toDto(user)));
     }
 
+    /**
+     * Soft deletes a user account. Only Admins can perform this action.
+     * Prevents self-deletion.
+     */
     @DeleteMapping("/{id}")
     @RequireRole({ Role.ADMIN })
     public ResponseEntity<?> deleteUser(@PathVariable("id") Long id,
@@ -130,6 +157,10 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("User deleted successfully"));
     }
 
+    /**
+     * Updates the password for the current user. Requires verification of the old
+     * password.
+     */
     @PostMapping("/{id}/change-password")
     @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<?> changePassword(@PathVariable("id") Long id,

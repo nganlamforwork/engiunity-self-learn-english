@@ -26,6 +26,10 @@ import org.springframework.web.bind.annotation.*;
 
 import com.engiunity.common.annotations.RequireRole;
 
+/**
+ * AuthController manages authentication flows including login, token refresh,
+ * and retrieving the current authenticated user's information.
+ */
 @AllArgsConstructor
 @RestController
 @RequestMapping("/auth")
@@ -37,6 +41,10 @@ public class AuthController {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
+    /**
+     * Authenticates a user and returns an access token.
+     * Also sets a secure HTTP-only cookie containing the refresh token.
+     */
     @PostMapping("/login")
     public ResponseEntity<JwtResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         authenticationManager.authenticate(
@@ -49,10 +57,10 @@ public class AuthController {
         var accessToken = jwtService.generateAccessToken(user);
         var refreshToken = jwtService.generateRefreshToken(user);
 
+        // Security: Set refresh token in HttpOnly cookie to prevent XSS access
         var cookie = new Cookie("refreshToken", refreshToken.toString());
         cookie.setHttpOnly(true);
         cookie.setPath("/auth/refresh");
-        // JwtConfig expiration is in milliseconds; Cookie maxAge is in seconds
         cookie.setMaxAge((int) (jwtConfig.getRefreshTokenExpiration() / 1000));
         cookie.setSecure(jwtConfig.isCookieSecure());
         response.addCookie(cookie);
@@ -60,6 +68,10 @@ public class AuthController {
         return ResponseEntity.ok(new JwtResponse(accessToken.toString()));
     }
 
+    /**
+     * Issues a new access token using the refresh token stored in the client's
+     * cookies.
+     */
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(
             @CookieValue(value = "refreshToken", required = false) String refreshToken) {
@@ -79,6 +91,9 @@ public class AuthController {
         return ResponseEntity.ok(new JwtResponse(accessToken.toString()));
     }
 
+    /**
+     * Returns the profile of the currently logged-in user.
+     */
     @GetMapping("/me")
     @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<?> me() {
@@ -95,10 +110,12 @@ public class AuthController {
         return ResponseEntity.ok(userDto);
     }
 
+    /**
+     * Handles authentication failures and returns a standardized error response.
+     */
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiError> handleBadCredentialsException() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiError.of("Invalid email or password", "INVALID_CREDENTIALS"));
     }
-
 }
