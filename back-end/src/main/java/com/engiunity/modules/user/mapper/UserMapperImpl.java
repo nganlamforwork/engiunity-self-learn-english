@@ -17,17 +17,7 @@ public class UserMapperImpl implements UserMapper {
             return null;
         }
 
-        ProfileDto profileDto = null;
-        if (user.getProfile() != null) {
-            profileDto = ProfileDto.builder()
-                    .bio(user.getProfile().getBio())
-                    .phoneNumber(user.getProfile().getPhoneNumber())
-                    .dateOfBirth(user.getProfile().getDateOfBirth())
-                    .addresses(user.getProfile().getAddresses())
-                    .avatarUrl(user.getProfile().getAvatarUrl())
-                    .preferences(user.getProfile().getPreferences())
-                    .build();
-        }
+        ProfileDto profileDto = toProfileDto(user);
 
         return new UserDto(
                 user.getId(),
@@ -39,15 +29,37 @@ public class UserMapperImpl implements UserMapper {
     }
 
     @Override
+    public ProfileDto toProfileDto(User user) {
+        if (user == null || user.getProfile() == null) {
+            return null;
+        }
+
+        return ProfileDto.builder()
+                .bio(user.getProfile().getBio())
+                .phoneNumber(user.getProfile().getPhoneNumber())
+                .dateOfBirth(user.getProfile().getDateOfBirth())
+                .addresses(user.getProfile().getAddresses())
+                .avatarUrl(user.getProfile().getAvatarUrl())
+                .preferences(user.getProfile().getPreferences())
+                .build();
+    }
+
+    @Override
     public User toEntity(RegisterUserRequest request) {
         if (request == null) {
             return null;
         }
-        return User.builder()
+        User user = User.builder()
                 .name(request.getName())
                 .email(request.getEmail())
                 .password(request.getPassword())
                 .build();
+
+        Profile profile = new Profile();
+        profile.setUser(user);
+        user.setProfile(profile);
+
+        return user;
     }
 
     @Override

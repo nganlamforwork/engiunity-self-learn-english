@@ -59,6 +59,17 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("User retrieved successfully", userMapper.toDto(user)));
     }
 
+    @GetMapping("/{id}/profile")
+    @RequireRole({ Role.USER, Role.ADMIN })
+    public ResponseEntity<?> getProfile(@PathVariable Long id) {
+        var user = userRepository.findById(id).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiError.of("User not found", "USER_NOT_FOUND"));
+        }
+        return ResponseEntity.ok(ApiResponse.success("Profile retrieved successfully", userMapper.toProfileDto(user)));
+    }
+
     @PostMapping
     public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterUserRequest request,
             UriComponentsBuilder uriBuilder) {

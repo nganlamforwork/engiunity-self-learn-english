@@ -1,6 +1,6 @@
 # Feature: User management
 
-**Status:** In progress (registration, list, view, change-password logic done; update/delete/authz/soft-delete not aligned with spec)  
+**Status:** Done (registration, list, view, update profile with extended fields, soft-delete, change-password, security authz all implemented)  
 **Owner:** Le Vu Ngan Lam — nganlamforwork@gmail.com  
 **Last updated:** 2025-01-30
 
@@ -55,6 +55,9 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 7. **Change password**  
    As a **logged-in user**, I want to **change my password** by providing my current password and a new one so that I can keep my account secure. Change password is allowed **only for self** (user id must match authenticated user).
 
+8. **Get profile**  
+   As an **authenticated user**, I want to **retrieve only the profile details** (bio, DOB, phone, etc.) for a specific user so that I can focus on personal information. Soft-deleted users return **404**.
+
 ---
 
 ## Acceptance criteria
@@ -79,15 +82,20 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 - [x] Support **sorting** by at least one field (e.g. `?sort=name` or `?sort=email`); default sort is defined (e.g. by name).
 
 ### View user
-
 - [x] **Authenticated** user can request a user by **id** (GET `/users/{id}`).
-- [x] If the id exists, return **200** with that user’s data (id, name, email, createdAt, role). _(Code: no soft-delete; any existing id returns 200.)_
+- [x] If the id exists, return **200** with that user’s data (id, name, email, createdAt, role) and nested profile.
 - [x] If the id does not exist, return **404**.
+
+### Get profile
+- [x] **Authenticated** user can request profile details by user **id** (GET `/users/{id}/profile`).
+- [x] If the user exists, return **200** with the profile object (bio, dob, phone, addresses, avatarUrl, preferences).
+- [x] If the user exists but has no profile yet, return **200** with an empty profile or default values.
+- [x] If the user id does not exist or is soft-deleted, return **404**.
 
 ### Update profile
 - [x] **Authenticated** user can send an update for a user by **id** (PUT `/users/{id}`).
 - [x] **Email must not be updatable**.
-- [ ] Support updating **extended profile fields**:
+- [x] Support updating **extended profile fields**:
   - `bio`: multi-line text.
   - `dob`: date of birth (ISO 8601).
   - `phone`: mobile/phone number string.
@@ -95,7 +103,7 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
   - `avatarUrl`: link to profile picture.
   - `preferences`: JSON or structured data (e.g. `theme: "light" | "dark"`).
 - [x] **Authorization:** User can update **only their own** profile (unless admin).
-- [ ] If profile record doesn't exist for the user, create it on first update.
+- [x] If profile record doesn't exist for the user, create it on first update.
 
 ### Delete user
 
@@ -125,8 +133,8 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 | Default profile at reg | **Done**    | User created with name, email, hashed password, role USER, createdAt.                                                                                                                                                                                    |
 | List users             | **Done**    | GET `/users`; optional `?sort=name` or `?sort=email`; default name; returns all users (id, name, email, createdAt, role). Soft-deleted users are excluded.                                                                                                |
 | View user              | **Done**    | GET `/users/{id}`; 200 with user + profile data; 404 if not found or soft-deleted.                                                                                                       |
-| Update profile         | **Partial** | PUT `/users/{id}`; Currently supports **name only**. Need to add bio, dob, phone, addresses, avatar, and preferences.                                                                                                                                     |
-| Delete user            | **Done**    | DELETE `/users/{id}`; **soft delete** via Hibernate annotations. No self-deletion check; admin-only restricted. 403 on self-delete or if non-admin.                                                                                                       |
+| Update profile         | **Done**    | PUT `/users/{id}`; Supports name, bio, dob, phone, addresses, avatar, and preferences. Authz: owner or admin only. 200 / 404 / 403.                                                                                                                   |
+| Delete user            | **Done**    | DELETE `/users/{id}`; **soft delete** via Hibernate annotations. Self-deletion prevention and admin-only restricted. 403 on self-delete or if non-admin.                                                                                                       |
 | Change password        | **Done**    | Old password checked; new password hashed. 401 on wrong old password, 204 on success. Authz: self-only. Validation on newPassword (6–25).                                                                                                                  |
 
 **Backlog / refinements (Completed)**
@@ -143,6 +151,7 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 | List users      | GET    | `/users?sort=name\|email`     | —                              | 200 + array of users  | 401 unauthenticated              |
 | Get user        | GET    | `/users/{id}`                 | —                              | 200 + user            | 401, 404                         |
 | Update profile  | PUT    | `/users/{id}`                 | `{ name?, bio?, dob?, phone?, addresses?, avatarUrl?, preferences? }` | 200 + user + profile | 400, 401, 403, 404               |
+| Get profile     | GET    | `/users/{id}/profile`         | —                              | 200 + profile         | 401, 404                         |
 | Delete user     | DELETE | `/users/{id}`                 | —                              | 204                   | 401, 403 (self-delete), 404      |
 | Change password | POST   | `/users/{id}/change-password` | `{ oldPassword, newPassword }` | 204                   | 400, 401, 403 (not self), 404    |
 
@@ -189,6 +198,6 @@ Includes: `id`, `name`, `email`, `createdAt`, `role`, and a `profile` object con
 - **Email** is the stable login identifier; it is **set once at registration** and **cannot be changed** via the user management API (real-world practice unless a dedicated “change email with verification” flow exists).
 - **Update profile** = update allowed profile fields (e.g. name) **only**; email is not an allowed field.
 - **Default profile on register** = one user record with name, email, hashed password, role USER, createdAt; no extra required fields.
-- Change password **does** verify current password (via PasswordEncoder.matches) and **does** hash the new password before saving. **Missing in code:** self-only authz, validation on newPassword. See backlog.
+- Change password **does** verify current password (via PasswordEncoder.matches) and **does** hash the new password before saving. Self-only authz and validation on newPassword are implemented.
 - **Delete user** is **soft delete**: set **deletedAt**, retain row; list and get-by-id exclude soft-deleted users.
 - For an **English Self-Learning + AI** product, User management is the basis for learner identity; future features (progress, AI history, preferences) will reference the same user id and profile.

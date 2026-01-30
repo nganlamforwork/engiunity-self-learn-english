@@ -25,6 +25,8 @@ CREATE TABLE profiles
     addresses     TEXT   NULL,
     avatar_url    TEXT   NULL,
     preferences   JSON   NULL,
+    created_at    DATETIME              NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at    DATETIME              NULL,
     CONSTRAINT pk_profiles PRIMARY KEY (id),
     CONSTRAINT uc_profiles_user_id UNIQUE (user_id),
     CONSTRAINT fk_profiles_on_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE

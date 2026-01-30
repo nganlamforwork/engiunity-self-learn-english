@@ -151,6 +151,14 @@ CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
 check_result "$CODE" "200" "Get user detail" "$BODY"
 
+# --- 6.1 Get Profile ---
+echo ""
+echo "[6.1] Get profile by ID..."
+RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users/$USER_ID/profile" -H "$AUTH_HEADER")
+CODE=$(echo "$RESP" | tail -n 1)
+BODY=$(echo "$RESP" | sed '$d')
+check_result "$CODE" "200" "Get profile detail" "$BODY"
+
 # --- 7. Get User 404 ---
 echo ""
 echo "[7] Get non-existent user..."
