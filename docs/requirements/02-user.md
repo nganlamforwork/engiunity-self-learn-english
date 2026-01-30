@@ -8,9 +8,9 @@
 
 ## Project context
 
-**Engiunity** is an **English Self-Learning website with AI**. This document covers **User management** only: registration, profile data, listing, update profile, delete, and change password. Learning-specific profile (e.g. level, progress, preferences) will be described in other requirement docs.
+**Engiunity** is an **English Self-Learning website with AI**. This document covers **User management** and **Personal Profile**: registration, listing, update profile (including bio, avatar, preferences), delete, and change password. Learning-specific profile data (e.g. level, progress) will be described in other requirement docs.
 
-We need **user accounts** so that learners have a persistent identity, save progress, and use AI features; admins need to manage users and access. Requirements follow **real-world** practice: email is the stable login identifier (not editable), profile updates are limited to allowed fields, and delete is soft delete with no self-deletion.
+We need **user accounts** so that learners have a persistent identity, save progress, and use AI features. Each user has a **Profile** containing personal details like bio, date of birth, phone, addresses, avatar link, and UI preferences (e.g. light/dark mode). Requirements follow **real-world** practice: email is the stable login identifier (not editable), and delete is soft delete.
 
 ---
 
@@ -19,11 +19,11 @@ We need **user accounts** so that learners have a persistent identity, save prog
 The application must **manage users** in a realistic way:
 
 - Allow **visitors** to **register** (name, email, password); system creates the account with a **default profile** (name, email, role USER).
-- **Email is immutable** — users cannot change email after registration (email is the login identifier; change would require verification flows, which are out of scope).
-- Let **authenticated users** **update their own profile** (e.g. name only; no email change).
+- **Email is immutable** — users cannot change email after registration.
+- Let **authenticated users** **update their own profile**. This include basic info (name) and extended info: **bio**, **date of birth**, **phone number**, **addresses**, **avatar link**, and **UI preferences** (e.g. theme).
 - Support **changing password** securely (current + new password) for **self only**.
-- Allow **listing** users (e.g. admin or future features) with sorting; list excludes soft-deleted users.
-- Support **deleting** users (moderation); **users cannot delete themselves**. Only admins (or authorized roles) may delete accounts. Delete is **soft delete**: set **deletedAt** (row retained).
+- Allow **listing** users (active only).
+- Support **soft deleting** users; **users cannot delete themselves**.
 
 Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom) is defined below and may be refined in backlog.
 
@@ -45,8 +45,8 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
    As an **authenticated user**, I want to **view a user’s basic info** by id (e.g. my own profile or another user’s public info) so that I can see profile details. Soft-deleted users return **404**.
 
 5. **Update profile**  
-   As an **authenticated user**, I want to **update my profile** (e.g. **name**) so that my display name stays correct.  
-   **I cannot change my email** — email is set at registration and is immutable. Only **self** can update own profile (or admin can update other users’ profiles, to be refined). Request body contains only updatable fields (e.g. `name`); **email must not be accepted** in update.
+   As an **authenticated user**, I want to **update my profile details** (name, bio, DOB, phone, addresses, avatar, and theme preferences) so that my information is complete and personal.  
+   **I cannot change my email.** Only **self** can update own profile (or admin). Update should handle both the User record (name) and the associated Profile record.
 
 6. **Delete user**  
    As an **admin** (or authorized role), I want to **delete another user** so that we can remove accounts (e.g. for moderation).  
@@ -85,12 +85,17 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 - [x] If the id does not exist, return **404**.
 
 ### Update profile
-
-- [x] **Authenticated** user can send an update for a user by **id** (PUT `/users/{id}`) with body (e.g. **name**).
-- [x] **Email must not be updatable** — request body must not allow changing email.
-- [x] **Authorization:** User can update **only their own** profile (id = authenticated user’s id); otherwise **403 Forbidden**.
-- [x] If the user exists, update the fields and return **200** with updated user data.
-- [x] If the user does not exist, return **404**.
+- [x] **Authenticated** user can send an update for a user by **id** (PUT `/users/{id}`).
+- [x] **Email must not be updatable**.
+- [ ] Support updating **extended profile fields**:
+  - `bio`: multi-line text.
+  - `dob`: date of birth (ISO 8601).
+  - `phone`: mobile/phone number string.
+  - `addresses`: list of addresses (or single string for v1).
+  - `avatarUrl`: link to profile picture.
+  - `preferences`: JSON or structured data (e.g. `theme: "light" | "dark"`).
+- [x] **Authorization:** User can update **only their own** profile (unless admin).
+- [ ] If profile record doesn't exist for the user, create it on first update.
 
 ### Delete user
 
@@ -119,14 +124,12 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 | Registration           | **Done**    | POST `/users`; name, email (lowercase), password 6–25; unique email → 400; 201 + Location; role USER; password hashed (BCrypt). Default profile on create. UserDto: id, name, email, createdAt, role.                                                    |
 | Default profile at reg | **Done**    | User created with name, email, hashed password, role USER, createdAt.                                                                                                                                                                                    |
 | List users             | **Done**    | GET `/users`; optional `?sort=name` or `?sort=email`; default name; returns all users (id, name, email, createdAt, role). Soft-deleted users are excluded.                                                                                                |
-| View user              | **Done**    | GET `/users/{id}`; 200 with user (id, name, email, createdAt, role); 404 if not found or soft-deleted.                                                                                                                                                   |
-| Update profile         | **Done**    | PUT `/users/{id}`; UpdateUserRequest has **name only**. Authz: owner or admin only. 200 / 404 / 403.                                                                                                                                                                          |
+| View user              | **Done**    | GET `/users/{id}`; 200 with user + profile data; 404 if not found or soft-deleted.                                                                                                       |
+| Update profile         | **Partial** | PUT `/users/{id}`; Currently supports **name only**. Need to add bio, dob, phone, addresses, avatar, and preferences.                                                                                                                                     |
 | Delete user            | **Done**    | DELETE `/users/{id}`; **soft delete** via Hibernate annotations. No self-deletion check; admin-only restricted. 403 on self-delete or if non-admin.                                                                                                       |
 | Change password        | **Done**    | Old password checked; new password hashed. 401 on wrong old password, 204 on success. Authz: self-only. Validation on newPassword (6–25).                                                                                                                  |
 
 **Backlog / refinements (Completed)**
-1. **Change password:** Self-only authz and newPassword validation implemented.
-2. **Update profile:** Request restricted to name-only; authz implemented.
 3. **Delete user:** Soft delete and self-deletion prevention implemented.
 4. **Authorization:** List users restricted to authenticated users.
 
@@ -139,12 +142,12 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 | Register        | POST   | `/users`                      | `{ name, email, password }`    | 201 + user + Location | 400 validation / duplicate email |
 | List users      | GET    | `/users?sort=name\|email`     | —                              | 200 + array of users  | 401 unauthenticated              |
 | Get user        | GET    | `/users/{id}`                 | —                              | 200 + user            | 401, 404                         |
-| Update profile  | PUT    | `/users/{id}`                 | `{ name? }` only (no email)    | 200 + user            | 400, 401, 403, 404               |
+| Update profile  | PUT    | `/users/{id}`                 | `{ name?, bio?, dob?, phone?, addresses?, avatarUrl?, preferences? }` | 200 + user + profile | 400, 401, 403, 404               |
 | Delete user     | DELETE | `/users/{id}`                 | —                              | 204                   | 401, 403 (self-delete), 404      |
 | Change password | POST   | `/users/{id}/change-password` | `{ oldPassword, newPassword }` | 204                   | 400, 401, 403 (not self), 404    |
 
 **User object (response)**  
-At least: `id`, `name`, `email`, `createdAt` (formatted), `role`. Password is never returned. **Email immutable** — update does not accept email. **Soft delete:** stored in **deletedAt** and excluded in list/get.
+Includes: `id`, `name`, `email`, `createdAt`, `role`, and a `profile` object containing: `bio`, `dob`, `phone`, `addresses`, `avatarUrl`, `preferences`. **Email immutable**. **Soft delete:** row excluded when `deletedAt` is set.
 
 **Error response format**
 
@@ -161,7 +164,8 @@ At least: `id`, `name`, `email`, `createdAt` (formatted), `role`. Password is ne
 
 - Register with name, email, password (role USER); **default profile** at registration (name, email, role, createdAt).
 - **Email immutable** — no API to change email after registration.
-- Update **profile** (name only), view user, list users (active only), delete user (soft delete with **deletedAt**; no self-deletion), change password (self only).
+- Update **profile** (name, bio, dob, phone, addresses, avatarUrl, preferences), view user, list users (active only).
+- Delete user (soft delete with **deletedAt**; no self-deletion).
 - Authorization: update profile and change password **only for self**; delete **not allowed for self** (admin or authorized role only to be refined).
 - Validation and clear error responses (400, 401, 403, 404).
 - Password stored securely (hashed); never returned in API responses.
@@ -170,7 +174,7 @@ At least: `id`, `name`, `email`, `createdAt` (formatted), `role`. Password is ne
 **Out of scope (for this feature)**
 
 - Changing email (would require “change email” flow with verification; not in scope).
-- Extended profile (bio, avatar, learning preferences, level) — separate “Profile” or “Learner profile” feature.
+- Extended profile (Learning level, interests, progress) — separate “Learning Profile” feature.
 - Email verification / confirm email before first login.
 - Admin-only bulk actions or advanced filters (can be added later).
 - Rate limiting or account lockout (non-functional requirements later).

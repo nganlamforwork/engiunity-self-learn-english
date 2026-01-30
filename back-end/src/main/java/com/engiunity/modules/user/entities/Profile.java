@@ -4,17 +4,19 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.Map;
 
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
+@ToString(exclude = "user")
 @Getter
 @Setter
 @Entity
 @Table(name = "profiles")
 public class Profile {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
 
@@ -27,11 +29,17 @@ public class Profile {
     @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
 
-    @Column(name = "loyalty_points")
-    private Integer loyaltyPoints;
+    @Column(name = "addresses")
+    private String addresses;
+
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+
+    @Column(name = "preferences", columnDefinition = "json")
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    private Map<String, Object> preferences;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id")
-    @MapsId
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 }

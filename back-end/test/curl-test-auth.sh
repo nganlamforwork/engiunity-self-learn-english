@@ -1,128 +1,147 @@
 #!/usr/bin/env bash
 #
 # =============================================================================
-#  CURL TEST SCRIPT – Auth APIs (real HTTP, not unit tests)
-# =============================================================================
-#
-#  WHAT THIS DOES
-#  --------------
-#  Tests auth endpoints per docs/requirements/01-auth.md:
-#    POST /auth/login   → access token in body + refresh token in cookie
-#    POST /auth/refresh → new access token (uses cookie)
-#    GET  /auth/me      → current user (Bearer token)
-#  Plus error cases: validation (400), unauthorized (401).
-#
-#  EXPECTED RESPONSES (current API)
-#  --------------------------------
-#  POST /auth/login (200):
-#    { "accessToken": "<jwt>" }
-#    + Set-Cookie: refreshToken=...
-#  POST /auth/login (401 bad credentials):
-#    { "message": "Invalid email or password", "code": "INVALID_CREDENTIALS" }
-#  POST /auth/login (400 validation):
-#    { "message": "Validation failed", "code": "VALIDATION_ERROR", "errors": { "field": "..." } }
-#  GET /auth/me (200): { "id", "name", "email", "createdAt", "role" }
-#  GET /auth/me (401): { "message": "User not found or token invalid", "code": "UNAUTHORIZED" }
-#  POST /auth/refresh (200): { "accessToken": "<jwt>" }
-#  POST /auth/refresh (401): { "message": "...", "code": "REFRESH_TOKEN_INVALID" or "REFRESH_TOKEN_EXPIRED" }
-#
-#  PREREQUISITES: Backend running, JWT_SECRET set, MySQL + Flyway.
-#  RUN: ./test/curl-test-auth.sh   or   BASE_URL=http://localhost:9090 ./test/curl-test-auth.sh
+#  CURL TEST SCRIPT – Auth APIs (real HTTP)
 # =============================================================================
 
 set -e
 BASE="${BASE_URL:-http://localhost:8080}"
-COOKIE_FILE="${TMPDIR:-/tmp}/engiunity-curl-test-cookies.$$"
+COOKIE_FILE="${TMPDIR:-/tmp}/engiunity-curl-auth-cookies.$$"
 cleanup() { rm -f "$COOKIE_FILE"; }
 trap cleanup EXIT
+
+# --- Statistics & Helpers ---
+TOTAL=0
+PASSED=0
+FAILED=0
+
+check_result() {
+    local code="$1"
+    local expected="$2"
+    local desc="$3"
+    local body="$4"
+
+    TOTAL=$((TOTAL + 1))
+    
+    # Check if actual code matches expected (supports multiple like "200 201")
+    if [[ " $expected " =~ " $code " ]]; then
+        echo "✅ [PASS] HTTP $code - $desc"
+        PASSED=$((PASSED + 1))
+    else
+        echo "❌ [FAIL] HTTP $code (Expected $expected) - $desc"
+        echo "   Response: $body"
+        FAILED=$((FAILED + 1))
+    fi
+}
+
+print_summary() {
+    echo ""
+    echo "=============================================="
+    echo "  TEST SUMMARY"
+    echo "=============================================="
+    echo "  Total Tests: $TOTAL"
+    echo "  Passed:      $PASSED"
+    echo "  Failed:      $FAILED"
+    echo "=============================================="
+}
 
 echo "=============================================="
 echo "  Auth API – CURL tests (01-auth.md)"
 echo "  Base URL: $BASE"
 echo "=============================================="
 
-# --- [0] Register (uses POST /users; response now { "message", "data" }) ---
+# --- 0. Register Test User ---
 echo ""
-echo "[0] POST /users (register) – create test user"
-echo "     Expected: 201 + { \"message\": \"Registration successful\", \"data\": { id, name, email, ... } }"
-echo "               or 400 + { \"message\": \"...\", \"code\": \"EMAIL_ALREADY_EXISTS\", \"errors\": { \"email\": \"...\" } }"
-REG_RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/users" \
+echo "[0] Setup: Register new user..."
+RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/users" \
   -H "Content-Type: application/json" \
   -d '{"name":"Curl Test User","email":"curltest@example.com","password":"test123"}')
-REG_CODE=$(echo "$REG_RESP" | tail -n 1)
-REG_BODY=$(echo "$REG_RESP" | sed '$d')
-echo "     Response: HTTP $REG_CODE | body: ${REG_BODY:0:120}..."
-[ "$REG_CODE" = "201" ] || [ "$REG_CODE" = "400" ] || echo "     WARNING: Expected 201 or 400."
+CODE=$(echo "$RESP" | tail -n 1)
+BODY=$(echo "$RESP" | sed '$d')
 
-# --- [1] Login – 200 + accessToken ---
+# Accept 201 (Created) or 400 (Already Exists)
+check_result "$CODE" "201 400" "Register test user" "$BODY"
+
+# --- 1. Login ---
 echo ""
-echo "[1] POST /auth/login – valid credentials"
-echo "     Expected: 200 + { \"accessToken\": \"<jwt>\" } + Set-Cookie (refreshToken)"
-LOGIN_RESP=$(curl -s -w "\n%{http_code}" -c "$COOKIE_FILE" -X POST "$BASE/auth/login" \
+echo "[1] Application Login..."
+RESP=$(curl -s -w "\n%{http_code}" -c "$COOKIE_FILE" -X POST "$BASE/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"email":"curltest@example.com","password":"test123"}')
-LOGIN_CODE=$(echo "$LOGIN_RESP" | tail -n 1)
-LOGIN_BODY=$(echo "$LOGIN_RESP" | sed '$d')
-echo "     Response: HTTP $LOGIN_CODE | body: ${LOGIN_BODY:0:100}..."
-ACCESS_TOKEN=$(echo "$LOGIN_BODY" | grep -o '"accessToken":"[^"]*"' | sed 's/"accessToken":"//;s/"//')
-[ -n "$ACCESS_TOKEN" ] && echo "     accessToken: ${ACCESS_TOKEN:0:50}..." || echo "     ERROR: No accessToken."
+CODE=$(echo "$RESP" | tail -n 1)
+BODY=$(echo "$RESP" | sed '$d')
+check_result "$CODE" "200" "Login with valid credentials" "(body hidden)"
 
-# --- [2] GET /auth/me – 200 + user ---
-echo ""
-echo "[2] GET /auth/me – with Bearer token"
-echo "     Expected: 200 + { \"id\", \"name\", \"email\", \"createdAt\", \"role\" }"
-if [ -n "$ACCESS_TOKEN" ]; then
-  ME_RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/auth/me" -H "Authorization: Bearer $ACCESS_TOKEN")
-  ME_CODE=$(echo "$ME_RESP" | tail -n 1)
-  ME_BODY=$(echo "$ME_RESP" | sed '$d')
-  echo "     Response: HTTP $ME_CODE | body: $ME_BODY"
+ACCESS_TOKEN=$(echo "$BODY" | grep -o '"accessToken":"[^"]*"' | sed 's/"accessToken":"//;s/"//')
+if [ -z "$ACCESS_TOKEN" ]; then
+    echo "❌ [FAIL] Access Token missing from login response."
+    FAILED=$((FAILED + 1))
 else
-  echo "     SKIPPED (no token)"
+    echo "   Token captured."
 fi
 
-# --- [3] POST /auth/refresh – 200 + accessToken ---
+# --- 2. Get Me (Protected) ---
 echo ""
-echo "[3] POST /auth/refresh – with cookie"
-echo "     Expected: 200 + { \"accessToken\": \"<jwt>\" }"
-REFRESH_RESP=$(curl -s -w "\n%{http_code}" -b "$COOKIE_FILE" -X POST "$BASE/auth/refresh" -H "Content-Type: application/json")
-REFRESH_CODE=$(echo "$REFRESH_RESP" | tail -n 1)
-REFRESH_BODY=$(echo "$REFRESH_RESP" | sed '$d')
-echo "     Response: HTTP $REFRESH_CODE | body: ${REFRESH_BODY:0:80}..."
+echo "[2] Get Current User (/auth/me)..."
+if [ -n "$ACCESS_TOKEN" ]; then
+  RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/auth/me" -H "Authorization: Bearer $ACCESS_TOKEN")
+  CODE=$(echo "$RESP" | tail -n 1)
+  BODY=$(echo "$RESP" | sed '$d')
+  check_result "$CODE" "200" "Get /auth/me with Valid Token" "$BODY"
+else
+  echo "⚠️ [SKIP] No access token available."
+fi
 
-# --- [4–8] Error cases ---
+# --- 3. Refresh Token ---
 echo ""
-echo "[4] POST /auth/login – validation 400 (missing password)"
-echo "     Expected: 400 + { \"message\": \"Validation failed\", \"errors\": { \"password\": \"...\" } }"
-C4=$(curl -s -w "\n%{http_code}" -X POST "$BASE/auth/login" -H "Content-Type: application/json" -d '{"email":"curltest@example.com"}')
-echo "     Response: HTTP $(echo "$C4" | tail -n 1)"
+echo "[3] Refresh Token..."
+RESP=$(curl -s -w "\n%{http_code}" -b "$COOKIE_FILE" -X POST "$BASE/auth/refresh" -H "Content-Type: application/json")
+CODE=$(echo "$RESP" | tail -n 1)
+BODY=$(echo "$RESP" | sed '$d')
+check_result "$CODE" "200" "Refresh Access Token" "(body hidden)"
 
+# --- 4. Login Missing Password ---
 echo ""
-echo "[5] POST /auth/login – validation 400 (password too short)"
-echo "     Expected: 400 + errors.password"
-C5=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE/auth/login" -H "Content-Type: application/json" \
-  -d '{"email":"curltest@example.com","password":"12345"}')
-echo "     Response: HTTP $C5 (expected 400)"
+echo "[4] Login Validation (Missing Data)..."
+RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/auth/login" \
+    -H "Content-Type: application/json" -d '{"email":"curltest@example.com"}')
+CODE=$(echo "$RESP" | tail -n 1)
+BODY=$(echo "$RESP" | sed '$d')
+check_result "$CODE" "400" "Login validation error" "$BODY"
 
+# --- 5. Login Short Password ---
 echo ""
-echo "[6] POST /auth/login – 401 bad credentials"
-echo "     Expected: 401 + { \"message\": \"Invalid email or password\", \"code\": \"INVALID_CREDENTIALS\" }"
-C6_RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/auth/login" -H "Content-Type: application/json" \
-  -d '{"email":"curltest@example.com","password":"wrongpass"}')
-echo "     Response: $(echo "$C6_RESP" | tail -n 1) | body: $(echo "$C6_RESP" | sed '$d')"
+echo "[5] Login Validation (Short Password)..."
+RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/auth/login" \
+    -H "Content-Type: application/json" \
+    -d '{"email":"curltest@example.com","password":"123"}')
+CODE=$(echo "$RESP" | tail -n 1)
+BODY=$(echo "$RESP" | sed '$d')
+check_result "$CODE" "400" "Login password length check" "$BODY"
 
+# --- 6. Bad Credentials ---
 echo ""
-echo "[7] GET /auth/me – 401 without token"
-echo "     Expected: 401"
-C7=$(curl -s -o /dev/null -w "%{http_code}" -X GET "$BASE/auth/me")
-echo "     Response: HTTP $C7 (expected 401)"
+echo "[6] Login Bad Credentials..."
+RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/auth/login" \
+    -H "Content-Type: application/json" \
+    -d '{"email":"curltest@example.com","password":"wrongpass"}')
+CODE=$(echo "$RESP" | tail -n 1)
+BODY=$(echo "$RESP" | sed '$d')
+check_result "$CODE" "401" "Login with wrong password" "$BODY"
 
+# --- 7. Protected Route No Token ---
 echo ""
-echo "[8] POST /auth/refresh – 401 without cookie"
-echo "     Expected: 401 + { \"message\": \"Refresh token is missing or invalid\", \"code\": \"REFRESH_TOKEN_INVALID\" }"
-C8_RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/auth/refresh" -H "Content-Type: application/json")
-echo "     Response: HTTP $(echo "$C8_RESP" | tail -n 1) | body: $(echo "$C8_RESP" | sed '$d')"
+echo "[7] Protected endpoint without token..."
+RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/auth/me")
+CODE=$(echo "$RESP" | tail -n 1)
+check_result "$CODE" "401" "Access /auth/me without token" "(empty)"
 
+# --- 8. Refresh No Cookie ---
 echo ""
-echo "=============================================="
-echo "  Auth tests done. Expected: 200/201 success, 400 validation, 401 unauthorized."
-echo "=============================================="
+echo "[8] Refresh without cookie..."
+RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/auth/refresh" -H "Content-Type: application/json")
+CODE=$(echo "$RESP" | tail -n 1)
+BODY=$(echo "$RESP" | sed '$d')
+check_result "$CODE" "401" "Refresh without cookie" "$BODY"
+
+print_summary

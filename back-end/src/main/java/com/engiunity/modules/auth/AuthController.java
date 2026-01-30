@@ -9,6 +9,7 @@ import com.engiunity.modules.auth.dtos.LoginRequest;
 import com.engiunity.modules.auth.jwt.JwtConfig;
 import com.engiunity.modules.auth.jwt.JwtService;
 import com.engiunity.common.dto.ApiError;
+import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
 import jakarta.servlet.http.Cookie;
@@ -23,9 +24,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import com.engiunity.common.annotations.RequireRole;
+
 @AllArgsConstructor
 @RestController
 @RequestMapping("/auth")
+@RequireRole
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
@@ -76,6 +80,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
+    @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<?> me() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         var userId = (Long) authentication.getPrincipal();
