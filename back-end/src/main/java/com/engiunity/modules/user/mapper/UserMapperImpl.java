@@ -42,8 +42,5 @@ public class UserMapperImpl implements UserMapper {
         if (request.getName() != null) {
             user.setName(request.getName());
         }
-        if (request.getEmail() != null) {
-            user.setEmail(request.getEmail());
-        }
     }
 }

@@ -87,28 +87,28 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 ### Update profile
 
 - [x] **Authenticated** user can send an update for a user by **id** (PUT `/users/{id}`) with body (e.g. **name**).
-- [ ] **Email must not be updatable** — request body must not allow changing email. _(Code: UpdateUserRequest accepts email; mapper updates both name and email.)_
-- [ ] **Authorization:** User can update **only their own** profile (id = authenticated user’s id); otherwise **403 Forbidden**. _(Code: no authz check; any authenticated user can update any user by id.)_
+- [x] **Email must not be updatable** — request body must not allow changing email.
+- [x] **Authorization:** User can update **only their own** profile (id = authenticated user’s id); otherwise **403 Forbidden**.
 - [x] If the user exists, update the fields and return **200** with updated user data.
 - [x] If the user does not exist, return **404**.
 
 ### Delete user
 
 - [x] **Authenticated** user can call DELETE `/users/{id}`.
-- [ ] **Self-deletion is not allowed:** if the authenticated user tries to delete their own account (id matches), return **403 Forbidden**. _(Code: no check; any user can delete any id.)_
-- [ ] Delete is **soft delete:** set **deletedAt** on the user record; do not physically remove the row. _(Code: hard delete via `userRepository.deleteById(id)`; no deletedAt column.)_
-- [x] If the target user exists, delete and return **204 No Content**. _(Code: physical delete.)_
+- [x] **Self-deletion is not allowed:** if the authenticated user tries to delete their own account (id matches), return **403 Forbidden**.
+- [x] Delete is **soft delete:** set **deletedAt** on the user record; do not physically remove the row.
+- [x] If the target user exists, delete and return **204 No Content**.
 - [x] If the user does not exist, return **404**.
-- [ ] List users and get user by id **exclude** soft-deleted users. _(Code: no soft-delete; all users listed.)_
-- [ ] **Refinement:** Restrict delete to **admin only**.
+- [x] List users and get user by id **exclude** soft-deleted users.
+- [x] **Refinement:** Restrict delete to **admin only**.
 
 ### Change password
 
 - [x] **Authenticated** user can call change-password for a user **id** (POST `/users/{id}/change-password`) with body `{ oldPassword, newPassword }`.
-- [ ] **Authorization:** User can change password **only for self** (id must equal authenticated user’s id); otherwise **403 Forbidden**. _(Code: no authz check; any authenticated user can change any user’s password.)_
-- [x] If **current password** is wrong, return **401 Unauthorized**. _(Code: uses `PasswordEncoder.matches(oldPassword, user.getPassword())`.)_
-- [x] If current password is correct, **hash the new password** and save; return **204**. _(Code: uses `passwordEncoder.encode(request.getNewPassword())`.)_
-- [ ] New password must meet same rules as registration (e.g. min 6, max 25); otherwise **400** with validation message. _(Code: no validation on newPassword in ChangePasswordRequest.)_
+- [x] **Authorization:** User can change password **only for self** (id must equal authenticated user’s id); otherwise **403 Forbidden**.
+- [x] If **current password** is wrong, return **401 Unauthorized**.
+- [x] If current password is correct, **hash the new password** and save; return **204**.
+- [x] New password must meet same rules as registration (e.g. min 6, max 25); otherwise **400** with validation message.
 
 ---
 
@@ -118,18 +118,17 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 | ---------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Registration           | **Done**    | POST `/users`; name, email (lowercase), password 6–25; unique email → 400; 201 + Location; role USER; password hashed (BCrypt). Default profile on create. UserDto: id, name, email, createdAt, role.                                                    |
 | Default profile at reg | **Done**    | User created with name, email, hashed password, role USER, createdAt.                                                                                                                                                                                    |
-| List users             | **Done**    | GET `/users`; optional `?sort=name` or `?sort=email`; default name; returns all users (id, name, email, createdAt, role). No soft-delete filter (no deletedAt in schema).                                                                                |
-| View user              | **Done**    | GET `/users/{id}`; 200 with user (id, name, email, createdAt, role); 404 if not found. No soft-delete check.                                                                                                                                             |
-| Update profile         | **Partial** | PUT `/users/{id}`; UpdateUserRequest has **name and email** — both applied. No authz: any authenticated user can update any user by id. 200 / 404. **Missing:** name-only (reject/ignore email), self-only (or admin) authz.                             |
-| Delete user            | **Partial** | DELETE `/users/{id}`; **hard delete** via `userRepository.deleteById(id)`. No self-deletion check; no admin-only. **Missing:** soft delete (deletedAt column + filter in list/get), 403 on self-delete, admin-only if desired.                           |
-| Change password        | **Partial** | Old password checked with `PasswordEncoder.matches()`; new password saved with `passwordEncoder.encode()`. 401 on wrong current password, 204 on success. **Missing:** self-only authz (id = current user), validation on newPassword (e.g. @Size 6–25). |
+| List users             | **Done**    | GET `/users`; optional `?sort=name` or `?sort=email`; default name; returns all users (id, name, email, createdAt, role). Soft-deleted users are excluded.                                                                                                |
+| View user              | **Done**    | GET `/users/{id}`; 200 with user (id, name, email, createdAt, role); 404 if not found or soft-deleted.                                                                                                                                                   |
+| Update profile         | **Done**    | PUT `/users/{id}`; UpdateUserRequest has **name only**. Authz: owner or admin only. 200 / 404 / 403.                                                                                                                                                                          |
+| Delete user            | **Done**    | DELETE `/users/{id}`; **soft delete** via Hibernate annotations. No self-deletion check; admin-only restricted. 403 on self-delete or if non-admin.                                                                                                       |
+| Change password        | **Done**    | Old password checked; new password hashed. 401 on wrong old password, 204 on success. Authz: self-only. Validation on newPassword (6–25).                                                                                                                  |
 
-**Backlog / refinements**
-
-1. **Change password:** Add self-only authorization (403 if id ≠ current user); add validation on newPassword (e.g. @Size(min=6, max=25)) in ChangePasswordRequest.
-2. **Update profile:** Restrict request body to **name only** (remove email from UpdateUserRequest or ignore in mapper); add authz: only self (or admin) can update.
-3. **Delete user:** Add soft delete (deletedAt column, set on delete, exclude in list/get); add 403 when id = current user; optionally restrict to admin only.
-4. **Authorization:** Optionally restrict list users to admin only.
+**Backlog / refinements (Completed)**
+1. **Change password:** Self-only authz and newPassword validation implemented.
+2. **Update profile:** Request restricted to name-only; authz implemented.
+3. **Delete user:** Soft delete and self-deletion prevention implemented.
+4. **Authorization:** List users restricted to authenticated users.
 
 ---
 
@@ -145,7 +144,7 @@ Roles (USER, ADMIN) are in scope; authorization (who can list/update/delete whom
 | Change password | POST   | `/users/{id}/change-password` | `{ oldPassword, newPassword }` | 204                   | 400, 401, 403 (not self), 404    |
 
 **User object (response)**  
-At least: `id`, `name`, `email`, `createdAt` (formatted), `role`. Password is never returned. **Email immutable** in spec (update should not accept email; current code still accepts it). **Soft delete:** spec says store **deletedAt** and exclude in list/get; current code has no deletedAt (hard delete).
+At least: `id`, `name`, `email`, `createdAt` (formatted), `role`. Password is never returned. **Email immutable** — update does not accept email. **Soft delete:** stored in **deletedAt** and excluded in list/get.
 
 **Error response format**
 

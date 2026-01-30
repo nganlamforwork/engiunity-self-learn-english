@@ -24,9 +24,9 @@
 #  | Register       | POST   | 201 + message + data + Location       | 400 validation / EMAIL_ALREADY_EXISTS    |
 #  | List users     | GET    | 200 + message + data (array)          | 401 unauthenticated                      |
 #  | Get user       | GET    | 200 + message + data (user)           | 401, 404 USER_NOT_FOUND                   |
-#  | Update profile | PUT    | 200 + message + data (user)           | 404 USER_NOT_FOUND                       |
-#  | Change password| POST   | 200 + message                         | 401 INVALID_CURRENT_PASSWORD, 404        |
-#  | Delete user    | DELETE | 200 + message                         | 404 USER_NOT_FOUND                       |
+#  | Update profile | PUT    | 200 + message + data (user)           | 404, 403 (FORBIDDEN)                      |
+#  | Change password| POST   | 200 + message                         | 401, 403 (FORBIDDEN), 400 (VALIDATION)    |
+#  | Delete user    | DELETE | 200 + message                         | 404, 403 (ADMIN_ONLY or SELF_DELETE)      |
 #
 #  PREREQUISITES: Backend running, JWT_SECRET set, MySQL + Flyway.
 #  NOTE: Access token is short-lived (~1 min). If a step returns 401, token may have expired; re-run or increase accessTokenExpiration in config.
@@ -84,6 +84,23 @@ if [ -z "$USER_ID" ]; then
 fi
 echo "    Extracted user id: $USER_ID (used in next steps)"
 
+# Login as the new user to be able to perform self-actions (Update/Change Password/Delete check)
+echo ""
+echo "[Setup 2] POST /auth/login – login as newly registered user"
+NEW_LOGIN_RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/auth/login" \
+  -H "Content-Type: application/json" \
+  -d "{\"email\":\"$UNIQUE_EMAIL\",\"password\":\"test123\"}")
+NEW_LOGIN_CODE=$(echo "$NEW_LOGIN_RESP" | tail -n 1)
+NEW_LOGIN_BODY=$(echo "$NEW_LOGIN_RESP" | sed '$d')
+NEW_ACCESS_TOKEN=$(echo "$NEW_LOGIN_BODY" | grep -o '"accessToken":"[^"]*"' | sed 's/"accessToken":"//;s/"//')
+echo "          Response: HTTP $NEW_LOGIN_CODE | new token present: $([ -n "$NEW_ACCESS_TOKEN" ] && echo yes || echo no)"
+
+# Use original token (curltest) for Listing and Admin actions, but new token for Self actions
+# Actually, let's keep AUTH_HEADER as the new user for the rest of the file
+# and use ADMIN_AUTH_HEADER for things like deletion later if needed.
+ORIGINAL_AUTH_HEADER="$AUTH_HEADER"
+AUTH_HEADER="Authorization: Bearer $NEW_ACCESS_TOKEN"
+
 # --- 2. Register – 400 duplicate email ---
 echo ""
 echo "[2] POST /users – duplicate email"
@@ -139,6 +156,19 @@ UPD_RESP=$(curl -s -w "\n%{http_code}" -X PUT "$BASE/users/$USER_ID" \
   -d '{"name":"Curl User Updated"}')
 echo "    Response: HTTP $(echo "$UPD_RESP" | tail -n 1) | body: $(echo "$UPD_RESP" | sed '$d')"
 
+# --- 8.1 Update profile (Authorization Check) ---
+echo ""
+echo "[8.1] PUT /users/1 (assuming user 1 exists) – unauthorized update (self-only)"
+echo "    Expected: 403 + FORBIDDEN (if logged in user is not admin and ID != $USER_ID)"
+# We will try to update another ID (assuming ID 1 exists and is not us)
+# If ID 1 is us, this test might fail or skip.
+if [ "$USER_ID" != "1" ]; then
+  UPD403=$(curl -s -o /dev/null -w "%{http_code}" -X PUT "$BASE/users/1" \
+    -H "Content-Type: application/json" -H "$AUTH_HEADER" \
+    -d '{"name":"Hacker"}')
+  echo "    Response: HTTP $UPD403 (expected 403 or 404 if user 1 missing)"
+fi
+
 # --- 9. Update profile – 404 ---
 echo ""
 echo "[9] PUT /users/999999 – user not found"
@@ -157,6 +187,26 @@ CP_RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/users/$USER_ID/change-passw
   -d '{"oldPassword":"test123","newPassword":"newpass123"}')
 echo "     Response: HTTP $(echo "$CP_RESP" | tail -n 1) | body: $(echo "$CP_RESP" | sed '$d')"
 
+# --- 10.1 Change password (Authorization Check) ---
+echo ""
+echo "[10.1] POST /users/1/change-password – unauthorized change"
+echo "     Expected: 403 + FORBIDDEN"
+if [ "$USER_ID" != "1" ]; then
+  CP403=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE/users/1/change-password" \
+    -H "Content-Type: application/json" -H "$AUTH_HEADER" \
+    -d '{"oldPassword":"wrong","newPassword":"newpass123"}')
+  echo "     Response: HTTP $CP403 (expected 403)"
+fi
+
+# --- 10.2 Change password (Validation Check) ---
+echo ""
+echo "[10.2] POST /users/$USER_ID/change-password – password too short"
+echo "     Expected: 400 + VALIDATION_ERROR"
+CP400=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE/users/$USER_ID/change-password" \
+  -H "Content-Type: application/json" -H "$AUTH_HEADER" \
+  -d '{"oldPassword":"newpass123","newPassword":"123"}')
+echo "     Response: HTTP $CP400 (expected 400)"
+
 # --- 11. Change password – 401 wrong current password ---
 echo ""
 echo "[11] POST /users/$USER_ID/change-password – wrong current password"
@@ -166,16 +216,42 @@ CP401_RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/users/$USER_ID/change-pa
   -d '{"oldPassword":"wrong","newPassword":"newpass123"}')
 echo "     Response: HTTP $(echo "$CP401_RESP" | tail -n 1) | body: $(echo "$CP401_RESP" | sed '$d')"
 
-# --- 12. Delete user – 200 + message ---
+# --- 12. Delete user (Self-deletion Check) ---
 echo ""
-echo "[12] DELETE /users/$USER_ID – delete user"
-echo "     Expected: 200 + { \"message\": \"User deleted successfully\" }"
-DEL_RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE/users/$USER_ID" -H "$AUTH_HEADER")
-echo "     Response: HTTP $(echo "$DEL_RESP" | tail -n 1) | body: $(echo "$DEL_RESP" | sed '$d')"
+echo "[12] DELETE /users/$USER_ID – self-deletion prevention"
+echo "     Expected: 403 + SELF_DELETION_FORBIDDEN or FORBIDDEN"
+SDEL_RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE/users/$USER_ID" -H "$AUTH_HEADER")
+echo "     Response: HTTP $(echo "$SDEL_RESP" | tail -n 1) | body: $(echo "$SDEL_RESP" | sed '$d')"
 
-# --- 13. Get user after delete – 404 ---
+# --- 12.1 Delete user (Admin only Check) ---
 echo ""
-echo "[13] GET /users/$USER_ID – after delete (not found)"
+echo "[12.1] DELETE /users/1 – non-admin deletion prevention"
+echo "     Expected: 403 + FORBIDDEN"
+# Assuming our current user is not admin
+ADEL_RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE/users/1" -H "$AUTH_HEADER")
+echo "     Response: HTTP $(echo "$ADEL_RESP" | tail -n 1) | body: $(echo "$ADEL_RESP" | sed '$d')"
+
+# --- 12.2 Actual Soft-Delete (Admin required) ---
+echo ""
+echo "[12.2] DELETE /users/$USER_ID – actual soft-delete (using Admin login)"
+echo "     Expected: 200 + User deleted successfully"
+
+ADMIN_LOGIN_RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"admin123"}')
+ADMIN_TOKEN=$(echo "$ADMIN_LOGIN_RESP" | sed '$d' | grep -o '"accessToken":"[^"]*"' | sed 's/"accessToken":"//;s/"//')
+ADMIN_AUTH="Authorization: Bearer $ADMIN_TOKEN"
+
+if [ -z "$ADMIN_TOKEN" ]; then
+  echo "     FAILED: Could not login as admin."
+else
+  REAL_DEL_RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE/users/$USER_ID" -H "$ADMIN_AUTH")
+  echo "     Response: HTTP $(echo "$REAL_DEL_RESP" | tail -n 1) | body: $(echo "$REAL_DEL_RESP" | sed '$d')"
+fi
+
+# --- 13. Get user after delete – 404 (Soft delete check) ---
+echo ""
+echo "[13] GET /users/$USER_ID – missing after soft-delete"
 echo "     Expected: 404 + USER_NOT_FOUND"
 GET_DEL_RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users/$USER_ID" -H "$AUTH_HEADER")
 echo "     Response: HTTP $(echo "$GET_DEL_RESP" | tail -n 1) | body: $(echo "$GET_DEL_RESP" | sed '$d')"
@@ -184,11 +260,11 @@ echo "     Response: HTTP $(echo "$GET_DEL_RESP" | tail -n 1) | body: $(echo "$G
 echo ""
 echo "[14] DELETE /users/999999 – user not found"
 echo "     Expected: 404 + USER_NOT_FOUND"
-DEL404=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE "$BASE/users/999999" -H "$AUTH_HEADER")
+DEL404=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE "$BASE/users/999999" -H "$ADMIN_AUTH")
 echo "     Response: HTTP $DEL404 (expected 404)"
 
 echo ""
 echo "=============================================="
 echo "  User tests done. Expected: 200/201 success, 400 validation, 401/404 errors."
-echo "  See docs/requirements/02-user.md for full contract (update when backlog done)."
+echo "  See docs/requirements/02-user.md for full contract."
 echo "=============================================="

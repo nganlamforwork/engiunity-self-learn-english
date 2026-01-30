@@ -15,11 +15,15 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import com.engiunity.common.annotations.CurrentUser;
+import com.engiunity.common.annotations.RequireRole;
+import com.engiunity.modules.user.entities.User;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 @RestController
@@ -31,6 +35,7 @@ public class UserController {
     private final PasswordEncoder passwordEncoder;
 
     @GetMapping
+    @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<ApiResponse<List<UserDto>>> getAllUsers(
             @RequestParam(required = false, defaultValue = "", name = "sort") String sort) {
         if (!Set.of("name", "email").contains(sort)) {
@@ -44,6 +49,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
+    @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<?> getUser(@PathVariable Long id) {
         var user = userRepository.findById(id).orElse(null);
         if (user == null) {
@@ -73,12 +79,19 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
+    @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<?> updateUser(@PathVariable(name = "id") Long id,
-            @RequestBody UpdateUserRequest request) {
+            @RequestBody UpdateUserRequest request,
+            @CurrentUser User currentUser) {
         var user = userRepository.findById(id).orElse(null);
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiError.of("User not found", "USER_NOT_FOUND"));
+        }
+
+        if (!Objects.equals(currentUser.getId(), id) && currentUser.getRole() != Role.ADMIN) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(ApiError.of("You are not authorized to update this profile", "FORBIDDEN"));
         }
 
         userMapper.update(request, user);
@@ -88,23 +101,38 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteUser(@PathVariable("id") Long id) {
+    @RequireRole({ Role.ADMIN })
+    public ResponseEntity<?> deleteUser(@PathVariable("id") Long id,
+            @CurrentUser User currentUser) {
         var user = userRepository.findById(id).orElse(null);
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiError.of("User not found", "USER_NOT_FOUND"));
         }
+
+        if (Objects.equals(currentUser.getId(), id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(ApiError.of("You cannot delete your own account", "SELF_DELETION_FORBIDDEN"));
+        }
+
         userRepository.deleteById(id);
         return ResponseEntity.ok(ApiResponse.success("User deleted successfully"));
     }
 
     @PostMapping("/{id}/change-password")
+    @RequireRole({ Role.USER, Role.ADMIN })
     public ResponseEntity<?> changePassword(@PathVariable("id") Long id,
-            @RequestBody ChangePasswordRequest request) {
+            @Valid @RequestBody ChangePasswordRequest request,
+            @CurrentUser User currentUser) {
         var user = userRepository.findById(id).orElse(null);
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiError.of("User not found", "USER_NOT_FOUND"));
+        }
+
+        if (!Objects.equals(currentUser.getId(), id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(ApiError.of("You are not authorized to change this password", "FORBIDDEN"));
         }
 
         if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
