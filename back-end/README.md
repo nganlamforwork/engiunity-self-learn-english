@@ -7,7 +7,15 @@ Spring Boot backend for the Engiunity application: user authentication (JWT), us
 - **Java 23**, **Maven** (or `./mvnw`)
 - **MySQL** — database `enginuity` (created automatically if `createDatabaseIfNotExist=true`)
 - Set `JWT_SECRET` (see `.env.example`) for production
-- Run: `./mvnw spring-boot:run`
+- Run: `./mvnw spring-boot:run` (with `JWT_SECRET` set, e.g. in `.env` or `export JWT_SECRET=your-secret`)
+
+**Testing the API** (with backend running):
+
+```bash
+chmod +x test-api.sh && ./test-api.sh
+```
+
+Optional: `BASE_URL=http://localhost:8080 ./test-api.sh`
 
 ## Documentation
 

@@ -10,7 +10,7 @@ import lombok.*;
 @Builder
 @Entity
 @Table(name = "users")
-@ToString(exclude = "addresses")
+@ToString(exclude = "password")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,12 +30,11 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-
-//    @Override
-//    public String toString() {
-//        return getClass().getSimpleName() + "(" +
-//                "id = " + id + ", " +
-//                "name = " + name + ", " +
-//                "email = " + email + ")";
-//    }
+    // @Override
+    // public String toString() {
+    // return getClass().getSimpleName() + "(" +
+    // "id = " + id + ", " +
+    // "name = " + name + ", " +
+    // "email = " + email + ")";
+    // }
 }

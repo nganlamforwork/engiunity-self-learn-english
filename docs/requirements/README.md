@@ -4,6 +4,10 @@ This folder contains **product-level requirements** for the **Engiunity** projec
 
 **Product owner:** Le Vu Ngan Lam — nganlamforwork@gmail.com
 
+## Pricing model
+
+**The application is free.** Users must provide their own **Google AI API key** to use AI features (vocabulary generation, writing evaluation, speaking feedback, etc.). There are no paid plans or free credits from the platform — users bring their own key and control their AI costs. See [AI Integration](./ai-integration/README.md) for API key setup, multiple keys, usage tracking, and limits.
+
 ## Feature index
 
 | File                       | Feature         | Summary                                                                                                                 |
