@@ -5,7 +5,11 @@ package com.engiunity.exceptions;
  * 403).
  */
 public class ForbiddenException extends BusinessException {
-    public ForbiddenException(String message, String code) {
-        super(message, code);
+    public ForbiddenException(ErrorCode errorCode) {
+        super(errorCode);
+    }
+
+    public ForbiddenException(String customMessage, ErrorCode errorCode) {
+        super(errorCode, customMessage);
     }
 }

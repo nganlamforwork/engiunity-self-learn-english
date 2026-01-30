@@ -23,7 +23,8 @@ public class GlobalExceptionHandler {
         exception.getBindingResult().getFieldErrors()
                 .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
 
-        ApiError body = ApiError.of("Validation failed", errors);
+        ApiError body = ApiError.of(ErrorCode.VALIDATION_FAILED.getMessage(), ErrorCode.VALIDATION_FAILED.getCode(),
+                errors);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
@@ -32,7 +33,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ApiError> handleUnauthorizedException(UnauthorizedException exception) {
-        ApiError body = ApiError.of(exception.getMessage(), exception.getCode());
+        ApiError body = ApiError.of(exception.getMessage(), exception.getErrorCode().getCode());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
 
@@ -41,7 +42,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<ApiError> handleForbiddenException(ForbiddenException exception) {
-        ApiError body = ApiError.of(exception.getMessage(), exception.getCode());
+        ApiError body = ApiError.of(exception.getMessage(), exception.getErrorCode().getCode());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
     }
 
@@ -50,7 +51,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiError> handleBusinessException(BusinessException exception) {
-        ApiError body = ApiError.of(exception.getMessage(), exception.getCode());
+        ApiError body = ApiError.of(exception.getMessage(), exception.getErrorCode().getCode());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
@@ -59,7 +60,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> handleResourceNotFoundException(ResourceNotFoundException exception) {
-        ApiError body = ApiError.of(exception.getMessage(), exception.getCode());
+        ApiError body = ApiError.of(exception.getMessage(), exception.getErrorCode().getCode());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
@@ -68,7 +69,8 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneralException(Exception exception) {
-        ApiError body = ApiError.of("An unexpected error occurred: " + exception.getMessage(), "SERVER_ERROR");
+        ApiError body = ApiError.of("An unexpected error occurred: " + exception.getMessage(),
+                ErrorCode.SERVER_ERROR.getCode());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }
 }

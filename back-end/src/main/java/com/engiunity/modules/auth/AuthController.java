@@ -1,14 +1,13 @@
-/**
- * Author: lamlevungan
- * Date: 22/04/2025
- **/
 package com.engiunity.modules.auth;
 
+import com.engiunity.common.annotations.RequireRole;
+import com.engiunity.common.dto.ApiError;
+import com.engiunity.exceptions.ErrorCode;
+import com.engiunity.exceptions.UnauthorizedException;
 import com.engiunity.modules.auth.dtos.JwtResponse;
 import com.engiunity.modules.auth.dtos.LoginRequest;
 import com.engiunity.modules.auth.jwt.JwtConfig;
 import com.engiunity.modules.auth.jwt.JwtService;
-import com.engiunity.common.dto.ApiError;
 import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
@@ -23,8 +22,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-
-import com.engiunity.common.annotations.RequireRole;
 
 /**
  * AuthController manages authentication flows including login, token refresh,
@@ -76,13 +73,11 @@ public class AuthController {
     public ResponseEntity<?> refresh(
             @CookieValue(value = "refreshToken", required = false) String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiError.of("Refresh token is missing or invalid", "REFRESH_TOKEN_INVALID"));
+            throw new UnauthorizedException(ErrorCode.REFRESH_TOKEN_INVALID);
         }
         var jwt = jwtService.parseToken(refreshToken);
         if (jwt == null || jwt.isExpired()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiError.of("Refresh token is expired or invalid", "REFRESH_TOKEN_EXPIRED"));
+            throw new UnauthorizedException(ErrorCode.REFRESH_TOKEN_EXPIRED);
         }
 
         var user = userRepository.findById(jwt.getUserId()).orElseThrow();
@@ -100,11 +95,9 @@ public class AuthController {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         var userId = (Long) authentication.getPrincipal();
 
-        var user = userRepository.findById(userId).orElse(null);
-        if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiError.of("User not found or token invalid", "UNAUTHORIZED"));
-        }
+        var user = userRepository.findById(userId)
+                .orElseThrow(() -> new UnauthorizedException(ErrorCode.UNAUTHORIZED));
+
         var userDto = userMapper.toDto(user);
 
         return ResponseEntity.ok(userDto);
@@ -115,7 +108,8 @@ public class AuthController {
      */
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiError> handleBadCredentialsException() {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(ApiError.of("Invalid email or password", "INVALID_CREDENTIALS"));
+        ApiError body = ApiError.of(ErrorCode.INVALID_CREDENTIALS.getMessage(),
+                ErrorCode.INVALID_CREDENTIALS.getCode());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
 }

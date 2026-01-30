@@ -2,6 +2,7 @@ package com.engiunity.common.aspects;
 
 import com.engiunity.common.annotations.RequireRole;
 import com.engiunity.common.dto.ApiError;
+import com.engiunity.exceptions.ErrorCode;
 import com.engiunity.modules.user.entities.Role;
 import lombok.AllArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -63,7 +64,7 @@ public class SecurityAspect {
         // Check authentication
         if (auth == null || !auth.isAuthenticated() || auth.getPrincipal().equals("anonymousUser")) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiError.of("Authentication required", "UNAUTHORIZED"));
+                    .body(ApiError.of(ErrorCode.UNAUTHORIZED.getMessage(), ErrorCode.UNAUTHORIZED.getCode()));
         }
 
         String userRoleStr = auth.getAuthorities().stream()
@@ -76,7 +77,7 @@ public class SecurityAspect {
 
         if (!hasRole) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiError.of("Forbidden: Required role not found", "FORBIDDEN"));
+                    .body(ApiError.of(ErrorCode.FORBIDDEN.getMessage(), ErrorCode.FORBIDDEN.getCode()));
         }
 
         return joinPoint.proceed();

@@ -1,9 +1,6 @@
 package com.engiunity.modules.user;
 
-import com.engiunity.exceptions.BusinessException;
-import com.engiunity.exceptions.ForbiddenException;
-import com.engiunity.exceptions.ResourceNotFoundException;
-import com.engiunity.exceptions.UnauthorizedException;
+import com.engiunity.exceptions.*;
 import com.engiunity.modules.auth.dtos.ChangePasswordRequest;
 import com.engiunity.modules.auth.dtos.RegisterUserRequest;
 import com.engiunity.modules.user.dtos.ProfileDto;
@@ -85,7 +82,7 @@ public class UserService implements UserDetailsService {
      */
     public UserDto registerUser(RegisterUserRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new BusinessException("Email is already registered.", "EMAIL_ALREADY_EXISTS");
+            throw new BusinessException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
         User user = userMapper.toEntity(request);
@@ -105,7 +102,7 @@ public class UserService implements UserDetailsService {
 
         // Security check: only owner or admin can update
         if (!Objects.equals(currentUser.getId(), id) && currentUser.getRole() != Role.ADMIN) {
-            throw new ForbiddenException("You are not authorized to update this profile", "FORBIDDEN");
+            throw new ForbiddenException(ErrorCode.FORBIDDEN);
         }
 
         userMapper.update(request, user);
@@ -121,7 +118,7 @@ public class UserService implements UserDetailsService {
         findUserOrThrow(id);
 
         if (Objects.equals(currentUser.getId(), id)) {
-            throw new BusinessException("You cannot delete your own account", "SELF_DELETION_FORBIDDEN");
+            throw new BusinessException(ErrorCode.SELF_DELETION_FORBIDDEN);
         }
 
         userRepository.deleteById(id);
@@ -134,11 +131,11 @@ public class UserService implements UserDetailsService {
         User user = findUserOrThrow(id);
 
         if (!Objects.equals(currentUser.getId(), id)) {
-            throw new ForbiddenException("You are not authorized to change this password", "FORBIDDEN");
+            throw new ForbiddenException(ErrorCode.FORBIDDEN);
         }
 
         if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
-            throw new UnauthorizedException("Current password is incorrect", "INVALID_CURRENT_PASSWORD");
+            throw new UnauthorizedException(ErrorCode.INVALID_CURRENT_PASSWORD);
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
@@ -150,6 +147,6 @@ public class UserService implements UserDetailsService {
      */
     private User findUserOrThrow(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id, "USER_NOT_FOUND"));
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND));
     }
 }

@@ -4,14 +4,19 @@ import lombok.Getter;
 
 /**
  * Base exception for business logic errors.
- * Includes an error code to help the frontend handle specific cases.
+ * Uses the ErrorCode enum to provide standardized codes and messages.
  */
 @Getter
 public class BusinessException extends RuntimeException {
-    private final String code;
+    private final ErrorCode errorCode;
 
-    public BusinessException(String message, String code) {
-        super(message);
-        this.code = code;
+    public BusinessException(ErrorCode errorCode) {
+        super(errorCode.getMessage());
+        this.errorCode = errorCode;
+    }
+
+    public BusinessException(ErrorCode errorCode, String customMessage) {
+        super(customMessage);
+        this.errorCode = errorCode;
     }
 }

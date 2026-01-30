@@ -5,7 +5,11 @@ package com.engiunity.exceptions;
  * database.
  */
 public class ResourceNotFoundException extends BusinessException {
-    public ResourceNotFoundException(String message, String code) {
-        super(message, code);
+    public ResourceNotFoundException(ErrorCode errorCode) {
+        super(errorCode);
+    }
+
+    public ResourceNotFoundException(String customMessage, ErrorCode errorCode) {
+        super(errorCode, customMessage);
     }
 }
