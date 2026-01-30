@@ -8,8 +8,8 @@ import com.engiunity.modules.auth.dtos.JwtResponse;
 import com.engiunity.modules.auth.dtos.LoginRequest;
 import com.engiunity.modules.auth.jwt.JwtConfig;
 import com.engiunity.modules.auth.jwt.JwtService;
-import com.engiunity.modules.user.dtos.UserDto;
-import com.engiunity.modules.user.UserMapper;
+import com.engiunity.common.dto.ApiError;
+import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
@@ -57,14 +57,16 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<JwtResponse> refresh(
+    public ResponseEntity<?> refresh(
             @CookieValue(value = "refreshToken", required = false) String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiError.of("Refresh token is missing or invalid", "REFRESH_TOKEN_INVALID"));
         }
         var jwt = jwtService.parseToken(refreshToken);
         if (jwt == null || jwt.isExpired()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiError.of("Refresh token is expired or invalid", "REFRESH_TOKEN_EXPIRED"));
         }
 
         var user = userRepository.findById(jwt.getUserId()).orElseThrow();
@@ -74,13 +76,14 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserDto> me() {
+    public ResponseEntity<?> me() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         var userId = (Long) authentication.getPrincipal();
 
         var user = userRepository.findById(userId).orElse(null);
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiError.of("User not found or token invalid", "UNAUTHORIZED"));
         }
         var userDto = userMapper.toDto(user);
 
@@ -88,8 +91,9 @@ public class AuthController {
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<Void> handleBadCredentialException() {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    public ResponseEntity<ApiError> handleBadCredentialsException() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiError.of("Invalid email or password", "INVALID_CREDENTIALS"));
     }
 
 }

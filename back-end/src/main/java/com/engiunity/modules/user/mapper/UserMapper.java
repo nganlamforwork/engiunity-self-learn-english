@@ -1,4 +1,4 @@
-package com.engiunity.modules.user;
+package com.engiunity.modules.user.mapper;
 
 import com.engiunity.modules.auth.dtos.RegisterUserRequest;
 import com.engiunity.modules.user.dtos.UserDto;

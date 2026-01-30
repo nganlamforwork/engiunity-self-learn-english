@@ -1,4 +1,4 @@
-package com.engiunity.modules.user;
+package com.engiunity.modules.user.mapper;
 
 import com.engiunity.modules.auth.dtos.RegisterUserRequest;
 import com.engiunity.modules.user.dtos.UserDto;
@@ -39,7 +39,11 @@ public class UserMapperImpl implements UserMapper {
         if (request == null) {
             return;
         }
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
+        if (request.getName() != null) {
+            user.setName(request.getName());
+        }
+        if (request.getEmail() != null) {
+            user.setEmail(request.getEmail());
+        }
     }
 }
