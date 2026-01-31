@@ -65,6 +65,16 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handles unsupported HTTP methods (HTTP 405).
+     */
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiError> handleMethodNotSupported(
+            org.springframework.web.HttpRequestMethodNotSupportedException exception) {
+        ApiError body = ApiError.of("Method not supported: " + exception.getMethod(), "METHOD_NOT_SUPPORTED");
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(body);
+    }
+
+    /**
      * Handles all other unexpected exceptions.
      */
     @ExceptionHandler(Exception.class)

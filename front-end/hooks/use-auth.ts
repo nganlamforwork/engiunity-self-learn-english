@@ -23,7 +23,7 @@ export const useAuth = () => {
       setAuth(userResponse.data, accessToken);
       toast.success('Đăng nhập thành công!');
       
-      if (userResponse.data.role === 'ADMIN') {
+      if (userResponse.data.role === 'ADMIN' || userResponse.data.role === 'SUPERADMIN') {
         router.push('/admin');
       } else {
         router.push('/learning/overview');

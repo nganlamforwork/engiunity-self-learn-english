@@ -7,8 +7,8 @@ import com.engiunity.modules.auth.dtos.ChangePasswordRequest;
 import com.engiunity.modules.auth.dtos.RegisterUserRequest;
 import com.engiunity.modules.user.dtos.ProfileDto;
 import com.engiunity.modules.user.dtos.UserDto;
+import com.engiunity.modules.user.dtos.UpdateUserRequest;
 import com.engiunity.modules.user.entities.Role;
-import com.engiunity.modules.user.entities.UpdateUserRequest;
 import com.engiunity.modules.user.entities.User;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -29,22 +29,6 @@ import java.util.Set;
 @RequestMapping("users")
 public class UserController {
     private final UserService userService;
-
-    /**
-     * Lists all users. Sorting parameter is validated here.
-     */
-    @GetMapping
-    @RequireRole({ Role.ADMIN })
-    public ResponseEntity<ApiResponse<List<UserDto>>> getAllUsers(
-            @RequestParam(required = false, defaultValue = "name", name = "sort") String sort) {
-
-        if (!Set.of("name", "email").contains(sort)) {
-            sort = "name";
-        }
-
-        List<UserDto> users = userService.getAllUsers(sort);
-        return ResponseEntity.ok(ApiResponse.success("Users retrieved successfully", users));
-    }
 
     /**
      * Retrieves specific user details.
@@ -84,7 +68,7 @@ public class UserController {
      * Handles user profile update requests.
      */
     @PutMapping("/{id}")
-    @RequireRole({ Role.USER, Role.ADMIN })
+    @RequireRole({ Role.USER })
     public ResponseEntity<ApiResponse<UserDto>> updateUser(@PathVariable(name = "id") Long id,
             @RequestBody UpdateUserRequest request,
             @CurrentUser User currentUser) {
@@ -94,22 +78,10 @@ public class UserController {
     }
 
     /**
-     * Handles user deletion requests. Only Admins.
-     */
-    @DeleteMapping("/{id}")
-    @RequireRole({ Role.ADMIN })
-    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable("id") Long id,
-            @CurrentUser User currentUser) {
-
-        userService.deleteUser(id, currentUser);
-        return ResponseEntity.ok(ApiResponse.success("User deleted successfully"));
-    }
-
-    /**
      * Handles password change requests.
      */
     @PostMapping("/{id}/change-password")
-    @RequireRole({ Role.USER, Role.ADMIN })
+    @RequireRole({ Role.USER })
     public ResponseEntity<ApiResponse<Void>> changePassword(@PathVariable("id") Long id,
             @Valid @RequestBody ChangePasswordRequest request,
             @CurrentUser User currentUser) {

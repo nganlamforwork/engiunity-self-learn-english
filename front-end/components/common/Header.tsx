@@ -155,7 +155,7 @@ const Header = () => {
                         <span>Vào trang học</span>
                       </Link>
                     </DropdownMenuItem>
-                    {user?.role === "ADMIN" && (
+                    {(user?.role === "ADMIN" || user?.role === "SUPERADMIN") && (
                       <DropdownMenuItem asChild>
                         <Link href="/admin" className="cursor-pointer text-blue-600 focus:text-blue-600">
                           <LayoutDashboard className="mr-2 h-4 w-4" />

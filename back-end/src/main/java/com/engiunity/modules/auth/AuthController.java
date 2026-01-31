@@ -90,7 +90,7 @@ public class AuthController {
      * Returns the profile of the currently logged-in user.
      */
     @GetMapping("/me")
-    @RequireRole({ Role.USER, Role.ADMIN })
+    @RequireRole({ Role.USER, Role.ADMIN, Role.SUPERADMIN })
     public ResponseEntity<?> me() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         var userId = (Long) authentication.getPrincipal();

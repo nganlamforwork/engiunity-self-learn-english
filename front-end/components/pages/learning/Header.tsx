@@ -115,7 +115,7 @@ const Header = () => {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     
-                    {user?.role === "ADMIN" ? (
+                    {(user?.role === "ADMIN" || user?.role === "SUPERADMIN") ? (
                       <DropdownMenuItem asChild>
                         <Link href="/admin/users" className="cursor-pointer">
                           <LayoutDashboard className="mr-2 h-4 w-4" />

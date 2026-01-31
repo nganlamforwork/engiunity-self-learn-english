@@ -1,4 +1,4 @@
-package com.engiunity.modules.user.entities;
+package com.engiunity.modules.user.dtos;
 
 import lombok.Data;
 import java.time.LocalDate;

@@ -93,33 +93,26 @@ Admins need to **manage users** (list, view, update, delete, assign role) for mo
 
 ## Implementation status
 
-| Area                   | Status       | Notes                                                                                                           |
-| ---------------------- | ------------ | --------------------------------------------------------------------------------------------------------------- |
-| Roles defined          | **Done**     | Enum `Role`: USER, ADMIN, SUPERADMIN; stored on User entity; used in SecurityConfig.                            |
-| Admin route protection | **Done**     | `SecurityConfig`: `/admin/**` requires `hasAnyRole("ADMIN", "SUPERADMIN")`; 403 for USER.                       |
-| Admin placeholder      | **Done**     | GET `/admin/hello` returns "Hello World"; used to verify admin access.                                          |
-| List users (admin)     | **Not done** | No GET `/admin/users` yet. User list exists at GET `/users` (any authenticated user).                           |
-| View user (admin)      | **Not done** | No GET `/admin/users/{id}`. User get exists at GET `/users/{id}` (any authenticated user).                      |
-| Update user (admin)    | **Not done** | No PUT `/admin/users/{id}` with role. User update at PUT `/users/{id}` (any authenticated user; no role field). |
-| Delete user (admin)    | **Not done** | No DELETE `/admin/users/{id}`. User delete at DELETE `/users/{id}` (any authenticated user).                    |
-| Change user role       | **Not done** | Role is not exposed in User update; no admin-only endpoint to set role.                                         |
-| Create admin           | **Not done** | No POST `/admin/users`; only SUPERADMIN can create users with role ADMIN.                                       |
-| Delete admin           | **Not done** | Delete ADMIN user must be restricted to SUPERADMIN only; ADMIN cannot delete another ADMIN.                     |
-
-**Summary:** Roles (USER, ADMIN, SUPERADMIN) and admin route access (ADMIN + SUPERADMIN) are in place. **Manage-user** and **create/delete admin** capabilities under `/admin/users` are not yet implemented.
+| Area                   | Status   | Notes                                                                                                           |
+| ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| Roles defined          | **Done** | USER, ADMIN, SUPERADMIN.                                                                                        |
+| Admin route protection | **Done** | `/admin/**` requires ADMIN or SUPERADMIN.                                                                       |
+| User Management API    | **Done** | Full CRUD implemented in `AdminController` and `AdminService`.                                                  |
+| Role hierarchy         | **Done** | Enforced in `AdminService`: only SUPERADMIN can promote to or delete ADMINs.                                    |
 
 ---
 
-## API contract (target)
+## API contract (Admin Module)
 
-| Action      | Method | Endpoint            | Request body                      | Response (success)    | Response (error)   | Who                                                    |
-| ----------- | ------ | ------------------- | --------------------------------- | --------------------- | ------------------ | ------------------------------------------------------ |
-| Admin hello | GET    | `/admin/hello`      | —                                 | 200 + message         | 401, 403           | ADMIN, SUPERADMIN                                      |
-| List users  | GET    | `/admin/users`      | —                                 | 200 + list of users   | 401, 403           | ADMIN, SUPERADMIN                                      |
-| Create user | POST   | `/admin/users`      | `{ name, email, password, role }` | 201 + user + Location | 400, 401, 403      | SUPERADMIN only when role=ADMIN                        |
-| Get user    | GET    | `/admin/users/{id}` | —                                 | 200 + user            | 401, 403, 404      | ADMIN, SUPERADMIN                                      |
-| Update user | PUT    | `/admin/users/{id}` | `{ name?, email?, role? }`        | 200 + user            | 400, 401, 403, 404 | ADMIN, SUPERADMIN (only SUPERADMIN can set role=ADMIN) |
-| Delete user | DELETE | `/admin/users/{id}` | —                                 | 204                   | 401, 403, 404      | ADMIN (USER only), SUPERADMIN (any)                    |
+Endpoints are prefixed with `/admin`.
+
+| Action         | Method | Endpoint             | Request body                                    | Response (success)    | Response (error)        |
+| -------------- | ------ | -------------------- | ----------------------------------------------- | --------------------- | ----------------------- |
+| List Users     | GET    | `/admin/users`       | —                                               | 200 + array of users  | 401, 403 (for USER)     |
+| View User      | GET    | `/admin/users/{id}`  | —                                               | 200 + user            | 401, 403, 404           |
+| Create User    | POST   | `/admin/users`       | `AdminCreateUserRequest { name, email, password, role? }` | 201 + user + Location | 400, 403 (promoting)    |
+| Update User    | PUT    | `/admin/users/{id}`  | `AdminUpdateUserRequest { name?, email?, role?, profile? }` | 200 + user            | 400, 401, 403, 404      |
+| Delete User    | DELETE | `/admin/users/{id}`  | —                                               | 200                   | 401, 403 (hierarchy), 404 |
 
 **Headers:** All admin endpoints require `Authorization: Bearer <accessToken>` and the token must belong to a user with role **ADMIN** or **SUPERADMIN**.
 

@@ -5,18 +5,16 @@ interface User {
   id: number;
   name: string;
   email: string;
-  role: 'USER' | 'ADMIN';
+  role: 'USER' | 'ADMIN' | 'SUPERADMIN';
   createdAt?: string;
+  deletedAt?: string;
   profile?: {
     bio?: string;
-    dob?: string;
-    phone?: string;
+    phoneNumber?: string;
+    dateOfBirth?: string;
     addresses?: string;
     avatarUrl?: string;
-    preferences?: {
-      theme?: 'light' | 'dark';
-      [key: string]: any;
-    };
+    preferences?: Record<string, any>;
   };
 }
 

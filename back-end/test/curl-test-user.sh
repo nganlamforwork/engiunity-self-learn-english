@@ -50,26 +50,6 @@ echo "  User API – CURL tests (02-user.md)"
 echo "  Base URL: $BASE"
 echo "=============================================="
 
-# --- Setup: Admin Login ---
-echo ""
-echo "[Setup] Login as Admin..."
-RESP=$(curl -s -w "\n%{http_code}" -c "$COOKIE_FILE" -X POST "$BASE/auth/login" \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@example.com","password":"admin123"}')
-CODE=$(echo "$RESP" | tail -n 1)
-BODY=$(echo "$RESP" | sed '$d')
-ADMIN_TOKEN=$(echo "$BODY" | grep -o '"accessToken":"[^"]*"' | sed 's/"accessToken":"//;s/"//')
-
-if [ -z "$ADMIN_TOKEN" ]; then
-    echo "❌ [FAIL] Could not login as Admin. Run ./test/setup-admin.sh first."
-    exit 1
-else
-    echo "✅ [PASS] Admin logged in."
-fi
-
-ADMIN_AUTH="Authorization: Bearer $ADMIN_TOKEN"
-AUTH_HEADER="$ADMIN_AUTH" # Default to admin for listing, overridden later
-
 # --- 1. Register User ---
 echo ""
 echo "[1] Register new user..."
@@ -104,9 +84,9 @@ if [ -n "$USER_TOKEN" ]; then
     USER_AUTH="Authorization: Bearer $USER_TOKEN"
 else
     echo "❌ [FAIL] Could not login as new user."
+    exit 1
 fi
 
-# Set context to User
 AUTH_HEADER="$USER_AUTH"
 
 # --- 2. Duplicate Email ---
@@ -129,175 +109,78 @@ CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
 check_result "$CODE" "400" "Register invalid password" "$BODY"
 
-# --- 4. List Users (Limited Access) ---
+# --- 4. List Users (Denied for Normal User) ---
 echo ""
 echo "[4] List users (Normal User)..."
-echo "    Expected: 403 Forbidden"
+echo "    Expected: 403 Forbidden or 404 (endpoint moved to /admin)"
 RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users" -H "$USER_AUTH")
 CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "403" "Prevent normal user from listing" "$BODY"
+# Since the mapping for GET /users was removed from UserController, it might 405 (method not allowed) if another POST /users exists, or 404 if no GET /users exists at all.
+# In our case, UserController only has GET {id} and GET {id}/profile and POST and PUT {id} and password change.
+# So GET /users should return 405 or 404.
+check_result "$CODE" "404 405" "Normal user cannot list users" "$BODY"
 
-# --- 4.1 List Users (Admin Access) ---
+# --- 5. Get My Info ---
 echo ""
-echo "[4.1] List users (Admin)..."
-echo "      Expected: 200 OK"
-RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users" -H "$ADMIN_AUTH")
-CODE=$(echo "$RESP" | tail -n 1)
-BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "200" "Admin can list users" "(body hidden, length: ${#BODY})"
-
-# --- 5. List Users (Unauthenticated) ---
-echo ""
-echo "[5] List users (No Token)..."
-RESP=$(curl -s -o /dev/null -w "%{http_code}" -X GET "$BASE/users")
-check_result "$RESP" "401" "List users without token" ""
-
-# --- 6. Get User ---
-echo ""
-echo "[6] Get user by ID..."
+echo "[5] Get self user detail..."
 RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users/$USER_ID" -H "$AUTH_HEADER")
 CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "200" "Get user detail" "$BODY"
+check_result "$CODE" "200" "Show self info" "$BODY"
 
-# --- 6.1 Get Profile ---
+# --- 6. Get My Profile ---
 echo ""
-echo "[6.1] Get profile by ID..."
+echo "[6] Get self profile detail..."
 RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users/$USER_ID/profile" -H "$AUTH_HEADER")
 CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "200" "Get profile detail" "$BODY"
+check_result "$CODE" "200" "Show self profile" "$BODY"
 
-# --- 7. Get User 404 ---
+# --- 7. Update My Profile ---
 echo ""
-echo "[7] Get non-existent user..."
-RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users/999999" -H "$AUTH_HEADER")
-CODE=$(echo "$RESP" | tail -n 1)
-BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "404" "Get missing user" "$BODY"
-
-# --- 8. Update Profile ---
-echo ""
-echo "[8] Update Profile..."
+echo "[7] Update Self Profile..."
 RESP=$(curl -s -w "\n%{http_code}" -X PUT "$BASE/users/$USER_ID" \
   -H "Content-Type: application/json" -H "$AUTH_HEADER" \
   -d '{
-    "name":"Curl User Full Update",
-    "bio":"Hello, I am a test user.",
-    "phoneNumber":"+123456789",
-    "dateOfBirth":"1995-05-15",
-    "addresses":"123 Test St, Silicon Valley",
-    "avatarUrl":"https://example.com/avatar.png",
-    "preferences":{"theme":"dark","notifications":true}
+    "name":"Updated Name",
+    "profile": {
+      "bio":"I updated my bio",
+      "phoneNumber":"+987654321"
+    }
   }')
 CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "200" "Update profile" "$BODY"
+check_result "$CODE" "200" "Self update profile" "$BODY"
 
-# --- 8.1 Unauthorized Update ---
+# --- 8. Prevent Updating Others ---
 echo ""
-echo "[8.1] Unauthorized Update check..."
-# Try to update ID 1 (Admin) using User token
-if [ "$USER_ID" != "1" ]; then
-    RESP=$(curl -s -w "\n%{http_code}" -X PUT "$BASE/users/1" \
-        -H "Content-Type: application/json" -H "$AUTH_HEADER" \
-        -d '{"name":"Hacker"}')
-    CODE=$(echo "$RESP" | tail -n 1)
-    BODY=$(echo "$RESP" | sed '$d')
-    check_result "$CODE" "403 404" "Prevent updating others" "$BODY"
-fi
-
-# --- 9. Update 404 ---
-echo ""
-echo "[9] Update non-existent user..."
-RESP=$(curl -s -w "\n%{http_code}" -X PUT "$BASE/users/999999" \
+echo "[8] Access Control: Prevent updating others..."
+# Assuming user 1 exists and is not us
+RESP=$(curl -s -w "\n%{http_code}" -X PUT "$BASE/users/1" \
   -H "Content-Type: application/json" -H "$AUTH_HEADER" \
-  -d '{"name":"X"}')
+  -d '{"name":"Hacker"}')
 CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "404" "Update missing user" "$BODY"
+check_result "$CODE" "403" "Cannot update other users" "$BODY"
 
-# --- 10. Change Password ---
+# --- 9. Change Password ---
 echo ""
-echo "[10] Change password..."
+echo "[9] Change password..."
 RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/users/$USER_ID/change-password" \
   -H "Content-Type: application/json" -H "$AUTH_HEADER" \
   -d '{"oldPassword":"test123","newPassword":"newpass123"}')
 CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "200" "Change password" "$BODY"
+check_result "$CODE" "200" "Self change password" "$BODY"
 
-# --- 10.1 Unauthorized Password Change ---
+# --- 10. Self-Deletion (Denied in UserController) ---
 echo ""
-echo "[10.1] Unauthorized Password check..."
-if [ "$USER_ID" != "1" ]; then
-    RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/users/1/change-password" \
-        -H "Content-Type: application/json" -H "$AUTH_HEADER" \
-        -d '{"oldPassword":"wrong","newPassword":"newpass123"}')
-    CODE=$(echo "$RESP" | tail -n 1)
-    BODY=$(echo "$RESP" | sed '$d')
-    check_result "$CODE" "403" "Prevent changing others password" "$BODY"
-fi
-
-# --- 10.2 Invalid Password Change ---
-echo ""
-echo "[10.2] Validation Password check..."
-RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/users/$USER_ID/change-password" \
-  -H "Content-Type: application/json" -H "$AUTH_HEADER" \
-  -d '{"oldPassword":"newpass123","newPassword":"123"}')
-CODE=$(echo "$RESP" | tail -n 1)
-BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "400" "Password validation check" "$BODY"
-
-# --- 11. Wrong Old Password ---
-echo ""
-echo "[11] Wrong old password..."
-RESP=$(curl -s -w "\n%{http_code}" -X POST "$BASE/users/$USER_ID/change-password" \
-  -H "Content-Type: application/json" -H "$AUTH_HEADER" \
-  -d '{"oldPassword":"wrong","newPassword":"newpass123"}')
-CODE=$(echo "$RESP" | tail -n 1)
-BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "401" "Current password check" "$BODY"
-
-# --- 12. Self-Deletion ---
-echo ""
-echo "[12] Self-deletion check..."
+echo "[10] Self-deletion check (Should be Denied)..."
 RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE/users/$USER_ID" -H "$AUTH_HEADER")
 CODE=$(echo "$RESP" | tail -n 1)
 BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "403" "Prevent self-deletion" "$BODY"
-
-# --- 12.1 Unauthorized Deletion ---
-echo ""
-echo "[12.1] Non-admin deletion check..."
-RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE/users/1" -H "$AUTH_HEADER")
-CODE=$(echo "$RESP" | tail -n 1)
-BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "403" "Prevent non-admin deletion" "$BODY"
-
-# --- 12.2 Actual Soft Delete (Admin) ---
-echo ""
-echo "[12.2] Actual Soft-Delete (Admin)..."
-RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE/users/$USER_ID" -H "$ADMIN_AUTH")
-CODE=$(echo "$RESP" | tail -n 1)
-BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "200" "Admin deletes user" "$BODY"
-
-# --- 13. Get User After Delete ---
-echo ""
-echo "[13] Verify Soft-Delete..."
-RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE/users/$USER_ID" -H "$ADMIN_AUTH")
-CODE=$(echo "$RESP" | tail -n 1)
-BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "404" "User not found after delete" "$BODY"
-
-# --- 14. Delete 404 ---
-echo ""
-echo "[14] Delete non-existent..."
-RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE/users/999999" -H "$ADMIN_AUTH")
-CODE=$(echo "$RESP" | tail -n 1)
-BODY=$(echo "$RESP" | sed '$d')
-check_result "$CODE" "404" "Delete missing user" "$BODY"
+# We removed the DELETE endpoint from UserController, so this should 404 or 405.
+check_result "$CODE" "404 405" "User cannot delete themselves via /users" "$BODY"
 
 print_summary

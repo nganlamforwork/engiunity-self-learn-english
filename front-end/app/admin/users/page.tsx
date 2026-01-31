@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/avatar";
 
 import { useEffect, useState, useMemo } from "react";
-import { useUser } from "@/hooks/use-user";
+import { useAdmin } from "@/hooks/use-admin";
 import {
   Table,
   TableBody,
@@ -88,23 +88,27 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-const profileSchema = z.object({
+const userSchema = z.object({
   name: z.string().min(2, "Tên hiển thị phải có ít nhất 2 ký tự"),
   email: z.string().email("Email không hợp lệ"),
-  phoneNumber: z.string().optional(),
-  addresses: z.string().optional(),
-  bio: z.string().max(500, "Giới thiệu tối đa 500 ký tự").optional(),
-  dateOfBirth: z.string().optional(),
-  avatarUrl: z.string().url("URL avatar không hợp lệ").optional().or(z.literal("")),
+  password: z.string().min(6, "Mật khẩu phải ít nhất 6 ký tự").optional(),
+  role: z.enum(["USER", "ADMIN", "SUPERADMIN"]),
+  profile: z.object({
+    bio: z.string().max(500, "Giới thiệu tối đa 500 ký tự").optional(),
+    phoneNumber: z.string().optional(),
+    dateOfBirth: z.string().optional(),
+    addresses: z.string().optional(),
+    avatarUrl: z.string().url("URL avatar không hợp lệ").optional().or(z.literal("")),
+  }).optional(),
 });
 
-type ProfileFormValues = z.infer<typeof profileSchema>;
+type UserFormValues = z.infer<typeof userSchema>;
 
 export default function UserManagementPage() {
-  const { listUsers, deleteUser, updateProfile, getProfile, isLoading } = useUser();
+  const { listUsers, deleteUser, createUser, updateUser, getUser, isLoading } = useAdmin();
   const [users, setUsers] = useState<any[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState("");
@@ -114,20 +118,24 @@ export default function UserManagementPage() {
 
   // Dialog States
   const [selectedUser, setSelectedUser] = useState<any>(null);
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [isRoleOpen, setIsRoleOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
 
   // Zod Form Info
-  const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
+  const form = useForm<UserFormValues>({
+    resolver: zodResolver(userSchema),
     defaultValues: {
       name: "",
       email: "",
-      phoneNumber: "",
-      addresses: "",
-      bio: "",
-      dateOfBirth: "",
-      avatarUrl: "",
+      password: "",
+      role: "USER",
+      profile: {
+        bio: "",
+        phoneNumber: "",
+        dateOfBirth: "",
+        addresses: "",
+        avatarUrl: "",
+      }
     },
   });
 
@@ -180,61 +188,88 @@ export default function UserManagementPage() {
     }
   };
 
+  const openCreateDialog = () => {
+    setSelectedUser(null);
+    setDialogMode("create");
+    form.reset({
+      name: "",
+      email: "",
+      password: "",
+      role: "USER",
+      profile: {
+        bio: "",
+        phoneNumber: "",
+        dateOfBirth: "",
+        addresses: "",
+        avatarUrl: "",
+      }
+    });
+    setIsDialogOpen(true);
+  };
+
   const openEditDialog = async (user: any) => {
     setSelectedUser(user);
-    setIsEditOpen(true);
+    setDialogMode("edit");
     
-    // Reset form with basic info while fetching details
+    // Initial basic info
     form.reset({
       name: user.name || "",
       email: user.email || "",
-      phoneNumber: "",
-      addresses: "",
-      dateOfBirth: "",
-      avatarUrl: "",
-      bio: "",
+      role: user.role || "USER",
+      profile: {
+        bio: user.profile?.bio || "",
+        phoneNumber: user.profile?.phoneNumber || "",
+        dateOfBirth: user.profile?.dateOfBirth || "",
+        addresses: user.profile?.addresses || "",
+        avatarUrl: user.profile?.avatarUrl || "",
+      }
     });
+    setIsDialogOpen(true);
 
     try {
-      // Fetch full profile details to ensure we have the latest data
-      const profileData = await getProfile(user.id);
-      
-      if (profileData) {
+      // Fetch full details
+      const fullUser = await getUser(user.id);
+      if (fullUser) {
         form.reset({
-          name: user.name || "",
-          email: user.email || "",
-          bio: profileData.bio || "",
-          phoneNumber: profileData.phoneNumber || "",
-          addresses: profileData.addresses || "",
-          dateOfBirth: profileData.dateOfBirth || "",
-          avatarUrl: profileData.avatarUrl || ""
+          name: fullUser.name || "",
+          email: fullUser.email || "",
+          role: fullUser.role || "USER",
+          profile: {
+            bio: fullUser.profile?.bio || "",
+            phoneNumber: fullUser.profile?.phoneNumber || "",
+            dateOfBirth: fullUser.profile?.dateOfBirth || "",
+            addresses: fullUser.profile?.addresses || "",
+            avatarUrl: fullUser.profile?.avatarUrl || "",
+          }
         });
       }
     } catch (error) {
-      // Error handled in hook, but we keep the dialog open with basic info
     }
   };
 
-  const onSubmit = async (values: ProfileFormValues) => {
-    if (!selectedUser) return;
-    setIsUpdating(true);
+  const onSubmit = async (values: UserFormValues) => {
+    setIsSaving(true);
     try {
-      await updateProfile(selectedUser.id, {
-        name: values.name,
-        profile: {
-          bio: values.bio,
-          phoneNumber: values.phoneNumber,
-          dateOfBirth: values.dateOfBirth,
-          addresses: values.addresses,
-          avatarUrl: values.avatarUrl
-        }
-      });
-      setIsEditOpen(false);
+      if (dialogMode === "create") {
+         await createUser({
+           name: values.name,
+           email: values.email,
+           password: values.password,
+           role: values.role as any
+         });
+      } else if (selectedUser) {
+        await updateUser(selectedUser.id, {
+          name: values.name,
+          email: values.email,
+          role: values.role as any,
+          profile: values.profile
+        });
+      }
+      setIsDialogOpen(false);
       fetchUsers();
     } catch (error) {
-      // Error handled in useUser hook
     } finally {
-      setIsUpdating(false);
+      setIsSaving(false);
     }
   };
 
@@ -261,6 +296,7 @@ export default function UserManagementPage() {
           <Button 
             startIcon={<Plus className="h-4 w-4" />}
             className="bg-primary hover:bg-primary/90 shadow-sm shadow-primary/20"
+            onClick={openCreateDialog}
           >
             Thêm người dùng
           </Button>
@@ -297,6 +333,7 @@ export default function UserManagementPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">Tất cả vai trò</SelectItem>
+                  <SelectItem value="SUPERADMIN">Super Admin</SelectItem>
                   <SelectItem value="ADMIN">Admin</SelectItem>
                   <SelectItem value="USER">User</SelectItem>
                 </SelectContent>
@@ -412,9 +449,11 @@ export default function UserManagementPage() {
                       variant="outline" 
                       className={cn(
                         "rounded-md px-2 py-0.5 font-bold text-[10px] uppercase tracking-wider transition-colors",
-                        user.role === "ADMIN" 
-                          ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-500" 
-                          : "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-400"
+                        user.role === "SUPERADMIN"
+                          ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-500"
+                          : user.role === "ADMIN" 
+                            ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-500" 
+                            : "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-400"
                       )}
                     >
                       <Shield className="mr-1 h-3 w-3" />
@@ -454,19 +493,12 @@ export default function UserManagementPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-[180px]">
                         <DropdownMenuLabel>Quản lý</DropdownMenuLabel>
-                        <DropdownMenuItem 
+                         <DropdownMenuItem 
                           className="cursor-pointer"
                           onClick={() => openEditDialog(user)}
                         >
-                          <Eye className="mr-2 h-4 w-4" />
-                          Xem hồ sơ
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          className="cursor-pointer"
-                          onClick={() => setIsRoleOpen(true)}
-                        >
                           <Settings className="mr-2 h-4 w-4" />
-                          Đổi vai trò
+                          Quản lý & Vai trò
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <AlertDialog>
@@ -511,38 +543,43 @@ export default function UserManagementPage() {
         </Table>
       </div>
 
-      {/* Edit User Dialog */}
-      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Hồ sơ người dùng</DialogTitle>
+            <DialogTitle>
+              {dialogMode === "create" ? "Thêm người dùng mới" : "Chỉnh sửa người dùng"}
+            </DialogTitle>
             <DialogDescription>
-              Xem và chỉnh sửa thông tin chi tiết của người dùng.
+              {dialogMode === "create" 
+                ? "Nhập thông tin cơ bản để tạo tài khoản mới trong hệ thống." 
+                : "Cập nhật thông tin hồ sơ và vai trò của người dùng."}
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
-              <div className="flex items-center gap-4">
-                <Avatar className="h-16 w-16">
-                  <AvatarImage src={form.watch("avatarUrl") || ""} />
-                  <AvatarFallback className="text-lg bg-primary/10 text-primary">
-                    {form.getValues("name")?.charAt(0)?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <FormField
-                  control={form.control}
-                  name="avatarUrl"
-                  render={({ field }) => (
-                    <FormItem className="flex-1">
-                      <FormLabel>Avatar URL</FormLabel>
-                      <FormControl>
-                        <Input placeholder="https://example.com/avatar.jpg" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              {dialogMode === "edit" && (
+                <div className="flex items-center gap-4 mb-4">
+                  <Avatar className="h-16 w-16">
+                    <AvatarImage src={form.watch("profile.avatarUrl") || ""} />
+                    <AvatarFallback className="text-lg bg-primary/10 text-primary">
+                      {form.getValues("name")?.charAt(0)?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <FormField
+                    control={form.control}
+                    name="profile.avatarUrl"
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormLabel>Avatar URL</FormLabel>
+                        <FormControl>
+                          <Input placeholder="https://example.com/avatar.jpg" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -565,7 +602,12 @@ export default function UserManagementPage() {
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input placeholder="email@example.com" disabled className="bg-muted" {...field} />
+                        <Input 
+                          placeholder="email@example.com" 
+                          {...field} 
+                          disabled={dialogMode === "edit"}
+                          className={cn(dialogMode === "edit" && "bg-muted")}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -574,91 +616,114 @@ export default function UserManagementPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
+                {dialogMode === "create" && (
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mật khẩu</FormLabel>
+                        <FormControl>
+                          <Input type="password" placeholder="••••••••" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 <FormField
                   control={form.control}
-                  name="phoneNumber"
+                  name="role"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Số điện thoại</FormLabel>
-                      <FormControl>
-                        <Input placeholder="0912..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="dateOfBirth"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ngày sinh</FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} />
-                      </FormControl>
+                    <FormItem className={cn(dialogMode === "edit" && "col-span-2")}>
+                      <FormLabel>Vai trò hệ thống</FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Chọn vai trò" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="USER">User (Người học)</SelectItem>
+                          <SelectItem value="ADMIN">Admin (Quản trị viên)</SelectItem>
+                          <SelectItem value="SUPERADMIN">Super Admin (Toàn quyền)</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
 
-              <FormField
-                control={form.control}
-                name="addresses"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Địa chỉ</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Địa chỉ..." {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {dialogMode === "edit" && (
+                <>
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="profile.phoneNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Số điện thoại</FormLabel>
+                          <FormControl>
+                            <Input placeholder="0912..." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="profile.dateOfBirth"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Ngày sinh</FormLabel>
+                          <FormControl>
+                            <Input type="date" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-              <FormField
-                control={form.control}
-                name="bio"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Giới thiệu</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Giới thiệu bản thân..." {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>Đóng</Button>
-                <Button type="submit" isLoading={isUpdating}>Lưu thay đổi</Button>
+                  <FormField
+                    control={form.control}
+                    name="profile.addresses"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Địa chỉ</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Địa chỉ..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="profile.bio"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Giới thiệu</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="Giới thiệu bản thân..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              )}
+
+              <DialogFooter className="pt-4">
+                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Hủy bỏ</Button>
+                <Button type="submit" isLoading={isSaving}>
+                  {dialogMode === "create" ? "Tạo người dùng" : "Lưu thay đổi"}
+                </Button>
               </DialogFooter>
             </form>
           </Form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Change Role Dialog */}
-      <Dialog open={isRoleOpen} onOpenChange={setIsRoleOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Thay đổi vai trò</DialogTitle>
-            <DialogDescription>
-              Tính năng này đang được phát triển.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-6 flex flex-col items-center justify-center text-center">
-            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-              <Settings className="h-6 w-6 text-primary" />
-            </div>
-            <h3 className="font-semibold text-lg">Sắp ra mắt!</h3>
-            <p className="text-muted-foreground max-w-[300px] mt-2 border border-dashed border-muted-foreground/30 p-2 rounded-lg bg-muted/20">
-              Chức năng phân quyền và thay đổi vai trò người dùng sẽ sớm có mặt trong bản cập nhật tới.
-            </p>
-          </div>
-          <DialogFooter>
-            <Button onClick={() => setIsRoleOpen(false)}>Đã hiểu</Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

@@ -6,8 +6,8 @@ import com.engiunity.modules.auth.dtos.ChangePasswordRequest;
 import com.engiunity.modules.auth.dtos.RegisterUserRequest;
 import com.engiunity.modules.user.dtos.ProfileDto;
 import com.engiunity.modules.user.dtos.UserDto;
+import com.engiunity.modules.user.dtos.UpdateUserRequest;
 import com.engiunity.modules.user.entities.Role;
-import com.engiunity.modules.user.entities.UpdateUserRequest;
 import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
@@ -98,35 +98,19 @@ public class UserService implements UserDetailsService {
 
     /**
      * Updates an existing user's profile.
-     * Includes authorization check (Self or Admin).
+     * Includes authorization check (Self).
      */
     public UserDto updateUser(Long id, UpdateUserRequest request, User currentUser) {
         User user = findUserOrThrow(id);
 
-        // Security check: only owner or admin can update
-        if (!Objects.equals(currentUser.getId(), id) && currentUser.getRole() != Role.ADMIN) {
+        // Security check: only owner can update their own data here
+        if (!Objects.equals(currentUser.getId(), id)) {
             throw new ForbiddenException(ErrorCode.FORBIDDEN);
         }
 
         userMapper.update(request, user);
         userRepository.save(user);
         return userMapper.toDto(user);
-    }
-
-    /**
-     * Soft deletes a user account.
-     * Prevents self-deletion.
-     */
-    public void deleteUser(Long id, User currentUser) {
-        User user = findUserOrThrow(id);
-
-        if (Objects.equals(currentUser.getId(), id)) {
-            throw new BusinessException(ErrorCode.SELF_DELETION_FORBIDDEN);
-        }
-
-        user.setDeletedAt(LocalDateTime.now());
-        user.setDeletedBy(String.valueOf(currentUser.getId()));
-        userRepository.save(user);
     }
 
     /**
