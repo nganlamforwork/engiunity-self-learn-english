@@ -2,7 +2,6 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Raleway } from "next/font/google";
 import { Providers } from "@/components/providers";
-import { ReduxProvider } from "@/components/redux-provider";
 
 const raleway = Raleway({
   variable: "--font-raleway",
@@ -22,11 +21,9 @@ export default function RootLayout({
   return (
     <html lang="vi" suppressHydrationWarning>
       <body className={`${raleway.variable} antialiased`} suppressHydrationWarning>
-        <ReduxProvider>
-          <Providers>
-            {children}
-          </Providers>
-        </ReduxProvider>
+        <Providers>
+          {children}
+        </Providers>
       </body>
     </html>
   );
