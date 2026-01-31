@@ -176,7 +176,7 @@ export default function UserManagementPage() {
   };
 
   const filteredUsers = useMemo(() => {
-    const users = usersData || [];
+    const users = usersData.data || [];
     if (!Array.isArray(users)) return [];
     
     return users.filter((user: any) => {
@@ -191,7 +191,7 @@ export default function UserManagementPage() {
 
       return matchesSearch && matchesRole && matchesStatus && matchesDate;
     });
-  }, [usersData, searchQuery, roleFilter, statusFilter, dateFilter]);
+  }, [usersData.data, searchQuery, roleFilter, statusFilter, dateFilter]);
 
   const handleDelete = async (id: number) => {
     try {
