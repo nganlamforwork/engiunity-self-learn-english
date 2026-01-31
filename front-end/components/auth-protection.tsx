@@ -33,7 +33,7 @@ export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
     if (!isAuthenticated) {
       router.push("/log-in");
     } else if (user?.role !== "ADMIN") {
-      router.push("/");
+      router.push("/forbidden");
     }
   }, [isAuthenticated, user, router]);
 
@@ -56,7 +56,7 @@ export const UserRoute = ({ children }: { children: React.ReactNode }) => {
     if (!isAuthenticated) {
       router.push("/log-in");
     } else if (user?.role === "ADMIN") {
-      router.push("/admin");
+      router.push("/forbidden");
     }
   }, [isAuthenticated, user, router]);
 
