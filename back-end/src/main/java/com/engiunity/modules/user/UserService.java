@@ -125,7 +125,7 @@ public class UserService implements UserDetailsService {
         }
 
         user.setDeletedAt(LocalDateTime.now());
-        user.setDeletedBy(currentUser.getId());
+        user.setDeletedBy(String.valueOf(currentUser.getId()));
         userRepository.save(user);
     }
 

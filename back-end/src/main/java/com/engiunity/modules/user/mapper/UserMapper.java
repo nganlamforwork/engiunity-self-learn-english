@@ -49,12 +49,16 @@ public interface UserMapper {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "updatedBy", ignore = true)
     @Mapping(target = "deletedBy", ignore = true)
+    @Mapping(target = "createdBy", ignore = true)
     void update(UpdateUserRequest request, @MappingTarget User user);
 
     @org.mapstruct.AfterMapping
     default void linkProfile(@MappingTarget User user) {
         if (user.getProfile() != null) {
             user.getProfile().setUser(user);
+            if (user.getProfile().getCreatedBy() == null) {
+                user.getProfile().setCreatedBy("SYSTEM");
+            }
         }
     }
 }

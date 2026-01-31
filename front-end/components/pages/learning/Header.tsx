@@ -114,26 +114,31 @@ const Header = () => {
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href="/learning/overview" className="cursor-pointer">
-                        <GraduationCap className="mr-2 h-4 w-4" />
-                        <span>Trang học tập</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    {user?.role === "ADMIN" && (
+                    
+                    {user?.role === "ADMIN" ? (
                       <DropdownMenuItem asChild>
-                        <Link href="/admin" className="cursor-pointer text-blue-600 focus:text-blue-600">
+                        <Link href="/admin/users" className="cursor-pointer">
                           <LayoutDashboard className="mr-2 h-4 w-4" />
                           <span>Admin Dashboard</span>
                         </Link>
                       </DropdownMenuItem>
+                    ) : (
+                      <>
+                        <DropdownMenuItem asChild>
+                          <Link href="/learning/overview" className="cursor-pointer">
+                            <GraduationCap className="mr-2 h-4 w-4" />
+                            <span>Trang học tập</span>
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                          <Link href="/learning/settings/account" className="cursor-pointer">
+                            <Settings className="mr-2 h-4 w-4" />
+                            <span>Cài đặt hồ sơ</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      </>
                     )}
-                    <DropdownMenuItem asChild>
-                      <Link href="/learning/settings/account" className="cursor-pointer">
-                        <Settings className="mr-2 h-4 w-4" />
-                        <span>Cài đặt hồ sơ</span>
-                      </Link>
-                    </DropdownMenuItem>
+                    
                     <DropdownMenuSeparator />
                     <DropdownMenuItem 
                       className="text-destructive cursor-pointer focus:text-destructive focus:bg-destructive/10"
