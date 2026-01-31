@@ -11,7 +11,7 @@ export const useUser = () => {
     setIsLoading(true);
     try {
       const response = await apiClient.get(`/users/${id}/profile`);
-      return response.data;
+      return response.data.data;
     } catch (error: any) {
       toast.error('Không thể lấy thông tin profile');
       throw error;
@@ -24,9 +24,14 @@ export const useUser = () => {
     setIsLoading(true);
     try {
       const response = await apiClient.put(`/users/${id}`, data);
-      updateUser(response.data);
+      
+      // Only update local auth state if updating own profile
+      if (user?.id === id) {
+        updateUser(response.data.data);
+      }
+      
       toast.success('Cập nhật thông tin thành công!');
-      return response.data;
+      return response.data.data;
     } catch (error: any) {
       toast.error('Cập nhật thất bại');
       throw error;
@@ -52,7 +57,7 @@ export const useUser = () => {
     setIsLoading(true);
     try {
       const response = await apiClient.get('/users', { params });
-      return response.data;
+      return response.data.data;
     } catch (error: any) {
       toast.error('Không thể lấy danh sách người dùng');
       throw error;

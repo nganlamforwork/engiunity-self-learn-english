@@ -3,7 +3,6 @@ package com.engiunity.modules.user.entities;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.SQLRestriction;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,7 +21,6 @@ import java.util.Map;
 @Entity
 @Table(name = "profiles")
 @SQLDelete(sql = "UPDATE profiles SET deleted_at = NOW() WHERE id = ?")
-@SQLRestriction("deleted_at IS NULL")
 public class Profile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

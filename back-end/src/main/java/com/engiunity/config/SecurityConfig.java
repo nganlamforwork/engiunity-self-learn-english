@@ -29,12 +29,15 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  * It configures JWT-based authentication, password encoding,
  * session management, and endpoint authorization rules.
  */
+import com.engiunity.filters.LoggingFilter;
+
 @Configuration
 @EnableWebSecurity
 @AllArgsConstructor
 public class SecurityConfig {
     private final UserDetailsService userDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final LoggingFilter loggingFilter;
     private final PasswordEncoder passwordEncoder;
 
     /**
@@ -77,6 +80,8 @@ public class SecurityConfig {
                                 "/swagger-ui.html")
                         .permitAll()
                         .anyRequest().permitAll())
+                .addFilterBefore(loggingFilter,
+                        org.springframework.security.web.context.SecurityContextHolderFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(c -> c
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))

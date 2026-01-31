@@ -39,7 +39,7 @@ public class UserService implements UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        var user = userRepository.findByEmail(email).orElseThrow(
+        var user = userRepository.findByEmailAndDeletedAtIsNull(email).orElseThrow(
                 () -> new UsernameNotFoundException("User not found: " + email));
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
@@ -81,7 +81,7 @@ public class UserService implements UserDetailsService {
      * Encrypts password and initializes profile.
      */
     public UserDto registerUser(RegisterUserRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmailAndDeletedAtIsNull(request.getEmail())) {
             throw new BusinessException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
@@ -146,7 +146,13 @@ public class UserService implements UserDetailsService {
      * Helper method to find user or throw ResourceNotFoundException.
      */
     private User findUserOrThrow(Long id) {
-        return userRepository.findById(id)
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        if (user.getDeletedAt() != null) {
+            throw new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND);
+        }
+
+        return user;
     }
 }
