@@ -1,6 +1,7 @@
 package com.engiunity.modules.user;
 
 import com.engiunity.exceptions.*;
+import com.engiunity.modules.auth.CustomUserDetails;
 import com.engiunity.modules.auth.dtos.ChangePasswordRequest;
 import com.engiunity.modules.auth.dtos.RegisterUserRequest;
 import com.engiunity.modules.user.dtos.ProfileDto;
@@ -12,14 +13,15 @@ import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -41,7 +43,8 @@ public class UserService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         var user = userRepository.findByEmailAndDeletedAtIsNull(email).orElseThrow(
                 () -> new UsernameNotFoundException("User not found: " + email));
-        return new org.springframework.security.core.userdetails.User(
+        return new CustomUserDetails(
+                user.getId(),
                 user.getEmail(),
                 user.getPassword(),
                 List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
@@ -115,13 +118,15 @@ public class UserService implements UserDetailsService {
      * Prevents self-deletion.
      */
     public void deleteUser(Long id, User currentUser) {
-        findUserOrThrow(id);
+        User user = findUserOrThrow(id);
 
         if (Objects.equals(currentUser.getId(), id)) {
             throw new BusinessException(ErrorCode.SELF_DELETION_FORBIDDEN);
         }
 
-        userRepository.deleteById(id);
+        user.setDeletedAt(LocalDateTime.now());
+        user.setDeletedBy(currentUser.getId());
+        userRepository.save(user);
     }
 
     /**

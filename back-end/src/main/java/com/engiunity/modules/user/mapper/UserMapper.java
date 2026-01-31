@@ -46,6 +46,9 @@ public interface UserMapper {
     @Mapping(target = "profile.addresses", source = "profile.addresses")
     @Mapping(target = "profile.avatarUrl", source = "profile.avatarUrl")
     @Mapping(target = "profile.preferences", source = "profile.preferences")
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "updatedBy", ignore = true)
+    @Mapping(target = "deletedBy", ignore = true)
     void update(UpdateUserRequest request, @MappingTarget User user);
 
     @org.mapstruct.AfterMapping
