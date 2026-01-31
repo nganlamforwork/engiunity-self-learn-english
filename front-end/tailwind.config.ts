@@ -65,6 +65,10 @@ export default {
             DEFAULT: "hsl(var(--palette-orange) / <alpha-value>)",
             foreground: "hsl(var(--palette-orange-foreground) / <alpha-value>)",
           },
+          pink: {
+            DEFAULT: "hsl(var(--palette-pink) / <alpha-value>)",
+            foreground: "hsl(var(--palette-pink-foreground) / <alpha-value>)",
+          },
         },
         brand: {
           accent: {

@@ -52,6 +52,8 @@
     --palette-red-foreground: 0 80% 40%;
     --palette-orange: 24 90% 82%;
     --palette-orange-foreground: 24 85% 30%;
+    --palette-pink: 325 85% 90%;
+    --palette-pink-foreground: 325 80% 40%;
 
     --brand-primary: 200 98% 39%;
     --brand-primary-foreground: 210 40% 98%;
@@ -99,6 +101,7 @@
     --palette-blue: 217 91% 65%;
     --palette-red: 0 75% 60%;
     --palette-orange: 24 95% 60%;
+    --palette-pink: 325 75% 60%;
   }
 }
 

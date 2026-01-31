@@ -39,12 +39,38 @@ Returns [UserDto](file:///Users/lamlevungan/Documents/Coding/engiunity-self-lear
 Allows administrators to update any user's profile and change their role.
 
 ### Request Body
+The request body supports partial updates.
+
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `name` | String | Optional updated name |
-| `email` | String | Optional updated email |
-| `role` | String | Optional (`USER`, `ADMIN`). |
-| `profile` | Object | Profile details |
+| `name` | String | (Optional) Full name |
+| `email` | String | (Optional) Email address |
+| `role` | String | (Optional) `USER` or `ADMIN` |
+| `profile` | Object | (Optional) Nested profile object |
+
+#### Profile Object Fields
+These fields should be nested inside the `profile` object.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `bio` | String | Biography (max 500 chars) |
+| `phoneNumber` | String | Contact phone number |
+| `dateOfBirth` | String | Date string (yyyy-MM-dd) |
+| `addresses` | String | User address string |
+| `avatarUrl` | String | URL to profile picture |
+| `preferences` | Map | Key-value pairs for settings |
+
+#### Example Request
+```json
+{
+  "name": "Admin Updated User",
+  "role": "ADMIN",
+  "profile": {
+    "bio": "Updated bio",
+    "phoneNumber": "0987654321"
+  }
+}
+```
 
 ### Restrictions
 - Only `SUPERADMIN` can promote a user to `ADMIN`.

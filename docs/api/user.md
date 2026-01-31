@@ -45,10 +45,37 @@ Returns an [ApiResponse](file:///Users/lamlevungan/Documents/Coding/engiunity-se
 Updates the current user's profile and basic info. Users can only update their own account.
 
 ### Request Body
-Exactly like `UpdateUserRequest` (fields are optional).
-- `name`: String
-- `email`: String
-- `profile`: Object (Bio, PhoneNumber, dateOfBirth, etc.)
+The request body supports partial updates. You can send only the fields you wish to change.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `name` | String | (Optional) Full name |
+| `email` | String | (Optional) Email address |
+| `profile` | Object | (Optional) Nested profile object |
+
+#### Profile Object Fields
+These fields should be nested inside the `profile` object.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `bio` | String | Biography (max 500 chars) |
+| `phoneNumber` | String | Contact phone number |
+| `dateOfBirth` | String | Date string (yyyy-MM-dd) |
+| `addresses` | String | User address string |
+| `avatarUrl` | String | URL to profile picture |
+| `preferences` | Map | Key-value pairs for settings |
+
+#### Example Request
+```json
+{
+  "name": "Jane Doe",
+  "profile": {
+    "bio": "Software Engineer",
+    "phoneNumber": "123-456-7890",
+    "avatarUrl": "https://example.com/avatar.jpg"
+  }
+}
+```
 
 ### Response (200 OK)
 Returns updated [UserDto](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#userdto).

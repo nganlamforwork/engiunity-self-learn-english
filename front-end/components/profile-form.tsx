@@ -66,8 +66,15 @@ export function ProfileForm() {
   async function onSubmit(data: ProfileFormValues) {
     if (!user?.id) return;
     
+    // Extract name and the rest as profile data
+    const { name, ...profileData } = data;
+    const payload = {
+      name,
+      profile: profileData,
+    };
+    
     try {
-      updateProfile({ id: user.id, data });
+      updateProfile({ id: user.id, data: payload });
     } catch (error) {
       // Error handled in hook
     }

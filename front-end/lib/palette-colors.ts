@@ -41,6 +41,16 @@ export const paletteColors = {
     icon: "text-palette-orange",
     mutedText: "text-palette-orange/70",
   },
+  pink: {
+    base: "palette-pink",
+    bg: "bg-palette-pink",
+    text: "text-palette-pink-foreground",
+    border: "border-palette-pink/20",
+    lightBg: "bg-palette-pink/10",
+    hoverBg: "hover:bg-palette-pink/20",
+    icon: "text-palette-pink",
+    mutedText: "text-palette-pink/70",
+  },
   primary: {
     base: "primary",
     bg: "bg-primary",
