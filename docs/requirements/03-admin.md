@@ -68,9 +68,9 @@ Admins need to **manage users** (list, view, update, delete, assign role) for mo
 
 ### Roles and access
 
-- [x] **Roles are defined:** USER, ADMIN, and SUPERADMIN (stored on user; e.g. enum or constant).
-- [x] All routes under **`/admin/**`** require role **ADMIN** or **SUPERADMIN**; users with only USER receive **403 Forbidden** (or **401\*\* if not authenticated).
-- [x] At least one **admin-only endpoint** exists (e.g. GET `/admin/hello`) so that access control can be verified.
+- [ ] **Roles are defined:** USER, ADMIN, and SUPERADMIN (stored on user; e.g. enum or constant).
+- [ ] All routes under **`/admin/**`** require role **ADMIN** or **SUPERADMIN**; users with only USER receive **403 Forbidden** (or **401\*\* if not authenticated).
+- [ ] At least one **admin-only endpoint** exists (e.g. GET `/admin/hello`) so that access control can be verified.
 
 ### Manage users (admin / superadmin)
 
