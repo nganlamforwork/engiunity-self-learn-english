@@ -21,6 +21,3 @@ export const authApi = createApi({
     }),
   }),
 });
-
-// Export hooks for use in components
-export const { useLogInMutation } = authApi;

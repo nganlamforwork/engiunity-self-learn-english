@@ -72,26 +72,3 @@ export type PaletteColorType = keyof typeof paletteColors;
 export const getPaletteStyles = (color: PaletteColorType) => {
   return paletteColors[color];
 };
-
-/**
- * Utility to get combined classes for a common component pattern (e.g., a card or badge)
- */
-export const getPatternStyles = (color: PaletteColorType, pattern: "card" | "badge" | "ghost") => {
-  const c = paletteColors[color];
-  
-  switch (pattern) {
-    case "card":
-      return cn(
-        "transition-all duration-300 border shadow-sm hover:shadow-md",
-        c.lightBg,
-        c.border,
-        "hover:border-" + c.base
-      );
-    case "badge":
-      return cn(c.bg, c.text, "font-bold");
-    case "ghost":
-      return cn(c.lightBg, c.icon, "hover:" + c.bg, "hover:" + c.text);
-    default:
-      return "";
-  }
-};

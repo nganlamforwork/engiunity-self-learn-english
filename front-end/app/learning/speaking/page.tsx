@@ -1,26 +1,13 @@
-import HeaderSkill from "@/components/pages/learning/HeaderSkill";
-import { SpeakingTabsNavigation } from "@/components/pages/learning/practice/speaking/SpeakingNavigation";
-import { SpeakingHomeTab } from "@/components/pages/learning/practice/speaking/SpeakingHomeTab";
-import { Metadata } from "next";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Speaking",
-};
+import { ComingSoon } from "@/components/coming-soon";
 
-const SpeakingPage = () => {
+export default function SpeakingPage() {
   return (
-    <div className="flex flex-col gap-4">
-      <HeaderSkill title={"Kĩ năng nói"} />
-      <div>
-        <SpeakingTabsNavigation />
-
-        {/* Home Tab Content */}
-        <div className="mt-6">
-          <SpeakingHomeTab />
-        </div>
-      </div>
-    </div>
+    <ComingSoon 
+      title="Luyện nói" 
+      description="Chức năng luyện kỹ năng Nói đang được phát triển."
+      icon="rocket"
+    />
   );
-};
-
-export default SpeakingPage;
+}
