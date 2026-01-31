@@ -5,6 +5,10 @@ spring:
     url: jdbc:mysql://localhost:3306/enginuity?createDatabaseIfNotExist=true
     username: root
     password: 21042003
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+      database: enginuity
   flyway:
     enabled: true
     url: jdbc:mysql://localhost:3306/enginuity?createDatabaseIfNotExist=true

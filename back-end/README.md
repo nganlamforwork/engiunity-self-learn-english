@@ -1,0 +1,91 @@
+# Engiunity Backend - Setup Guide
+
+This backend powers the Engiunity application, featuring a hybrid architecture using **PostgreSQL** (User Data) and **MongoDB** (AI Configuration & Usage).
+
+## 🗄️ Database Setup
+
+### 1. PostgreSQL (Required)
+Ensure you have a local PostgreSQL instance running or a cloud provider.
+- **Port**: 5432 (default)
+- **Database**: `enginuity`
+- **User/Pass**: Configure in `application.yaml` or via env vars.
+
+### 2. MongoDB (Required for AI Features)
+You can run MongoDB locally or use the free cloud tier (MongoDB Atlas).
+
+#### Option A: MongoDB Atlas (Recommended for Online/Production)
+1. **Create Account**: Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) and sign up/login.
+2. **Create Cluster**:
+   - Click **+ Create**.
+   - Select **M0 Sandbox** (Free Tier).
+   - Choose a provider (AWS/Google/Azure) and region close to you.
+   - Click **Create Deployment**.
+3. **Setup Security**:
+   - **Database User**: Create a user (e.g., `admin`) and password. **Remember/Copy this password!**
+   - **IP Access List**: Click "Add Current IP Address" or "Allow Access from Anywhere" (0.0.0.0/0) for development ease.
+4. **Get Connection String**:
+   - Click **Connect** on your cluster card.
+   - Select **Drivers** (Java).
+   - Copy the connection string. It looks like:
+     ```
+     mongodb+srv://<username>:<password>@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+     ```
+
+#### Option B: Local MongoDB
+- Install MongoDB Community Edition.
+- Run locally on port `27017`.
+- Default URI: `mongodb://localhost:27017/enginuity`
+
+### 3. Visualization with MongoDB Compass (Recommended)
+You can use **MongoDB Compass** (desktop app) to view your data, whether it's on Atlas or Local.
+
+1. **Download Compass**: [MongoDB Compass Download](https://www.mongodb.com/try/download/compass).
+2. **Open Compass**.
+3. **Paste Connection String**:
+   - Use the **same connection string** you generated above (from Atlas or Local).
+   - Example: `mongodb+srv://admin:mypassword@cluster0.abcde.mongodb.net/`
+4. **Click Connect**.
+5. You will see the `enginuity` database (once the app creates it) and collections like `ai_config` and `ai_usage_history`.
+
+---
+
+## ⚙️ Configuration
+
+The application uses the `MONGODB_URI` environment variable to connect.
+
+### How to set it:
+
+#### macOS / Linux (Terminal)
+```bash
+export MONGODB_URI="mongodb+srv://your_user:your_password@cluster0.abcde.mongodb.net/enginuity?retryWrites=true&w=majority"
+```
+
+#### IntelliJ IDEA
+1. Go to **Run/Debug Configurations**.
+2. Select your Spring Boot Application request.
+3. In the **Environment variables** field, add:
+   ```
+   MONGODB_URI=mongodb+srv://... (your string)
+   ```
+
+#### .env File (if using dotenv)
+Add this line to your `.env` file in the root:
+```properties
+MONGODB_URI=mongodb+srv://your_user:your_password@cluster0.abcde.mongodb.net/enginuity?retryWrites=true&w=majority
+```
+
+> **Note**: Replace `<password>` with your actual password. If your password has special characters (like `@`, `:`, `%`), you must URL-encode them.
+
+---
+
+## 🚀 Running the App
+
+```bash
+# Ensure Java 21+ is used
+export JAVA_HOME="/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home"
+
+# Run with Maven
+mvn spring-boot:run
+```
+
+The application will start on `localhost:8080`.
