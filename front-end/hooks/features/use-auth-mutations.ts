@@ -1,21 +1,22 @@
-import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth-store';
 import { toast } from 'sonner';
 
-export const useAuth = () => {
+export const useLogin = () => {
   const router = useRouter();
-  const { setAuth, clearAuth, user, isAuthenticated } = useAuthStore();
-  const [isLoading, setIsLoading] = useState(false);
+  const { setAuth } = useAuthStore();
 
-  const login = async (data: any) => {
-    setIsLoading(true);
-    try {
+  return useMutation({
+    mutationFn: async (data: any) => {
       const response = await apiClient.post('/auth/login', data);
-      const { accessToken } = response.data;
+      return response.data;
+    },
+    onSuccess: async (data) => {
+      const { accessToken } = data;
       
-      // After login, get user info
+      // Get user info
       const userResponse = await apiClient.get('/auth/me', {
         headers: { Authorization: `Bearer ${accessToken}` }
       });
@@ -28,48 +29,46 @@ export const useAuth = () => {
       } else {
         router.push('/learning/overview');
       }
-    } catch (error: any) {
+    },
+    onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Đăng nhập thất bại');
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+  });
+};
 
-  const signup = async (data: any) => {
-    setIsLoading(true);
-    try {
+export const useSignup = () => {
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: async (data: any) => {
       await apiClient.post('/users', data);
+    },
+    onSuccess: () => {
       toast.success('Đăng ký thành công! Vui lòng đăng nhập.');
       router.push('/log-in');
-    } catch (error: any) {
+    },
+    onError: (error: any) => {
       const errorData = error.response?.data;
       if (typeof errorData === 'object' && errorData !== null) {
-        // Handle field validation errors from backend
         Object.keys(errorData).forEach((key) => {
           toast.error(`${key}: ${errorData[key]}`);
         });
       } else {
         toast.error(error.response?.data?.message || 'Đăng ký thất bại');
       }
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+  });
+};
 
+export const useLogout = () => {
+  const router = useRouter();
+  const { clearAuth } = useAuthStore();
+  
   const logout = () => {
     clearAuth();
     router.push('/log-in');
     toast.success('Đã đăng xuất');
   };
 
-  return {
-    login,
-    signup,
-    logout,
-    isLoading,
-    user,
-    isAuthenticated,
-  };
+  return { logout };
 };

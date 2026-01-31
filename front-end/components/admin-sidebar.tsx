@@ -16,11 +16,11 @@ import {
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useAuth } from "@/hooks/use-auth";
+import { useLogout } from "@/hooks/features/use-auth-mutations";
 
 export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { logout } = useLogout();
 
   const adminMenu = [
     {

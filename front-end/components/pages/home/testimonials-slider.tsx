@@ -80,6 +80,14 @@ export function TestimonialsSlider() {
 
   const getVisibleTestimonials = () => {
     // For mobile: show 1, tablet: show 2, desktop: show 3
+    // For mobile: show 1, tablet: show 2, desktop: show 3
+    if (typeof window === "undefined") {
+      return [
+        testimonials[currentIndex],
+        testimonials[(currentIndex + 1) % testimonials.length],
+        testimonials[(currentIndex + 2) % testimonials.length],
+      ];
+    }
     const isMobile = window.innerWidth < 768;
     const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
 

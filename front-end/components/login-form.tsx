@@ -23,14 +23,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { SignInSchema } from "@/form-schemas/SignInSchema";
-import { useAuth } from "@/hooks/use-auth";
+import { useLogin } from "@/hooks/features/use-auth-mutations";
 import { Loader2 } from "lucide-react";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentPropsWithoutRef<"div">) {
-  const { login, isLoading } = useAuth();
+  const { mutate: login, isPending: isLoading } = useLogin();
 
   const form = useForm<z.infer<typeof SignInSchema>>({
     resolver: zodResolver(SignInSchema),

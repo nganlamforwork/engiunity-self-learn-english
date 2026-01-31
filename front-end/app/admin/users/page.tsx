@@ -7,7 +7,13 @@ import {
 } from "@/components/ui/avatar";
 
 import { useEffect, useState, useMemo } from "react";
-import { useAdmin } from "@/hooks/use-admin";
+import { 
+  useAdminUsers, 
+  useCreateUser, 
+  useUpdateUser, 
+  useDeleteUser,
+  useAdminUser
+} from "@/hooks/features/use-admin-users";
 import {
   Table,
   TableBody,
@@ -104,22 +110,27 @@ const userSchema = z.object({
 
 type UserFormValues = z.infer<typeof userSchema>;
 
+
 export default function UserManagementPage() {
-  const { listUsers, deleteUser, createUser, updateUser, getUser, isLoading } = useAdmin();
-  const [users, setUsers] = useState<any[]>([]);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const { data: usersData, isLoading: isUsersLoading, refetch: refetchUsers } = useAdminUsers();
+  
+  const createUserMutation = useCreateUser();
+  const updateUserMutation = useUpdateUser();
+  const deleteUserMutation = useDeleteUser();
+  
+  // Dialog States
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
+
+  // Fetch full details for selected user
+  const { data: fullUserDetail } = useAdminUser(selectedUser?.id || 0);
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [dateFilter, setDateFilter] = useState("");
-
-  // Dialog States
-  const [selectedUser, setSelectedUser] = useState<any>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
 
   // Zod Form Info
   const form = useForm<UserFormValues>({
@@ -139,18 +150,23 @@ export default function UserManagementPage() {
     },
   });
 
-  const fetchUsers = async () => {
-    try {
-      const data = await listUsers();
-      setUsers(data);
-    } catch (error) {
-      // Error handled in hook
-    }
-  };
-
+  // Effect to update form when full user details are loaded
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    if (dialogMode === "edit" && fullUserDetail && isDialogOpen) {
+      form.reset({
+        name: fullUserDetail.name || "",
+        email: fullUserDetail.email || "",
+        role: fullUserDetail.role || "USER",
+        profile: {
+          bio: fullUserDetail.profile?.bio || "",
+          phoneNumber: fullUserDetail.profile?.phoneNumber || "",
+          dateOfBirth: fullUserDetail.profile?.dateOfBirth || "",
+          addresses: fullUserDetail.profile?.addresses || "",
+          avatarUrl: fullUserDetail.profile?.avatarUrl || "",
+        }
+      });
+    }
+  }, [fullUserDetail, dialogMode, isDialogOpen, form]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -160,9 +176,10 @@ export default function UserManagementPage() {
   };
 
   const filteredUsers = useMemo(() => {
+    const users = usersData || [];
     if (!Array.isArray(users)) return [];
     
-    return users.filter((user) => {
+    return users.filter((user: any) => {
       const matchesSearch = 
         user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         user.email.toLowerCase().includes(searchQuery.toLowerCase());
@@ -174,17 +191,13 @@ export default function UserManagementPage() {
 
       return matchesSearch && matchesRole && matchesStatus && matchesDate;
     });
-  }, [users, searchQuery, roleFilter, statusFilter, dateFilter]);
+  }, [usersData, searchQuery, roleFilter, statusFilter, dateFilter]);
 
   const handleDelete = async (id: number) => {
-    setIsDeleting(true);
     try {
-      await deleteUser(id);
-      fetchUsers();
+      await deleteUserMutation.mutateAsync(id);
     } catch (error) {
       // Error handled in hook
-    } finally {
-      setIsDeleting(false);
     }
   };
 
@@ -207,7 +220,7 @@ export default function UserManagementPage() {
     setIsDialogOpen(true);
   };
 
-  const openEditDialog = async (user: any) => {
+  const openEditDialog = (user: any) => {
     setSelectedUser(user);
     setDialogMode("edit");
     
@@ -225,51 +238,31 @@ export default function UserManagementPage() {
       }
     });
     setIsDialogOpen(true);
-
-    try {
-      // Fetch full details
-      const fullUser = await getUser(user.id);
-      if (fullUser) {
-        form.reset({
-          name: fullUser.name || "",
-          email: fullUser.email || "",
-          role: fullUser.role || "USER",
-          profile: {
-            bio: fullUser.profile?.bio || "",
-            phoneNumber: fullUser.profile?.phoneNumber || "",
-            dateOfBirth: fullUser.profile?.dateOfBirth || "",
-            addresses: fullUser.profile?.addresses || "",
-            avatarUrl: fullUser.profile?.avatarUrl || "",
-          }
-        });
-      }
-    } catch (error) {
-    }
+    // Full details will be fetched by useAdminUser hook and updated via useEffect
   };
 
   const onSubmit = async (values: UserFormValues) => {
-    setIsSaving(true);
     try {
       if (dialogMode === "create") {
-         await createUser({
+         await createUserMutation.mutateAsync({
            name: values.name,
            email: values.email,
            password: values.password,
            role: values.role as any
          });
       } else if (selectedUser) {
-        await updateUser(selectedUser.id, {
-          name: values.name,
-          email: values.email,
-          role: values.role as any,
-          profile: values.profile
+        await updateUserMutation.mutateAsync({
+          id: selectedUser.id,
+          data: {
+            name: values.name,
+            email: values.email,
+            role: values.role as any,
+            profile: values.profile
+          }
         });
       }
       setIsDialogOpen(false);
-      fetchUsers();
     } catch (error) {
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -287,9 +280,9 @@ export default function UserManagementPage() {
         <div className="flex items-center gap-2">
           <Button 
             variant="outline" 
-            onClick={fetchUsers}
-            isLoading={isLoading}
-            startIcon={<RefreshCw className="h-4 w-4" />}
+            onClick={() => refetchUsers()}
+            isLoading={isUsersLoading}
+            startIcon={<RefreshCw className={`h-4 w-4 ${isUsersLoading ? "animate-spin" : ""}`} />}
           >
             Làm mới
           </Button>
@@ -400,7 +393,7 @@ export default function UserManagementPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading ? (
+            {isUsersLoading ? (
               <TableRow>
                 <TableCell colSpan={7} className="h-40 text-center">
                   <div className="flex flex-col justify-center items-center gap-3">
@@ -525,7 +518,7 @@ export default function UserManagementPage() {
                                 <Button
                                   onClick={() => handleDelete(user.id)}
                                   variant="destructive"
-                                  isLoading={isDeleting}
+                                  isLoading={deleteUserMutation.isPending}
                                 >
                                   Xác nhận xóa
                                 </Button>
@@ -718,7 +711,7 @@ export default function UserManagementPage() {
 
               <DialogFooter className="pt-4">
                 <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Hủy bỏ</Button>
-                <Button type="submit" isLoading={isSaving}>
+                <Button type="submit" isLoading={createUserMutation.isPending || updateUserMutation.isPending}>
                   {dialogMode === "create" ? "Tạo người dùng" : "Lưu thay đổi"}
                 </Button>
               </DialogFooter>

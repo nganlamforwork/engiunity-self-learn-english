@@ -3,14 +3,14 @@
 import React from "react";
 import Image from "next/image";
 import { Flame, Trophy } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuthStore } from "@/store/auth-store";
 import { motion } from "framer-motion";
 
 import BannerDashLine from "@/public/practice-banner-dash-line.svg";
 import BannerBook from "@/public/practice-banner-book.svg";
 
 const WelcomeHeader = () => {
-  const { user } = useAuth();
+  const { user } = useAuthStore();
 
   return (
     <motion.div 

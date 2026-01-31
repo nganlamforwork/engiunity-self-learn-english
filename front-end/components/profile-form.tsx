@@ -16,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { useUser } from "@/hooks/use-user";
+import { useUpdateProfile } from "@/hooks/features/use-user-profile";
 import { useAuthStore } from "@/store/auth-store";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
@@ -36,15 +36,15 @@ type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 export function ProfileForm() {
   const { user } = useAuthStore();
-  const { updateProfile, isLoading } = useUser();
+  const { mutate: updateProfile, isPending: isLoading } = useUpdateProfile();
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
       name: user?.name || "",
       bio: user?.profile?.bio || "",
-      phoneNumber: user?.profile?.phone || "",
-      dateOfBirth: user?.profile?.dob || "",
+      phoneNumber: user?.profile?.phoneNumber || "",
+      dateOfBirth: user?.profile?.dateOfBirth || "",
       addresses: user?.profile?.addresses || "",
       avatarUrl: user?.profile?.avatarUrl || "",
     },
@@ -55,8 +55,8 @@ export function ProfileForm() {
       form.reset({
         name: user.name,
         bio: user.profile?.bio || "",
-        phoneNumber: user.profile?.phone || "",
-        dateOfBirth: user.profile?.dob || "",
+        phoneNumber: user.profile?.phoneNumber || "",
+        dateOfBirth: user.profile?.dateOfBirth || "",
         addresses: user.profile?.addresses || "",
         avatarUrl: user.profile?.avatarUrl || "",
       });
@@ -67,7 +67,7 @@ export function ProfileForm() {
     if (!user?.id) return;
     
     try {
-      await updateProfile(user.id, data);
+      updateProfile({ id: user.id, data });
     } catch (error) {
       // Error handled in hook
     }
