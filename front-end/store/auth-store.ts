@@ -24,10 +24,12 @@ interface AuthState {
   user: User | null;
   accessToken: string | null;
   isAuthenticated: boolean;
+  _hasHydrated: boolean;
   setAuth: (user: User, accessToken: string) => void;
   updateUser: (user: Partial<User>) => void;
   clearAuth: () => void;
   setAccessToken: (accessToken: string) => void;
+  setHasHydrated: (state: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -36,6 +38,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       accessToken: null,
       isAuthenticated: false,
+      _hasHydrated: false,
       setAuth: (user, accessToken) => 
         set({ user, accessToken, isAuthenticated: true }),
       updateUser: (userData) => 
@@ -46,10 +49,14 @@ export const useAuthStore = create<AuthState>()(
         set({ user: null, accessToken: null, isAuthenticated: false }),
       setAccessToken: (accessToken) => 
         set({ accessToken, isAuthenticated: !!accessToken }),
+      setHasHydrated: (state) => set({ _hasHydrated: state }),
     }),
     {
       name: 'auth-storage',
       storage: createJSONStorage(() => localStorage),
+      onRehydrateStorage: (state) => {
+        return () => state.setHasHydrated(true);
+      },
     }
   )
 );

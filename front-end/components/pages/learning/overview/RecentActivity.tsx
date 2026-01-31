@@ -9,7 +9,7 @@ import { getPaletteStyles, PaletteColorType } from "@/lib/palette-colors";
 
 const RecentActivity = () => {
   const activities = [
-    { type: 'Speaking', time: '2 giờ trước', score: '7.0', palette: 'pink' as PaletteColorType },
+    { type: 'Speaking', time: '2 giờ trước', score: '7.0', palette: 'red' as PaletteColorType },
     { type: 'Vocabulary', time: '5 giờ trước', score: '85%', palette: 'blue' as PaletteColorType },
     { type: 'Writing', time: '1 ngày trước', score: '6.5', palette: 'orange' as PaletteColorType },
   ];

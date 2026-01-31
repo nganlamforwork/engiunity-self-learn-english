@@ -33,7 +33,7 @@ const LearningFeatures = () => {
       title: "Luyện Nói",
       description: "Giao tiếp 1:1 cùng Mentor AI",
       icon: <Mic2 className="h-6 w-6" />,
-      palette: "pink",
+      palette: "red",
       href: routes.pages.learning.speaking.value,
       stats: "15 phút"
     },

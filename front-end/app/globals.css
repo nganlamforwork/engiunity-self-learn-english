@@ -33,7 +33,7 @@
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
+    --chart-4: 190 70% 60%;
     --chart-5: 27 87% 67%;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -48,8 +48,8 @@
     --palette-green-foreground: 144 80% 25%;
     --palette-blue: 217 85% 85%;
     --palette-blue-foreground: 217 80% 35%;
-    --palette-pink: 326 85% 85%;
-    --palette-pink-foreground: 326 80% 40%;
+    --palette-red: 0 85% 90%;
+    --palette-red-foreground: 0 80% 40%;
     --palette-orange: 24 90% 82%;
     --palette-orange-foreground: 24 85% 30%;
 
@@ -84,7 +84,7 @@
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
+    --chart-4: 190 65% 50%;
     --chart-5: 340 75% 55%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
@@ -97,7 +97,7 @@
 
     --palette-green: 142 70% 45%;
     --palette-blue: 217 91% 65%;
-    --palette-pink: 326 75% 60%;
+    --palette-red: 0 75% 60%;
     --palette-orange: 24 95% 60%;
   }
 }

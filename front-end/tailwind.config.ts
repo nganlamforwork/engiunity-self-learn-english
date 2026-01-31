@@ -53,9 +53,9 @@ export default {
             DEFAULT: "hsl(var(--palette-green) / <alpha-value>)",
             foreground: "hsl(var(--palette-green-foreground) / <alpha-value>)",
           },
-          pink: {
-            DEFAULT: "hsl(var(--palette-pink) / <alpha-value>)",
-            foreground: "hsl(var(--palette-pink-foreground) / <alpha-value>)",
+          red: {
+            DEFAULT: "hsl(var(--palette-red) / <alpha-value>)",
+            foreground: "hsl(var(--palette-red-foreground) / <alpha-value>)",
           },
           blue: {
             DEFAULT: "hsl(var(--palette-blue) / <alpha-value>)",

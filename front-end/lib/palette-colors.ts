@@ -21,15 +21,15 @@ export const paletteColors = {
     icon: "text-palette-blue",
     mutedText: "text-palette-blue/70",
   },
-  pink: {
-    base: "palette-pink",
-    bg: "bg-palette-pink",
-    text: "text-palette-pink-foreground",
-    border: "border-palette-pink/20",
-    lightBg: "bg-palette-pink/10",
-    hoverBg: "hover:bg-palette-pink/20",
-    icon: "text-palette-pink",
-    mutedText: "text-palette-pink/70",
+  red: {
+    base: "palette-red",
+    bg: "bg-palette-red",
+    text: "text-palette-red-foreground",
+    border: "border-palette-red/20",
+    lightBg: "bg-palette-red/10",
+    hoverBg: "hover:bg-palette-red/20",
+    icon: "text-palette-red",
+    mutedText: "text-palette-red/70",
   },
   orange: {
     base: "palette-orange",
@@ -67,7 +67,7 @@ export type PaletteColorType = keyof typeof paletteColors;
 
 /**
  * Utility to get a consistent set of CSS classes for a given palette color.
- * Example: palette.pink.bg -> "bg-palette-pink"
+ * Example: palette.red.bg -> "bg-palette-red"
  */
 export const getPaletteStyles = (color: PaletteColorType) => {
   return paletteColors[color];
