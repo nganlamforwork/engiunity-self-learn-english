@@ -44,14 +44,14 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
 
-    --palette-green: 108 50% 92%;
-    --palette-green-foreground: 144 100% 13%;
-    --palette-blue: 209 95% 92%;
-    --palette-blue-foreground: 210 90% 32%;
-    --palette-pink: 326 86% 94%;
-    --palette-pink-foreground: 326 77% 33%;
-    --palette-orange: 24 81% 88%;
-    --palette-orange-foreground: 3 71% 27%;
+    --palette-green: 142 65% 82%;
+    --palette-green-foreground: 144 80% 25%;
+    --palette-blue: 217 85% 85%;
+    --palette-blue-foreground: 217 80% 35%;
+    --palette-pink: 326 85% 85%;
+    --palette-pink-foreground: 326 80% 40%;
+    --palette-orange: 24 90% 82%;
+    --palette-orange-foreground: 24 85% 30%;
 
     --brand-primary: 200 98% 39%;
     --brand-primary-foreground: 210 40% 98%;
@@ -94,6 +94,11 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    --palette-green: 142 70% 45%;
+    --palette-blue: 217 91% 65%;
+    --palette-pink: 326 75% 60%;
+    --palette-orange: 24 95% 60%;
   }
 }
 

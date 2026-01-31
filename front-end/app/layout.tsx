@@ -21,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" suppressHydrationWarning>
-      <body className={`${raleway.variable} antialiased`}>
+      <body className={`${raleway.variable} antialiased`} suppressHydrationWarning>
         <ReduxProvider>
           <Providers>
             {children}

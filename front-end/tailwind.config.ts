@@ -6,6 +6,7 @@ export default {
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./lib/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
@@ -49,20 +50,20 @@ export default {
         },
         palette: {
           green: {
-            DEFAULT: "hsl(var(--palette-green))",
-            foreground: "hsl(var(--palette-green-foreground))",
+            DEFAULT: "hsl(var(--palette-green) / <alpha-value>)",
+            foreground: "hsl(var(--palette-green-foreground) / <alpha-value>)",
           },
           pink: {
-            DEFAULT: "hsl(var(--palette-pink))",
-            foreground: "hsl(var(--palette-pink-foreground))",
+            DEFAULT: "hsl(var(--palette-pink) / <alpha-value>)",
+            foreground: "hsl(var(--palette-pink-foreground) / <alpha-value>)",
           },
           blue: {
-            DEFAULT: "hsl(var(--palette-blue))",
-            foreground: "hsl(var(--palette-blue-foreground))",
+            DEFAULT: "hsl(var(--palette-blue) / <alpha-value>)",
+            foreground: "hsl(var(--palette-blue-foreground) / <alpha-value>)",
           },
           orange: {
-            DEFAULT: "hsl(var(--palette-orange))",
-            foreground: "hsl(var(--palette-orange-foreground))",
+            DEFAULT: "hsl(var(--palette-orange) / <alpha-value>)",
+            foreground: "hsl(var(--palette-orange-foreground) / <alpha-value>)",
           },
         },
         brand: {
