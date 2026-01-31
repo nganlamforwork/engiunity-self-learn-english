@@ -1,109 +1,92 @@
 package com.engiunity.modules.user;
 
+import com.engiunity.common.annotations.CurrentUser;
+import com.engiunity.common.annotations.RequireRole;
+import com.engiunity.common.dto.ApiResponse;
 import com.engiunity.modules.auth.dtos.ChangePasswordRequest;
 import com.engiunity.modules.auth.dtos.RegisterUserRequest;
-import com.engiunity.modules.user.entities.Role;
-import com.engiunity.modules.user.entities.UpdateUserRequest;
+import com.engiunity.modules.user.dtos.ProfileDto;
 import com.engiunity.modules.user.dtos.UserDto;
-import com.engiunity.modules.user.repositories.UserRepository;
+import com.engiunity.modules.user.dtos.UpdateUserRequest;
+import com.engiunity.modules.user.entities.Role;
+import com.engiunity.modules.user.entities.User;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Set;
 
+/**
+ * UserController (Reception Layer)
+ * Handles incoming HTTP requests, performs basic validation,
+ * and delegates processing to the UserService.
+ */
 @RestController
 @AllArgsConstructor
 @RequestMapping("users")
 public class UserController {
-    private final UserRepository userRepository;
-    private final UserMapper userMapper;
-    private final PasswordEncoder passwordEncoder;
+    private final UserService userService;
 
-    @GetMapping
-    public Iterable<UserDto> getAllUsers(
-            @RequestParam(required = false, defaultValue = "", name = "sort") String sort) {
-        if (!Set.of("name", "email").contains(sort)) {
-            sort = "name";
-        }
-        return userRepository.findAll(Sort.by(sort))
-                .stream()
-                .map(userMapper::toDto)
-                .toList();
-    }
-
+    /**
+     * Retrieves specific user details.
+     */
     @GetMapping("/{id}")
-    public ResponseEntity<UserDto> getUser(@PathVariable Long id) {
-        var user = userRepository.findById(id).orElse(null);
-        if (user == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(userMapper.toDto(user));
+    @RequireRole({ Role.USER, Role.ADMIN })
+    public ResponseEntity<ApiResponse<UserDto>> getUser(@PathVariable Long id) {
+        UserDto userDto = userService.getUserById(id);
+        return ResponseEntity.ok(ApiResponse.success("User retrieved successfully", userDto));
     }
 
+    /**
+     * Retrieves only the profile of a user.
+     */
+    @GetMapping("/{id}/profile")
+    @RequireRole({ Role.USER, Role.ADMIN })
+    public ResponseEntity<ApiResponse<ProfileDto>> getProfile(@PathVariable Long id) {
+        ProfileDto profileDto = userService.getProfileByUserId(id);
+        return ResponseEntity.ok(ApiResponse.success("Profile retrieved successfully", profileDto));
+    }
+
+    /**
+     * Orchestrates user registration.
+     */
     @PostMapping
-    public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterUserRequest request,
+    public ResponseEntity<ApiResponse<UserDto>> registerUser(@Valid @RequestBody RegisterUserRequest request,
             UriComponentsBuilder uriBuilder) {
-        if (userRepository.existsByEmail(request.getEmail())) {
-            return ResponseEntity.badRequest().body(Map.of("email", "Email is already registered."));
-        }
-        ;
 
-        var user = userMapper.toEntity(request);
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        user.setRole(Role.USER);
-        userRepository.save(user);
-        var userDto = userMapper.toDto(user);
+        UserDto userDto = userService.registerUser(request);
         var uri = uriBuilder.path("/users/{id}").buildAndExpand(userDto.getId()).toUri();
-        return ResponseEntity.created(uri).body(userDto);
+
+        return ResponseEntity.created(uri)
+                .body(ApiResponse.success("Registration successful", userDto));
     }
 
+    /**
+     * Handles user profile update requests.
+     */
     @PutMapping("/{id}")
-    public ResponseEntity<UserDto> updateUser(@PathVariable(name = "id") Long id,
-            @RequestBody UpdateUserRequest request) {
-        var user = userRepository.findById(id).orElse(null);
-        if (user == null) {
-            return ResponseEntity.notFound().build();
-        }
+    @RequireRole({ Role.USER })
+    public ResponseEntity<ApiResponse<UserDto>> updateUser(@PathVariable(name = "id") Long id,
+            @RequestBody UpdateUserRequest request,
+            @CurrentUser User currentUser) {
 
-        userMapper.update(request, user);
-        userRepository.save(user);
-
-        return ResponseEntity.ok(userMapper.toDto(user));
+        UserDto userDto = userService.updateUser(id, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Profile updated successfully", userDto));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable("id") Long id) {
-        var user = userRepository.findById(id).orElse(null);
-        if (user == null) {
-            return ResponseEntity.notFound().build();
-        }
-        userRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
-    }
-
+    /**
+     * Handles password change requests.
+     */
     @PostMapping("/{id}/change-password")
-    public ResponseEntity<UserDto> changePassword(@PathVariable("id") Long id,
-            @RequestBody ChangePasswordRequest request) {
-        var user = userRepository.findById(id).orElse(null);
-        if (user == null) {
-            return ResponseEntity.notFound().build();
-        }
+    @RequireRole({ Role.USER })
+    public ResponseEntity<ApiResponse<Void>> changePassword(@PathVariable("id") Long id,
+            @Valid @RequestBody ChangePasswordRequest request,
+            @CurrentUser User currentUser) {
 
-        if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
-            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-        }
-
-        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
-        userRepository.save(user);
-
-        return ResponseEntity.noContent().build();
+        userService.changePassword(id, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Password changed successfully"));
     }
-
 }
