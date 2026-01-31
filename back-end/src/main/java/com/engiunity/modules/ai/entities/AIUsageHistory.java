@@ -1,4 +1,4 @@
-package com.engiunity.modules.ai.config;
+package com.engiunity.modules.ai.entities;
 
 import com.engiunity.common.ai.*;
 import lombok.Data;

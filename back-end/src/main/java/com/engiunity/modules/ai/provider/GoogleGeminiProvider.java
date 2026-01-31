@@ -7,6 +7,16 @@ import org.springframework.stereotype.Service;
 import java.util.Random;
 
 @Service("googleGeminiProvider")
+/**
+ * Implementation of the {@link AIProviderService} for Google's Gemini models.
+ * <p>
+ * This class handles the actual HTTP communication with Google's Vertex AI or
+ * Gemini API.
+ * It maps the generic {@link AIRequest} to the provider-specific format.
+ * <p>
+ * TODO: Currently a stub. Needs integration with `google-cloud-vertexai` or
+ * REST client.
+ */
 public class GoogleGeminiProvider implements AIProviderService {
 
     @Override

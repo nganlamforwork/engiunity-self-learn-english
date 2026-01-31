@@ -1,9 +1,9 @@
 package com.engiunity.modules.ai.service;
 
 import com.engiunity.common.ai.*;
-import com.engiunity.modules.ai.config.AIConfig;
-import com.engiunity.modules.ai.config.AIUsageHistory;
-import com.engiunity.modules.ai.config.AIUsageHistoryRepository;
+import com.engiunity.modules.ai.entities.AIConfig;
+import com.engiunity.modules.ai.entities.AIUsageHistory;
+import com.engiunity.modules.ai.repositories.AIUsageHistoryRepository;
 import com.engiunity.modules.ai.dtos.AIUsageSummaryDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +16,18 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Service for tracking AI usage and enforcing limits.
+ * <p>
+ * Key functionalities:
+ * - Limit Enforcement: Checks daily and monthly token limits before
+ * allowing requests.
+ * - Usage Tracking: Logs every request with token counts, latency, and
+ * status.
+ * - Cost Calculation: Estimates cost based on input/output tokens and
+ * model pricing.
+ * - Reporting: Aggregates usage data for user dashboards.
+ */
 public class AIUsageService {
 
     private final AIUsageHistoryRepository aiUsageHistoryRepository;
@@ -53,8 +65,8 @@ public class AIUsageService {
         if (totalTokens >= limitConfig.getTokenLimit()) {
             AIAlertType type = period == LimitPeriod.DAILY ? AIAlertType.DAILY_LIMIT_EXCEEDED
                     : AIAlertType.MONTHLY_LIMIT_EXCEEDED;
-            throw new IllegalStateException("Usage limit exceeded: " + type);
-            // In a real app, throw a specific custom exception like LimitExceededException
+
+            throw new AIException(AIErrorCode.LIMIT_EXCEEDED, "Usage limit exceeded: " + type);
         }
     }
 

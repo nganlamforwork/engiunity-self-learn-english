@@ -1,6 +1,6 @@
 package com.engiunity.modules.ai.controller;
 
-import com.engiunity.modules.ai.config.AIConfig;
+import com.engiunity.modules.ai.entities.AIConfig;
 import com.engiunity.modules.ai.dtos.AISetupRequest;
 import com.engiunity.modules.ai.dtos.UpdateModelSelectionRequest;
 import com.engiunity.modules.ai.service.AIUserManagementService;
@@ -16,6 +16,16 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 @RestController
 @RequestMapping("/api/v1/users/ai")
 @RequiredArgsConstructor
+/**
+ * REST Controller for managing user AI settings.
+ *
+ * Provides endpoints for:
+ * - Initial setup of AI features
+ * - CRUD operations for API keys
+ * - Updating preferences (Model Selection, Retry Mode)
+ *
+ * Secured by Spring Security (requires authenticated user).
+ */
 public class AIUserManagementController {
 
     private final AIUserManagementService aiUserManagementService;

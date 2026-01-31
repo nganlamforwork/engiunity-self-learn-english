@@ -1,4 +1,6 @@
-package com.engiunity.modules.ai.config;
+package com.engiunity.modules.ai.repositories;
+
+import com.engiunity.modules.ai.entities.AIUsageHistory;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

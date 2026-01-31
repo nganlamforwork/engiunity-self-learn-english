@@ -1,7 +1,7 @@
 package com.engiunity.modules.ai.service;
 
 import com.engiunity.common.ai.*;
-import com.engiunity.modules.ai.config.AIConfig;
+import com.engiunity.modules.ai.entities.AIConfig;
 import com.engiunity.modules.ai.dtos.AIRequest;
 import com.engiunity.modules.ai.dtos.AIResponse;
 import com.engiunity.modules.ai.provider.AIProviderFactory;
@@ -13,16 +13,45 @@ import org.springframework.stereotype.Service;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Service orchestrator for all AI operations.
+ *
+ * Responsibilities:
+ * - Validating usage limits before execution
+ * - Selecting the appropriate API key based on priority and availability
+ * - Resolving the correct AI model (Flexible vs Strict mode)
+ * - Executing the request via the appropriate {@link AIProviderService}
+ * - Handling retry logic (First Only vs Retry in Order)
+ * - Recording usage history and costs
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class AIService {
+public class AIOrchestratorService {
 
     private final AIUserManagementService aiUserManagementService;
     private final AIUsageService aiUsageService;
     private final AIEncryptionService aiEncryptionService;
     private final AIProviderFactory aiProviderFactory;
 
+    /**
+     * Orchestrates the generation of content using AI.
+     *
+     * New validation sequence:
+     * 1. Check if user has exceeded daily/monthly limits.
+     * 2. Retrieve user's AI configuration.
+     * 3. Select valid API keys sorted by priority.
+     * 4. Resolve the model to use (system default or user strict choice).
+     * 5. Execute request with retry strategy.
+     * 6. Log success or failure to usage history.
+     *
+     * @param userId  The ID of the user finding the content.
+     * @param request The AI generation request details.
+     * @return The response from the AI provider.
+     * @throws com.engiunity.common.ai.AIException if no valid keys are found or
+     *                                             limits are
+     *                                             exceeded.
+     */
     public AIResponse generateContent(String userId, AIRequest request) {
         // 1. Check Limits
         aiUsageService.checkLimits(userId);
@@ -37,7 +66,7 @@ public class AIService {
                 .toList();
 
         if (availableKeys.isEmpty()) {
-            throw new IllegalStateException("No valid API keys available.");
+            throw new AIException(AIErrorCode.NO_AVAILABLE_KEYS);
         }
 
         // 4. Resolve Model (Flexible vs Strict)

@@ -11,6 +11,20 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 @Service
+/**
+ * Security service for handling sensitive API keys.
+ *
+ * Implements AES-256 encryption using the "AES/CBC/PKCS5Padding"
+ * transformation.
+ *
+ * Security details:
+ * - Uses a unique 16-byte Initialization Vector (IV) for each encryption
+ * operation.
+ * - The IV is stored alongside the encrypted key (but is not secret
+ * itself).
+ * - The master secret key is injected from environment variables
+ * (`AI_ENCRYPTION_SECRET`).
+ */
 public class AIEncryptionService {
 
     @Value("${AI_KEY_ENCRYPTION_KEY:default_secret_key_must_be_32_bytes!}")

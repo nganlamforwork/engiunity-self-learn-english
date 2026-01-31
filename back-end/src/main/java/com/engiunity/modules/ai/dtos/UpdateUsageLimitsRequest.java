@@ -1,6 +1,6 @@
 package com.engiunity.modules.ai.dtos;
 
-import com.engiunity.modules.ai.config.AIConfig;
+import com.engiunity.modules.ai.entities.AIConfig;
 import lombok.Data;
 
 @Data

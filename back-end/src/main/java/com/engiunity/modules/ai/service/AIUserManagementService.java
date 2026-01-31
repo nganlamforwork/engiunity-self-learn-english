@@ -1,8 +1,8 @@
 package com.engiunity.modules.ai.service;
 
 import com.engiunity.common.ai.*;
-import com.engiunity.modules.ai.config.AIConfig;
-import com.engiunity.modules.ai.config.AIConfigRepository;
+import com.engiunity.modules.ai.entities.AIConfig;
+import com.engiunity.modules.ai.repositories.AIConfigRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +12,16 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+/**
+ * Service for managing User AI Configuration.
+ *
+ * Handles the lifecycle of API keys and user preferences:
+ * - Encrypted storage of API keys using {@link AIEncryptionService}
+ * - Management of multiple keys (up to
+ * {@link com.engiunity.common.ai.AIConstants#MAX_API_KEYS})
+ * - Priority management and reordering of keys
+ * - Model selection mode configuration
+ */
 public class AIUserManagementService {
 
     private final AIConfigRepository aiConfigRepository;
@@ -39,7 +49,7 @@ public class AIUserManagementService {
         AIConfig config = getOrCreateConfig(userId);
 
         if (!config.getApiKeys().isEmpty()) {
-            throw new IllegalStateException("API setup already completed. Use addKey to add more keys.");
+            throw new AIException(AIErrorCode.KEY_SETUP_ALREADY_COMPLETED);
         }
 
         AIEncryptionService.EncryptedData encryptedData = aiEncryptionService.encrypt(rawApiKey);
@@ -66,7 +76,7 @@ public class AIUserManagementService {
         config.setModelSelectionMode(mode);
         if (mode == ModelSelectionMode.STRICT) {
             if (strictModeModel == null) {
-                throw new IllegalArgumentException("Strict mode requires a model to be selected");
+                throw new AIException(AIErrorCode.INVALID_REQUEST, "Strict mode requires a model to be selected");
             }
             config.setStrictModeModel(strictModeModel);
         }
@@ -82,7 +92,7 @@ public class AIUserManagementService {
         AIConfig config = getOrCreateConfig(userId);
 
         if (config.getApiKeys().size() >= AIConstants.MAX_API_KEYS) {
-            throw new IllegalStateException("Maximum number of API keys (" + AIConstants.MAX_API_KEYS + ") reached.");
+            throw new AIException(AIErrorCode.MAX_KEYS_REACHED);
         }
 
         // TODO: Validate key with Google API
@@ -117,7 +127,7 @@ public class AIUserManagementService {
 
         boolean removed = config.getApiKeys().removeIf(key -> key.getId().equals(keyId));
         if (!removed) {
-            throw new IllegalArgumentException("API key not found with ID: " + keyId);
+            throw new AIException(AIErrorCode.KEY_NOT_FOUND);
         }
 
         if (config.getApiKeys().isEmpty()) {
@@ -133,6 +143,18 @@ public class AIUserManagementService {
         return aiConfigRepository.save(config);
     }
 
+    /**
+     * Updates an existing API key's label or priority.
+     * <p>
+     * If priority is changed, this method automatically reorders other keys
+     * to maintain a consistent 1..N sequence without gaps or duplicates.
+     *
+     * @param userId   The owner of the key.
+     * @param keyId    The ID of the key to update.
+     * @param label    New label (optional).
+     * @param priority New priority (optional).
+     * @return The updated configuration.
+     */
     @Transactional
     public AIConfig updateApiKey(String userId, String keyId, String label, Integer priority) {
         AIConfig config = getOrCreateConfig(userId);
@@ -140,7 +162,7 @@ public class AIUserManagementService {
         AIConfig.ApiKey targetKey = config.getApiKeys().stream()
                 .filter(k -> k.getId().equals(keyId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("API key not found: " + keyId));
+                .orElseThrow(() -> new AIException(AIErrorCode.KEY_NOT_FOUND));
 
         if (label != null) {
             targetKey.setLabel(label);

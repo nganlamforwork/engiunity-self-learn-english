@@ -7,6 +7,13 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 @Component
+/**
+ * Factory for retrieving the appropriate AI Provider implementation at runtime.
+ * <p>
+ * Uses the Strategy Pattern to select the correct {@link AIProviderService}
+ * bean
+ * based on the {@link com.engiunity.common.ai.AIProvider} enum.
+ */
 public class AIProviderFactory {
 
     private final Map<String, AIProviderService> providers;
