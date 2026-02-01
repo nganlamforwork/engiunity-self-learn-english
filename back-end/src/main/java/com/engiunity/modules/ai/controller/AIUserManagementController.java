@@ -1,8 +1,7 @@
 package com.engiunity.modules.ai.controller;
 
+import com.engiunity.modules.ai.dtos.*;
 import com.engiunity.modules.ai.entities.AIConfig;
-import com.engiunity.modules.ai.dtos.AISetupRequest;
-import com.engiunity.modules.ai.dtos.UpdateModelSelectionRequest;
 import com.engiunity.modules.ai.service.AIUserManagementService;
 import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.modules.user.entities.User;
@@ -54,7 +53,7 @@ public class AIUserManagementController {
 
     @PostMapping("/keys")
     public ResponseEntity<AIConfig> addApiKey(@CurrentUser User user,
-            @RequestBody com.engiunity.modules.ai.dtos.AddApiKeyRequest request) {
+            @RequestBody AddApiKeyRequest request) {
         String userIdStr = String.valueOf(user.getId());
         AIConfig config = aiUserManagementService.addApiKey(userIdStr, request.getApiKey(), request.getLabel());
         return ResponseEntity.ok(config);
@@ -71,7 +70,7 @@ public class AIUserManagementController {
     @PutMapping("/keys/{keyId}")
     public ResponseEntity<AIConfig> updateApiKey(@CurrentUser User user,
             @PathVariable String keyId,
-            @RequestBody com.engiunity.modules.ai.dtos.UpdateApiKeyRequest request) {
+            @RequestBody UpdateApiKeyRequest request) {
         String userIdStr = String.valueOf(user.getId());
         AIConfig config = aiUserManagementService.updateApiKey(
                 userIdStr,
@@ -83,7 +82,7 @@ public class AIUserManagementController {
 
     @PutMapping("/retry-mode")
     public ResponseEntity<AIConfig> updateRetryMode(@CurrentUser User user,
-            @RequestBody com.engiunity.modules.ai.dtos.UpdateRetryModeRequest request) {
+            @RequestBody UpdateRetryModeRequest request) {
         String userIdStr = String.valueOf(user.getId());
         AIConfig config = aiUserManagementService.updateRetryMode(userIdStr, request.getRetryMode());
         return ResponseEntity.ok(config);
