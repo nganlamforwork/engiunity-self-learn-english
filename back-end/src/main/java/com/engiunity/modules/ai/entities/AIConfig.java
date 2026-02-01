@@ -1,6 +1,7 @@
 package com.engiunity.modules.ai.entities;
 
 import com.engiunity.common.ai.*;
+import com.engiunity.modules.ai.dtos.AIModelInfo;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -67,6 +68,9 @@ public class AIConfig {
     private Instant updatedAt;
 
     @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class ApiKey {
         private String id;
         private String label;
@@ -77,6 +81,9 @@ public class AIConfig {
         private Long lastValidated;
         private Long lastUsed;
         private Long createdAt;
+
+        @Builder.Default
+        private List<AIModelInfo> availableModels = new ArrayList<>();
     }
 
     @Data

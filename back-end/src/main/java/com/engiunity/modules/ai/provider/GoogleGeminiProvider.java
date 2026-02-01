@@ -6,18 +6,22 @@ import com.engiunity.common.ai.AIProvider;
 import com.engiunity.common.ai.GeminiModel;
 import com.engiunity.modules.ai.dtos.AIRequest;
 import com.engiunity.modules.ai.dtos.AIResponse;
+import com.engiunity.modules.ai.dtos.GeminiModelInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Service("googleGeminiProvider")
+@Slf4j
 /**
  * Implementation of the {@link AIProviderService} for Google's Gemini models.
  * <p>
@@ -30,7 +34,10 @@ import java.util.Map;
  */
 public class GoogleGeminiProvider implements AIProviderService {
 
-    private static final String VALIDATION_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro?key=%s";
+    private static final String MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models?key=%s";
+    private static final String API_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s";
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final HttpClient client = HttpClient.newHttpClient();
 
     @Override
     public AIProvider getProvider() {
@@ -39,39 +46,66 @@ public class GoogleGeminiProvider implements AIProviderService {
 
     @Override
     public boolean validateKey(String apiKey) {
+        // Validation now checks if we can fetch models
+        List<GeminiModelInfo> models = fetchAvailableModels(apiKey);
+        return !models.isEmpty();
+    }
+
+    @Override
+    public List<GeminiModelInfo> fetchAvailableModels(String apiKey) {
         if (apiKey == null || apiKey.trim().isEmpty()) {
-            return false;
+            return List.of();
         }
 
         try {
-            HttpClient client = HttpClient.newHttpClient();
+            log.debug("[GoogleGeminiProvider][fetchAvailableModels] Fetching available Gemini models...");
+            // Use shared client
+            String maskedKey = apiKey.length() > 8 ? "..." + apiKey.substring(apiKey.length() - 8) : "InvalidKeyLength";
+
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(String.format(VALIDATION_URL, apiKey)))
+                    .uri(URI.create(String.format(MODELS_URL, apiKey)))
                     .GET()
                     .build();
 
-            HttpResponse<String> response = client.send(request,
-                    HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            // 200 OK means the key is valid and has permission to list models
-            return response.statusCode() == 200;
+            if (response.statusCode() == 200) {
+                var responseNode = objectMapper.readTree(response.body());
+                if (responseNode.has("models") && responseNode.get("models").isArray()) {
+                    List<GeminiModelInfo> models = new ArrayList<>();
+                    responseNode.get("models").forEach(modelNode -> {
+                        try {
+                            GeminiModelInfo info = objectMapper.treeToValue(modelNode, GeminiModelInfo.class);
+                            models.add(info);
+                        } catch (Exception e) {
+                            log.warn("[GoogleGeminiProvider][fetchAvailableModels] Error parsing model node: {}",
+                                    e.getMessage());
+                        }
+                    });
+                    log.info(
+                            "[GoogleGeminiProvider][fetchAvailableModels] Successfully fetched {} models for key ending in {}",
+                            models.size(), maskedKey);
+                    return models;
+                }
+            }
+
+            log.warn("[GoogleGeminiProvider][fetchAvailableModels] Failed to fetch models: {} - {}",
+                    response.statusCode(), response.body());
+            return List.of();
         } catch (Exception e) {
-            // Log error
-            return false;
+            log.error("[GoogleGeminiProvider][fetchAvailableModels] Error fetching Gemini models: {}", e.getMessage(),
+                    e);
+            return List.of();
         }
     }
-
-    private static final String API_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s";
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
     public AIResponse generate(AIRequest request, String apiKey) {
         try {
             // 1. Construct the URL
-            String model = (request.getModel() != null)
-                    ? request.getModel().getValue()
-                    : GeminiModel.FLASH_002.getValue();
+            String model = (request.getModel() != null) ? request.getModel().getValue() : GeminiModel.FLASH_002.getValue();
 
+            log.info("[GoogleGeminiProvider][generate] Generating content using Gemini model: {}", model);
             String url = String.format(API_URL_TEMPLATE, model, apiKey);
 
             // 2. Build JSON Payload manually or via a simple inner DTO if we preferred,
@@ -94,9 +128,10 @@ public class GoogleGeminiProvider implements AIProviderService {
             payloadMap.put("generationConfig", genConfig);
 
             String requestBody = objectMapper.writeValueAsString(payloadMap);
+            log.debug("[GoogleGeminiProvider][generate] Gemini Request Body: {}", requestBody);
 
             // 3. Send Request
-            HttpClient client = HttpClient.newHttpClient();
+            // client is now a field
             HttpRequest httpRequest = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .header("Content-Type", "application/json")
@@ -107,7 +142,11 @@ public class GoogleGeminiProvider implements AIProviderService {
             HttpResponse<String> response = client.send(httpRequest, HttpResponse.BodyHandlers.ofString());
             long latency = System.currentTimeMillis() - startTime;
 
+            log.info("[GoogleGeminiProvider][generate] Gemini API received response: {} in {}ms", response.statusCode(),
+                    latency);
+
             if (response.statusCode() != 200) {
+                log.error("[GoogleGeminiProvider][generate] Gemini API failed body: {}", response.body());
                 throw new AIException(
                         AIErrorCode.PROVIDER_ERROR,
                         "Gemini API Error: " + response.statusCode() + " " + response.body());
@@ -143,6 +182,9 @@ public class GoogleGeminiProvider implements AIProviderService {
                     outputTokens = usage.get("candidatesTokenCount").asInt();
             }
 
+            log.debug("[GoogleGeminiProvider][generate] Gemini usage: inputTokens={}, outputTokens={}", inputTokens,
+                    outputTokens);
+
             return AIResponse.builder()
                     .content(text)
                     .inputTokens(inputTokens)
@@ -154,9 +196,11 @@ public class GoogleGeminiProvider implements AIProviderService {
             throw e;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            log.warn("[GoogleGeminiProvider][generate] Gemini request interrupted");
             throw new AIException(AIErrorCode.UNKNOWN_ERROR,
                     "Request interrupted");
         } catch (Exception e) {
+            log.error("[GoogleGeminiProvider][generate] Gemini API call failed", e);
             throw new AIException(AIErrorCode.PROVIDER_ERROR,
                     "Error calling Gemini API: " + e.getMessage());
         }
