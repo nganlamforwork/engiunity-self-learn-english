@@ -12,7 +12,7 @@ import java.util.Map;
  * <p>
  * Uses the Strategy Pattern to select the correct {@link AIProviderService}
  * bean
- * based on the {@link com.engiunity.common.ai.AIProvider} enum.
+ * based on the {@link AIProvider} enum.
  */
 public class AIProviderFactory {
 

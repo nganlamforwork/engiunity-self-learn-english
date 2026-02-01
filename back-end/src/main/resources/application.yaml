@@ -24,6 +24,9 @@ spring:
     cookie-secure: false
 #    refreshTokenExpiration: 604800000
 
+# AI Service Configuration
+AI_KEY_ENCRYPTION_KEY: ${AI_ENCRYPTION_SECRET}
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

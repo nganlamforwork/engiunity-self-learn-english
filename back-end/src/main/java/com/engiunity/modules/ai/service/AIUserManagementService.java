@@ -18,7 +18,7 @@ import java.util.UUID;
  * Handles the lifecycle of API keys and user preferences:
  * - Encrypted storage of API keys using {@link AIEncryptionService}
  * - Management of multiple keys (up to
- * {@link com.engiunity.common.ai.AIConstants#MAX_API_KEYS})
+ * {@link AIConstants#MAX_API_KEYS})
  * - Priority management and reordering of keys
  * - Model selection mode configuration
  */
@@ -26,7 +26,7 @@ public class AIUserManagementService {
 
     private final AIConfigRepository aiConfigRepository;
     private final AIEncryptionService aiEncryptionService;
-    // Will inject validation service later
+    private final com.engiunity.modules.ai.provider.AIProviderService aiProviderService;
 
     public AIConfig getOrCreateConfig(String userId) {
         return aiConfigRepository.findByUserId(userId)
@@ -43,8 +43,10 @@ public class AIUserManagementService {
         // Feature 1: Initial Setup
         // Steps: Validate (mock for now), Encrypt, Save
 
-        // TODO: Validate with Google API (Phase 3)
-        boolean isValid = true;
+        boolean isValid = aiProviderService.validateKey(rawApiKey);
+        if (!isValid) {
+            throw new AIException(AIErrorCode.INVALID_API_KEY);
+        }
 
         AIConfig config = getOrCreateConfig(userId);
 
@@ -95,7 +97,9 @@ public class AIUserManagementService {
             throw new AIException(AIErrorCode.MAX_KEYS_REACHED);
         }
 
-        // TODO: Validate key with Google API
+        if (!aiProviderService.validateKey(rawApiKey)) {
+            throw new AIException(AIErrorCode.INVALID_API_KEY);
+        }
 
         AIEncryptionService.EncryptedData encryptedData = aiEncryptionService.encrypt(rawApiKey);
 
