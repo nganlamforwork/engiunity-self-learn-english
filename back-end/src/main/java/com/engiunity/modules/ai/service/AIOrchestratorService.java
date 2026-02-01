@@ -41,7 +41,8 @@ public class AIOrchestratorService {
      * 1. Check if user has exceeded daily/monthly limits.
      * 2. Retrieve user's AI configuration.
      * 3. Select valid API keys sorted by priority.
-     * 4. Resolve the model to use (system default or user strict choice).
+     * 4. Validate that a model is provided in the request or strict mode is
+     * enforced.
      * 5. Execute request with retry strategy.
      * 6. Log success or failure to usage history.
      *
@@ -69,7 +70,8 @@ public class AIOrchestratorService {
             throw new AIException(AIErrorCode.NO_AVAILABLE_KEYS);
         }
 
-        // 4. Resolve Model (Flexible vs Strict)
+        // 4. Resolve Model (Strict overrides request, otherwise request model must be
+        // present)
         GeminiModel modelToUse = resolveModel(config, request);
         request.setModel(modelToUse); // Ensure request has the resolved model
 
@@ -130,15 +132,22 @@ public class AIOrchestratorService {
     }
 
     private GeminiModel resolveModel(AIConfig config, AIRequest request) {
+        // 1. Strict Mode: Always use the strict model configured by the user
         if (config.getModelSelectionMode() == ModelSelectionMode.STRICT) {
+            if (config.getStrictModeModel() == null) {
+                throw new AIException(AIErrorCode.INVALID_MODEL_CONFIGURATION,
+                        "Strict mode is enabled but no model is configured.");
+            }
             return config.getStrictModeModel();
-        } else {
-            // Flexible Mode: Use system recommendation for the feature
-            return AIConstants.DEFAULT_RECOMMENDED_MODELS.getOrDefault(
-                    request.getFeature(),
-                    GeminiModel.FLASH_002 // Fallback
-            );
         }
+
+        // 2. Flexible Mode / Manual: The request MUST specify the model
+        if (request.getModel() == null) {
+            throw new AIException(AIErrorCode.INVALID_MODEL_CONFIGURATION,
+                    "No model specified in request and user is not in Strict mode.");
+        }
+
+        return request.getModel();
     }
 
     private AIResponse executeRequest(AIConfig.ApiKey key, AIProvider providerType, AIRequest request) {

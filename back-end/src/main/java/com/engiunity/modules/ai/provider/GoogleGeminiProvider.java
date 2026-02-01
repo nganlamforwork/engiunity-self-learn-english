@@ -4,10 +4,10 @@ import com.engiunity.common.ai.AIErrorCode;
 import com.engiunity.common.ai.AIException;
 import com.engiunity.common.ai.AIProvider;
 import com.engiunity.common.ai.GeminiModel;
+import com.engiunity.common.utils.JsonUtils;
 import com.engiunity.modules.ai.dtos.AIRequest;
 import com.engiunity.modules.ai.dtos.AIResponse;
 import com.engiunity.modules.ai.dtos.GeminiModelInfo;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -36,7 +36,6 @@ public class GoogleGeminiProvider implements AIProviderService {
 
     private static final String MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models?key=%s";
     private static final String API_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s";
-    private final ObjectMapper objectMapper = new ObjectMapper();
     private final HttpClient client = HttpClient.newHttpClient();
 
     @Override
@@ -70,12 +69,13 @@ public class GoogleGeminiProvider implements AIProviderService {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() == 200) {
-                var responseNode = objectMapper.readTree(response.body());
+                var responseNode = JsonUtils.readTree(response.body());
                 if (responseNode.has("models") && responseNode.get("models").isArray()) {
                     List<GeminiModelInfo> models = new ArrayList<>();
                     responseNode.get("models").forEach(modelNode -> {
                         try {
-                            GeminiModelInfo info = objectMapper.treeToValue(modelNode, GeminiModelInfo.class);
+                            GeminiModelInfo info = JsonUtils.treeToValue(modelNode,
+                                    GeminiModelInfo.class);
                             models.add(info);
                         } catch (Exception e) {
                             log.warn("[GoogleGeminiProvider][fetchAvailableModels] Error parsing model node: {}",
@@ -103,7 +103,8 @@ public class GoogleGeminiProvider implements AIProviderService {
     public AIResponse generate(AIRequest request, String apiKey) {
         try {
             // 1. Construct the URL
-            String model = (request.getModel() != null) ? request.getModel().getValue() : GeminiModel.FLASH_002.getValue();
+            String model = (request.getModel() != null) ? request.getModel().getValue()
+                    : GeminiModel.FLASH_002.getValue();
 
             log.info("[GoogleGeminiProvider][generate] Generating content using Gemini model: {}", model);
             String url = String.format(API_URL_TEMPLATE, model, apiKey);
@@ -127,7 +128,7 @@ public class GoogleGeminiProvider implements AIProviderService {
             }
             payloadMap.put("generationConfig", genConfig);
 
-            String requestBody = objectMapper.writeValueAsString(payloadMap);
+            String requestBody = JsonUtils.toJson(payloadMap);
             log.debug("[GoogleGeminiProvider][generate] Gemini Request Body: {}", requestBody);
 
             // 3. Send Request
@@ -153,7 +154,7 @@ public class GoogleGeminiProvider implements AIProviderService {
             }
 
             // 4. Parse Response
-            var responseNode = objectMapper.readTree(response.body());
+            var responseNode = JsonUtils.readTree(response.body());
 
             // Extract text: candidates[0].content.parts[0].text
             String text = "";
