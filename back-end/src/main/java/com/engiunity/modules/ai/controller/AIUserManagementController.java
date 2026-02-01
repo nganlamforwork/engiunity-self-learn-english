@@ -4,14 +4,11 @@ import com.engiunity.modules.ai.entities.AIConfig;
 import com.engiunity.modules.ai.dtos.AISetupRequest;
 import com.engiunity.modules.ai.dtos.UpdateModelSelectionRequest;
 import com.engiunity.modules.ai.service.AIUserManagementService;
+import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.modules.user.entities.User;
-import com.engiunity.modules.user.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 @RestController
 @RequestMapping("/api/v1/users/ai")
@@ -29,62 +26,55 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 public class AIUserManagementController {
 
     private final AIUserManagementService aiUserManagementService;
-    private final UserRepository userRepository;
-
-    private String getUserId(UserDetails userDetails) {
-        User user = userRepository.findByEmailAndDeletedAtIsNull(userDetails.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return String.valueOf(user.getId());
-    }
 
     @PostMapping("/setup")
-    public ResponseEntity<AIConfig> setupAI(@AuthenticationPrincipal UserDetails userDetails,
+    public ResponseEntity<AIConfig> setupAI(@CurrentUser User user,
             @RequestBody AISetupRequest request) {
-        String userId = getUserId(userDetails);
-        AIConfig config = aiUserManagementService.setupFirstApiKey(userId, request.getApiKey());
+        String userIdStr = String.valueOf(user.getId());
+        AIConfig config = aiUserManagementService.setupFirstApiKey(userIdStr, request.getApiKey());
         return ResponseEntity.ok(config);
     }
 
     @GetMapping("/config")
-    public ResponseEntity<AIConfig> getConfig(@AuthenticationPrincipal UserDetails userDetails) {
-        String userId = getUserId(userDetails);
-        return ResponseEntity.ok(aiUserManagementService.getOrCreateConfig(userId));
+    public ResponseEntity<AIConfig> getConfig(@CurrentUser User user) {
+        String userIdStr = String.valueOf(user.getId());
+        return ResponseEntity.ok(aiUserManagementService.getOrCreateConfig(userIdStr));
     }
 
     @PutMapping("/model-selection")
-    public ResponseEntity<AIConfig> updateModelSelection(@AuthenticationPrincipal UserDetails userDetails,
+    public ResponseEntity<AIConfig> updateModelSelection(@CurrentUser User user,
             @RequestBody UpdateModelSelectionRequest request) {
-        String userId = getUserId(userDetails);
+        String userIdStr = String.valueOf(user.getId());
         AIConfig config = aiUserManagementService.updateModelSelectionMode(
-                userId,
+                userIdStr,
                 request.getMode(),
                 request.getStrictModeModel());
         return ResponseEntity.ok(config);
     }
 
     @PostMapping("/keys")
-    public ResponseEntity<AIConfig> addApiKey(@AuthenticationPrincipal UserDetails userDetails,
+    public ResponseEntity<AIConfig> addApiKey(@CurrentUser User user,
             @RequestBody com.engiunity.modules.ai.dtos.AddApiKeyRequest request) {
-        String userId = getUserId(userDetails);
-        AIConfig config = aiUserManagementService.addApiKey(userId, request.getApiKey(), request.getLabel());
+        String userIdStr = String.valueOf(user.getId());
+        AIConfig config = aiUserManagementService.addApiKey(userIdStr, request.getApiKey(), request.getLabel());
         return ResponseEntity.ok(config);
     }
 
     @DeleteMapping("/keys/{keyId}")
-    public ResponseEntity<AIConfig> removeApiKey(@AuthenticationPrincipal UserDetails userDetails,
+    public ResponseEntity<AIConfig> removeApiKey(@CurrentUser User user,
             @PathVariable String keyId) {
-        String userId = getUserId(userDetails);
-        AIConfig config = aiUserManagementService.removeApiKey(userId, keyId);
+        String userIdStr = String.valueOf(user.getId());
+        AIConfig config = aiUserManagementService.removeApiKey(userIdStr, keyId);
         return ResponseEntity.ok(config);
     }
 
     @PutMapping("/keys/{keyId}")
-    public ResponseEntity<AIConfig> updateApiKey(@AuthenticationPrincipal UserDetails userDetails,
+    public ResponseEntity<AIConfig> updateApiKey(@CurrentUser User user,
             @PathVariable String keyId,
             @RequestBody com.engiunity.modules.ai.dtos.UpdateApiKeyRequest request) {
-        String userId = getUserId(userDetails);
+        String userIdStr = String.valueOf(user.getId());
         AIConfig config = aiUserManagementService.updateApiKey(
-                userId,
+                userIdStr,
                 keyId,
                 request.getLabel(),
                 request.getPriority());
@@ -92,10 +82,10 @@ public class AIUserManagementController {
     }
 
     @PutMapping("/retry-mode")
-    public ResponseEntity<AIConfig> updateRetryMode(@AuthenticationPrincipal UserDetails userDetails,
+    public ResponseEntity<AIConfig> updateRetryMode(@CurrentUser User user,
             @RequestBody com.engiunity.modules.ai.dtos.UpdateRetryModeRequest request) {
-        String userId = getUserId(userDetails);
-        AIConfig config = aiUserManagementService.updateRetryMode(userId, request.getRetryMode());
+        String userIdStr = String.valueOf(user.getId());
+        AIConfig config = aiUserManagementService.updateRetryMode(userIdStr, request.getRetryMode());
         return ResponseEntity.ok(config);
     }
 }

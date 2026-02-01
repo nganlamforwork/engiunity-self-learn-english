@@ -6,13 +6,10 @@ import com.engiunity.modules.ai.repositories.AIConfigRepository;
 import com.engiunity.modules.ai.dtos.AIUsageSummaryDto;
 import com.engiunity.modules.ai.dtos.UpdateUsageLimitsRequest;
 import com.engiunity.modules.ai.service.AIUsageService;
+import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.modules.user.entities.User;
-import com.engiunity.modules.user.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -31,30 +28,23 @@ public class AIUsageController {
 
     private final AIUsageService aiUsageService;
     private final AIConfigRepository aiConfigRepository;
-    private final UserRepository userRepository;
-
-    private String getUserId(UserDetails userDetails) {
-        User user = userRepository.findByEmailAndDeletedAtIsNull(userDetails.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return String.valueOf(user.getId());
-    }
 
     @GetMapping("/usage")
     public ResponseEntity<AIUsageSummaryDto> getUsageSummary(
-            @AuthenticationPrincipal UserDetails userDetails,
+            @CurrentUser User user,
             @RequestParam(defaultValue = "CURRENT_MONTH") AggregationPeriod period) {
-        String userId = getUserId(userDetails);
-        return ResponseEntity.ok(aiUsageService.getUsageSummary(userId, period));
+        String userIdStr = String.valueOf(user.getId());
+        return ResponseEntity.ok(aiUsageService.getUsageSummary(userIdStr, period));
     }
 
     @PutMapping("/limits")
     public ResponseEntity<AIConfig> updateUsageLimits(
-            @AuthenticationPrincipal UserDetails userDetails,
+            @CurrentUser User user,
             @RequestBody UpdateUsageLimitsRequest request) {
-        String userId = getUserId(userDetails);
+        String userIdStr = String.valueOf(user.getId());
 
-        AIConfig config = aiConfigRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("AI Config not found for user: " + userId));
+        AIConfig config = aiConfigRepository.findByUserId(userIdStr)
+                .orElseThrow(() -> new RuntimeException("AI Config not found for user: " + userIdStr));
 
         if (request.isEnabled() != config.getUsageLimits().isEnabled()) {
             config.getUsageLimits().setEnabled(request.isEnabled());
