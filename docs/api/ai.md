@@ -20,7 +20,17 @@ Retrieves the user's current AI settings, including masked API keys and usage li
       "valid": true,
       "maskedKey": "AIza...5f8a",
       "createdAt": 1700000000000,
-      "lastValidated": 1700000000000
+      "lastValidated": 1700000000000,
+      "availableModels": [
+        {
+          "providerType": "GOOGLE_GEMINI",
+          "name": "models/gemini-1.5-flash",
+          "displayName": "Gemini 1.5 Flash",
+          "version": "001",
+          "inputTokenLimit": 1048576,
+          "outputTokenLimit": 8192
+        }
+      ]
     }
   ],
   "modelSelectionMode": "SMART_ROUTING",
@@ -338,5 +348,24 @@ Removes an API key from the user's configuration.
   },
   "createdAt": "2024-01-01T00:00:00Z",
   "updatedAt": "2024-01-07T16:10:00Z"
+}
+```
+
+---
+
+## Get Model Suggestion
+`GET /api/ai/suggestion/model`
+
+Retrieves the recommended AI model for a specific feature.
+
+### Query Parameters
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `feature` | String | Yes | Feature code (e.g., `VOCAB_GENERATION`, `NARRATIVE_GENERATION`, `CODE_SWITCHING`, `WRITING_EVALUATION`, `CONTENT_REWRITE`) |
+
+### Response (200 OK)
+```json
+{
+  "model": "gemini-1.5-flash-002"
 }
 ```

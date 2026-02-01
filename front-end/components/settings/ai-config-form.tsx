@@ -1,29 +1,159 @@
 "use client";
 
-import { AIConfig, useDeleteAIKey, useUpdateModelSelection, useUpdateRetryMode } from "@/hooks/features/use-ai-config";
+import { useState, useEffect } from "react";
+import { AIConfig, useDeleteAIKey, useUpdateModelSelection, useUpdateRetryMode, AIKey } from "@/hooks/features/use-ai-config";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { KeyRound, Trash2, ShieldCheck, ShieldAlert, Cpu, Repeat, Info } from "lucide-react";
+import { KeyRound, Trash2, ShieldCheck, ShieldAlert, Cpu, Repeat, Info, GripVertical, Calendar } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Label } from "@/components/ui/label";
 import { AddKeyDialog } from "./add-key-dialog";
+import { format } from "date-fns";
+
+import {
+  DndContext, 
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 interface AIConfigFormProps {
   config?: AIConfig;
+}
+
+interface SortableKeyItemProps {
+  apiKey: AIKey;
+  onDelete: (id: string) => void;
+  onClick: (key: AIKey) => void;
+  isMutating: boolean;
+}
+
+function SortableKeyItem({ apiKey, onDelete, onClick, isMutating }: SortableKeyItemProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: apiKey.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 10 : 1,
+    opacity: isDragging ? 0.8 : 1,
+  };
+
+  return (
+    <div 
+      ref={setNodeRef} 
+      style={style} 
+      className={`p-4 flex items-center justify-between hover:bg-muted/10 transition-colors group cursor-pointer border-b last:border-0 border-border/40 ${isDragging ? 'bg-muted/20 shadow-sm' : ''}`}
+      onClick={() => onClick(apiKey)}
+    >
+      <div className="flex items-center gap-3">
+        <div 
+          {...attributes} 
+          {...listeners} 
+          className="text-muted-foreground/30 hover:text-muted-foreground cursor-grab active:cursor-grabbing p-1 -ml-2"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <GripVertical className="h-4 w-4" />
+        </div>
+        <div className={`p-2 rounded-lg ${apiKey.valid ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
+          {apiKey.valid ? <ShieldCheck className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
+        </div>
+        <div>
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className="font-medium text-sm">{apiKey.label || "Gemini Key"}</span>
+            {apiKey.priority === 1 && <Badge variant="secondary" className="text-[10px] py-0 h-4">Ưu tiên</Badge>}
+          </div>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <code className="font-mono bg-muted/50 px-1 py-0.5 rounded text-[10px]">{apiKey.encryptedKey.substring(0, 10)}...</code>
+            <span className="flex items-center gap-0.5 text-[10px] opacity-70">
+              <Calendar className="h-3 w-3" />
+              {format(apiKey.createdAt, "dd/MM/yyyy")}
+            </span>
+          </div>
+        </div>
+      </div>
+      <Button 
+        variant="ghost" 
+        size="icon" 
+        className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete(apiKey.id);
+        }}
+        disabled={isMutating}
+        title="Xóa Key"
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </div>
+  );
 }
 
 export function AIConfigForm({ config }: AIConfigFormProps) {
   const deleteKey = useDeleteAIKey();
   const updateModelMode = useUpdateModelSelection();
   const updateRetryMode = useUpdateRetryMode();
+  
+  const [orderedKeys, setOrderedKeys] = useState<AIKey[]>([]);
+  const [editingKey, setEditingKey] = useState<AIKey | null>(null);
+
+  useEffect(() => {
+    if (config?.apiKeys) {
+      setOrderedKeys(config.apiKeys.sort((a, b) => a.priority - b.priority));
+    }
+  }, [config?.apiKeys]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      setOrderedKeys((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id);
+        const newIndex = items.findIndex((item) => item.id === over.id);
+        return arrayMove(items, oldIndex, newIndex);
+      });
+      // Currently drag and drop is frontend only
+    }
+  };
 
   const isMutating = deleteKey.isPending || updateModelMode.isPending || updateRetryMode.isPending;
 
   return (
     <div className="space-y-6">
+      {/* Edit Dialog */}
+      <AddKeyDialog 
+        open={!!editingKey} 
+        onOpenChange={(open) => !open && setEditingKey(null)} 
+        editKey={editingKey}
+      />
+
       {/* API Keys List */}
       <Card className="border-border/50 shadow-sm overflow-hidden">
         <CardHeader className="bg-muted/30 pb-4">
@@ -52,7 +182,6 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                 </p>
               </div>
 
-
               <div className="pt-2">
                  <AddKeyDialog isFirstSetup />
               </div>
@@ -64,34 +193,28 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-border/40">
-              {config.apiKeys.map((key) => (
-                <div key={key.id} className="p-4 flex items-center justify-between hover:bg-muted/10 transition-colors group">
-                  <div className="flex items-center gap-4">
-                    <div className={`p-2 rounded-lg ${key.valid ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
-                      {key.valid ? <ShieldCheck className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm">{key.label || "Gemini Key"}</span>
-                        {key.priority === 1 && <Badge variant="secondary" className="text-[10px] py-0 h-4">Ưu tiên</Badge>}
-                      </div>
-                      <code className="text-xs text-muted-foreground font-mono bg-muted/50 px-1 py-0.5 rounded">{key.maskedKey}</code>
-                    </div>
-                  </div>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all"
-                    onClick={() => deleteKey.mutate(key.id)}
-                    disabled={isMutating}
-                    title="Xóa Key"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+            <DndContext 
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext 
+                items={orderedKeys.map(k => k.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="divide-y divide-border/40">
+                  {orderedKeys.map((key) => (
+                    <SortableKeyItem 
+                      key={key.id} 
+                      apiKey={key} 
+                      onDelete={(id) => deleteKey.mutate(id)}
+                      onClick={setEditingKey}
+                      isMutating={isMutating}
+                    />
+                  ))}
                 </div>
-              ))}
-            </div>
+              </SortableContext>
+            </DndContext>
           )}
         </CardContent>
       </Card>
@@ -117,9 +240,9 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="FLEXIBLE">Linh hoạt (Khuyên dùng)</SelectItem>
-                    <SelectItem value="STRICT">Cố định (Một model cho tất cả)</SelectItem>
-                    <SelectItem value="SMART_ROUTING">Tự động định hướng</SelectItem>
+                    <SelectItem value="flexible">Linh hoạt (Khuyên dùng)</SelectItem>
+                    <SelectItem value="strict">Cố định (Một model cho tất cả)</SelectItem>
+                    <SelectItem value="smart_routing">Tự động định hướng</SelectItem>
                   </SelectContent>
                 </Select>
                 <TooltipProvider>
@@ -137,7 +260,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                 </TooltipProvider>
               </div>
               
-              {config.modelSelectionMode === 'STRICT' && (
+              {config.modelSelectionMode === 'strict' && (
                 <div className="pt-2 space-y-2 animate-in fade-in slide-in-from-top-1 duration-300">
                   <Label className="text-xs">Model mặc định</Label>
                   <Select 
@@ -173,8 +296,8 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                   <p className="text-[10px] text-muted-foreground">Nếu Key hiện tại lỗi/hết hạn, tự dùng Key tiếp theo.</p>
                 </div>
                 <Switch 
-                  checked={config.retryMode === 'RETRY_IN_ORDER'}
-                  onCheckedChange={(checked) => updateRetryMode.mutate(checked ? 'RETRY_IN_ORDER' : 'FIRST_ONLY')}
+                  checked={config.retryMode === 'retry_in_order'}
+                  onCheckedChange={(checked) => updateRetryMode.mutate(checked ? 'retry_in_order' : 'first_only')}
                   disabled={isMutating || config.apiKeys.length <= 1}
                 />
               </div>

@@ -7,7 +7,7 @@ import com.engiunity.common.ai.GeminiModel;
 import com.engiunity.common.utils.JsonUtils;
 import com.engiunity.modules.ai.dtos.AIRequest;
 import com.engiunity.modules.ai.dtos.AIResponse;
-import com.engiunity.modules.ai.dtos.GeminiModelInfo;
+import com.engiunity.modules.ai.entities.GeminiModelInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -74,6 +74,10 @@ public class GoogleGeminiProvider implements AIProviderService {
                     List<GeminiModelInfo> models = new ArrayList<>();
                     responseNode.get("models").forEach(modelNode -> {
                         try {
+                            if (modelNode.isObject()) {
+                                ((com.fasterxml.jackson.databind.node.ObjectNode) modelNode).put("providerType",
+                                        "GOOGLE_GEMINI");
+                            }
                             GeminiModelInfo info = JsonUtils.treeToValue(modelNode,
                                     GeminiModelInfo.class);
                             models.add(info);

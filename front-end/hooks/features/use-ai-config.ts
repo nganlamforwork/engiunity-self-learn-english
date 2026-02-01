@@ -6,37 +6,56 @@ import { toast } from 'sonner';
 export interface AIKey {
   id: string;
   label: string;
+  encryptedKey: string;
+  iv: string;
   priority: number;
   valid: boolean;
-  maskedKey: string;
   createdAt: number;
   lastValidated: number;
+  lastUsed: number | null;
+  availableModels?: AIModel[];
+}
+
+export interface AIModel {
+  providerType: string;
+  name: string;
+  version: string;
+  displayName: string;
+  description: string | null;
+  inputTokenLimit: number;
+  outputTokenLimit: number;
+  supportedGenerationMethods: string[];
+  temperature: number;
+  topP: number;
+  topK: number;
+  maxTemperature: number;
+  thinking: boolean;
+}
+
+export interface UsageLimitSetting {
+  enabled: boolean;
+  tokenLimit: number;
+  alertThresholds: number[];
 }
 
 export interface UsageLimits {
   enabled: boolean;
-  daily: {
-    tokenLimit: number;
-    requestLimit: number;
-    alertThreshold: number;
-  };
-  monthly: {
-    tokenLimit: number;
-    requestLimit: number;
-    alertThreshold: number;
-  };
+  daily: UsageLimitSetting;
+  monthly: UsageLimitSetting;
 }
 
 export interface AIConfig {
   id: string;
   userId: string;
+  provider: string;
   apiKeys: AIKey[];
-  modelSelectionMode: 'SMART_ROUTING' | 'CHEAPEST' | 'PERFORMANCE' | 'STRICT' | 'FLEXIBLE';
+  modelSelectionMode: 'smart_routing' | 'cheapest' | 'performance' | 'strict' | 'flexible';
   strictModeModel: string | null;
-  retryMode: 'FIRST_ONLY' | 'RETRY_IN_ORDER';
+  retryMode: 'first_only' | 'retry_in_order';
   usageLimits: UsageLimits;
   createdAt: string;
   updatedAt: string;
+  active: boolean;
 }
 
 export interface AIUsageSummary {

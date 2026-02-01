@@ -1,4 +1,4 @@
-package com.engiunity.modules.ai.dtos;
+package com.engiunity.modules.ai.entities;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;

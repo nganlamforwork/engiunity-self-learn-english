@@ -1,7 +1,7 @@
 package com.engiunity.modules.ai.entities;
 
 import com.engiunity.common.ai.*;
-import com.engiunity.modules.ai.dtos.AIModelInfo;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

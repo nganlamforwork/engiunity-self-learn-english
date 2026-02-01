@@ -1,7 +1,7 @@
 package com.engiunity.modules.ai.service;
 
 import com.engiunity.common.ai.*;
-import com.engiunity.modules.ai.dtos.AIModelInfo;
+import com.engiunity.modules.ai.entities.AIModelInfo;
 import com.engiunity.modules.ai.entities.AIConfig;
 import com.engiunity.modules.ai.repositories.AIConfigRepository;
 import lombok.RequiredArgsConstructor;
