@@ -151,6 +151,25 @@ public class AIUserManagementService {
             throw new AIException(AIErrorCode.INVALID_API_KEY);
         }
 
+        // Check for duplicates
+        boolean isDuplicate = config.getApiKeys().stream()
+                .anyMatch(storedKey -> {
+                    try {
+                        String decrypted = aiEncryptionService.decrypt(
+                                storedKey.getEncryptedKey(),
+                                storedKey.getIv());
+                        return decrypted.equals(rawApiKey);
+                    } catch (Exception e) {
+                        log.error("[AIUserManagementService][addApiKey] Error decrypting key for duplicate check", e);
+                        return false; // Skip checking this key if decryption fails
+                    }
+                });
+
+        if (isDuplicate) {
+            log.warn("[AIUserManagementService][addApiKey] Duplicate API key detected for user: {}", userId);
+            throw new AIException(AIErrorCode.DUPLICATE_API_KEY);
+        }
+
         List<? extends AIModelInfo> models = aiProviderService.fetchAvailableModels(rawApiKey);
         List<AIModelInfo> availableModels = new ArrayList<>(models);
 
@@ -208,14 +227,13 @@ public class AIUserManagementService {
      * If priority is changed, this method automatically reorders other keys
      * to maintain a consistent 1..N sequence without gaps or duplicates.
      *
-     * @param userId   The owner of the key.
-     * @param keyId    The ID of the key to update.
-     * @param label    New label (optional).
-     * @param priority New priority (optional).
+     * @param userId The owner of the key.
+     * @param keyId  The ID of the key to update.
+     * @param label  New label (optional).
      * @return The updated configuration.
      */
     @Transactional
-    public AIConfig updateApiKey(String userId, String keyId, String label, Integer priority) {
+    public AIConfig updateApiKey(String userId, String keyId, String label) {
         log.info("[AIUserManagementService][updateApiKey] Updating API key for user: {}, keyId: {}", userId, keyId);
         AIConfig config = getOrCreateConfig(userId);
 
@@ -228,35 +246,43 @@ public class AIUserManagementService {
             targetKey.setLabel(label);
         }
 
-        if (priority != null && priority > 0 && priority <= config.getApiKeys().size()) {
-            // Priority swap logic
-            int oldPriority = targetKey.getPriority();
-            if (oldPriority != priority) {
-                // Push other keys around
-                config.getApiKeys().forEach(k -> {
-                    if (k.getId().equals(keyId))
-                        return;
-
-                    // If moving down (e.g., 1 -> 3), shift intermediate keys up
-                    if (oldPriority < priority) {
-                        if (k.getPriority() > oldPriority && k.getPriority() <= priority) {
-                            k.setPriority(k.getPriority() - 1);
-                        }
-                    }
-                    // If moving up (e.g., 3 -> 1), shift intermediate keys down
-                    else {
-                        if (k.getPriority() < oldPriority && k.getPriority() >= priority) {
-                            k.setPriority(k.getPriority() + 1);
-                        }
-                    }
-                });
-                targetKey.setPriority(priority);
-            }
-        }
-
-        normalizePriorities(config); // Ensure consistent state
         config.setUpdatedAt(Instant.now());
         log.info("[AIUserManagementService][updateApiKey] API key updated successfully for user: {}", userId);
+        return aiConfigRepository.save(config);
+    }
+
+    @Transactional
+    public AIConfig rearrangeApiKeys(String userId, List<String> orderedKeyIds) {
+        log.info("[AIUserManagementService][rearrangeApiKeys] Rearranging API keys for user: {}", userId);
+        AIConfig config = getOrCreateConfig(userId);
+
+        if (orderedKeyIds == null || orderedKeyIds.size() != config.getApiKeys().size()) {
+            throw new AIException(AIErrorCode.INVALID_REQUEST, "Mismatch in key count for rearrangement");
+        }
+
+        // Verify all keys exist
+        boolean allKeysPresent = orderedKeyIds.stream()
+                .allMatch(id -> config.getApiKeys().stream().anyMatch(k -> k.getId().equals(id)));
+
+        if (!allKeysPresent) {
+            throw new AIException(AIErrorCode.INVALID_REQUEST, "Invalid key IDs provided for rearrangement");
+        }
+
+        // Update priorities based on index
+        for (int i = 0; i < orderedKeyIds.size(); i++) {
+            int priority = i + 1;
+            String keyId = orderedKeyIds.get(i);
+            config.getApiKeys().stream()
+                    .filter(k -> k.getId().equals(keyId))
+                    .findFirst()
+                    .ifPresent(k -> k.setPriority(priority));
+        }
+
+        // Re-sort to match priority structure
+        config.getApiKeys().sort((k1, k2) -> Integer.compare(k1.getPriority(), k2.getPriority()));
+
+        config.setUpdatedAt(Instant.now());
+        log.info("[AIUserManagementService][rearrangeApiKeys] API keys rearranged successfully for user: {}", userId);
         return aiConfigRepository.save(config);
     }
 

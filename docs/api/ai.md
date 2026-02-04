@@ -157,8 +157,7 @@ Updates properties of an existing API key.
 ### Request Body
 | Field | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `label` | String | No | New label for the key |
-| `priority` | Integer | No | New priority index (1-based) |
+| `label` | String | Yes | New label for the key |
 
 ### Response (200 OK)
 ```json
@@ -190,6 +189,22 @@ Updates properties of an existing API key.
 ```
 
 ---
+
+## Rearrange API Keys
+`PUT /api/v1/users/ai/keys/rearrange`
+
+Rearranges the priority of API keys by providing a list of Key IDs in the desired order.
+
+### Request Body
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `orderedKeyIds` | List<String> | Yes | List of API Key UUIDs in the new order (must contain all existing keys) |
+
+### Response (200 OK)
+Returns the updated `AIConfig` with keys reordered.
+
+---
+
 
 ## Remove API Key
 `DELETE /api/v1/users/ai/keys/{keyId}`

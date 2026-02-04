@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AIConfig, useDeleteAIKey, useUpdateModelSelection, useUpdateRetryMode, AIKey } from "@/hooks/features/use-ai-config";
+import { AIConfig, useDeleteAIKey, useUpdateModelSelection, useUpdateRetryMode, useRearrangeAIKeys, AIKey } from "@/hooks/features/use-ai-config";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,8 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Label } from "@/components/ui/label";
 import { AddKeyDialog } from "./add-key-dialog";
+import { KeyDetailDialog } from "./key-detail-dialog";
 import { format } from "date-fns";
-
 import {
   DndContext, 
   closestCenter,
@@ -113,9 +113,10 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
   const deleteKey = useDeleteAIKey();
   const updateModelMode = useUpdateModelSelection();
   const updateRetryMode = useUpdateRetryMode();
+  const rearrangeKeys = useRearrangeAIKeys();
   
   const [orderedKeys, setOrderedKeys] = useState<AIKey[]>([]);
-  const [editingKey, setEditingKey] = useState<AIKey | null>(null);
+  const [selectedKey, setSelectedKey] = useState<AIKey | null>(null);
 
   useEffect(() => {
     if (config?.apiKeys) {
@@ -137,21 +138,25 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
       setOrderedKeys((items) => {
         const oldIndex = items.findIndex((item) => item.id === active.id);
         const newIndex = items.findIndex((item) => item.id === over.id);
-        return arrayMove(items, oldIndex, newIndex);
+        const newOrder = arrayMove(items, oldIndex, newIndex);
+        
+        // Trigger backend update
+        rearrangeKeys.mutate(newOrder.map(k => k.id));
+        
+        return newOrder;
       });
-      // Currently drag and drop is frontend only
     }
   };
 
-  const isMutating = deleteKey.isPending || updateModelMode.isPending || updateRetryMode.isPending;
+  const isMutating = deleteKey.isPending || updateModelMode.isPending || updateRetryMode.isPending || rearrangeKeys.isPending;
 
   return (
     <div className="space-y-6">
-      {/* Edit Dialog */}
-      <AddKeyDialog 
-        open={!!editingKey} 
-        onOpenChange={(open) => !open && setEditingKey(null)} 
-        editKey={editingKey}
+      {/* Detail Dialog */}
+      <KeyDetailDialog 
+        open={!!selectedKey} 
+        onOpenChange={(open) => !open && setSelectedKey(null)} 
+        apiKey={selectedKey}
       />
 
       {/* API Keys List */}
@@ -208,7 +213,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                       key={key.id} 
                       apiKey={key} 
                       onDelete={(id) => deleteKey.mutate(id)}
-                      onClick={setEditingKey}
+                      onClick={setSelectedKey}
                       isMutating={isMutating}
                     />
                   ))}

@@ -5,5 +5,5 @@ import lombok.Data;
 @Data
 public class UpdateApiKeyRequest {
     private String label;
-    private Integer priority;
+
 }

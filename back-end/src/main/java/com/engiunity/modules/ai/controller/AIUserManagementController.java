@@ -26,84 +26,99 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 public class AIUserManagementController {
 
-    private final AIUserManagementService aiUserManagementService;
+        private final AIUserManagementService aiUserManagementService;
 
-    @PostMapping("/setup")
-    public ResponseEntity<AIConfig> setupAI(@CurrentUser User user,
-            @RequestBody AddApiKeyRequest request) {
-        log.info("[AIUserManagementController][setupAI] Received setupAI request for user: {}", user.getId());
-        String userIdStr = String.valueOf(user.getId());
-        AIConfig config = aiUserManagementService.setupFirstApiKey(userIdStr, request.getApiKey(), request.getLabel());
-        log.info("[AIUserManagementController][setupAI] Successfully completed setupAI for user: {}", user.getId());
-        return ResponseEntity.ok(config);
-    }
+        @PostMapping("/setup")
+        public ResponseEntity<AIConfig> setupAI(@CurrentUser User user,
+                        @RequestBody AddApiKeyRequest request) {
+                log.info("[AIUserManagementController][setupAI] Received setupAI request for user: {}", user.getId());
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.setupFirstApiKey(userIdStr, request.getApiKey(),
+                                request.getLabel());
+                log.info("[AIUserManagementController][setupAI] Successfully completed setupAI for user: {}",
+                                user.getId());
+                return ResponseEntity.ok(config);
+        }
 
-    @GetMapping("/config")
-    public ResponseEntity<AIConfig> getConfig(@CurrentUser User user) {
-        log.info("[AIUserManagementController][getConfig] Received getConfig request for user: {}", user.getId());
-        String userIdStr = String.valueOf(user.getId());
-        AIConfig config = aiUserManagementService.getOrCreateConfig(userIdStr);
-        return ResponseEntity.ok(config);
-    }
+        @GetMapping("/config")
+        public ResponseEntity<AIConfig> getConfig(@CurrentUser User user) {
+                log.info("[AIUserManagementController][getConfig] Received getConfig request for user: {}",
+                                user.getId());
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.getOrCreateConfig(userIdStr);
+                return ResponseEntity.ok(config);
+        }
 
-    @PutMapping("/model-selection")
-    public ResponseEntity<AIConfig> updateModelSelection(@CurrentUser User user,
-            @RequestBody UpdateModelSelectionRequest request) {
-        log.info(
-                "[AIUserManagementController][updateModelSelection] Received updateModelSelection request for user: {}, mode: {}",
-                user.getId(), request.getMode());
-        String userIdStr = String.valueOf(user.getId());
-        AIConfig config = aiUserManagementService.updateModelSelectionMode(
-                userIdStr,
-                request.getMode(),
-                request.getStrictModeModel());
-        return ResponseEntity.ok(config);
-    }
+        @PutMapping("/model-selection")
+        public ResponseEntity<AIConfig> updateModelSelection(@CurrentUser User user,
+                        @RequestBody UpdateModelSelectionRequest request) {
+                log.info(
+                                "[AIUserManagementController][updateModelSelection] Received updateModelSelection request for user: {}, mode: {}",
+                                user.getId(), request.getMode());
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.updateModelSelectionMode(
+                                userIdStr,
+                                request.getMode(),
+                                request.getStrictModeModel());
+                return ResponseEntity.ok(config);
+        }
 
-    @PostMapping("/keys")
-    public ResponseEntity<AIConfig> addApiKey(@CurrentUser User user,
-            @RequestBody AddApiKeyRequest request) {
-        log.info("[AIUserManagementController][addApiKey] Received addApiKey request for user: {}, label: {}",
-                user.getId(), request.getLabel());
-        String userIdStr = String.valueOf(user.getId());
-        AIConfig config = aiUserManagementService.addApiKey(userIdStr, request.getApiKey(), request.getLabel());
-        log.info("[AIUserManagementController][addApiKey] Successfully added API key for user: {}", user.getId());
-        return ResponseEntity.ok(config);
-    }
+        @PostMapping("/keys")
+        public ResponseEntity<AIConfig> addApiKey(@CurrentUser User user,
+                        @RequestBody AddApiKeyRequest request) {
+                log.info("[AIUserManagementController][addApiKey] Received addApiKey request for user: {}, label: {}",
+                                user.getId(), request.getLabel());
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.addApiKey(userIdStr, request.getApiKey(), request.getLabel());
+                log.info("[AIUserManagementController][addApiKey] Successfully added API key for user: {}",
+                                user.getId());
+                return ResponseEntity.ok(config);
+        }
 
-    @DeleteMapping("/keys/{keyId}")
-    public ResponseEntity<AIConfig> removeApiKey(@CurrentUser User user,
-            @PathVariable String keyId) {
-        log.info("[AIUserManagementController][removeApiKey] Received removeApiKey request for user: {}, keyId: {}",
-                user.getId(), keyId);
-        String userIdStr = String.valueOf(user.getId());
-        AIConfig config = aiUserManagementService.removeApiKey(userIdStr, keyId);
-        return ResponseEntity.ok(config);
-    }
+        @DeleteMapping("/keys/{keyId}")
+        public ResponseEntity<AIConfig> removeApiKey(@CurrentUser User user,
+                        @PathVariable String keyId) {
+                log.info("[AIUserManagementController][removeApiKey] Received removeApiKey request for user: {}, keyId: {}",
+                                user.getId(), keyId);
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.removeApiKey(userIdStr, keyId);
+                return ResponseEntity.ok(config);
+        }
 
-    @PutMapping("/keys/{keyId}")
-    public ResponseEntity<AIConfig> updateApiKey(@CurrentUser User user,
-            @PathVariable String keyId,
-            @RequestBody UpdateApiKeyRequest request) {
-        log.info("[AIUserManagementController][updateApiKey] Received updateApiKey request for user: {}, keyId: {}",
-                user.getId(), keyId);
-        String userIdStr = String.valueOf(user.getId());
-        AIConfig config = aiUserManagementService.updateApiKey(
-                userIdStr,
-                keyId,
-                request.getLabel(),
-                request.getPriority());
-        return ResponseEntity.ok(config);
-    }
+        @PutMapping("/keys/{keyId}")
+        public ResponseEntity<AIConfig> updateApiKey(@CurrentUser User user,
+                        @PathVariable String keyId,
+                        @RequestBody UpdateApiKeyRequest request) {
+                log.info("[AIUserManagementController][updateApiKey] Received updateApiKey request for user: {}, keyId: {}",
+                                user.getId(), keyId);
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.updateApiKey(
+                                userIdStr,
+                                keyId,
+                                request.getLabel());
+                return ResponseEntity.ok(config);
+        }
 
-    @PutMapping("/retry-mode")
-    public ResponseEntity<AIConfig> updateRetryMode(@CurrentUser User user,
-            @RequestBody UpdateRetryModeRequest request) {
-        log.info(
-                "[AIUserManagementController][updateRetryMode] Received updateRetryMode request for user: {}, retryMode: {}",
-                user.getId(), request.getRetryMode());
-        String userIdStr = String.valueOf(user.getId());
-        AIConfig config = aiUserManagementService.updateRetryMode(userIdStr, request.getRetryMode());
-        return ResponseEntity.ok(config);
-    }
+        @PutMapping("/keys/rearrange")
+        public ResponseEntity<AIConfig> rearrangeApiKeys(@CurrentUser User user,
+                        @RequestBody RearrangeApiKeysRequest request) {
+                log.info("[AIUserManagementController][rearrangeApiKeys] Received rearrangeApiKeys request for user: {}",
+                                user.getId());
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.rearrangeApiKeys(
+                                userIdStr,
+                                request.getOrderedKeyIds());
+                return ResponseEntity.ok(config);
+        }
+
+        @PutMapping("/retry-mode")
+        public ResponseEntity<AIConfig> updateRetryMode(@CurrentUser User user,
+                        @RequestBody UpdateRetryModeRequest request) {
+                log.info(
+                                "[AIUserManagementController][updateRetryMode] Received updateRetryMode request for user: {}, retryMode: {}",
+                                user.getId(), request.getRetryMode());
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.updateRetryMode(userIdStr, request.getRetryMode());
+                return ResponseEntity.ok(config);
+        }
 }

@@ -159,6 +159,23 @@ export const useDeleteAIKey = () => {
   });
 };
 
+export const useRearrangeAIKeys = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (orderedKeyIds: string[]) => {
+      const response = await apiClient.put<AIConfig>('/api/v1/users/ai/keys/rearrange', { orderedKeyIds });
+      return response.data;
+    },
+    onSuccess: () => {
+      // toast.success('Đã cập nhật thứ tự ưu tiên!'); // Optional: toast might be too noisy for drag-drop
+      queryClient.invalidateQueries({ queryKey: aiKeys.config() });
+    },
+    onError: () => {
+        toast.error('Lỗi khi cập nhật thứ tự Key');
+    }
+  });
+};
+
 export const useUpdateModelSelection = () => {
   const queryClient = useQueryClient();
   return useMutation({
