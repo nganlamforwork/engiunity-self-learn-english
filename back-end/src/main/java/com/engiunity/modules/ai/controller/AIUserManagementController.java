@@ -1,7 +1,9 @@
 package com.engiunity.modules.ai.controller;
 
+import com.engiunity.common.ai.AggregationPeriod;
 import com.engiunity.modules.ai.dtos.*;
 import com.engiunity.modules.ai.entities.AIConfig;
+import com.engiunity.modules.ai.service.AIUsageService;
 import com.engiunity.modules.ai.service.AIUserManagementService;
 import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.modules.user.entities.User;
@@ -27,6 +29,17 @@ import org.springframework.web.bind.annotation.*;
 public class AIUserManagementController {
 
         private final AIUserManagementService aiUserManagementService;
+        private final AIUsageService aiUsageService;
+
+        @GetMapping("/usage")
+        public ResponseEntity<AIUsageSummaryDto> getUsageSummary(
+                        @CurrentUser User user,
+                        @RequestParam(defaultValue = "CURRENT_MONTH") AggregationPeriod period) {
+                log.info("[AIUserManagementController][getUsageSummary] Received getUsageSummary request for user: {}, period: {}",
+                                user.getId(), period);
+                String userIdStr = String.valueOf(user.getId());
+                return ResponseEntity.ok(aiUsageService.getUsageSummary(userIdStr, period));
+        }
 
         @PostMapping("/setup")
         public ResponseEntity<AIConfig> setupAI(@CurrentUser User user,
@@ -49,17 +62,13 @@ public class AIUserManagementController {
                 return ResponseEntity.ok(config);
         }
 
-        @PutMapping("/model-selection")
-        public ResponseEntity<AIConfig> updateModelSelection(@CurrentUser User user,
-                        @RequestBody UpdateModelSelectionRequest request) {
-                log.info(
-                                "[AIUserManagementController][updateModelSelection] Received updateModelSelection request for user: {}, mode: {}",
-                                user.getId(), request.getMode());
+        @PutMapping("/preferences")
+        public ResponseEntity<AIConfig> updatePreferences(@CurrentUser User user,
+                        @RequestBody AIPreferencesRequest request) {
+                log.info("[AIUserManagementController][updatePreferences] Received updatePreferences request for user: {}",
+                                user.getId());
                 String userIdStr = String.valueOf(user.getId());
-                AIConfig config = aiUserManagementService.updateModelSelectionMode(
-                                userIdStr,
-                                request.getMode(),
-                                request.getStrictModeModel());
+                AIConfig config = aiUserManagementService.updatePreferences(userIdStr, request);
                 return ResponseEntity.ok(config);
         }
 
@@ -108,17 +117,6 @@ public class AIUserManagementController {
                 AIConfig config = aiUserManagementService.rearrangeApiKeys(
                                 userIdStr,
                                 request.getOrderedKeyIds());
-                return ResponseEntity.ok(config);
-        }
-
-        @PutMapping("/retry-mode")
-        public ResponseEntity<AIConfig> updateRetryMode(@CurrentUser User user,
-                        @RequestBody UpdateRetryModeRequest request) {
-                log.info(
-                                "[AIUserManagementController][updateRetryMode] Received updateRetryMode request for user: {}, retryMode: {}",
-                                user.getId(), request.getRetryMode());
-                String userIdStr = String.valueOf(user.getId());
-                AIConfig config = aiUserManagementService.updateRetryMode(userIdStr, request.getRetryMode());
                 return ResponseEntity.ok(config);
         }
 }

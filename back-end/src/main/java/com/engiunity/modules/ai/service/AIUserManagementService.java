@@ -1,6 +1,9 @@
 package com.engiunity.modules.ai.service;
 
 import com.engiunity.common.ai.*;
+import com.engiunity.common.ai.enums.ModelSelectionMode;
+import com.engiunity.common.ai.enums.RetryMode;
+import com.engiunity.modules.ai.dtos.AIPreferencesRequest;
 import com.engiunity.modules.ai.entities.AIModelInfo;
 import com.engiunity.modules.ai.entities.AIConfig;
 import com.engiunity.modules.ai.repositories.AIConfigRepository;
@@ -30,8 +33,10 @@ public class AIUserManagementService {
 
     private final AIConfigRepository aiConfigRepository;
     private final AIEncryptionService aiEncryptionService;
-    private final com.engiunity.modules.ai.provider.AIProviderService aiProviderService;
+    private final com.engiunity.modules.ai.provider.AIProviderFactory aiProviderFactory;
     private final com.engiunity.modules.ai.mapper.AIMapper aiMapper;
+
+    private static final int MAX_API_KEYS = 3;
 
     public AIConfig getOrCreateConfig(String userId) {
         log.debug("[AIUserManagementService][getOrCreateConfig] Fetching or creating AI config for user: {}", userId);
@@ -52,6 +57,9 @@ public class AIUserManagementService {
         // Feature 1: Initial Setup
         log.info("[AIUserManagementService][setupFirstApiKey] Setting up first API key for user: {}", userId);
 
+        AIConfig config = getOrCreateConfig(userId);
+        var aiProviderService = aiProviderFactory.getProvider(config.getProvider());
+
         log.debug("[AIUserManagementService][setupFirstApiKey] Validating API key for user: {}", userId);
         boolean isValid = aiProviderService.validateKey(rawApiKey);
         if (!isValid) {
@@ -63,8 +71,6 @@ public class AIUserManagementService {
         // Fetch available models
         List<? extends AIModelInfo> models = aiProviderService.fetchAvailableModels(rawApiKey);
         List<AIModelInfo> availableModels = new ArrayList<>(models);
-
-        AIConfig config = getOrCreateConfig(userId);
 
         if (!config.getApiKeys().isEmpty()) {
             log.warn("[AIUserManagementService][setupFirstApiKey] User {} attempted setup but keys already exist.",
@@ -89,44 +95,55 @@ public class AIUserManagementService {
         return aiConfigRepository.save(config);
     }
 
-    public AIConfig updateModelSelectionMode(String userId, ModelSelectionMode mode, GeminiModel strictModeModel) {
-        log.info(
-                "[AIUserManagementService][updateModelSelectionMode] Updating model selection mode for user: {}, mode: {}, strictModel: {}",
-                userId, mode,
-                strictModeModel);
+    @Transactional
+    public AIConfig updatePreferences(String userId, AIPreferencesRequest request) {
+        log.info("[AIUserManagementService][updatePreferences] Updating AI preferences for user: {}", userId);
         AIConfig config = getOrCreateConfig(userId);
 
-        config.setModelSelectionMode(mode);
-        if (mode == ModelSelectionMode.STRICT) {
-            if (strictModeModel == null) {
-                log.warn(
-                        "[AIUserManagementService][updateModelSelectionMode] Strict mode requested without model for user: {}",
-                        userId);
-                throw new AIException(AIErrorCode.INVALID_REQUEST, "Strict mode requires a model to be selected");
+        if (request.getModelSelectionMode() != null) {
+            log.debug("[AIUserManagementService][updatePreferences] Updating model selection mode to: {}", request.getModelSelectionMode());
+            config.setModelSelectionMode(request.getModelSelectionMode());
+            
+            if (request.getModelSelectionMode() == ModelSelectionMode.STRICT) {
+                if (request.getStrictModeModel() == null) {
+                    log.warn("[AIUserManagementService][updatePreferences] Strict mode requested without model for user: {}", userId);
+                    throw new AIException(AIErrorCode.INVALID_REQUEST, "Strict mode requires a model to be selected");
+                }
+
+                boolean isModelValid = config.getApiKeys().stream()
+                        .filter(AIConfig.ApiKey::isValid)
+                        .anyMatch(key -> key.getAvailableModels() != null &&
+                                key.getAvailableModels().stream()
+                                        .anyMatch(available -> available.getName() != null
+                                                && available.getName().endsWith(request.getStrictModeModel().getValue())));
+
+                if (!isModelValid) {
+                    log.warn("[AIUserManagementService][updatePreferences] Strict mode model {} not available for user: {}",
+                            request.getStrictModeModel(), userId);
+                    throw new AIException(AIErrorCode.INVALID_REQUEST, "Selected model is not available with your current API keys.");
+                }
+                config.setStrictModeModel(request.getStrictModeModel());
             }
+        }
 
-            // Verify if the model is available in at least one valid key
-            // The fetchAvailableModels returns objects with names like
-            // "models/gemini-1.5-flash-001" usually.
-            // We verify by checking if the stored model name ends with the selected model
-            // value.
+        if (request.getRetryMode() != null) {
+            log.debug("[AIUserManagementService][updatePreferences] Updating retry mode to: {}", request.getRetryMode());
+            config.setRetryMode(request.getRetryMode());
+        }
 
-            boolean isModelValid = config.getApiKeys().stream()
-                    .filter(AIConfig.ApiKey::isValid)
-                    .anyMatch(key -> key.getAvailableModels() != null &&
-                            key.getAvailableModels().stream()
-                                    .anyMatch(available -> available.getName() != null
-                                            && available.getName().endsWith(strictModeModel.getValue())));
+        if (request.getUsageLimitsEnabled() != null) {
+            log.debug("[AIUserManagementService][updatePreferences] Updating usage limits enabled to: {}", request.getUsageLimitsEnabled());
+            config.getUsageLimits().setEnabled(request.getUsageLimitsEnabled());
+        }
 
-            if (!isModelValid) {
-                log.warn(
-                        "[AIUserManagementService][updateModelSelectionMode] Strict mode model {} not available in any valid key for user: {}",
-                        strictModeModel, userId);
-                throw new AIException(AIErrorCode.INVALID_REQUEST,
-                        "Selected model is not available with your current API keys.");
-            }
+        if (request.getDaily() != null) {
+            log.debug("[AIUserManagementService][updatePreferences] Updating daily limit configuration");
+            config.getUsageLimits().setDaily(request.getDaily());
+        }
 
-            config.setStrictModeModel(strictModeModel);
+        if (request.getMonthly() != null) {
+            log.debug("[AIUserManagementService][updatePreferences] Updating monthly limit configuration");
+            config.getUsageLimits().setMonthly(request.getMonthly());
         }
 
         config.setUpdatedAt(Instant.now());
@@ -139,8 +156,9 @@ public class AIUserManagementService {
     public AIConfig addApiKey(String userId, String rawApiKey, String label) {
         log.info("[AIUserManagementService][addApiKey] Adding new API key for user: {}, label: {}", userId, label);
         AIConfig config = getOrCreateConfig(userId);
+        var aiProviderService = aiProviderFactory.getProvider(config.getProvider());
 
-        if (config.getApiKeys().size() >= AIConstants.MAX_API_KEYS) {
+        if (config.getApiKeys().size() >= MAX_API_KEYS) {
             log.warn("[AIUserManagementService][addApiKey] User {} reached max API keys limit.", userId);
             throw new AIException(AIErrorCode.MAX_KEYS_REACHED);
         }
@@ -286,15 +304,6 @@ public class AIUserManagementService {
         return aiConfigRepository.save(config);
     }
 
-    @Transactional
-    public AIConfig updateRetryMode(String userId, RetryMode retryMode) {
-        log.info("[AIUserManagementService][updateRetryMode] Updating retry mode for user: {}, retryMode: {}", userId,
-                retryMode);
-        AIConfig config = getOrCreateConfig(userId);
-        config.setRetryMode(retryMode);
-        config.setUpdatedAt(Instant.now());
-        return aiConfigRepository.save(config);
-    }
 
     private void normalizePriorities(AIConfig config) {
         config.getApiKeys().sort((k1, k2) -> Integer.compare(k1.getPriority(), k2.getPriority()));

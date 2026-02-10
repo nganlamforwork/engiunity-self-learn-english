@@ -1,6 +1,7 @@
 package com.engiunity.modules.ai.service;
 
 import com.engiunity.common.ai.*;
+import com.engiunity.common.ai.enums.LimitPeriod;
 import com.engiunity.modules.ai.entities.AIConfig;
 import com.engiunity.modules.ai.entities.AIUsageHistory;
 import com.engiunity.modules.ai.repositories.AIUsageHistoryRepository;
@@ -90,10 +91,8 @@ public class AIUsageService {
         history.setTimestamp(Instant.now());
         history.setCreatedAt(Instant.now());
 
-        // Calculate Cost
-        ModelPricing pricing = AIConstants.MODEL_PRICING.getOrDefault(model, new ModelPricing(0, 0));
-        double cost = (inputTokens * pricing.getInputCostPerMillion() / 1_000_000.0) +
-                (outputTokens * pricing.getOutputCostPerMillion() / 1_000_000.0);
+        // Calculate Cost: Mock data now
+        double cost = -1000;
         history.setCost(cost);
 
         aiUsageHistoryRepository.save(history);

@@ -1,4 +1,4 @@
-package com.engiunity.common.ai;
+package com.engiunity.common.ai.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;

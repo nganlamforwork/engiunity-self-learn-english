@@ -2,6 +2,8 @@ package com.engiunity.modules.ai.entities;
 
 import com.engiunity.common.ai.*;
 
+import com.engiunity.common.ai.enums.ModelSelectionMode;
+import com.engiunity.common.ai.enums.RetryMode;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,18 +23,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-/**
- * MongoDB Document representing a user's AI configuration.
- * <p>
- * This single document stores all AI-related settings for a user, including:
- * <ul>
- * <li><b>API Keys:</b> List of encrypted keys with metadata (label,
- * priority).</li>
- * <li><b>Preferences:</b> Model selection mode, retry mode.</li>
- * <li><b>Limits:</b> User-defined usage thresholds.</li>
- * </ul>
- * Indexed by `userId` for fast retrieval.
- */
+
 public class AIConfig {
 
     @Id
@@ -96,7 +87,7 @@ public class AIConfig {
         public static class LimitConfig {
             private boolean enabled = false;
             private int tokenLimit;
-            private List<Integer> alertThresholds = AIConstants.DEFAULT_ALERT_THRESHOLDS;
+            private List<Integer> alertThresholds = List.of(80, 90, 100);
         }
     }
 }

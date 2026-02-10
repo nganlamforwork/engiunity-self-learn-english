@@ -1,7 +1,6 @@
 package com.engiunity.modules.ai.dtos;
 
-import com.engiunity.common.ai.CostTrend;
-import com.engiunity.common.ai.LimitPeriod;
+import com.engiunity.common.ai.enums.LimitPeriod;
 import lombok.Data;
 
 import java.time.Instant;
@@ -18,9 +17,6 @@ public class AIUsageSummaryDto {
 
     // Limits status
     private Map<LimitPeriod, LimitStatus> limits;
-
-    // Trends
-    private CostTrend costTrend;
 
     @Data
     public static class LimitStatus {

@@ -1,6 +1,8 @@
 package com.engiunity.modules.ai.service;
 
 import com.engiunity.common.ai.*;
+import com.engiunity.common.ai.enums.ModelSelectionMode;
+import com.engiunity.common.ai.enums.RetryMode;
 import com.engiunity.modules.ai.entities.AIConfig;
 import com.engiunity.modules.ai.dtos.AIRequest;
 import com.engiunity.modules.ai.dtos.AIResponse;
