@@ -29,7 +29,7 @@ public class AIUsageHistory {
 
     private AIProvider provider;
 
-    private GeminiModel model;
+    private String model;
 
     private AIFeature feature;
 

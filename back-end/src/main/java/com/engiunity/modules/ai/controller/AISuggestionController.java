@@ -1,8 +1,12 @@
 package com.engiunity.modules.ai.controller;
 
-import com.engiunity.common.ai.AIConstants;
 import com.engiunity.common.ai.AIFeature;
-import com.engiunity.common.ai.GeminiModel;
+import com.engiunity.common.ai.FeatureModelConfig;
+import com.engiunity.modules.ai.entities.AIConfig;
+import com.engiunity.modules.ai.provider.AIProviderFactory;
+import com.engiunity.modules.ai.service.AIUserManagementService;
+import com.engiunity.common.annotations.CurrentUser;
+import com.engiunity.modules.user.entities.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -11,22 +15,32 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api/ai/suggestion")
 @RequiredArgsConstructor
 @Slf4j
 public class AISuggestionController {
 
+    private final AIProviderFactory aiProviderFactory;
+    private final AIUserManagementService aiUserManagementService;
+
     @GetMapping("/model")
-    public ResponseEntity<Map<String, String>> getSuggestedModel(@RequestParam AIFeature feature) {
-        log.info("[AISuggestionController][getSuggestedModel] Request model suggestion for feature: {}", feature);
-        GeminiModel suggestedModel = AIConstants.DEFAULT_RECOMMENDED_MODELS.getOrDefault(
-                feature,
-                GeminiModel.FLASH_002 // Fallback default
-        );
-        log.info("[AISuggestionController][getSuggestedModel] Suggested model: {}", suggestedModel);
-        return ResponseEntity.ok(Map.of("model", suggestedModel.getValue()));
+    public ResponseEntity<FeatureModelConfig> getSuggestedModel(
+            @CurrentUser User user,
+            @RequestParam AIFeature feature) {
+        log.info("[AISuggestionController][getSuggestedModel] Request model suggestion for feature: {} from user: {}", feature, user.getId());
+
+        AIConfig config = aiUserManagementService.getOrCreateConfig(String.valueOf(user.getId()));
+        var provider = aiProviderFactory.getProvider(config.getProvider());
+
+        FeatureModelConfig featureConfig = provider.getFeatureConfigurations().get(feature);
+
+        if (featureConfig == null) {
+            log.warn("[AISuggestionController][getSuggestedModel] No configuration found for feature: {}", feature);
+            return ResponseEntity.notFound().build();
+        }
+
+        log.info("[AISuggestionController][getSuggestedModel] Returning configuration for feature: {}", feature);
+        return ResponseEntity.ok(featureConfig);
     }
 }

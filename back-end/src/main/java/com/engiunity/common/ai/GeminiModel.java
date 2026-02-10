@@ -7,7 +7,11 @@ public enum GeminiModel {
     FLASH_002("gemini-1.5-flash-002"),
     FLASH_8B("gemini-1.5-flash-8b"),
     PRO_002("gemini-1.5-pro-002"),
-    FLASH_2_0_EXP("gemini-2.0-flash-exp");
+    FLASH_2_0_EXP("gemini-2.0-flash-exp"),
+    FLASH_2_0("gemini-2.0-flash"),
+    FLASH_LITE_2_0("gemini-2.0-flash-lite-preview-02-05"),
+    PRO_1_5("gemini-1.5-pro"),
+    PRO_1_0("gemini-1.0-pro");
 
     private final String value;
 

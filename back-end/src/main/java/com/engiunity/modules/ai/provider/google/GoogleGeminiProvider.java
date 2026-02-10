@@ -1,13 +1,14 @@
-package com.engiunity.modules.ai.provider;
+package com.engiunity.modules.ai.provider.google;
 
-import com.engiunity.common.ai.AIErrorCode;
-import com.engiunity.common.ai.AIException;
+import com.engiunity.modules.ai.provider.AIProviderService;
+import com.engiunity.common.ai.*;
+import com.engiunity.common.ai.AIFeature;
 import com.engiunity.common.ai.AIProvider;
-import com.engiunity.common.ai.GeminiModel;
 import com.engiunity.common.utils.JsonUtils;
 import com.engiunity.modules.ai.dtos.AIRequest;
 import com.engiunity.modules.ai.dtos.AIResponse;
 import com.engiunity.modules.ai.entities.GeminiModelInfo;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -36,7 +37,13 @@ public class GoogleGeminiProvider implements AIProviderService {
 
     private static final String MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models?key=%s";
     private static final String API_URL_TEMPLATE = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s";
+
     private final HttpClient client = HttpClient.newHttpClient();
+
+    @Override
+    public Map<AIFeature, FeatureModelConfig> getFeatureConfigurations() {
+        return GeminiFeatureConfig.FEATURE_CONFIGS;
+    }
 
     @Override
     public AIProvider getProvider() {
@@ -75,12 +82,20 @@ public class GoogleGeminiProvider implements AIProviderService {
                     responseNode.get("models").forEach(modelNode -> {
                         try {
                             if (modelNode.isObject()) {
-                                ((com.fasterxml.jackson.databind.node.ObjectNode) modelNode).put("providerType",
+                                ((ObjectNode) modelNode).put("providerType",
                                         "GOOGLE_GEMINI");
                             }
                             GeminiModelInfo info = JsonUtils.treeToValue(modelNode,
                                     GeminiModelInfo.class);
-                            models.add(info);
+
+                            // Whitelist filtering: keep only models that are in any feature config
+                            List<String> allAllowed = getAllSupportedModelIds();
+                            boolean isWhitelisted = allAllowed.stream()
+                                    .anyMatch(id -> info.getName().endsWith(id));
+
+                            if (isWhitelisted) {
+                                models.add(info);
+                            }
                         } catch (Exception e) {
                             log.warn("[GoogleGeminiProvider][fetchAvailableModels] Error parsing model node: {}",
                                     e.getMessage());
@@ -107,8 +122,13 @@ public class GoogleGeminiProvider implements AIProviderService {
     public AIResponse generate(AIRequest request, String apiKey) {
         try {
             // 1. Construct the URL
-            String model = (request.getModel() != null) ? request.getModel().getValue()
-                    : GeminiModel.FLASH_002.getValue();
+            String model = request.getModel();
+            if (model == null) {
+                model = getRecommendedModel(request.getFeature());
+            }
+            if (model == null) {
+                model = "gemini-1.5-flash-002"; // Final fallback
+            }
 
             log.info("[GoogleGeminiProvider][generate] Generating content using Gemini model: {}", model);
             String url = String.format(API_URL_TEMPLATE, model, apiKey);

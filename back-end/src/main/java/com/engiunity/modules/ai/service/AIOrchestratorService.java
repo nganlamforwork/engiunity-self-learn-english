@@ -39,21 +39,17 @@ public class AIOrchestratorService {
     /**
      * Orchestrates the generation of content using AI.
      *
-     * New validation sequence:
-     * 1. Check if user has exceeded daily/monthly limits.
-     * 2. Retrieve user's AI configuration.
-     * 3. Select valid API keys sorted by priority.
-     * 4. Validate that a model is provided in the request or strict mode is
-     * enforced.
-     * 5. Execute request with retry strategy.
-     * 6. Log success or failure to usage history.
+     * This method follows a robust execution sequence:
+     * 1. Validates user usage limits (daily/monthly).
+     * 2. Retrieves the user's AI configuration and available keys.
+     * 3. Resolves the appropriate model based on configuration and request features.
+     * 4. Executes the request through the provider with configurable retry logic.
+     * 5. Tracks usage history for both successful and failed calls.
      *
-     * @param userId  The ID of the user finding the content.
-     * @param request The AI generation request details.
-     * @return The response from the AI provider.
-     * @throws com.engiunity.common.ai.AIException if no valid keys are found or
-     *                                             limits are
-     *                                             exceeded.
+     * @param userId The ID of the user initiating the request.
+     * @param request The generation request details (prompt, feature, optional model).
+     * @return The AI response containing generated text and token usage metadata.
+     * @throws AIException if limits are exceeded or no valid API keys are available.
      */
     public AIResponse generateContent(String userId, AIRequest request) {
         // 1. Check Limits
@@ -72,9 +68,8 @@ public class AIOrchestratorService {
             throw new AIException(AIErrorCode.NO_AVAILABLE_KEYS);
         }
 
-        // 4. Resolve Model (Strict overrides request, otherwise request model must be
-        // present)
-        GeminiModel modelToUse = resolveModel(config, request);
+        // 4. Resolve Model (Strict overrides request, otherwise request model/feature resolution)
+        String modelToUse = resolveModel(config, request);
         request.setModel(modelToUse); // Ensure request has the resolved model
 
         // 5. Execute with Retry Logic
@@ -133,23 +128,55 @@ public class AIOrchestratorService {
         return response;
     }
 
-    private GeminiModel resolveModel(AIConfig config, AIRequest request) {
-        // 1. Strict Mode: Always use the strict model configured by the user
-        if (config.getModelSelectionMode() == ModelSelectionMode.STRICT) {
-            if (config.getStrictModeModel() == null) {
+    /**
+     * Resolves the AI model to be used for the current request.
+     *
+     * Resolution Priority:
+     * 1. **STRICT Mode**: If the user has enabled strict mode, the globally configured preferred model is used.
+     *    **Fallback**: If the preferred model is not supported by the specific feature, it automatically falls back
+     *    to the recommended model for that feature to ensure service continuity.
+     * 2. **Explicit Override**: If the request specifies a model ID, that model is used.
+     * 3. **Feature Recommendation**: Defaults to the provider's recommended model for the specific AI feature.
+     *
+     * @param config The user's AI configuration.
+     * @param request The current AI request.
+     * @return The resolved model ID as a string.
+     * @throws AIException if no model can be resolved or recommendation is missing.
+     */
+    private String resolveModel(AIConfig config, AIRequest request) {
+        AIProviderService provider = aiProviderFactory.getProvider(config.getProvider());
+
+        // 1. Strict Mode: Use the preferred model if supported by the feature, else fallback to recommended
+        if (config.getSelectionMode() == ModelSelectionMode.STRICT) {
+            String preferred = config.getPreferredModel();
+            if (preferred == null) {
                 throw new AIException(AIErrorCode.INVALID_MODEL_CONFIGURATION,
                         "Strict mode is enabled but no model is configured.");
             }
-            return config.getStrictModeModel();
+
+            if (provider.isModelSupported(request.getFeature(), preferred)) {
+                return preferred;
+            } else {
+                log.warn("[AIOrchestratorService][resolveModel] Preferred model {} not supported for feature: {}. Falling back to recommendation.",
+                        preferred, request.getFeature());
+                // Fallthrough to recommendation logic below
+            }
         }
 
-        // 2. Flexible Mode / Manual: The request MUST specify the model
-        if (request.getModel() == null) {
+        // 2. Flexible Mode / Manual:
+        // If request has a model, use it (and it will be validated by the provider during execution if needed)
+        if (request.getModel() != null) {
+            return request.getModel();
+        }
+
+        // 3. Fallback to Recommended Model for the feature
+        String recommended = provider.getRecommendedModel(request.getFeature());
+        if (recommended == null) {
             throw new AIException(AIErrorCode.INVALID_MODEL_CONFIGURATION,
-                    "No model specified in request and user is not in Strict mode.");
+                    "No model specified and no recommendation for feature: " + request.getFeature());
         }
 
-        return request.getModel();
+        return recommended;
     }
 
     private AIResponse executeRequest(AIConfig.ApiKey key, AIProvider providerType, AIRequest request) {

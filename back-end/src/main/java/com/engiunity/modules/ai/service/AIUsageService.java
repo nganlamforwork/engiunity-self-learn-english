@@ -74,7 +74,7 @@ public class AIUsageService {
     /**
      * Records a completed AI interaction.
      */
-    public void trackUsage(String userId, String keyId, GeminiModel model, AIFeature feature,
+    public void trackUsage(String userId, String keyId, String model, AIFeature feature,
             int inputTokens, int outputTokens, AICallStatus status, AIErrorCode errorCode) {
 
         AIUsageHistory history = new AIUsageHistory();

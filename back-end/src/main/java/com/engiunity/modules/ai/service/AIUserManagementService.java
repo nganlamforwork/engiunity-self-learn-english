@@ -6,6 +6,8 @@ import com.engiunity.common.ai.enums.RetryMode;
 import com.engiunity.modules.ai.dtos.AIPreferencesRequest;
 import com.engiunity.modules.ai.entities.AIModelInfo;
 import com.engiunity.modules.ai.entities.AIConfig;
+import com.engiunity.modules.ai.mapper.AIMapper;
+import com.engiunity.modules.ai.provider.AIProviderFactory;
 import com.engiunity.modules.ai.repositories.AIConfigRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,11 +35,15 @@ public class AIUserManagementService {
 
     private final AIConfigRepository aiConfigRepository;
     private final AIEncryptionService aiEncryptionService;
-    private final com.engiunity.modules.ai.provider.AIProviderFactory aiProviderFactory;
-    private final com.engiunity.modules.ai.mapper.AIMapper aiMapper;
+    private final AIProviderFactory aiProviderFactory;
+    private final AIMapper aiMapper;
 
-    private static final int MAX_API_KEYS = 3;
-
+    /**
+     * Retrieves the existing AI configuration for a user or creates a new one with default settings if it doesn't exist.
+     *
+     * @param userId The unique identifier of the user.
+     * @return The AIConfig entity for the given user.
+     */
     public AIConfig getOrCreateConfig(String userId) {
         log.debug("[AIUserManagementService][getOrCreateConfig] Fetching or creating AI config for user: {}", userId);
         return aiConfigRepository.findByUserId(userId)
@@ -53,6 +59,16 @@ public class AIUserManagementService {
                 });
     }
 
+    /**
+     * Performs the initial setup for a user's AI configuration by adding their first API key.
+     * This method validates the key with the provider and fetches the available models before saving.
+     *
+     * @param userId The ID of the user performing the setup.
+     * @param rawApiKey The plaintext API key provided by the user.
+     * @param label A descriptive label for the API key (e.g., "Main Key").
+     * @return The updated AI configuration.
+     * @throws AIException if the key is invalid or if setup has already been completed.
+     */
     public AIConfig setupFirstApiKey(String userId, String rawApiKey, String label) {
         // Feature 1: Initial Setup
         log.info("[AIUserManagementService][setupFirstApiKey] Setting up first API key for user: {}", userId);
@@ -95,34 +111,39 @@ public class AIUserManagementService {
         return aiConfigRepository.save(config);
     }
 
+    /**
+     * Updates the user's AI preferences, including model selection mode, preferred model, and usage limits.
+     * If strict mode is enabled, it validates that the preferred model is supported by the current provider.
+     *
+     * @param userId The ID of the user whose preferences are being updated.
+     * @param request The DTO containing the new preference values.
+     * @return The updated AI configuration.
+     * @throws AIException if the preferred model is not supported in strict mode.
+     */
     @Transactional
     public AIConfig updatePreferences(String userId, AIPreferencesRequest request) {
         log.info("[AIUserManagementService][updatePreferences] Updating AI preferences for user: {}", userId);
         AIConfig config = getOrCreateConfig(userId);
 
-        if (request.getModelSelectionMode() != null) {
-            log.debug("[AIUserManagementService][updatePreferences] Updating model selection mode to: {}", request.getModelSelectionMode());
-            config.setModelSelectionMode(request.getModelSelectionMode());
+        if (request.getSelectionMode() != null) {
+            log.debug("[AIUserManagementService][updatePreferences] Updating selection mode to: {}", request.getSelectionMode());
+            config.setSelectionMode(request.getSelectionMode());
             
-            if (request.getModelSelectionMode() == ModelSelectionMode.STRICT) {
-                if (request.getStrictModeModel() == null) {
+            if (request.getSelectionMode() == ModelSelectionMode.STRICT) {
+                if (request.getPreferredModel() == null) {
                     log.warn("[AIUserManagementService][updatePreferences] Strict mode requested without model for user: {}", userId);
                     throw new AIException(AIErrorCode.INVALID_REQUEST, "Strict mode requires a model to be selected");
                 }
 
-                boolean isModelValid = config.getApiKeys().stream()
-                        .filter(AIConfig.ApiKey::isValid)
-                        .anyMatch(key -> key.getAvailableModels() != null &&
-                                key.getAvailableModels().stream()
-                                        .anyMatch(available -> available.getName() != null
-                                                && available.getName().endsWith(request.getStrictModeModel().getValue())));
+                var aiProviderService = aiProviderFactory.getProvider(config.getProvider());
+                boolean isModelSupported = aiProviderService.getAllSupportedModelIds().contains(request.getPreferredModel());
 
-                if (!isModelValid) {
-                    log.warn("[AIUserManagementService][updatePreferences] Strict mode model {} not available for user: {}",
-                            request.getStrictModeModel(), userId);
-                    throw new AIException(AIErrorCode.INVALID_REQUEST, "Selected model is not available with your current API keys.");
+                if (!isModelSupported) {
+                    log.warn("[AIUserManagementService][updatePreferences] Preferred model {} not supported for provider: {}",
+                            request.getPreferredModel(), config.getProvider());
+                    throw new AIException(AIErrorCode.INVALID_REQUEST, "Selected model is not supported by the current provider.");
                 }
-                config.setStrictModeModel(request.getStrictModeModel());
+                config.setPreferredModel(request.getPreferredModel());
             }
         }
 
@@ -152,13 +173,23 @@ public class AIUserManagementService {
 
     // --- Multiple API Key Management ---
 
+    /**
+     * Adds an API key to the user's configuration.
+     * Ensures the maximum number of keys (MAX_API_KEYS) is not exceeded and checks for duplicate keys.
+     *
+     * @param userId The ID of the user.
+     * @param rawApiKey The plaintext API key to add.
+     * @param label A label for the new key.
+     * @return The updated AI configuration.
+     * @throws AIException if max keys are reached, the key is invalid, or a duplicate is detected.
+     */
     @Transactional
     public AIConfig addApiKey(String userId, String rawApiKey, String label) {
         log.info("[AIUserManagementService][addApiKey] Adding new API key for user: {}, label: {}", userId, label);
         AIConfig config = getOrCreateConfig(userId);
         var aiProviderService = aiProviderFactory.getProvider(config.getProvider());
 
-        if (config.getApiKeys().size() >= MAX_API_KEYS) {
+        if (config.getApiKeys().size() >= AIConstants.MAX_API_KEYS) {
             log.warn("[AIUserManagementService][addApiKey] User {} reached max API keys limit.", userId);
             throw new AIException(AIErrorCode.MAX_KEYS_REACHED);
         }

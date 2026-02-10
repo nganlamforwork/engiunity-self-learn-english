@@ -1,7 +1,7 @@
 package com.engiunity.modules.ai.entities;
 
-import com.engiunity.common.ai.*;
-
+import com.engiunity.common.ai.AIConstants;
+import com.engiunity.common.ai.AIProvider;
 import com.engiunity.common.ai.enums.ModelSelectionMode;
 import com.engiunity.common.ai.enums.RetryMode;
 import lombok.AllArgsConstructor;
@@ -42,9 +42,9 @@ public class AIConfig {
     private boolean isActive = true;
 
     @Builder.Default
-    private ModelSelectionMode modelSelectionMode = AIConstants.DEFAULT_MODEL_SELECTION_MODE;
+    private ModelSelectionMode selectionMode = AIConstants.DEFAULT_MODEL_SELECTION_MODE;
 
-    private GeminiModel strictModeModel;
+    private String preferredModel;
 
     @Builder.Default
     private RetryMode retryMode = AIConstants.DEFAULT_RETRY_MODE;

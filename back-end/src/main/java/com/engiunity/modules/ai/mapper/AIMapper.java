@@ -6,9 +6,11 @@ import com.engiunity.modules.ai.service.AIEncryptionService;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+import org.springframework.context.annotation.Primary;
 
 import java.util.List;
 
+@Primary
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AIMapper {
 
