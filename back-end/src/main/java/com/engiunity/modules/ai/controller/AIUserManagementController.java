@@ -94,6 +94,16 @@ public class AIUserManagementController {
                 return ResponseEntity.ok(config);
         }
 
+        @PostMapping("/keys/{keyId}/sync")
+        public ResponseEntity<AIConfig> syncApiKeyModels(@CurrentUser User user,
+                        @PathVariable String keyId) {
+                log.info("[AIUserManagementController][syncApiKeyModels] Received sync request for user: {}, keyId: {}",
+                                user.getId(), keyId);
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.syncAvailableModels(userIdStr, keyId);
+                return ResponseEntity.ok(config);
+        }
+
         @PutMapping("/keys/{keyId}")
         public ResponseEntity<AIConfig> updateApiKey(@CurrentUser User user,
                         @PathVariable String keyId,

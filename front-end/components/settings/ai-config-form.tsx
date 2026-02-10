@@ -1,11 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AIConfig, useDeleteAIKey, useUpdateModelSelection, useUpdateRetryMode, useRearrangeAIKeys, AIKey } from "@/hooks/features/use-ai-config";
+import { AIConfig, useDeleteAIKey, useUpdateAIPreferences, useRearrangeAIKeys, AIKey } from "@/hooks/features/use-ai-config";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { KeyRound, Trash2, ShieldCheck, ShieldAlert, Cpu, Repeat, Info, GripVertical, Calendar } from "lucide-react";
+import { 
+  KeyRound, 
+  Trash2, 
+  ShieldCheck, 
+  ShieldAlert, 
+  Cpu, 
+  Repeat, 
+  Info, 
+  GripVertical, 
+  Calendar, 
+  RefreshCw, 
+  Layers, 
+  Clock 
+} from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -13,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { AddKeyDialog } from "./add-key-dialog";
 import { KeyDetailDialog } from "./key-detail-dialog";
 import { format } from "date-fns";
+import { useSyncAIKeyModels } from "@/hooks/features/use-ai-config";
 import {
   DndContext, 
   closestCenter,
@@ -39,10 +53,12 @@ interface SortableKeyItemProps {
   apiKey: AIKey;
   onDelete: (id: string) => void;
   onClick: (key: AIKey) => void;
+  onSync: (id: string) => void;
+  isSyncing: boolean;
   isMutating: boolean;
 }
 
-function SortableKeyItem({ apiKey, onDelete, onClick, isMutating }: SortableKeyItemProps) {
+function SortableKeyItem({ apiKey, onDelete, onClick, onSync, isSyncing, isMutating }: SortableKeyItemProps) {
   const {
     attributes,
     listeners,
@@ -66,7 +82,7 @@ function SortableKeyItem({ apiKey, onDelete, onClick, isMutating }: SortableKeyI
       className={`p-4 flex items-center justify-between hover:bg-muted/10 transition-colors group cursor-pointer border-b last:border-0 border-border/40 ${isDragging ? 'bg-muted/20 shadow-sm' : ''}`}
       onClick={() => onClick(apiKey)}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-1">
         <div 
           {...attributes} 
           {...listeners} 
@@ -78,49 +94,82 @@ function SortableKeyItem({ apiKey, onDelete, onClick, isMutating }: SortableKeyI
         <div className={`p-2 rounded-lg ${apiKey.valid ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
           {apiKey.valid ? <ShieldCheck className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
         </div>
-        <div>
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className="font-medium text-sm">{apiKey.label || "Gemini Key"}</span>
-            {apiKey.priority === 1 && <Badge variant="secondary" className="text-[10px] py-0 h-4">Ưu tiên</Badge>}
+        
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="font-semibold text-sm truncate">{apiKey.label || "Gemini Key"}</span>
+            {apiKey.priority === 1 && <Badge variant="secondary" className="text-[10px] py-0 h-4 bg-primary/10 text-primary border-primary/20">Ưu tiên</Badge>}
+            {apiKey.availableModels && apiKey.availableModels.length > 0 && (
+              <Badge variant="outline" className="text-[10px] py-0 h-4 gap-1 border-border/50">
+                <Layers className="h-2.5 w-2.5" />
+                {apiKey.availableModels.length} models
+              </Badge>
+            )}
           </div>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <code className="font-mono bg-muted/50 px-1 py-0.5 rounded text-[10px]">{apiKey.encryptedKey.substring(0, 10)}...</code>
-            <span className="flex items-center gap-0.5 text-[10px] opacity-70">
-              <Calendar className="h-3 w-3" />
-              {format(apiKey.createdAt, "dd/MM/yyyy")}
+          
+          <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-[10px] text-muted-foreground">
+            <code className="font-mono bg-muted/50 px-1 py-0.5 rounded opacity-70">{apiKey.encryptedKey.substring(0, 8)}...</code>
+            
+            <span className="flex items-center gap-1">
+              <Calendar className="h-3 w-3 opacity-60" />
+              Tạo: {format(apiKey.createdAt, "dd/MM/yyyy")}
             </span>
+
+            {apiKey.lastSynced && (
+              <span className="flex items-center gap-1 text-primary">
+                <Clock className="h-3 w-3 opacity-60" />
+                Sync: {format(apiKey.lastSynced, "HH:mm dd/MM")}
+              </span>
+            )}
           </div>
         </div>
       </div>
-      <Button 
-        variant="ghost" 
-        size="icon" 
-        className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all"
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete(apiKey.id);
-        }}
-        disabled={isMutating}
-        title="Xóa Key"
-      >
-        <Trash2 className="h-4 w-4" />
-      </Button>
+
+      <div className="flex items-center gap-1 pl-4">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className={`h-8 w-8 text-muted-foreground hover:text-primary transition-all ${isSyncing ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSync(apiKey.id);
+          }}
+          disabled={isSyncing || isMutating}
+          title="Đồng bộ Models"
+        >
+          <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />
+        </Button>
+        
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(apiKey.id);
+          }}
+          disabled={isMutating || isSyncing}
+          title="Xóa Key"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
   );
 }
 
 export function AIConfigForm({ config }: AIConfigFormProps) {
   const deleteKey = useDeleteAIKey();
-  const updateModelMode = useUpdateModelSelection();
-  const updateRetryMode = useUpdateRetryMode();
+  const updatePreferences = useUpdateAIPreferences();
   const rearrangeKeys = useRearrangeAIKeys();
+  const syncModels = useSyncAIKeyModels();
   
   const [orderedKeys, setOrderedKeys] = useState<AIKey[]>([]);
-  const [selectedKey, setSelectedKey] = useState<AIKey | null>(null);
+  const [selectedKeyId, setSelectedKeyId] = useState<string | null>(null);
 
   useEffect(() => {
     if (config?.apiKeys) {
-      setOrderedKeys(config.apiKeys.sort((a, b) => a.priority - b.priority));
+      setOrderedKeys([...config.apiKeys].sort((a, b) => a.priority - b.priority));
     }
   }, [config?.apiKeys]);
 
@@ -148,14 +197,20 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
     }
   };
 
-  const isMutating = deleteKey.isPending || updateModelMode.isPending || updateRetryMode.isPending || rearrangeKeys.isPending;
+  const isMutating = deleteKey.isPending || updatePreferences.isPending || rearrangeKeys.isPending;
+
+  // Derive the fresh selected key from config
+  const selectedKey = config?.apiKeys?.find(k => k.id === selectedKeyId) || null;
+
+  // Flatten available models from all keys or just pick the first one (since they are usually from the same provider)
+  const availableModels = config?.apiKeys?.find(k => k.valid)?.availableModels || [];
 
   return (
     <div className="space-y-6">
       {/* Detail Dialog */}
       <KeyDetailDialog 
-        open={!!selectedKey} 
-        onOpenChange={(open) => !open && setSelectedKey(null)} 
+        open={!!selectedKeyId} 
+        onOpenChange={(open) => !open && setSelectedKeyId(null)} 
         apiKey={selectedKey}
       />
 
@@ -213,7 +268,9 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                       key={key.id} 
                       apiKey={key} 
                       onDelete={(id) => deleteKey.mutate(id)}
-                      onClick={setSelectedKey}
+                      onSync={(id) => syncModels.mutate(id)}
+                      isSyncing={syncModels.isPending && syncModels.variables === key.id}
+                      onClick={(k) => setSelectedKeyId(k.id)}
                       isMutating={isMutating}
                     />
                   ))}
@@ -237,8 +294,8 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
             <CardContent className="space-y-4">
               <div className="flex items-center gap-4">
                 <Select 
-                  value={config.modelSelectionMode} 
-                  onValueChange={(val) => updateModelMode.mutate({ mode: val, strictModeModel: config.strictModeModel })}
+                  value={config.selectionMode} 
+                  onValueChange={(val) => updatePreferences.mutate({ selectionMode: val })}
                   disabled={isMutating}
                 >
                   <SelectTrigger className="w-full h-9">
@@ -247,7 +304,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                   <SelectContent>
                     <SelectItem value="flexible">Linh hoạt (Khuyên dùng)</SelectItem>
                     <SelectItem value="strict">Cố định (Một model cho tất cả)</SelectItem>
-                    <SelectItem value="smart_routing">Tự động định hướng</SelectItem>
+                    <SelectItem value="smart_routing" disabled>Tự động định hướng (Sắp ra mắt)</SelectItem>
                   </SelectContent>
                 </Select>
                 <TooltipProvider>
@@ -265,21 +322,30 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                 </TooltipProvider>
               </div>
               
-              {config.modelSelectionMode === 'strict' && (
+              {config.selectionMode === 'strict' && (
                 <div className="pt-2 space-y-2 animate-in fade-in slide-in-from-top-1 duration-300">
                   <Label className="text-xs">Model mặc định</Label>
                   <Select 
-                    value={config.strictModeModel || ""} 
-                    onValueChange={(val) => updateModelMode.mutate({ mode: config.modelSelectionMode, strictModeModel: val })}
+                    value={config.preferredModel || ""} 
+                    onValueChange={(val) => updatePreferences.mutate({ preferredModel: val })}
                     disabled={isMutating}
                   >
                     <SelectTrigger className="h-9">
                       <SelectValue placeholder="Chọn model..." />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="gemini-1.5-flash-002">Gemini 1.5 Flash (Nhanh, Rẻ)</SelectItem>
-                      <SelectItem value="gemini-1.5-pro-002">Gemini 1.5 Pro (Thông minh nhất)</SelectItem>
-                      <SelectItem value="gemini-1.5-flash-8b">Gemini 1.5 Flash 8B (Tiết kiệm nhất)</SelectItem>
+                      {availableModels.length > 0 ? (
+                        availableModels.map(model => (
+                          <SelectItem key={model.name} value={model.name.split('/').pop() || model.name}>
+                            {model.displayName} {model.version ? `(${model.version})` : ''}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <>
+                          <SelectItem value="gemini-1.5-flash-002">Gemini 1.5 Flash (Nhanh, Rẻ)</SelectItem>
+                          <SelectItem value="gemini-1.5-pro-002">Gemini 1.5 Pro (Thông minh nhất)</SelectItem>
+                        </>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -302,7 +368,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                 </div>
                 <Switch 
                   checked={config.retryMode === 'retry_in_order'}
-                  onCheckedChange={(checked) => updateRetryMode.mutate(checked ? 'retry_in_order' : 'first_only')}
+                  onCheckedChange={(checked) => updatePreferences.mutate({ retryMode: checked ? 'retry_in_order' : 'first_only' })}
                   disabled={isMutating || config.apiKeys.length <= 1}
                 />
               </div>

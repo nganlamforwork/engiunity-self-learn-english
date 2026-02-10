@@ -127,7 +127,7 @@ public class GoogleGeminiProvider implements AIProviderService {
                 model = getRecommendedModel(request.getFeature());
             }
             if (model == null) {
-                model = "gemini-1.5-flash-002"; // Final fallback
+                model = GeminiModel.FLASH_2_0.getValue(); // Final fallback
             }
 
             log.info("[GoogleGeminiProvider][generate] Generating content using Gemini model: {}", model);

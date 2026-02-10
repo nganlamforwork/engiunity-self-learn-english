@@ -1,6 +1,6 @@
 "use client";
 
-import { AIConfig, useAIUsage, useUpdateUsageLimits } from "@/hooks/features/use-ai-config";
+import { AIConfig, useAIUsage, useUpdateAIPreferences } from "@/hooks/features/use-ai-config";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +19,7 @@ interface AIUsageMonitorProps {
 
 export function AIUsageMonitor({ config }: AIUsageMonitorProps) {
   const { data: usage } = useAIUsage();
-  const updateLimits = useUpdateUsageLimits();
+  const updatePreferences = useUpdateAIPreferences();
   
   const [limits, setLimits] = useState({
     dailyTokenLimit: config.usageLimits.daily.tokenLimit.toString(),
@@ -29,7 +29,7 @@ export function AIUsageMonitor({ config }: AIUsageMonitorProps) {
   const dailyPercentage = usage ? Math.min(100, (usage.totalInputTokens + usage.totalOutputTokens) / config.usageLimits.daily.tokenLimit * 100) : 0;
   
   const handleUpdateLimits = () => {
-    updateLimits.mutate({
+    updatePreferences.mutate({
       daily: {
         ...config.usageLimits.daily,
         tokenLimit: parseInt(limits.dailyTokenLimit)
@@ -88,7 +88,7 @@ export function AIUsageMonitor({ config }: AIUsageMonitorProps) {
                 </div>
                 <Switch 
                   checked={config.usageLimits.enabled}
-                  onCheckedChange={(checked) => updateLimits.mutate({ enabled: checked })}
+                  onCheckedChange={(checked) => updatePreferences.mutate({ usageLimitsEnabled: checked })}
                 />
               </div>
             </div>
@@ -124,8 +124,8 @@ export function AIUsageMonitor({ config }: AIUsageMonitorProps) {
             </div>
           </div>
           <div className="mt-6 flex justify-end">
-            <Button size="sm" onClick={handleUpdateLimits} disabled={updateLimits.isPending}>
-              {updateLimits.isPending ? "Đang lưu..." : "Cập nhật giới hạn"}
+            <Button size="sm" onClick={handleUpdateLimits} disabled={updatePreferences.isPending}>
+              {updatePreferences.isPending ? "Đang lưu..." : "Cập nhật giới hạn"}
             </Button>
           </div>
         </CardContent>

@@ -71,6 +71,7 @@ public class AIConfig {
         private boolean isValid;
         private Long lastValidated;
         private Long lastUsed;
+        private Long lastSynced;
         private Long createdAt;
 
         @Builder.Default

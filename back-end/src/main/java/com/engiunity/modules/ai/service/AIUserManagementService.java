@@ -1,6 +1,7 @@
 package com.engiunity.modules.ai.service;
 
 import com.engiunity.common.ai.*;
+import com.engiunity.modules.ai.provider.AIProviderService;
 import com.engiunity.common.ai.enums.ModelSelectionMode;
 import com.engiunity.common.ai.enums.RetryMode;
 import com.engiunity.modules.ai.dtos.AIPreferencesRequest;
@@ -268,6 +269,52 @@ public class AIUserManagementService {
         config.setUpdatedAt(Instant.now());
         log.info("[AIUserManagementService][removeApiKey] API key removed successfully for user: {}", userId);
         return aiConfigRepository.save(config);
+    }
+
+    /**
+     * Synchronizes the available models for a specific API key from the AI provider.
+     * Decrypts the key to make the external request and updates the local cache.
+     *
+     * @param userId The ID of the user.
+     * @param keyId  The ID of the key to sync.
+     * @return The updated AI configuration.
+     */
+    @Transactional
+    public AIConfig syncAvailableModels(String userId, String keyId) {
+        log.info("[AIUserManagementService][syncAvailableModels] Syncing models for user: {}, keyId: {}", userId, keyId);
+        AIConfig config = getOrCreateConfig(userId);
+
+        AIConfig.ApiKey targetKey = config.getApiKeys().stream()
+                .filter(k -> k.getId().equals(keyId))
+                .findFirst()
+                .orElseThrow(() -> new AIException(AIErrorCode.KEY_NOT_FOUND));
+
+        try {
+            // Decrypt key to use for fetch
+            String decryptedKey = aiEncryptionService.decrypt(targetKey.getEncryptedKey(), targetKey.getIv());
+
+            // Fetch latest models from provider
+            AIProviderService provider = aiProviderFactory.getProvider(config.getProvider());
+            List<? extends AIModelInfo> models = provider.fetchAvailableModels(decryptedKey);
+
+            if (models.isEmpty()) {
+                log.warn("[AIUserManagementService][syncAvailableModels] Provider returned no models for key: {}", keyId);
+                targetKey.setValid(false);
+            } else {
+                targetKey.setAvailableModels((List<AIModelInfo>) models);
+                targetKey.setValid(true);
+            }
+
+            targetKey.setLastSynced(System.currentTimeMillis());
+            targetKey.setLastValidated(System.currentTimeMillis());
+            config.setUpdatedAt(Instant.now());
+
+            log.info("[AIUserManagementService][syncAvailableModels] Successfully synced models for key: {}", keyId);
+            return aiConfigRepository.save(config);
+        } catch (Exception e) {
+            log.error("[AIUserManagementService][syncAvailableModels] Failed to sync models for key: {}", keyId, e);
+            throw new AIException(AIErrorCode.PROVIDER_ERROR, "Failed to synchronize models: " + e.getMessage());
+        }
     }
 
     /**

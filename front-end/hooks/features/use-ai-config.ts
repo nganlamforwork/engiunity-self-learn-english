@@ -10,9 +10,10 @@ export interface AIKey {
   iv: string;
   priority: number;
   valid: boolean;
-  createdAt: number;
   lastValidated: number;
   lastUsed: number | null;
+  lastSynced: number | null;
+  createdAt: number;
   availableModels?: AIModel[];
 }
 
@@ -49,13 +50,13 @@ export interface AIConfig {
   userId: string;
   provider: string;
   apiKeys: AIKey[];
-  modelSelectionMode: 'smart_routing' | 'cheapest' | 'performance' | 'strict' | 'flexible';
-  strictModeModel: string | null;
+  selectionMode: 'smart_routing' | 'cheapest' | 'performance' | 'strict' | 'flexible';
+  preferredModel: string | null;
   retryMode: 'first_only' | 'retry_in_order';
   usageLimits: UsageLimits;
   createdAt: string;
   updatedAt: string;
-  active: boolean;
+  isActive: boolean;
 }
 
 export interface AIUsageSummary {
@@ -176,44 +177,69 @@ export const useRearrangeAIKeys = () => {
   });
 };
 
-export const useUpdateModelSelection = () => {
+export interface AIPreferencesRequest {
+  selectionMode?: string;
+  preferredModel?: string | null;
+  retryMode?: string;
+  usageLimitsEnabled?: boolean;
+  daily?: {
+    enabled?: boolean;
+    tokenLimit?: number;
+    alertThresholds?: number[];
+  };
+  monthly?: {
+    enabled?: boolean;
+    tokenLimit?: number;
+    alertThresholds?: number[];
+  };
+}
+
+export const useUpdateAIPreferences = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ mode, strictModeModel }: { mode: string; strictModeModel?: string | null }) => {
-      const response = await apiClient.put<AIConfig>('/api/v1/users/ai/model-selection', { mode, strictModeModel });
+    mutationFn: async (preferences: AIPreferencesRequest) => {
+      const response = await apiClient.put<AIConfig>('/api/v1/users/ai/preferences', preferences);
       return response.data;
     },
     onSuccess: () => {
-      toast.success('Đã cập nhật chế độ chọn model!');
+      toast.success('Đã cập nhật cấu hình AI!');
       queryClient.invalidateQueries({ queryKey: aiKeys.config() });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Cập nhật cấu hình thất bại');
     },
   });
 };
 
-export const useUpdateRetryMode = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (retryMode: string) => {
-      const response = await apiClient.put<AIConfig>('/api/v1/users/ai/retry-mode', { retryMode });
+export interface FeatureModelConfig {
+  recommendedModel: string;
+  allowedModels: string[];
+}
+
+export const useFeatureModelConfig = (feature: string) => {
+  return useQuery({
+    queryKey: [...aiKeys.all, 'feature-config', feature] as const,
+    queryFn: async () => {
+      const response = await apiClient.get<FeatureModelConfig>(`/api/v1/ai/suggest?feature=${feature}`);
       return response.data;
     },
-    onSuccess: () => {
-      toast.success('Đã cập nhật chế độ thử lại!');
-      queryClient.invalidateQueries({ queryKey: aiKeys.config() });
-    },
+    enabled: !!feature,
   });
 };
 
-export const useUpdateUsageLimits = () => {
+export const useSyncAIKeyModels = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (limits: Partial<UsageLimits>) => {
-      const response = await apiClient.put<AIConfig>('/api/v1/users/ai/limits', limits);
+    mutationFn: async (keyId: string) => {
+      const response = await apiClient.post<AIConfig>(`/api/v1/users/ai/keys/${keyId}/sync`);
       return response.data;
     },
     onSuccess: () => {
-      toast.success('Đã cập nhật hạn mức sử dụng!');
+      toast.success('Đã cập nhật danh sách model mới nhất!');
       queryClient.invalidateQueries({ queryKey: aiKeys.config() });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Không thể đồng bộ models');
     },
   });
 };

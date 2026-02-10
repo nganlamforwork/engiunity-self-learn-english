@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Loader2, Calendar, ShieldCheck, Copy, ArrowRight, Layers } from "lucide-react";
-import { useUpdateAIKey, AIKey } from "@/hooks/features/use-ai-config";
+import { Loader2, Calendar, ShieldCheck, Copy, ArrowRight, Layers, RefreshCw, Clock } from "lucide-react";
+import { useUpdateAIKey, useSyncAIKeyModels, AIKey } from "@/hooks/features/use-ai-config";
 import { toast } from "sonner";
 import { ModelListDialog } from "./model-list-dialog";
 
@@ -25,6 +25,7 @@ interface KeyDetailDialogProps {
 
 export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogProps) {
   const updateKey = useUpdateAIKey();
+  const syncModels = useSyncAIKeyModels();
   const [showModels, setShowModels] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -65,6 +66,12 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
                     {apiKey.valid ? "Hoạt động" : "Không hợp lệ"}
                   </p>
                 </div>
+                {apiKey.lastSynced && (
+                  <div className="space-y-1 col-span-2 pt-2 border-t border-border/40">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1.5"><Clock className="h-3 w-3" /> Cập nhật models cuối</span>
+                    <p className="text-sm font-medium">{format(apiKey.lastSynced, "dd/MM/yyyy HH:mm")}</p>
+                  </div>
+                )}
               </div>
 
               {/* Read-only Encrypted Key */}
@@ -112,6 +119,28 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
                  >
                     Xem chi tiết <ArrowRight className="h-3 w-3" />
                  </Button>
+              </div>
+
+              {/* Sync Models Action */}
+              <div className="flex items-center justify-between p-4 rounded-lg bg-primary/5 border border-primary/20">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-semibold text-primary">Đồng bộ Models</p>
+                    <p className="text-xs text-muted-foreground">Cập nhật danh sách model mới nhất từ AI Provider.</p>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="gap-2 text-xs h-8 border-primary/20 hover:bg-primary/10 hover:text-primary transition-colors"
+                    onClick={() => syncModels.mutate(apiKey.id)}
+                    disabled={syncModels.isPending}
+                  >
+                    {syncModels.isPending ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-3.5 w-3.5" />
+                    )}
+                    {syncModels.isPending ? "Đang đồng bộ..." : "Đồng bộ ngay"}
+                  </Button>
               </div>
 
               {/* Edit Label Form */}

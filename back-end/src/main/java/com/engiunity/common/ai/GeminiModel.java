@@ -9,9 +9,18 @@ public enum GeminiModel {
     PRO_002("gemini-1.5-pro-002"),
     FLASH_2_0_EXP("gemini-2.0-flash-exp"),
     FLASH_2_0("gemini-2.0-flash"),
-    FLASH_LITE_2_0("gemini-2.0-flash-lite-preview-02-05"),
+    FLASH_LITE_2_0("gemini-2.0-flash-lite"),
     PRO_1_5("gemini-1.5-pro"),
-    PRO_1_0("gemini-1.0-pro");
+    PRO_1_0("gemini-1.0-pro"),
+    FLASH_2_5("gemini-2.5-flash"),
+    PRO_2_5("gemini-2.5-pro"),
+    FLASH_3_0("gemini-3-flash-preview"),
+    PRO_3_0("gemini-3-pro-preview"),
+    FLASH_LITE_2_5("gemini-2.5-flash-lite"),
+    FLASH_LATEST("gemini-flash-latest"),
+    PRO_LATEST("gemini-pro-latest"),
+    GEMINI_2_5_AUDIO("gemini-2.5-flash-native-audio-latest"),
+    GEMMA_3_27B("gemma-3-27b-it");
 
     private final String value;
 
