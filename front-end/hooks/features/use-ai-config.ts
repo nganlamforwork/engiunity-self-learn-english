@@ -243,3 +243,19 @@ export const useSyncAIKeyModels = () => {
     },
   });
 };
+export const useSyncAllAIKeys = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const response = await apiClient.post<AIConfig>('/api/v1/users/ai/keys/sync-all');
+      return response.data;
+    },
+    onSuccess: () => {
+      toast.success('Đã đồng bộ tất cả API Keys!');
+      queryClient.invalidateQueries({ queryKey: aiKeys.config() });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi đồng bộ tất cả');
+    },
+  });
+};

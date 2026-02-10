@@ -129,4 +129,13 @@ public class AIUserManagementController {
                                 request.getOrderedKeyIds());
                 return ResponseEntity.ok(config);
         }
+
+        @PostMapping("/keys/sync-all")
+        public ResponseEntity<AIConfig> syncAllApiKeyModels(@CurrentUser User user) {
+                log.info("[AIUserManagementController][syncAllApiKeyModels] Received sync all request for user: {}",
+                                user.getId());
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.syncAllKeys(userIdStr);
+                return ResponseEntity.ok(config);
+        }
 }

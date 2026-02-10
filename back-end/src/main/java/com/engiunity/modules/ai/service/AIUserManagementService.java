@@ -104,6 +104,7 @@ public class AIUserManagementService {
                 1,
                 isValid,
                 availableModels);
+        newKey.setLastSynced(System.currentTimeMillis());
 
         config.getApiKeys().add(newKey);
         config.setUpdatedAt(Instant.now());
@@ -145,10 +146,15 @@ public class AIUserManagementService {
                     throw new AIException(AIErrorCode.INVALID_REQUEST, "Selected model is not supported by the current provider.");
                 }
                 config.setPreferredModel(request.getPreferredModel());
+                
+                // CRITICAL: Strict mode requires Automatic Retry (RETRY_IN_ORDER) 
+                // to ensure we can find a key that supports the strict model.
+                log.info("[AIUserManagementService][updatePreferences] Forcing retry mode to RETRY_IN_ORDER for strict mode");
+                config.setRetryMode(RetryMode.RETRY_IN_ORDER);
             }
         }
 
-        if (request.getRetryMode() != null) {
+        if (request.getRetryMode() != null && config.getSelectionMode() != ModelSelectionMode.STRICT) {
             log.debug("[AIUserManagementService][updatePreferences] Updating retry mode to: {}", request.getRetryMode());
             config.setRetryMode(request.getRetryMode());
         }
@@ -237,6 +243,7 @@ public class AIUserManagementService {
                 maxPriority + 1,
                 true,
                 availableModels);
+        newKey.setLastSynced(System.currentTimeMillis());
 
         config.getApiKeys().add(newKey);
         config.setUpdatedAt(Instant.now());
@@ -315,6 +322,47 @@ public class AIUserManagementService {
             log.error("[AIUserManagementService][syncAvailableModels] Failed to sync models for key: {}", keyId, e);
             throw new AIException(AIErrorCode.PROVIDER_ERROR, "Failed to synchronize models: " + e.getMessage());
         }
+    }
+
+    @Transactional
+    public AIConfig syncAllKeys(String userId) {
+        log.info("[AIUserManagementService][syncAllKeys] Syncing all keys for user: {}", userId);
+        AIConfig config = getOrCreateConfig(userId);
+
+        if (config.getApiKeys().isEmpty()) {
+            return config;
+        }
+
+        AIProviderService provider = aiProviderFactory.getProvider(config.getProvider());
+        boolean anyUpdated = false;
+
+        for (AIConfig.ApiKey key : config.getApiKeys()) {
+            try {
+                String decryptedKey = aiEncryptionService.decrypt(key.getEncryptedKey(), key.getIv());
+                List<? extends AIModelInfo> models = provider.fetchAvailableModels(decryptedKey);
+
+                if (models.isEmpty()) {
+                    key.setValid(false);
+                } else {
+                    key.setAvailableModels((List<AIModelInfo>) models);
+                    key.setValid(true);
+                }
+                key.setLastSynced(System.currentTimeMillis());
+                key.setLastValidated(System.currentTimeMillis());
+                anyUpdated = true;
+            } catch (Exception e) {
+                log.error("[AIUserManagementService][syncAllKeys] Failed to sync key: {}", key.getId(), e);
+                key.setValid(false);
+                key.setLastSynced(System.currentTimeMillis());
+                anyUpdated = true;
+            }
+        }
+
+        if (anyUpdated) {
+            config.setUpdatedAt(Instant.now());
+            return aiConfigRepository.save(config);
+        }
+        return config;
     }
 
     /**
