@@ -84,7 +84,7 @@ export const PageBanner = ({
             transition={{ delay: 0.4 }}
             className={cn(
               "font-extrabold text-brand-accent-foreground dark:text-white leading-tight",
-              size === 'lg' ? "text-4xl md:text-5xl" : "text-3xl md:text-4xl"
+              size === 'lg' ? "text-3xl md:text-4xl" : "text-3xl md:text-4xl"
             )}
           >
             {title}

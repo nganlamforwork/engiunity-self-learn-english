@@ -35,9 +35,9 @@ const buttonVariants = cva(
           "bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 shadow-xl",
       },
       size: {
-        default: "h-10 rounded-md px-6 text-sm",
-        sm: "h-10 rounded-md px-6 text-sm",
-        md: "h-12 rounded-md px-8 text-md",
+        default: "h-10 rounded-lg px-6 text-sm",
+        sm: "h-10 rounded-lg px-6 text-sm",
+        md: "h-12 rounded-lg px-8 text-md",
         lg: "h-14 rounded-xl px-8 text-md font-bold",
         icon: "h-9 w-9",
       },
