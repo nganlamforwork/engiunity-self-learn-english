@@ -11,6 +11,8 @@ import { Plus, Search, Book, RefreshCw, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
+import { PageHeader } from '@/components/ui/page-header';
+
 export const SessionList: React.FC = () => {
   const [sessions, setSessions] = useState<VocabSessionResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,48 +37,30 @@ export const SessionList: React.FC = () => {
   }, [fetchSessions]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/learning/vocabulary/cam-method">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft size={20} />
-            </Button>
-          </Link>
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">CAM Method Sessions</h2>
-            <p className="text-muted-foreground">
-              Lộ trình học từ vựng 3 bước: Khám phá, Đắm mình, Tạo tác.
-            </p>
+    <div className="space-y-10">
+      <PageHeader
+        title="CAM Method Sessions"
+        description="Danh sách các phiên học"
+        backHref="/learning/vocabulary/cam-method"
+      />
+
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-2 flex-1 max-w-2xl">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Tìm theo chủ đề..."
+              className="pl-10 h-10 rounded-xl"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/learning/vocabulary/wordbook">
-            <Button variant="outline" className="gap-2">
-              <Book size={18} />
-              Wordbook
-            </Button>
-          </Link>
-          <Button className="gap-2">
-            <Plus size={18} />
-            Học mới
+          <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" onClick={() => fetchSessions()} title="Làm mới">
+            <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </Button>
         </div>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Tìm theo chủ đề..."
-            className="pl-8"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <Button variant="ghost" size="icon" onClick={() => fetchSessions()} title="Làm mới">
-          <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
-        </Button>
+        
+        <Button startIcon={<Plus size={16}/>}>Học mới</Button>
       </div>
 
       {loading ? (

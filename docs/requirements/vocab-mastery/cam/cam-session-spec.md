@@ -42,13 +42,13 @@ The Smart Vocabulary Mastery System is designed to move vocabulary learning from
 - Dual-language sentence examples
 
 ### 2.2 Phase 2: Contextual Immersion (Contextual Input)
-**Objective**: Comprehend words within thematic narratives using code-switching.
+**Objective**: Comprehend words within thematic narratives and optional bilingual support.
 
 **Components**:
-- AI-generated thematic paragraphs containing all target words
-- Mixed Vietnamese translation with English keywords preserved
-- Multiple narrative versions for variety
-- Topic-aligned storytelling
+- **Primary Narrative**: Full AI-generated English paragraph (150-250 words)
+- **Optional Code-switching**: Mixed Vietnamese translation with English keywords preserved for better comprehension
+- **Multi-versioning**: Ability to generate different story styles/tones
+- **Topic Alignment**: Content specifically tailored to the session topic
 
 ### 2.3 Phase 3: Active Production (Output)
 **Objective**: Personal synthesis with AI-powered feedback.

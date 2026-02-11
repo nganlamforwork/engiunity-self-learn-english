@@ -102,6 +102,13 @@
     --palette-red: 0 75% 60%;
     --palette-orange: 24 95% 60%;
     --palette-pink: 325 75% 60%;
+
+    --brand-primary: 217.2 91.2% 59.8%;
+    --brand-primary-foreground: 222.2 47.4% 11.2%;
+    --brand-secondary: 198 93% 60%;
+    --brand-secondary-foreground: 222.2 47.4% 11.2%;
+    --brand-accent: 217.2 32.6% 25%;
+    --brand-accent-foreground: 210 40% 98%;
   }
 }
 

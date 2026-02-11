@@ -6,36 +6,39 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-95 hover:shadow-md",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground  hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
         outline:
-          "border border-input bg-background  hover:bg-accent hover:text-accent-foreground",
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground dark:border-white/10 dark:hover:bg-white/5",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-sm",
+        ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-white/5",
         link: "text-primary underline-offset-4 hover:underline",
         brandPrimary:
-          "bg-brand-primary text-brand-primary-foreground  hover:bg-brand-primary/90",
+          "bg-brand-primary text-brand-primary-foreground hover:bg-brand-primary/90 shadow-lg shadow-brand-primary/20",
         brandSecondary:
-          "bg-brand-secondary text-brand-secondary-foreground  hover:bg-brand-secondary/90",
+          "bg-brand-secondary text-brand-secondary-foreground hover:bg-brand-secondary/90 shadow-lg shadow-brand-secondary/20",
         brandAccent:
-          "bg-brand-accent text-brand-accent-foreground  hover:bg-brand-accent/90",
+          "bg-brand-accent text-brand-accent-foreground hover:bg-brand-accent/90 dark:bg-slate-800/50 dark:border dark:border-white/10 dark:hover:bg-slate-800/80 shadow-sm",
         success:
-          "bg-success text-success-foreground hover:bg-success/90",
+          "bg-success text-success-foreground hover:bg-success/90 shadow-sm",
         warning:
-          "bg-warning text-warning-foreground hover:bg-warning/90",
+          "bg-warning text-warning-foreground hover:bg-warning/90 shadow-sm",
         info:
-          "bg-info text-info-foreground hover:bg-info/90",
+          "bg-info text-info-foreground hover:bg-info/90 shadow-sm",
+        glass:
+          "bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 shadow-xl",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
+        default: "h-10 rounded-md px-6 text-sm",
+        sm: "h-10 rounded-md px-6 text-sm",
+        md: "h-12 rounded-md px-8 text-md",
+        lg: "h-14 rounded-xl px-8 text-md font-bold",
         icon: "h-9 w-9",
       },
     },

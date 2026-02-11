@@ -103,6 +103,7 @@ export interface PremiumFeatureCardProps extends VariantProps<typeof premiumFeat
   icon: React.ReactNode;
   href?: string;
   bgType?: 'solid' | 'gradient';
+  descriptionLineClamp?: number;
   iconColor?: string;
   iconBg?: string;
   chips?: string[];
@@ -110,6 +111,7 @@ export interface PremiumFeatureCardProps extends VariantProps<typeof premiumFeat
   showArrowOnHover?: boolean;
   className?: string;
   index?: number;
+  footer?: React.ReactNode;
 }
 
 export const PremiumFeatureCard = ({
@@ -119,6 +121,7 @@ export const PremiumFeatureCard = ({
   href,
   variant = 'default',
   bgType = 'solid',
+  descriptionLineClamp = 2,
   iconColor,
   iconBg,
   chips,
@@ -126,6 +129,7 @@ export const PremiumFeatureCard = ({
   showArrowOnHover = true,
   className,
   index = 0,
+  footer,
 }: PremiumFeatureCardProps) => {
   const styles = getInternalStyles(variant || 'default');
   
@@ -252,7 +256,11 @@ export const PremiumFeatureCard = ({
                   )}>
                     {title}
                   </h3>
-                  <p className={cn("text-muted-foreground leading-relaxed font-medium line-clamp-2 group-hover:text-foreground transition-colors", config.descSize)}>
+                  <p className={cn(
+                    "text-muted-foreground leading-relaxed font-medium group-hover:text-foreground transition-colors", 
+                    config.descSize,
+                    descriptionLineClamp > 0 && `line-clamp-${descriptionLineClamp}`
+                  )}>
                     {description}
                   </p>
                 </div>
@@ -266,14 +274,19 @@ export const PremiumFeatureCard = ({
                     ))}
                   </div>
                 )}
+
+                {footer && (
+                  <div className="pt-4 mt-2 border-t border-white/10 dark:border-white/5 italic text-xs text-muted-foreground/70 font-medium">
+                    {footer}
+                  </div>
+                )}
               </div>
             </div>
-            
-            {/* Conditional Arrow */}
-            <motion.div
-              animate={showArrowOnHover ? {} : { x: [0, 5, 0] }}
-              transition={showArrowOnHover ? {} : { 
-                repeat: Infinity, 
+            {showArrowOnHover && (
+              <motion.div
+                animate={showArrowOnHover ? {} : { x: [0, 5, 0] }}
+                transition={showArrowOnHover ? {} : { 
+                  repeat: Infinity, 
                 duration: 1.5, 
                 ease: "easeInOut",
                 repeatDelay: 2
@@ -286,6 +299,7 @@ export const PremiumFeatureCard = ({
             >
               <ArrowRight className={cn(size === 'lg' ? 'h-7 w-7' : 'h-5 w-5')} />
             </motion.div>
+            )}
           </CardContent>
 
           {/* Background Decoration */}
