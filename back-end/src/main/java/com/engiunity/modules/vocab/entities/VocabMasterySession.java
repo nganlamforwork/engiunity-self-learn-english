@@ -14,7 +14,6 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,14 +54,14 @@ public class VocabMasterySession {
     private SyncStatus syncStatus = new SyncStatus();
 
     // Soft Delete & Archive
-    private Instant archivedAt;
-    private Instant deletedAt;
+    private Long archivedAt;
+    private Long deletedAt;
 
     @CreatedDate
-    private Instant createdAt;
+    private Long createdAt;
 
     @LastModifiedDate
-    private Instant updatedAt;
+    private Long updatedAt;
 
     /**
      * Immutable configuration for the session.
@@ -118,7 +117,7 @@ public class VocabMasterySession {
         public static class PhaseState {
             @Builder.Default
             private PhaseStatus status = PhaseStatus.NOT_STARTED;
-            private Instant updatedAt;
+            private Long updatedAt;
             private int editCount; // Used for "Rule of 3" in Discovery
         }
     }
@@ -179,7 +178,7 @@ public class VocabMasterySession {
             private String versionId;
             private String textEn;
             private String textMixedVi;
-            private Instant createdAt;
+            private Long createdAt;
             
             @Builder.Default
             private List<AIUsageLog> aiUsageHistory = new ArrayList<>();
@@ -192,7 +191,7 @@ public class VocabMasterySession {
         public static class AIUsageLog {
             private String aiRequestId;
             private int usage; // Tokens consumed
-            private Instant timestamp;
+            private Long timestamp;
             private String actionType; // e.g., "INITIAL_GEN", "REGEN"
         }
     }
@@ -202,6 +201,6 @@ public class VocabMasterySession {
     @AllArgsConstructor
     public static class SyncStatus {
         private boolean isSyncedToWordbook;
-        private Instant syncedAt;
+        private Long syncedAt;
     }
 }

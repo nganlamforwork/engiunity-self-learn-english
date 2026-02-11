@@ -11,7 +11,6 @@ import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,13 +55,13 @@ public class VocabWordbook {
 
     @Builder.Default
     private boolean isDeleted = false;
-    private Instant deletedAt;
+    private Long deletedAt;
 
     @CreatedDate
-    private Instant createdAt;
+    private Long createdAt;
 
     @LastModifiedDate
-    private Instant updatedAt;
+    private Long updatedAt;
 
     /**
      * Core dictionary data for the word.
@@ -88,7 +87,7 @@ public class VocabWordbook {
     public static class WordSource {
         private String type; // "SESSION" | "MANUAL" | "UPLOAD"
         private String referenceId; // Session ID if from session
-        private Instant addedAt;
+        private Long addedAt;
     }
 
     /**
@@ -101,7 +100,7 @@ public class VocabWordbook {
     public static class MasteryStats {
         @Builder.Default
         private int strength = 0; // 0-100 mastery score
-        private Instant lastPracticedAt;
-        private Instant nextReviewAt;
+        private Long lastPracticedAt;
+        private Long nextReviewAt;
     }
 }

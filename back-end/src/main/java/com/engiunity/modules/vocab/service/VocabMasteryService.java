@@ -1,6 +1,7 @@
 package com.engiunity.modules.vocab.service;
 
 import com.engiunity.modules.vocab.dtos.CreateSessionRequest;
+import com.engiunity.modules.vocab.dtos.VocabSessionFilter;
 import com.engiunity.modules.vocab.entities.VocabMasterySession;
 import com.engiunity.modules.vocab.entities.VocabProductionHistory;
 import com.engiunity.modules.vocab.entities.VocabWordbook;
@@ -13,10 +14,15 @@ import com.engiunity.modules.vocab.repositories.VocabProductionHistoryRepository
 import com.engiunity.modules.vocab.repositories.VocabWordbookRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -35,6 +41,7 @@ public class VocabMasteryService {
     private final VocabProductionHistoryRepository productionHistoryRepository;
     private final VocabWordbookRepository wordbookRepository;
     private final VocabAIService vocabAIService;
+    private final MongoTemplate mongoTemplate;
 
     /**
      * Initializes a new vocabulary mastery session and triggers initial AI generation if requested.
@@ -55,7 +62,7 @@ public class VocabMasteryService {
                         .phaseStates(VocabMasterySession.LearningJourney.PhaseStates.builder()
                                 .discovery(VocabMasterySession.LearningJourney.PhaseState.builder()
                                         .status(PhaseStatus.IN_PROGRESS)
-                                        .updatedAt(Instant.now())
+                                        .updatedAt(System.currentTimeMillis())
                                         .build())
                                 .build())
                         .build())
@@ -64,8 +71,8 @@ public class VocabMasteryService {
                                 .words(new ArrayList<>())
                                 .build())
                         .build())
-                .createdAt(Instant.now())
-                .updatedAt(Instant.now())
+                .createdAt(System.currentTimeMillis())
+                .updatedAt(System.currentTimeMillis())
                 .build();
 
         if (request.getSourceTag() == VocabSourceTag.VOCAB_AUTO_GEN) {
@@ -99,12 +106,12 @@ public class VocabMasteryService {
         // Lock vocab list
         session.getContent().getVocabularyList().setLocked(true);
         session.getJourney().getPhaseStates().getDiscovery().setStatus(PhaseStatus.COMPLETED);
-        session.getJourney().getPhaseStates().getDiscovery().setUpdatedAt(Instant.now());
+        session.getJourney().getPhaseStates().getDiscovery().setUpdatedAt(System.currentTimeMillis());
 
         // Prepare Immersion
         session.getJourney().setCurrentPhase(SessionPhase.IMMERSION);
         session.getJourney().getPhaseStates().getImmersion().setStatus(PhaseStatus.IN_PROGRESS);
-        session.getJourney().getPhaseStates().getImmersion().setUpdatedAt(Instant.now());
+        session.getJourney().getPhaseStates().getImmersion().setUpdatedAt(System.currentTimeMillis());
         session.getJourney().setOverallStatus(SessionStatus.LEARNING);
 
         // Generate Narratives
@@ -121,7 +128,7 @@ public class VocabMasteryService {
 
         session.getContent().getImmersionNarratives().add(narrative);
 
-        session.setUpdatedAt(Instant.now());
+        session.setUpdatedAt(System.currentTimeMillis());
         return sessionRepository.save(session);
     }
 
@@ -137,13 +144,13 @@ public class VocabMasteryService {
         }
 
         session.getJourney().getPhaseStates().getImmersion().setStatus(PhaseStatus.COMPLETED);
-        session.getJourney().getPhaseStates().getImmersion().setUpdatedAt(Instant.now());
+        session.getJourney().getPhaseStates().getImmersion().setUpdatedAt(System.currentTimeMillis());
 
         session.getJourney().setCurrentPhase(SessionPhase.PRODUCTION);
         session.getJourney().getPhaseStates().getProduction().setStatus(PhaseStatus.IN_PROGRESS);
-        session.getJourney().getPhaseStates().getProduction().setUpdatedAt(Instant.now());
+        session.getJourney().getPhaseStates().getProduction().setUpdatedAt(System.currentTimeMillis());
 
-        session.setUpdatedAt(Instant.now());
+        session.setUpdatedAt(System.currentTimeMillis());
         return sessionRepository.save(session);
     }
 
@@ -179,7 +186,7 @@ public class VocabMasteryService {
                 .userDraft(userDraft)
                 .aiEvaluation(evaluation)
                 .attemptIndex(nextIndex)
-                .createdAt(Instant.now())
+                .createdAt(System.currentTimeMillis())
                 .build();
 
         return productionHistoryRepository.save(history);
@@ -198,7 +205,7 @@ public class VocabMasteryService {
         }
 
         session.getJourney().getPhaseStates().getProduction().setStatus(PhaseStatus.COMPLETED);
-        session.getJourney().getPhaseStates().getProduction().setUpdatedAt(Instant.now());
+        session.getJourney().getPhaseStates().getProduction().setUpdatedAt(System.currentTimeMillis());
         session.getJourney().setOverallStatus(SessionStatus.COMPLETED);
 
         // Sync words to wordbook
@@ -207,10 +214,93 @@ public class VocabMasteryService {
         }
 
         session.getSyncStatus().setSyncedToWordbook(true);
-        session.getSyncStatus().setSyncedAt(Instant.now());
-        session.setUpdatedAt(Instant.now());
+        session.getSyncStatus().setSyncedAt(System.currentTimeMillis());
+        session.setUpdatedAt(System.currentTimeMillis());
 
         return sessionRepository.save(session);
+    }
+
+    /**
+     * Retrieves the most recent active session (NEW or LEARNING) for a user.
+     */
+    public VocabMasterySession getLastActiveSession(Long userId) {
+        return sessionRepository.findByUserIdAndJourneyOverallStatus(userId, SessionStatus.LEARNING).stream()
+                .findFirst()
+                .or(() -> sessionRepository.findByUserIdAndJourneyOverallStatus(userId, SessionStatus.NEW).stream().findFirst())
+                .orElse(null);
+    }
+
+    /**
+     * Retrieves sessions for a specific user with support for pagination and complex filtering.
+     * Uses dynamic Query building with Criteria.
+     * 
+     * @param userId user ID context.
+     * @param filter advanced filter criteria.
+     * @param pageable pagination parameters.
+     * @return Page of VocabMasterySession.
+     */
+    public Page<VocabMasterySession> getSessions(Long userId, VocabSessionFilter filter, Pageable pageable) {
+        Query query = new Query().with(pageable);
+        List<Criteria> criteriaList = new ArrayList<>();
+
+        // Mandatory ownership check
+        criteriaList.add(Criteria.where("userId").is(userId));
+
+        if (filter != null) {
+            if (filter.getStatus() != null) {
+                criteriaList.add(Criteria.where("journey.overallStatus").is(filter.getStatus()));
+            }
+            if (filter.getPhase() != null) {
+                criteriaList.add(Criteria.where("journey.currentPhase").is(filter.getPhase()));
+            }
+            if (filter.getTopic() != null && !filter.getTopic().isBlank()) {
+                criteriaList.add(Criteria.where("config.topic").is(filter.getTopic()));
+            }
+            if (filter.getLevel() != null && !filter.getLevel().isBlank()) {
+                criteriaList.add(Criteria.where("config.level").is(filter.getLevel()));
+            }
+            if (filter.getSourceTag() != null) {
+                criteriaList.add(Criteria.where("config.sourceTag").is(filter.getSourceTag()));
+            }
+            
+            // Date Range
+            if (filter.getCreatedFrom() != null && filter.getCreatedTo() != null) {
+                criteriaList.add(Criteria.where("createdAt").gte(filter.getCreatedFrom()).lte(filter.getCreatedTo()));
+            } else if (filter.getCreatedFrom() != null) {
+                criteriaList.add(Criteria.where("createdAt").gte(filter.getCreatedFrom()));
+            } else if (filter.getCreatedTo() != null) {
+                criteriaList.add(Criteria.where("createdAt").lte(filter.getCreatedTo()));
+            }
+
+            // Word Count Range
+            if (filter.getMinWordCount() != null && filter.getMaxWordCount() != null) {
+                criteriaList.add(Criteria.where("config.wordCount").gte(filter.getMinWordCount()).lte(filter.getMaxWordCount()));
+            } else if (filter.getMinWordCount() != null) {
+                criteriaList.add(Criteria.where("config.wordCount").gte(filter.getMinWordCount()));
+            } else if (filter.getMaxWordCount() != null) {
+                criteriaList.add(Criteria.where("config.wordCount").lte(filter.getMaxWordCount()));
+            }
+        }
+
+        query.addCriteria(new Criteria().andOperator(criteriaList.toArray(new Criteria[0])));
+
+        long total = mongoTemplate.count(query.skip(-1).limit(-1), VocabMasterySession.class);
+        List<VocabMasterySession> sessions = mongoTemplate.find(query, VocabMasterySession.class);
+
+        return new PageImpl<>(sessions, pageable, total);
+    }
+
+    /**
+     * Retrieves a specific session by ID with an ownership check.
+     */
+    public VocabMasterySession getSessionById(String sessionId, Long userId) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized access to session");
+        }
+        return session;
     }
 
     /**
@@ -229,16 +319,16 @@ public class VocabMasteryService {
                                 .defEn(entry.getDefinition().getEn())
                                 .defVi(entry.getDefinition().getVi())
                                 .build())
-                        .createdAt(Instant.now())
+                        .createdAt(System.currentTimeMillis())
                         .build());
 
         word.getSources().add(VocabWordbook.WordSource.builder()
                 .type("SESSION")
                 .referenceId(sessionId)
-                .addedAt(Instant.now())
+                .addedAt(System.currentTimeMillis())
                 .build());
 
-        word.setUpdatedAt(Instant.now());
+        word.setUpdatedAt(System.currentTimeMillis());
         wordbookRepository.save(word);
     }
 }

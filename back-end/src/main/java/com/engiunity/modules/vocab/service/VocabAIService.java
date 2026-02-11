@@ -15,7 +15,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -109,7 +108,7 @@ public class VocabAIService {
                     VocabMasterySession.LearningContent.ImmersionNarrative.class);
             
             narrative.setVersionId(UUID.randomUUID().toString());
-            narrative.setCreatedAt(Instant.now());
+            narrative.setCreatedAt(System.currentTimeMillis());
             return narrative;
         } catch (Exception e) {
             log.error("Failed to parse AI response for narrative generation", e);

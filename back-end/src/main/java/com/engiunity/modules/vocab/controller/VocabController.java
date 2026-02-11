@@ -10,11 +10,20 @@ import com.engiunity.modules.vocab.dtos.VocabSessionResponse;
 import com.engiunity.modules.vocab.entities.VocabMasterySession;
 import com.engiunity.modules.vocab.entities.VocabProductionHistory;
 import com.engiunity.modules.vocab.mapper.VocabMapper;
+import com.engiunity.modules.vocab.dtos.VocabSessionFilter;
+import com.engiunity.modules.vocab.enums.SessionStatus;
 import com.engiunity.modules.vocab.service.VocabMasteryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * REST Controller for Vocab Mastery CAM Sessions.
@@ -88,6 +97,43 @@ public class VocabController {
             @PathVariable String sessionId) {
         log.info("Completing session {} for user: {}", sessionId, user.getId());
         VocabMasterySession session = vocabMasteryService.completeSession(sessionId, user.getId());
+        return ResponseEntity.ok(vocabMapper.toResponse(session));
+    }
+
+    /**
+     * Search sessions for the current user with advanced pagination and multi-field filtering.
+     * Uses POST body to support complex query criteria.
+     */
+    @PostMapping("/search")
+    public ResponseEntity<Page<VocabSessionResponse>> searchSessions(
+            @CurrentUser User user,
+            @RequestBody(required = false) VocabSessionFilter filter,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Page<VocabMasterySession> sessions = vocabMasteryService.getSessions(user.getId(), filter, pageable);
+        return ResponseEntity.ok(sessions.map(vocabMapper::toResponse));
+    }
+
+    /**
+     * Get the last active session (if any).
+     */
+    @GetMapping("/last-active")
+    public ResponseEntity<VocabSessionResponse> getLastActiveSession(@CurrentUser User user) {
+        VocabMasterySession session = vocabMasteryService.getLastActiveSession(user.getId());
+        if (session == null) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(vocabMapper.toResponse(session));
+    }
+
+    /**
+     * Get details of a specific session.
+     */
+    @GetMapping("/{sessionId}")
+    public ResponseEntity<VocabSessionResponse> getSession(@CurrentUser User user, @PathVariable String sessionId) {
+        VocabMasterySession session = vocabMasteryService.getSessionById(sessionId, user.getId());
         return ResponseEntity.ok(vocabMapper.toResponse(session));
     }
 }

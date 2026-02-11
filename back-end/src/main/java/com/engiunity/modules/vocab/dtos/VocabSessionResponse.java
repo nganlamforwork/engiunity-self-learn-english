@@ -8,7 +8,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
 import java.util.List;
 
 /**
@@ -23,8 +22,8 @@ public class VocabSessionResponse {
     private ConfigDto config;
     private LearningJourneyDto journey;
     private LearningContentDto content;
-    private Instant createdAt;
-    private Instant updatedAt;
+    private Long createdAt;
+    private Long updatedAt;
 
     /**
      * Simplified configuration details for the frontend.
