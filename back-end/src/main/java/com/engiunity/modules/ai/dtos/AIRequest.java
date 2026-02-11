@@ -1,6 +1,7 @@
 package com.engiunity.modules.ai.dtos;
 
 import com.engiunity.common.ai.AIFeature;
+import com.engiunity.common.ai.AIResponseFormat;
 import lombok.Builder;
 import lombok.Data;
 
@@ -13,5 +14,5 @@ public class AIRequest {
     private String systemInstruction;
     private double temperature;
     private int maxOutputTokens;
-    private boolean jsonMode;
+    private AIResponseFormat responseFormat;
 }

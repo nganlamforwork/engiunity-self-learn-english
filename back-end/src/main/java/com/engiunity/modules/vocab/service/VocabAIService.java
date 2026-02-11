@@ -1,6 +1,7 @@
 package com.engiunity.modules.vocab.service;
 
 import com.engiunity.common.ai.AIFeature;
+import com.engiunity.common.ai.AIResponseFormat;
 import com.engiunity.modules.ai.dtos.AIRequest;
 import com.engiunity.modules.ai.dtos.AIResponse;
 import com.engiunity.modules.ai.service.AIOrchestratorService;
@@ -57,7 +58,7 @@ public class VocabAIService {
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.VOCAB_GENERATION)
                 .prompt(prompt)
-                .jsonMode(true)
+                .responseFormat(AIResponseFormat.JSON)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);
@@ -96,7 +97,7 @@ public class VocabAIService {
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.NARRATIVE_GENERATION)
                 .prompt(prompt)
-                .jsonMode(true)
+                .responseFormat(AIResponseFormat.JSON)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);
@@ -136,7 +137,7 @@ public class VocabAIService {
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.WRITING_EVALUATION)
                 .prompt(prompt)
-                .jsonMode(true)
+                .responseFormat(AIResponseFormat.JSON)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);
@@ -166,6 +167,7 @@ public class VocabAIService {
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.CONTENT_REWRITE)
                 .prompt(prompt)
+                .responseFormat(AIResponseFormat.TEXT)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);

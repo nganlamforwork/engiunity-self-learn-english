@@ -82,7 +82,7 @@ sequenceDiagram
     APL-->>VP: template string
     VP-->>VAS: fully formatted prompt
     
-    VAS->>AOS: generateContent(userId, request[jsonMode: true])
+    VAS->>AOS: generateContent(userId, request[responseFormat: JSON])
     
     AOS->>AOS: Select API Key & Resolve Model
     AOS->>GP: generate(request, apiKey)
