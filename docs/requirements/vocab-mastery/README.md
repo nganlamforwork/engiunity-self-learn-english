@@ -1,24 +1,32 @@
-# Smart Vocabulary Mastery System - Documentation Summary
+# Vocab Mastery CAM Session - Documentation Summary
 
 ## 📋 Overview
 
-This documentation package provides comprehensive specifications for the **Smart Vocabulary Mastery System**, an AI-powered vocabulary learning platform implementing the **Contextual & Active Mastery (CAM)** methodology.
+This documentation package specifies the **Vocab Mastery CAM Session** feature, which implements the **Contextual & Active Mastery (CAM)** methodology. This is the primary learning mode focused on taking vocabulary from recognition to production.
 
 ---
 
 ## 📚 Documentation Files
 
-### 1. [Requirements Specification](./04-vocab-mastery.md)
-**Comprehensive technical and functional requirements**
+### 1. [CAM Session Specification](./cam/cam-session-spec.md)
+**Comprehensive technical and functional requirements for CAM sessions**
 
 **Contents**:
-- Learning methodology (CAM approach)
+- CAM methodology (Contextual, Active, Memorable)
 - Detailed functional requirements for all 3 phases
-- MongoDB schema design with indexes
-- AI integration specifications
-- Administrative features
-- Error handling and edge cases
-- Development guidelines
+- MongoDB schema design for sessions and production history
+- AI integration specifications for CAM logic
+- Audio (TTS) support architecture
+
+---
+
+### 2. [CAM User Stories](./cam/user-stories.md)
+**User stories and acceptance criteria for the CAM flow.**
+
+---
+
+### 3. [CAM Task Breakdown](./cam/task-breakdown.md)
+**Detailed implementation tasks for CAM implementation.**
 
 **Key Highlights**:
 - 3-phase learning journey (Discovery → Immersion → Production)

@@ -1,4 +1,4 @@
-# Smart Vocabulary Mastery System - User Stories & Acceptance Criteria
+# Vocab Mastery: CAM Session - User Stories & Acceptance Criteria
 
 ## Epic 1: Session Initialization & Management
 
@@ -8,20 +8,20 @@
 **So that** the AI can generate relevant vocabulary words for me to learn
 
 **Acceptance Criteria**:
-- [ ] User can select from predefined topics (Technology, Business, Daily Life, etc.)
-- [ ] User can select sub-topics based on chosen topic
-- [ ] User can select CEFR level (A1-C2)
-- [ ] User can specify word count (10-20 words)
-- [ ] System filters out words from previous sessions
-- [ ] System filters out words already in user's wordbook
-- [ ] System generates vocabulary list within 10 seconds
+- [x] User can select from predefined topics (Technology, Business, Daily Life, etc.)
+- [x] User can select sub-topics based on chosen topic
+- [x] User can select CEFR level (A1-C2)
+- [x] User can specify word count (10-20 words)
+- [x] System filters out words from previous sessions
+- [x] System filters out words already in user's wordbook
+- [x] System generates vocabulary list within 10 seconds
 - [ ] User receives notification if insufficient unique words available
-- [ ] Session is created with status "new"
+- [x] Session is created with status "new"
 
 **API Requirements**:
-- `POST /api/v1/vocab/sessions` - Create new session
-- `GET /api/v1/vocab/topics` - Get available topics
-- `GET /api/v1/vocab/topics/{topicId}/subtopics` - Get subtopics
+- [x] `POST /api/v1/vocab/sessions` - Create new session
+- [x] `GET /api/v1/vocab/topics` - Get available topics
+- [x] `GET /api/v1/vocab/topics/{topicId}/subtopics` - Get subtopics
 
 **AI Requirements**:
 - AI vocabulary generation based on topic/subtopic/level
@@ -36,18 +36,18 @@
 **So that** I can learn vocabulary from specific sources (articles, books, etc.)
 
 **Acceptance Criteria**:
-- [ ] User can input 10-20 words manually
-- [ ] System validates word format (no special characters, proper English)
-- [ ] System checks for duplicates within the input list
-- [ ] System checks against user's wordbook
-- [ ] System notifies user of duplicate words
-- [ ] User can choose to include or exclude duplicates
-- [ ] Session skips Phase 1 vocabulary generation
-- [ ] Session proceeds directly to Phase 2 (narrative generation)
+- [x] User can input 10-20 words manually
+- [x] System validates word format (no special characters, proper English)
+- [x] System checks for duplicates within the input list
+- [x] System checks against user's wordbook
+- [x] System notifies user of duplicate words
+- [x] User can choose to include or exclude duplicates
+- [x] Session skips Phase 1 vocabulary generation
+- [x] Session proceeds directly to Phase 2 (narrative generation)
 
 **API Requirements**:
-- `POST /api/v1/vocab/sessions/manual` - Create manual session
-- `POST /api/v1/vocab/validate` - Validate word list
+- [x] `POST /api/v1/vocab/sessions/manual` - Create manual session (handled via sourceTag)
+- [ ] `POST /api/v1/vocab/validate` - Validate word list
 
 **AI Requirements**:
 - None for word list creation
@@ -61,17 +61,17 @@
 **So that** I can continue learning from where I left off
 
 **Acceptance Criteria**:
-- [ ] User can view list of all sessions
-- [ ] Sessions are grouped by status (new, learning, completed)
+- [x] User can view list of all sessions
+- [x] Sessions are grouped by status (new, learning, completed)
 - [ ] Each session shows: topic, sub-topic, level, progress, last updated
-- [ ] User can filter by status, topic, level, date range
-- [ ] User can sort by creation date, last updated, progress
-- [ ] Pagination supports 20 sessions per page
-- [ ] Deleted sessions are not shown
+- [x] User can filter by status, topic, level, date range
+- [x] User can sort by creation date, last updated, progress
+- [x] Pagination supports 20 sessions per page
+- [x] Deleted sessions are not shown
 
 **API Requirements**:
-- `GET /api/v1/vocab/sessions` - List sessions with filters
-- `GET /api/v1/vocab/sessions/{sessionId}` - Get session details
+- [x] `GET /api/v1/vocab/sessions` - List sessions with filters
+- [x] `GET /api/v1/vocab/sessions/{sessionId}` - Get session details
 
 **AI Requirements**: None
 
@@ -85,15 +85,15 @@
 **So that** I can understand meaning, usage, and context
 
 **Acceptance Criteria**:
-- [ ] Each word displays: word, POS, English definition, Vietnamese definition
-- [ ] Each word shows English example sentence with word in bold
-- [ ] Each word shows Vietnamese translation of example
-- [ ] Words are displayed in a clean, readable format
+- [x] Each word displays: word, POS, English definition, Vietnamese definition
+- [x] Each word shows English example sentence with word in bold
+- [x] Each word shows Vietnamese translation of example
+- [x] Words are displayed in a clean, readable format
 - [ ] User can navigate between words (next/previous)
 - [ ] User can see progress indicator (word X of Y)
 
 **API Requirements**:
-- `GET /api/v1/vocab/sessions/{sessionId}/vocabulary` - Get vocabulary list
+- [x] `GET /api/v1/vocab/sessions/{sessionId}/vocabulary` - Get vocabulary list
 
 **AI Requirements**: None (data already generated)
 
@@ -153,16 +153,16 @@
 **So that** I can start learning the words in context
 
 **Acceptance Criteria**:
-- [ ] User can click "Confirm & Continue" button
-- [ ] System sets `isLocked = true` on vocabulary list
-- [ ] No further edits are allowed after locking
-- [ ] Session phase changes from DISCOVERY to IMMERSION
-- [ ] Phase 1 status changes to "completed"
+- [x] User can click "Confirm & Continue" button
+- [x] System sets `isLocked = true` on vocabulary list
+- [x] No further edits are allowed after locking
+- [x] Session phase changes from DISCOVERY to IMMERSION
+- [x] Phase 1 status changes to "completed"
 - [ ] User is automatically navigated to Phase 2
-- [ ] Lock action is irreversible
+- [x] Lock action is irreversible
 
 **API Requirements**:
-- `POST /api/v1/vocab/sessions/{sessionId}/vocabulary/lock` - Lock list
+- [x] `POST /api/v1/vocab/sessions/{sessionId}/vocabulary/lock` - Lock list
 
 **AI Requirements**: None
 
@@ -176,18 +176,18 @@
 **So that** I can see how the words are used in context
 
 **Acceptance Criteria**:
-- [ ] System generates narrative automatically when Phase 2 starts
-- [ ] Narrative is 150-250 words long
-- [ ] All target vocabulary words are included
-- [ ] Narrative aligns with session topic/sub-topic
-- [ ] Language complexity matches CEFR level
-- [ ] English version is displayed first
-- [ ] Target words are highlighted in the text
-- [ ] Generation completes within 15 seconds
+- [x] System generates narrative automatically when Phase 2 starts
+- [x] Narrative is 150-250 words long
+- [x] All target vocabulary words are included
+- [x] Narrative aligns with session topic/sub-topic
+- [x] Language complexity matches CEFR level
+- [x] English version is displayed first
+- [x] Target words are highlighted in the text
+- [x] Generation completes within 15 seconds
 
 **API Requirements**:
-- `GET /api/v1/vocab/sessions/{sessionId}/narrative` - Get current narrative
-- `POST /api/v1/vocab/sessions/{sessionId}/narrative/generate` - Generate narrative
+- [x] `GET /api/v1/vocab/sessions/{sessionId}/narrative` - Get current narrative
+- [x] `POST /api/v1/vocab/sessions/{sessionId}/narrative/generate` - Generate narrative
 
 **AI Requirements**:
 - Narrative generation with vocabulary integration
@@ -202,10 +202,10 @@
 **So that** I can understand the context while learning new English words
 
 **Acceptance Criteria**:
-- [ ] Vietnamese translation is displayed below English version
-- [ ] Target English words are NOT translated (kept in English)
-- [ ] English words in Vietnamese text are highlighted
-- [ ] Translation maintains narrative coherence
+- [x] Vietnamese translation is displayed below English version
+- [x] Target English words are NOT translated (kept in English)
+- [x] English words in Vietnamese text are highlighted
+- [x] Translation maintains narrative coherence
 - [ ] User can toggle between English-only and mixed view
 - [ ] Tooltip shows Vietnamese meaning on hover over English words
 
@@ -249,14 +249,14 @@
 **So that** I can practice using the vocabulary actively
 
 **Acceptance Criteria**:
-- [ ] User can click "Start Writing" button
-- [ ] Session phase changes to PRODUCTION
-- [ ] Phase 2 status changes to "completed"
+- [x] User can click "Start Writing" button
+- [x] Session phase changes to PRODUCTION
+- [x] Phase 2 status changes to "completed"
 - [ ] User is navigated to Phase 3 interface
-- [ ] All narrative versions are saved and accessible
+- [x] All narrative versions are saved and accessible
 
 **API Requirements**:
-- `POST /api/v1/vocab/sessions/{sessionId}/advance-phase` - Move to next phase
+- [x] `POST /api/v1/vocab/sessions/{sessionId}/advance-phase` - Move to next phase
 
 **AI Requirements**: None
 
@@ -293,17 +293,17 @@
 **So that** I can understand my mistakes and improve
 
 **Acceptance Criteria**:
-- [ ] Evaluation is triggered automatically after submission
-- [ ] User sees overall score (0-100)
-- [ ] Grammar errors are listed with line numbers
-- [ ] Logic and coherence feedback is provided
-- [ ] Vocabulary integration analysis shows correct/incorrect usage
-- [ ] Each error is clickable to highlight in original text
-- [ ] Evaluation completes within 20 seconds
-- [ ] User can view evaluation history for multiple attempts
+- [x] Evaluation is triggered automatically after submission
+- [x] User sees overall score (0-100)
+- [x] Grammar errors are listed with line numbers
+- [x] Logic and coherence feedback is provided
+- [x] Vocabulary integration analysis shows correct/incorrect usage
+- [x] Each error is clickable to highlight in original text
+- [x] Evaluation completes within 20 seconds
+- [x] User can view evaluation history for multiple attempts
 
 **API Requirements**:
-- `GET /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/evaluation` - Get evaluation
+- [x] `GET /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/evaluation` - Get evaluation
 
 **AI Requirements**:
 - Grammar checking
@@ -370,16 +370,16 @@
 **So that** the vocabulary is synced to my wordbook
 
 **Acceptance Criteria**:
-- [ ] User can click "Complete Session" button
-- [ ] System shows summary: words learned, attempts made, scores
-- [ ] Session status changes to "completed"
-- [ ] All vocabulary is synced to wordbook
-- [ ] Sync status is updated with timestamp
+- [x] User can click "Complete Session" button
+- [x] System shows summary: words learned, attempts made, scores
+- [x] Session status changes to "completed"
+- [x] All vocabulary is synced to wordbook
+- [x] Sync status is updated with timestamp
 - [ ] User receives confirmation notification
 - [ ] Completed session moves to "Completed" tab
 
 **API Requirements**:
-- `POST /api/v1/vocab/sessions/{sessionId}/complete` - Complete session
+- [x] `POST /api/v1/vocab/sessions/{sessionId}/complete` - Complete session
 
 **AI Requirements**: None
 

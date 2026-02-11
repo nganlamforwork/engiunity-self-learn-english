@@ -1,0 +1,244 @@
+package com.engiunity.modules.vocab.service;
+
+import com.engiunity.modules.vocab.dtos.CreateSessionRequest;
+import com.engiunity.modules.vocab.entities.VocabMasterySession;
+import com.engiunity.modules.vocab.entities.VocabProductionHistory;
+import com.engiunity.modules.vocab.entities.VocabWordbook;
+import com.engiunity.modules.vocab.enums.PhaseStatus;
+import com.engiunity.modules.vocab.enums.SessionPhase;
+import com.engiunity.modules.vocab.enums.SessionStatus;
+import com.engiunity.modules.vocab.enums.VocabSourceTag;
+import com.engiunity.modules.vocab.repositories.VocabMasterySessionRepository;
+import com.engiunity.modules.vocab.repositories.VocabProductionHistoryRepository;
+import com.engiunity.modules.vocab.repositories.VocabWordbookRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * Orchestrator service for the Vocabulary Mastery module.
+ * Manages session lifecycle transitions (Discovery -> Immersion -> Production),
+ * persists learning progress, and synchronizes results with the user's wordbook.
+ */
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class VocabMasteryService {
+
+    private final VocabMasterySessionRepository sessionRepository;
+    private final VocabProductionHistoryRepository productionHistoryRepository;
+    private final VocabWordbookRepository wordbookRepository;
+    private final VocabAIService vocabAIService;
+
+    /**
+     * Initializes a new vocabulary mastery session and triggers initial AI generation if requested.
+     */
+    public VocabMasterySession createSession(Long userId, CreateSessionRequest request) {
+        VocabMasterySession session = VocabMasterySession.builder()
+                .userId(userId)
+                .config(VocabMasterySession.SessionConfig.builder()
+                        .topic(request.getTopic())
+                        .subTopic(request.getSubTopic())
+                        .level(request.getLevel())
+                        .sourceTag(request.getSourceTag())
+                        .wordCount(request.getWordCount())
+                        .build())
+                .journey(VocabMasterySession.LearningJourney.builder()
+                        .currentPhase(SessionPhase.DISCOVERY)
+                        .overallStatus(SessionStatus.NEW)
+                        .phaseStates(VocabMasterySession.LearningJourney.PhaseStates.builder()
+                                .discovery(VocabMasterySession.LearningJourney.PhaseState.builder()
+                                        .status(PhaseStatus.IN_PROGRESS)
+                                        .updatedAt(Instant.now())
+                                        .build())
+                                .build())
+                        .build())
+                .content(VocabMasterySession.LearningContent.builder()
+                        .vocabularyList(VocabMasterySession.LearningContent.VocabularyList.builder()
+                                .words(new ArrayList<>())
+                                .build())
+                        .build())
+                .createdAt(Instant.now())
+                .updatedAt(Instant.now())
+                .build();
+
+        if (request.getSourceTag() == VocabSourceTag.VOCAB_AUTO_GEN) {
+            // Generate words via AI
+            List<VocabMasterySession.LearningContent.WordEntry> words = vocabAIService.generateVocabulary(
+                    userId.toString(), 
+                    request.getTopic(), 
+                    request.getSubTopic(), 
+                    request.getLevel(), 
+                    request.getWordCount(), 
+                    new ArrayList<>()); 
+            
+            session.getContent().getVocabularyList().setWords(words);
+        }
+
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Finalizes the Discovery phase (locks vocabulary) and transitions to the Immersion phase.
+     * Generates the first AI immersion narrative during transition.
+     */
+    public VocabMasterySession transitionToImmersion(String sessionId, Long userId) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        // Lock vocab list
+        session.getContent().getVocabularyList().setLocked(true);
+        session.getJourney().getPhaseStates().getDiscovery().setStatus(PhaseStatus.COMPLETED);
+        session.getJourney().getPhaseStates().getDiscovery().setUpdatedAt(Instant.now());
+
+        // Prepare Immersion
+        session.getJourney().setCurrentPhase(SessionPhase.IMMERSION);
+        session.getJourney().getPhaseStates().getImmersion().setStatus(PhaseStatus.IN_PROGRESS);
+        session.getJourney().getPhaseStates().getImmersion().setUpdatedAt(Instant.now());
+        session.getJourney().setOverallStatus(SessionStatus.LEARNING);
+
+        // Generate Narratives
+        List<String> words = session.getContent().getVocabularyList().getWords().stream()
+                .map(VocabMasterySession.LearningContent.WordEntry::getWord)
+                .collect(Collectors.toList());
+
+        VocabMasterySession.LearningContent.ImmersionNarrative narrative = vocabAIService.generateNarrative(
+                userId.toString(),
+                session.getConfig().getTopic(),
+                session.getConfig().getSubTopic(),
+                session.getConfig().getLevel(),
+                words);
+
+        session.getContent().getImmersionNarratives().add(narrative);
+
+        session.setUpdatedAt(Instant.now());
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Finalizes the Immersion phase and transitions to the Production (Active Usage) phase.
+     */
+    public VocabMasterySession transitionToProduction(String sessionId, Long userId) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        session.getJourney().getPhaseStates().getImmersion().setStatus(PhaseStatus.COMPLETED);
+        session.getJourney().getPhaseStates().getImmersion().setUpdatedAt(Instant.now());
+
+        session.getJourney().setCurrentPhase(SessionPhase.PRODUCTION);
+        session.getJourney().getPhaseStates().getProduction().setStatus(PhaseStatus.IN_PROGRESS);
+        session.getJourney().getPhaseStates().getProduction().setUpdatedAt(Instant.now());
+
+        session.setUpdatedAt(Instant.now());
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Processes a user writing attempt, evaluates it via AI, and stores feedback in history.
+     */
+    public VocabProductionHistory submitProduction(String sessionId, Long userId, String userDraft) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        List<String> words = session.getContent().getVocabularyList().getWords().stream()
+                .map(VocabMasterySession.LearningContent.WordEntry::getWord)
+                .toList();
+
+        // 1. Evaluate via AI
+        VocabProductionHistory.AIEvaluation evaluation = vocabAIService.evaluateWriting(
+                userId.toString(),
+                userDraft,
+                words,
+                session.getConfig().getLevel());
+
+        // 2. Save history
+        List<VocabProductionHistory> previousAttempts = productionHistoryRepository.findBySessionIdOrderByAttemptIndexAsc(sessionId);
+        int nextIndex = previousAttempts.size() + 1;
+
+        VocabProductionHistory history = VocabProductionHistory.builder()
+                .sessionId(sessionId)
+                .userId(userId)
+                .userDraft(userDraft)
+                .aiEvaluation(evaluation)
+                .attemptIndex(nextIndex)
+                .createdAt(Instant.now())
+                .build();
+
+        return productionHistoryRepository.save(history);
+    }
+
+    /**
+     * Finalizes the session, marks it as completed, and synchronizes vocabulary to the user's wordbook.
+     */
+    @Transactional
+    public VocabMasterySession completeSession(String sessionId, Long userId) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        session.getJourney().getPhaseStates().getProduction().setStatus(PhaseStatus.COMPLETED);
+        session.getJourney().getPhaseStates().getProduction().setUpdatedAt(Instant.now());
+        session.getJourney().setOverallStatus(SessionStatus.COMPLETED);
+
+        // Sync words to wordbook
+        for (VocabMasterySession.LearningContent.WordEntry entry : session.getContent().getVocabularyList().getWords()) {
+            upsertWord(userId, session.getId(), entry);
+        }
+
+        session.getSyncStatus().setSyncedToWordbook(true);
+        session.getSyncStatus().setSyncedAt(Instant.now());
+        session.setUpdatedAt(Instant.now());
+
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Helper to insert or update a word in the wordbook.
+     */
+    private void upsertWord(Long userId, String sessionId, VocabMasterySession.LearningContent.WordEntry entry) {
+        String normalized = entry.getWord().toLowerCase().trim();
+        VocabWordbook word = wordbookRepository.findByUserIdAndNormalized(userId, normalized)
+                .orElse(VocabWordbook.builder()
+                        .userId(userId)
+                        .word(entry.getWord())
+                        .normalized(normalized)
+                        .lexicalData(VocabWordbook.LexicalData.builder()
+                                .pos(entry.getPos())
+                                .transliteration(entry.getTransliteration())
+                                .defEn(entry.getDefinition().getEn())
+                                .defVi(entry.getDefinition().getVi())
+                                .build())
+                        .createdAt(Instant.now())
+                        .build());
+
+        word.getSources().add(VocabWordbook.WordSource.builder()
+                .type("SESSION")
+                .referenceId(sessionId)
+                .addedAt(Instant.now())
+                .build());
+
+        word.setUpdatedAt(Instant.now());
+        wordbookRepository.save(word);
+    }
+}

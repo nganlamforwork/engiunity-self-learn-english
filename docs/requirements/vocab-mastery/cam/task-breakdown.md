@@ -1,4 +1,4 @@
-# Smart Vocabulary Mastery System - Task Breakdown
+# Vocab Mastery: CAM Session - Task Breakdown
 
 ## Overview
 This document provides a comprehensive task breakdown for implementing the Smart Vocabulary Mastery System. Tasks are organized by component and include detailed information about dependencies, complexity, and requirements.
@@ -9,44 +9,44 @@ This document provides a comprehensive task breakdown for implementing the Smart
 
 | Task ID | Title | Description | Status | Priority | Complexity | API Required | AI Required | Dependencies | Estimated Hours |
 |---------|-------|-------------|--------|----------|------------|--------------|-------------|--------------|-----------------|
-| **INFRA-001** | Setup MongoDB Collections | Create and configure all MongoDB collections with indexes | Not Started | P0 | Medium | No | No | None | 8 |
-| **INFRA-002** | Setup AI Service Integration | Configure OpenAI/Anthropic API client with error handling | Not Started | P0 | Medium | No | Yes | None | 6 |
-| **INFRA-003** | Setup AI Usage Tracking System | Implement centralized AI billing logs and tracking | Not Started | P0 | Medium | Yes | No | INFRA-002 | 8 |
+| **INFRA-001** | Setup MongoDB Collections | Create and configure all MongoDB collections with indexes | Completed | P0 | Medium | No | No | None | 8 |
+| **INFRA-002** | Setup AI Service Integration | Configure OpenAI/Anthropic API client with error handling | Completed | P0 | Medium | No | Yes | None | 6 |
+| **INFRA-003** | Setup AI Usage Tracking System | Implement centralized AI billing logs and tracking | Completed | P0 | Medium | Yes | No | INFRA-002 | 8 |
 | **INFRA-004** | Setup Async Job Queue | Configure job queue for batch operations (Redis/Bull) | Not Started | P1 | Medium | No | No | None | 6 |
 | **INFRA-005** | Setup File Storage | Configure storage for CSV/Anki exports (S3/local) | Not Started | P2 | Low | No | No | None | 4 |
 | **AUTH-001** | Session Authorization Middleware | Ensure users can only access their own sessions | Not Started | P0 | Low | Yes | No | None | 4 |
-| **SESS-001** | Create Session (Auto AI) | POST /api/v1/vocab/sessions - Auto generation mode | Not Started | P0 | High | Yes | Yes | INFRA-001, INFRA-002, AI-001 | 12 |
+| **SESS-001** | Create Session (Auto AI) | POST /api/v1/vocab/sessions - Auto generation mode | Completed | P0 | High | Yes | Yes | INFRA-001, INFRA-002, AI-001 | 12 |
 | **SESS-002** | Create Session (Manual) | POST /api/v1/vocab/sessions/manual - Manual entry mode | Not Started | P0 | Medium | Yes | No | INFRA-001 | 8 |
-| **SESS-003** | Get Session Details | GET /api/v1/vocab/sessions/{sessionId} | Not Started | P0 | Low | Yes | No | INFRA-001 | 4 |
-| **SESS-004** | List Sessions with Filters | GET /api/v1/vocab/sessions - Pagination, filtering, sorting | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
-| **SESS-005** | Advance Session Phase | POST /api/v1/vocab/sessions/{sessionId}/advance-phase | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
-| **SESS-006** | Complete Session | POST /api/v1/vocab/sessions/{sessionId}/complete | Not Started | P1 | Medium | Yes | No | INFRA-001, WB-001 | 8 |
+| **SESS-003** | Get Session Details | GET /api/v1/vocab/sessions/{sessionId} | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **SESS-004** | List Sessions with Filters | GET /api/v1/vocab/sessions - Pagination, filtering, sorting | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
+| **SESS-005** | Advance Session Phase | POST /api/v1/vocab/sessions/{sessionId}/advance-phase | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
+| **SESS-006** | Complete Session | POST /api/v1/vocab/sessions/{sessionId}/complete | Completed | P1 | Medium | Yes | No | INFRA-001, WB-001 | 8 |
 | **SESS-007** | Archive Session | POST /api/v1/vocab/sessions/{sessionId}/archive | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
 | **SESS-008** | Delete Session (Soft) | DELETE /api/v1/vocab/sessions/{sessionId} | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
 | **SESS-009** | Get Topics List | GET /api/v1/vocab/topics | Not Started | P0 | Low | Yes | No | None | 4 |
 | **SESS-010** | Get Subtopics List | GET /api/v1/vocab/topics/{topicId}/subtopics | Not Started | P0 | Low | Yes | No | None | 4 |
-| **P1-001** | Get Vocabulary List | GET /api/v1/vocab/sessions/{sessionId}/vocabulary | Not Started | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **P1-001** | Get Vocabulary List | GET /api/v1/vocab/sessions/{sessionId}/vocabulary | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
 | **P1-002** | Edit Vocabulary Word | PATCH /api/v1/vocab/sessions/{sessionId}/vocabulary/{wordId} | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **P1-003** | Get Edit Status | GET /api/v1/vocab/sessions/{sessionId}/edit-status | Not Started | P0 | Low | Yes | No | INFRA-001 | 3 |
 | **P1-004** | Regenerate Vocabulary List | POST /api/v1/vocab/sessions/{sessionId}/vocabulary/regenerate | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-001 | 10 |
-| **P1-005** | Lock Vocabulary List | POST /api/v1/vocab/sessions/{sessionId}/vocabulary/lock | Not Started | P0 | Medium | Yes | No | INFRA-001 | 5 |
+| **P1-005** | Lock Vocabulary List | POST /api/v1/vocab/sessions/{sessionId}/vocabulary/lock | Completed | P0 | Medium | Yes | No | INFRA-001 | 5 |
 | **P1-006** | Implement Rule of 3 Logic | Business logic for 3-action limit enforcement | Not Started | P0 | Medium | No | No | P1-002, P1-004 | 6 |
-| **P2-001** | Generate Narrative | POST /api/v1/vocab/sessions/{sessionId}/narrative/generate | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-002 | 12 |
-| **P2-002** | Get Current Narrative | GET /api/v1/vocab/sessions/{sessionId}/narrative | Not Started | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **P2-001** | Generate Narrative | POST /api/v1/vocab/sessions/{sessionId}/narrative/generate | Completed | P0 | High | Yes | Yes | INFRA-002, AI-002 | 12 |
+| **P2-002** | Get Current Narrative | GET /api/v1/vocab/sessions/{sessionId}/narrative | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
 | **P2-003** | Create Narrative Version | POST /api/v1/vocab/sessions/{sessionId}/narrative/versions | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-002 | 10 |
 | **P2-004** | List Narrative Versions | GET /api/v1/vocab/sessions/{sessionId}/narrative/versions | Not Started | P0 | Low | Yes | No | INFRA-001 | 4 |
 | **P2-005** | Implement Version Limit | Business logic for max 5 versions per session | Not Started | P1 | Low | No | No | P2-003 | 3 |
 | **P3-001** | Save Production Draft | POST /api/v1/vocab/sessions/{sessionId}/production/draft | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
-| **P3-002** | Submit for Evaluation | POST /api/v1/vocab/sessions/{sessionId}/production/submit | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-003 | 12 |
-| **P3-003** | Get Evaluation | GET /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/evaluation | Not Started | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **P3-002** | Submit for Evaluation | POST /api/v1/vocab/sessions/{sessionId}/production/submit | Completed | P0 | High | Yes | Yes | INFRA-002, AI-003 | 12 |
+| **P3-003** | Get Evaluation | GET /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/evaluation | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
 | **P3-004** | Request AI Rewrite | POST /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/rewrite | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-004 | 10 |
 | **P3-005** | List Production Attempts | GET /api/v1/vocab/sessions/{sessionId}/production/attempts | Not Started | P0 | Low | Yes | No | INFRA-001 | 4 |
 | **P3-006** | Start New Attempt | POST /api/v1/vocab/sessions/{sessionId}/production/new-attempt | Not Started | P0 | Medium | Yes | No | INFRA-001 | 5 |
 | **P3-007** | Auto-save Draft Logic | Implement 30-second auto-save functionality | Not Started | P1 | Medium | No | No | P3-001 | 6 |
 | **P3-008** | Vocabulary Usage Checker | Highlight used/unused words in real-time | Not Started | P1 | Medium | No | No | P3-001 | 8 |
-| **WB-001** | Sync Session to Wordbook | Business logic for syncing completed session words | Not Started | P0 | High | No | No | INFRA-001 | 10 |
+| **WB-001** | Sync Session to Wordbook | Business logic for syncing completed session words | Completed | P0 | High | No | No | INFRA-001 | 10 |
 | **WB-002** | List Wordbook Words | GET /api/v1/vocab/wordbook - Pagination, filtering, sorting | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
-| **WB-003** | Get Word Details | GET /api/v1/vocab/wordbook/{wordId} | Not Started | P0 | Low | Yes | No | INFRA-001 | 3 |
+| **WB-003** | Get Word Details | GET /api/v1/vocab/wordbook/{wordId} | Completed | P0 | Low | Yes | No | INFRA-001 | 3 |
 | **WB-004** | Add Word Manually | POST /api/v1/vocab/wordbook | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **WB-005** | Delete Word (Soft) | DELETE /api/v1/vocab/wordbook/{wordId} | Not Started | P1 | Low | Yes | No | INFRA-001 | 4 |
 | **WB-006** | Restore Deleted Word | POST /api/v1/vocab/wordbook/{wordId}/restore | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
@@ -67,14 +67,14 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **ANAL-003** | Calculate Mastery Distribution | Aggregate query for mastery levels | Not Started | P1 | Medium | No | No | INFRA-001 | 6 |
 | **ANAL-004** | Generate Activity Heatmap | Calculate daily activity for last 90 days | Not Started | P1 | Medium | No | No | INFRA-001 | 6 |
 | **ANAL-005** | Topic Coverage Analysis | Aggregate sessions by topic/subtopic | Not Started | P1 | Low | No | No | INFRA-001 | 4 |
-| **AI-001** | AI Vocabulary Generator | Implement prompt + parsing for vocab generation | Not Started | P0 | High | No | Yes | INFRA-002 | 12 |
-| **AI-002** | AI Narrative Generator | Implement prompt + parsing for narrative generation | Not Started | P0 | High | No | Yes | INFRA-002 | 14 |
-| **AI-003** | AI Writing Evaluator | Implement prompt + parsing for evaluation | Not Started | P0 | High | No | Yes | INFRA-002 | 16 |
-| **AI-004** | AI Content Rewriter | Implement prompt + parsing for rewrite | Not Started | P0 | High | No | Yes | INFRA-002 | 12 |
-| **AI-005** | AI Code-Switching Translator | Implement mixed Vietnamese translation logic | Not Started | P0 | High | No | Yes | INFRA-002 | 14 |
-| **AI-006** | AI Response Validator | Validate AI responses match expected schema | Not Started | P0 | Medium | No | No | AI-001, AI-002, AI-003, AI-004 | 8 |
-| **AI-007** | AI Error Handler | Retry logic, fallback, error logging | Not Started | P0 | Medium | No | No | INFRA-002 | 8 |
-| **AI-008** | AI Usage Logger | Log all AI requests to tracking system | Not Started | P0 | Medium | No | No | INFRA-003 | 6 |
+| **AI-001** | AI Vocabulary Generator | Implement prompt + parsing for vocab generation | Completed | P0 | High | No | Yes | INFRA-002 | 12 |
+| **AI-002** | AI Narrative Generator | Implement prompt + parsing for narrative generation | Completed | P0 | High | No | Yes | INFRA-002 | 14 |
+| **AI-003** | AI Writing Evaluator | Implement prompt + parsing for evaluation | Completed | P0 | High | No | Yes | INFRA-002 | 16 |
+| **AI-004** | AI Content Rewriter | Implement prompt + parsing for rewrite | Completed | P0 | High | No | Yes | INFRA-002 | 12 |
+| **AI-005** | AI Code-Switching Translator | Implement mixed Vietnamese translation logic | Completed | P0 | High | No | Yes | INFRA-002 | 14 |
+| **AI-006** | AI Response Validator | Validate AI responses match expected schema | Completed | P0 | Medium | No | No | AI-001, AI-002, AI-003, AI-004 | 8 |
+| **AI-007** | AI Error Handler | Retry logic, fallback, error logging | Completed | P0 | Medium | No | No | INFRA-002 | 8 |
+| **AI-008** | AI Usage Logger | Log all AI requests to tracking system | Completed | P0 | Medium | No | No | INFRA-003 | 6 |
 | **AIUSG-001** | Get AI Usage History | GET /api/v1/vocab/ai-usage | Not Started | P1 | Low | Yes | No | INFRA-003 | 4 |
 | **AIUSG-002** | Get AI Usage Summary | GET /api/v1/vocab/ai-usage/summary | Not Started | P1 | Medium | Yes | No | INFRA-003 | 6 |
 | **AIUSG-003** | Set AI Usage Limits | PUT /api/v1/vocab/ai-usage/limits | Not Started | P1 | Medium | Yes | No | INFRA-001 | 6 |

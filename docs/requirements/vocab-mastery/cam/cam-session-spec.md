@@ -1,7 +1,7 @@
-# Smart Vocabulary Mastery System - Requirements Specification
+# Vocab Mastery: CAM Session - Requirements Specification
 
 > [!IMPORTANT]
-> This is a comprehensive AI-powered vocabulary learning system implementing the **Contextual & Active Mastery (CAM)** methodology. The system leverages cognitive science principles including Dual Coding, Contextual Encoding, Comprehensible Input, and Retrieval Practice.
+> This document specifies the **CAM Session** (Contextual, Active, Memorable), a specialized AI-powered vocabulary learning mode. It implements cognitive science principles including Dual Coding, Contextual Encoding, Comprehensible Input, and Retrieval Practice to move vocabulary from recognition to long-term active mastery.
 
 ## Table of Contents
 1. [Overview](#overview)
