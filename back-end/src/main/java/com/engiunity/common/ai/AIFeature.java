@@ -1,10 +1,26 @@
 package com.engiunity.common.ai;
 
+/**
+ * Enumeration of all supported AI-powered features across the system.
+ */
 public enum AIFeature {
-    VOCAB_GENERATION,
-    NARRATIVE_GENERATION,
-    CODE_SWITCHING,
-    WRITING_EVALUATION,
-    CONTENT_REWRITE,
-    SPEAKING_EVALUATION
+    /**
+     * Vocab Mastery (CAM Session) Features
+     */
+
+    VOCAB_GENERATION, // Generates vocab words (Discovery phase)
+
+    NARRATIVE_GENERATION, // Generates immersion narratives (Immersion phase)
+
+    WRITING_EVALUATION, // Evaluates user writing (Production phase)
+
+    CONTENT_REWRITE, // Rewrites user drafts for better grammar/flow
+
+    /**
+     * General / Foundation Features
+     */
+
+    CODE_SWITCHING, // Generates content using mixed languages
+
+    SPEAKING_EVALUATION // Evaluates spoken audio transcriptions
 }

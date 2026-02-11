@@ -150,6 +150,9 @@ public class GoogleGeminiProvider implements AIProviderService {
             if (request.getTemperature() > 0) {
                 genConfig.put("temperature", request.getTemperature());
             }
+            if (request.isJsonMode()) {
+                genConfig.put("response_mime_type", "application/json");
+            }
             payloadMap.put("generationConfig", genConfig);
 
             String requestBody = JsonUtils.toJson(payloadMap);

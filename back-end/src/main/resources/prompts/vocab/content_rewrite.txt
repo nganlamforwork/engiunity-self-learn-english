@@ -1,0 +1,7 @@
+Rewrite this paragraph to be grammatically perfect and logically coherent while preserving the author's original ideas and intent:
+
+{userDraft}
+
+Ensure all target words are used correctly: {wordList}
+
+Return ONLY the corrected text.

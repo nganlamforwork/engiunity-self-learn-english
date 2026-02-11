@@ -1,6 +1,8 @@
 package com.engiunity.modules.vocab.controller;
 
 import com.engiunity.common.annotations.CurrentUser;
+import com.engiunity.common.annotations.RequireRole;
+import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.vocab.dtos.CreateSessionRequest;
 import com.engiunity.modules.vocab.dtos.SubmitWritingRequest;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/api/v1/vocab/sessions")
+@RequireRole(Role.USER)
 @RequiredArgsConstructor
 @Slf4j
 public class VocabController {

@@ -4,8 +4,10 @@ import com.engiunity.common.ai.AIFeature;
 import com.engiunity.modules.ai.dtos.AIRequest;
 import com.engiunity.modules.ai.dtos.AIResponse;
 import com.engiunity.modules.ai.service.AIOrchestratorService;
+import com.engiunity.modules.ai.service.AIResponseValidator;
 import com.engiunity.modules.vocab.entities.VocabMasterySession;
 import com.engiunity.modules.vocab.entities.VocabProductionHistory;
+import com.engiunity.modules.vocab.prompt.VocabPrompts;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,8 @@ public class VocabAIService {
 
     private final AIOrchestratorService aiOrchestratorService;
     private final ObjectMapper objectMapper;
+    private final VocabPrompts vocabPrompts;
+    private final AIResponseValidator aiResponseValidator;
 
     /**
      * Generates a curated list of vocabulary words for a specific topic and level.
@@ -48,42 +52,20 @@ public class VocabAIService {
             int count,
             List<String> excludedWords) {
 
-        String prompt = String.format("""
-            Generate %d vocabulary words for the topic "%s" and sub-topic "%s" at CEFR level %s.
-            
-            For each word provide:
-            1. Word and part of speech
-            2. Transliteration (IPA phonetic notation)
-            3. English-to-English definition (detailed)
-            4. Vietnamese translation (concise)
-            5. English example sentence with word in context
-            6. Vietnamese translation of the example sentence
-            
-            Exclude these words: %s
-            
-            Return ONLY as a JSON array with structure:
-            [
-              {
-                "word": "word",
-                "transliteration": "IPA",
-                "pos": "Noun/Verb/...",
-                "definition": { "en": "...", "vi": "..." },
-                "example": { "en": "...", "vi": "..." }
-              }
-            ]
-            """, 
-            count, topic, subTopic, level, String.join(", ", excludedWords));
+        String prompt = vocabPrompts.getVocabGenerationPrompt(count, topic, subTopic, level, excludedWords);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.VOCAB_GENERATION)
                 .prompt(prompt)
+                .jsonMode(true)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);
+        String cleanedContent = aiResponseValidator.cleanJsonResponse(aiResponse.getContent());
 
         try {
             return objectMapper.readValue(
-                    aiResponse.getContent(), 
+                    cleanedContent, 
                     new TypeReference<List<VocabMasterySession.LearningContent.WordEntry>>() {});
         } catch (Exception e) {
             log.error("Failed to parse AI response for vocabulary generation", e);
@@ -109,37 +91,20 @@ public class VocabAIService {
             String level, 
             List<String> words) {
 
-        String wordList = String.join(", ", words);
-        String prompt = String.format("""
-            Write a coherent 150-250 word paragraph about "%s - %s" at CEFR %s that naturally incorporates ALL of these words:
-            %s
-            
-            Requirements:
-            - Natural narrative flow
-            - All words used in appropriate context
-            - Engaging storytelling
-            - Appropriate complexity for %s
-            
-            Then provide a Vietnamese translation where the target English words are NOT translated (code-switching approach).
-            
-            Return ONLY as a JSON object with structure:
-            {
-              "textEn": "...",
-              "textMixedVi": "..."
-            }
-            """, 
-            topic, subTopic, level, wordList, level);
+        String prompt = vocabPrompts.getNarrativeGenerationPrompt(topic, subTopic, level, words);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.NARRATIVE_GENERATION)
                 .prompt(prompt)
+                .jsonMode(true)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);
+        String cleanedContent = aiResponseValidator.cleanJsonResponse(aiResponse.getContent());
 
         try {
             VocabMasterySession.LearningContent.ImmersionNarrative narrative = objectMapper.readValue(
-                    aiResponse.getContent(), 
+                    cleanedContent, 
                     VocabMasterySession.LearningContent.ImmersionNarrative.class);
             
             narrative.setVersionId(UUID.randomUUID().toString());
@@ -166,40 +131,20 @@ public class VocabAIService {
             List<String> wordList, 
             String level) {
 
-        String words = String.join(", ", wordList);
-        String prompt = String.format("""
-            Evaluate this English paragraph written by a %s learner:
-            
-            %s
-            
-            Target vocabulary: %s
-            
-            Provide:
-            1. Overall score (0-100)
-            2. Grammar errors with line numbers
-            3. Logic and coherence feedback
-            4. Vocabulary integration analysis (correct usage, mistakes)
-            
-            Return ONLY as structured JSON:
-            {
-              "score": 85,
-              "grammarCheck": ["Line..."],
-              "logicConsistency": "...",
-              "vocabularyIntegration": ["..."]
-            }
-            """, 
-            level, userDraft, words);
+        String prompt = vocabPrompts.getWritingEvaluationPrompt(level, userDraft, wordList);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.WRITING_EVALUATION)
                 .prompt(prompt)
+                .jsonMode(true)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);
+        String cleanedContent = aiResponseValidator.cleanJsonResponse(aiResponse.getContent());
 
         try {
             return objectMapper.readValue(
-                    aiResponse.getContent(), 
+                    cleanedContent, 
                     VocabProductionHistory.AIEvaluation.class);
         } catch (Exception e) {
             log.error("Failed to parse AI response for writing evaluation", e);
@@ -216,17 +161,7 @@ public class VocabAIService {
      * @return Corrected text as a string.
      */
     public String rewriteWriting(String userId, String userDraft, List<String> wordList) {
-        String words = String.join(", ", wordList);
-        String prompt = String.format("""
-            Rewrite this paragraph to be grammatically perfect and logically coherent while preserving the author's original ideas and intent:
-            
-            %s
-            
-            Ensure all target words are used correctly: %s
-            
-            Return ONLY the corrected text.
-            """, 
-            userDraft, words);
+        String prompt = vocabPrompts.getContentRewritePrompt(userDraft, wordList);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.CONTENT_REWRITE)

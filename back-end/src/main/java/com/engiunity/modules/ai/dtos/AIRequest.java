@@ -13,4 +13,5 @@ public class AIRequest {
     private String systemInstruction;
     private double temperature;
     private int maxOutputTokens;
+    private boolean jsonMode;
 }

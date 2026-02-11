@@ -1,0 +1,16 @@
+Write a coherent 150-250 word paragraph about "{topic} - {subTopic}" at CEFR {level} that naturally incorporates ALL of these words:
+{wordList}
+
+Requirements:
+- Natural narrative flow
+- All words used in appropriate context
+- Engaging storytelling
+- Appropriate complexity for {level}
+
+Then provide a Vietnamese translation where the target English words are NOT translated (code-switching approach).
+
+Return ONLY as a JSON object with structure:
+{
+  "textEn": "...",
+  "textMixedVi": "..."
+}

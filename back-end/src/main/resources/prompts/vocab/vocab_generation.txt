@@ -1,0 +1,22 @@
+Generate {count} vocabulary words for the topic "{topic}" and sub-topic "{subTopic}" at CEFR level {level}.
+
+For each word provide:
+1. Word and part of speech
+2. Transliteration (IPA phonetic notation)
+3. English-to-English definition (detailed)
+4. Vietnamese translation (concise)
+5. English example sentence with word in context
+6. Vietnamese translation of the example sentence
+
+Exclude these words: {excludedWords}
+
+Return ONLY as a JSON array with structure:
+[
+  {
+    "word": "word",
+    "transliteration": "IPA",
+    "pos": "Noun/Verb/...",
+    "definition": { "en": "...", "vi": "..." },
+    "example": { "en": "...", "vi": "..." }
+  }
+]

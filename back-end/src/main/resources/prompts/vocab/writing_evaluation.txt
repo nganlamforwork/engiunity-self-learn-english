@@ -1,0 +1,19 @@
+Evaluate this English paragraph written by a {level} learner:
+
+{userDraft}
+
+Target vocabulary: {wordList}
+
+Provide:
+1. Overall score (0-100)
+2. Grammar errors with line numbers
+3. Logic and coherence feedback
+4. Vocabulary integration analysis (correct usage, mistakes)
+
+Return ONLY as structured JSON:
+{
+  "score": 85,
+  "grammarCheck": ["Line..."],
+  "logicConsistency": "...",
+  "vocabularyIntegration": ["..."]
+}
