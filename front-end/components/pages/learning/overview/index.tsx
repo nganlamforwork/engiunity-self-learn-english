@@ -18,7 +18,7 @@ const Overview = () => {
   if (!mounted) return null;
 
   return (
-    <div className="flex flex-col gap-6 w-full animate-in fade-in duration-700 relative overflow-hidden min-h-screen pb-10">
+    <div className="flex flex-col gap-6 w-full animate-in fade-in duration-700 relative min-h-screen pb-10 overflow-x-clip">
       {/* Global Background Decorative Elements */}
       <div className="absolute inset-0 pointer-events-none -z-10">
         <motion.div 

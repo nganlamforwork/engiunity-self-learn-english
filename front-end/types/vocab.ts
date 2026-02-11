@@ -1,0 +1,92 @@
+export enum SessionStatus {
+  NEW = 'NEW',
+  LEARNING = 'LEARNING',
+  COMPLETED = 'COMPLETED',
+  ARCHIVED = 'ARCHIVED',
+  DELETED = 'DELETED'
+}
+
+export enum SessionPhase {
+  DISCOVERY = 'DISCOVERY',
+  IMMERSION = 'IMMERSION',
+  PRODUCTION = 'PRODUCTION'
+}
+
+export enum PhaseStatus {
+  NOT_STARTED = 'NOT_STARTED',
+  IN_PROGRESS = 'IN_PROGRESS',
+  COMPLETED = 'COMPLETED'
+}
+
+export enum VocabSourceTag {
+  VOCAB_AUTO_GEN = 'VOCAB_AUTO_GEN',
+  VOCAB_MANUAL = 'VOCAB_MANUAL'
+}
+
+export interface VocabSessionFilter {
+  status?: SessionStatus;
+  phase?: SessionPhase;
+  topic?: string;
+  level?: string;
+  sourceTag?: VocabSourceTag;
+  createdFrom?: number;
+  createdTo?: number;
+  minWordCount?: number;
+  maxWordCount?: number;
+}
+
+export interface Translation {
+  en: string;
+  vi: string;
+}
+
+export interface WordEntry {
+  word: string;
+  transliteration?: string;
+  pos?: string;
+  definition: Translation;
+  example: Translation;
+}
+
+export interface ImmersionNarrative {
+  versionId: string;
+  textEn: string;
+  textMixedVi: string;
+  createdAt: number;
+}
+
+export interface VocabSessionResponse {
+  id: string;
+  config: {
+    topic: string;
+    subTopic?: string;
+    level: string;
+    sourceTag: VocabSourceTag;
+    wordCount: number;
+  };
+  journey: {
+    currentPhase: SessionPhase;
+    overallStatus: SessionStatus;
+    discoveryEditCount: number;
+  };
+  content: {
+    words: WordEntry[];
+    isWordsLocked: boolean;
+    narratives: ImmersionNarrative[];
+  };
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface PageResponse<T> {
+  content: T[];
+  pageable: {
+    pageNumber: number;
+    pageSize: number;
+  };
+  totalElements: number;
+  totalPages: number;
+  last: boolean;
+  size: number;
+  number: number;
+}
