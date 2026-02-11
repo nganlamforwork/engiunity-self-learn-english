@@ -81,20 +81,24 @@ export interface VocabProductionHistory {
   createdAt: number;
 }
 
+export interface VocabSessionConfig {
+  topic: string;
+  subTopic?: string;
+  level: string;
+  sourceTag: VocabSourceTag;
+  wordCount: number;
+}
+
+export interface VocabJourney {
+  currentPhase: SessionPhase;
+  overallStatus: SessionStatus;
+  discoveryEditCount: number;
+}
+
 export interface VocabSessionResponse {
   id: string;
-  config: {
-    topic: string;
-    subTopic?: string;
-    level: string;
-    sourceTag: VocabSourceTag;
-    wordCount: number;
-  };
-  journey: {
-    currentPhase: SessionPhase;
-    overallStatus: SessionStatus;
-    discoveryEditCount: number;
-  };
+  config: VocabSessionConfig;
+  journey: VocabJourney;
   content: {
     words: WordEntry[];
     isWordsLocked: boolean;
@@ -104,6 +108,10 @@ export interface VocabSessionResponse {
   createdAt: number;
   updatedAt: number;
 }
+
+// Aliases for cleaner imports or backward compatibility
+export type CAMSession = VocabSessionResponse;
+export type CAMJourney = VocabJourney;
 
 export interface PageResponse<T> {
   content: T[];
