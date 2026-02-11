@@ -15,7 +15,19 @@ Creates a new user account. Role is automatically set to `USER`.
 | `password` | String | Yes | Password (6-25 chars) |
 
 ### Response (201 Created)
-Returns an [ApiResponse](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#apiresponsesuccess-template) containing a [UserDto](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#userdto).
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "name": "John Doe",
+    "email": "john@example.com",
+    "role": "USER",
+    "profile": null,
+    "createdAt": "2024-01-01T10:00:00Z"
+  }
+}
+```
 
 ---
 
@@ -25,7 +37,23 @@ Returns an [ApiResponse](file:///Users/lamlevungan/Documents/Coding/engiunity-se
 Retrieves account details for a specific user.
 
 ### Response (200 OK)
-Returns an [ApiResponse](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#apiresponsesuccess-template) containing a [UserDto](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#userdto).
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "name": "John Doe",
+    "email": "john@example.com",
+    "role": "USER",
+    "profile": {
+        "bio": "Software Engineer",
+        "phoneNumber": "1234567890",
+        "avatarUrl": "https://example.com/avatar.jpg"
+    },
+    "createdAt": "2024-01-01T10:00:00Z"
+  }
+}
+```
 
 ---
 
@@ -35,7 +63,21 @@ Returns an [ApiResponse](file:///Users/lamlevungan/Documents/Coding/engiunity-se
 Retrieves only the profile portion of the user data.
 
 ### Response (200 OK)
-Returns an [ApiResponse](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#apiresponsesuccess-template) containing a [ProfileDto](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#profiledto).
+```json
+{
+  "success": true,
+  "data": {
+    "bio": "Software Engineer",
+    "phoneNumber": "1234567890",
+    "dateOfBirth": "1990-01-01",
+    "addresses": "123 Main St",
+    "avatarUrl": "https://example.com/avatar.jpg",
+    "preferences": {
+        "darkMode": true
+    }
+  }
+}
+```
 
 ---
 
@@ -78,7 +120,21 @@ These fields should be nested inside the `profile` object.
 ```
 
 ### Response (200 OK)
-Returns updated [UserDto](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#userdto).
+```json
+{
+  "id": 1,
+  "name": "Jane Doe",
+  "email": "jane@example.com",
+  "role": "USER",
+  "profile": {
+    "bio": "Software Engineer",
+    "phoneNumber": "123-456-7890",
+    "avatarUrl": "https://example.com/avatar.jpg"
+  },
+  "createdAt": "2024-01-01T10:00:00Z",
+  "updatedAt": "2024-01-02T11:00:00Z"
+}
+```
 
 ---
 

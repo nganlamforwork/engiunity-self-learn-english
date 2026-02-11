@@ -5,6 +5,10 @@ spring:
     url: jdbc:mysql://localhost:3306/enginuity?createDatabaseIfNotExist=true
     username: root
     password: 21042003
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+      database: enginuity
   flyway:
     enabled: true
     url: jdbc:mysql://localhost:3306/enginuity?createDatabaseIfNotExist=true
@@ -19,6 +23,9 @@ spring:
     # Set to false for local dev over HTTP so refresh cookie is sent
     cookie-secure: false
 #    refreshTokenExpiration: 604800000
+
+# AI Service Configuration
+AI_KEY_ENCRYPTION_KEY: ${AI_ENCRYPTION_SECRET}
 
 springdoc:
   swagger-ui:

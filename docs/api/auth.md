@@ -54,15 +54,23 @@ Retrieves the profile and account details of the currently authenticated user.
 Header: `Authorization: Bearer <token>`
 
 ### Response (200 OK)
-Returns a [UserDto](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#userdto).
-
+### Response (200 OK)
 ```json
 {
   "id": 1,
   "name": "John Doe",
   "email": "john@example.com",
   "role": "USER",
-  "profile": { ... }
+  "profile": {
+    "bio": "Software Engineer",
+    "phoneNumber": "123-456-7890",
+    "avatarUrl": "https://example.com/avatar.jpg",
+    "preferences": {
+        "darkMode": true
+    }
+  },
+  "createdAt": "2024-01-01T10:00:00Z",
+  "updatedAt": "2024-01-02T11:00:00Z"
 }
 ```
 

@@ -75,6 +75,18 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handles AI module specific exceptions.
+     */
+    @ExceptionHandler(com.engiunity.common.ai.AIException.class)
+    public ResponseEntity<ApiError> handleAIException(com.engiunity.common.ai.AIException exception) {
+        ApiError body = ApiError.of(
+                exception.getMessage(), // This will be the Description from Enum
+                exception.getErrorCode().name() // This will be the Code (e.g. INVALID_API_KEY)
+        );
+        return ResponseEntity.status(exception.getStatus()).body(body);
+    }
+
+    /**
      * Handles all other unexpected exceptions.
      */
     @ExceptionHandler(Exception.class)

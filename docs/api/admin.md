@@ -11,7 +11,29 @@ Retrieves a paginated/sorted list of all users.
 - `sort`: String (optional, default: `name`). Options: `name`, `email`, `createdAt`.
 
 ### Response (200 OK)
-Returns an [ApiResponse](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#apiresponsesuccess-template) containing a `List<UserDto>`.
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "name": "John Doe",
+      "email": "john@example.com",
+      "role": "USER",
+      "profile": { "bio": "Hello" },
+      "createdAt": "2024-01-01T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Jane Admin",
+      "email": "jane@example.com",
+      "role": "ADMIN",
+      "profile": null,
+      "createdAt": "2024-01-02T12:00:00Z"
+    }
+  ]
+}
+```
 
 ---
 
@@ -29,7 +51,17 @@ Allows administrators to create users directly and assign roles.
 | `role` | String | No | `USER` (default), `ADMIN`. (Note: Only `SUPERADMIN` can create `ADMIN` users). |
 
 ### Response (201 Created)
-Returns [UserDto](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#userdto).
+```json
+{
+  "id": 3,
+  "name": "New User",
+  "email": "new@example.com",
+  "role": "USER",
+  "profile": null,
+  "createdAt": "2024-01-03T14:30:00Z",
+  "updatedAt": "2024-01-03T14:30:00Z"
+}
+```
 
 ---
 
@@ -77,7 +109,20 @@ These fields should be nested inside the `profile` object.
 - Regular `ADMIN` cannot modify/delete a `SUPERADMIN`.
 
 ### Response (200 OK)
-Returns updated [UserDto](file:///Users/lamlevungan/Documents/Coding/engiunity-self-learn-english/docs/api/common.md#userdto).
+```json
+{
+  "id": 3,
+  "name": "Admin Updated User",
+  "email": "new@example.com",
+  "role": "ADMIN",
+  "profile": {
+    "bio": "Updated bio",
+    "phoneNumber": "0987654321"
+  },
+  "createdAt": "2024-01-03T14:30:00Z",
+  "updatedAt": "2024-01-03T15:00:00Z"
+}
+```
 
 ---
 

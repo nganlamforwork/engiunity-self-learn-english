@@ -53,13 +53,13 @@ const StatsGrid = () => {
                 <stat.icon className="h-6 w-6" />
               </motion.div>
               <div className="flex flex-col">
-                <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider group-hover:text-primary transition-colors">
+                <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider group-hover:text-primary transition-colors">
                   {stat.label}
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span className="text-xl font-bold tracking-tight">{stat.value}</span>
                   <motion.span 
-                    className="text-[10px] text-green-500 font-bold"
+                    className="text-xs text-green-500 font-bold"
                     initial={{ opacity: 0, x: -5 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.5 + i * 0.1 }}

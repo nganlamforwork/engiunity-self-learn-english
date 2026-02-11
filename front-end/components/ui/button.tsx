@@ -25,6 +25,12 @@ const buttonVariants = cva(
           "bg-brand-secondary text-brand-secondary-foreground  hover:bg-brand-secondary/90",
         brandAccent:
           "bg-brand-accent text-brand-accent-foreground  hover:bg-brand-accent/90",
+        success:
+          "bg-success text-success-foreground hover:bg-success/90",
+        warning:
+          "bg-warning text-warning-foreground hover:bg-warning/90",
+        info:
+          "bg-info text-info-foreground hover:bg-info/90",
       },
       size: {
         default: "h-9 px-4 py-2",

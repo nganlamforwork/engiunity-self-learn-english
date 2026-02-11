@@ -36,7 +36,7 @@ const WeeklyProgress = () => {
                 )}
                 style={{ height: `${h}%` }}
               />
-              <span className="text-[10px] text-muted-foreground font-semibold">
+              <span className="text-xs text-muted-foreground font-semibold">
                 {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'][i]}
               </span>
             </div>

@@ -1,42 +1,91 @@
-# Engiunity Backend
+# Engiunity Backend - Setup Guide
 
-Spring Boot backend for the Engiunity application: user authentication (JWT), user management, and role-based access (USER / ADMIN).
+This backend powers the Engiunity application, featuring a hybrid architecture using **PostgreSQL** (User Data) and **MongoDB** (AI Configuration & Usage).
 
-## Quick Start
+## 🗄️ Database Setup
 
-- **Java 23**, **Maven** (or `./mvnw`)
-- **MySQL** — database `enginuity` (created automatically if `createDatabaseIfNotExist=true`)
-- Set `JWT_SECRET` (see `.env.example`) for production
-- Run: `./mvnw spring-boot:run` (with `JWT_SECRET` set, e.g. in `.env` or `export JWT_SECRET=your-secret`)
+### 1. PostgreSQL (Required)
+Ensure you have a local PostgreSQL instance running or a cloud provider.
+- **Port**: 5432 (default)
+- **Database**: `enginuity`
+- **User/Pass**: Configure in `application.yaml` or via env vars.
 
-**Testing the API** (with backend running):
+### 2. MongoDB (Required for AI Features)
+You can run MongoDB locally or use the free cloud tier (MongoDB Atlas).
 
+#### Option A: MongoDB Atlas (Recommended for Online/Production)
+1. **Create Account**: Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) and sign up/login.
+2. **Create Cluster**:
+   - Click **+ Create**.
+   - Select **M0 Sandbox** (Free Tier).
+   - Choose a provider (AWS/Google/Azure) and region close to you.
+   - Click **Create Deployment**.
+3. **Setup Security**:
+   - **Database User**: Create a user (e.g., `admin`) and password. **Remember/Copy this password!**
+   - **IP Access List**: Click "Add Current IP Address" or "Allow Access from Anywhere" (0.0.0.0/0) for development ease.
+4. **Get Connection String**:
+   - Click **Connect** on your cluster card.
+   - Select **Drivers** (Java).
+   - Copy the connection string. It looks like:
+     ```
+     mongodb+srv://<username>:<password>@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+     ```
+
+#### Option B: Local MongoDB
+- Install MongoDB Community Edition.
+- Run locally on port `27017`.
+- Default URI: `mongodb://localhost:27017/enginuity`
+
+### 3. Visualization with MongoDB Compass (Recommended)
+You can use **MongoDB Compass** (desktop app) to view your data, whether it's on Atlas or Local.
+
+1. **Download Compass**: [MongoDB Compass Download](https://www.mongodb.com/try/download/compass).
+2. **Open Compass**.
+3. **Paste Connection String**:
+   - Use the **same connection string** you generated above (from Atlas or Local).
+   - Example: `mongodb+srv://admin:mypassword@cluster0.abcde.mongodb.net/`
+4. **Click Connect**.
+5. You will see the `enginuity` database (once the app creates it) and collections like `ai_config` and `ai_usage_history`.
+
+---
+
+## ⚙️ Configuration
+
+The application uses the `MONGODB_URI` environment variable to connect.
+
+### How to set it:
+
+#### macOS / Linux (Terminal)
 ```bash
-chmod +x test-api.sh && ./test-api.sh
+export MONGODB_URI="mongodb+srv://your_user:your_password@cluster0.abcde.mongodb.net/enginuity?retryWrites=true&w=majority"
 ```
 
-Optional: `BASE_URL=http://localhost:8080 ./test-api.sh`
+#### IntelliJ IDEA
+1. Go to **Run/Debug Configurations**.
+2. Select your Spring Boot Application request.
+3. In the **Environment variables** field, add:
+   ```
+   MONGODB_URI=mongodb+srv://... (your string)
+   ```
 
-## Documentation
+#### .env File (if using dotenv)
+Add this line to your `.env` file in the root:
+```properties
+MONGODB_URI=mongodb+srv://your_user:your_password@cluster0.abcde.mongodb.net/enginuity?retryWrites=true&w=majority
+```
 
-- **Product requirements** (what we want — PO/PM style, before backlog): **[docs/requirements/](docs/requirements/)**
-- **Current app** (features, design, architecture): **[docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md)**
+> **Note**: Replace `<password>` with your actual password. If your password has special characters (like `@`, `:`, `%`), you must URL-encode them.
 
-It covers:
+---
 
-- Project overview and tech stack
-- Architecture (layers, modules, request flow)
-- API features (auth, users, admin)
-- Security (JWT, roles, CORS)
-- Data model and configuration
-- Suggested improvements
+## 🚀 Running the App
 
-## Main endpoints (summary)
+```bash
+# Ensure Java 21+ is used
+export JAVA_HOME="/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home"
 
-| Area  | Endpoints                                                                           |
-| ----- | ----------------------------------------------------------------------------------- |
-| Auth  | `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`                            |
-| Users | `GET/POST /users`, `GET/PUT/DELETE /users/{id}`, `POST /users/{id}/change-password` |
-| Admin | `GET /admin/hello` (ADMIN only)                                                     |
+# Run with Maven
+mvn spring-boot:run
+```
 
-API docs (Swagger UI) are available when the app is running (SpringDoc).
+The application will start on `localhost:8080`.
