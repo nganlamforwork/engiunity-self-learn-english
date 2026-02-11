@@ -12,6 +12,7 @@ interface PageHeaderProps {
   description?: React.ReactNode;
   backHref?: string;
   className?: string;
+  children?: React.ReactNode;
 }
 
 export const PageHeader = ({
@@ -19,6 +20,7 @@ export const PageHeader = ({
   description,
   backHref,
   className,
+  children
 }: PageHeaderProps) => {
   const router = useRouter();
 
@@ -34,7 +36,7 @@ export const PageHeader = ({
     <motion.div
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
-      className={cn("relative flex flex-col gap-3 py-2", className)}
+      className={cn("relative flex items-end justify-between gap-6 py-2", className)}
     >
       <div className="flex items-start gap-4">
         <Button
@@ -61,6 +63,12 @@ export const PageHeader = ({
           )}
         </div>
       </div>
+
+      {children && (
+        <div className="flex items-center gap-3">
+            {children}
+        </div>
+      )}
 
       {/* Decorative colored glow in background - subtle */}
       <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 blur-[100px] rounded-full pointer-events-none -z-10" />

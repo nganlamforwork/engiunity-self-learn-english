@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Clock
 } from 'lucide-react';
+import Link from 'next/link';
 
 interface SessionCardProps {
   session: VocabSessionResponse;
@@ -86,10 +87,12 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session, onContinue })
         <Button 
           className="w-full" 
           variant={journey.overallStatus === SessionStatus.COMPLETED ? 'outline' : 'default'}
-          onClick={() => onContinue?.(session.id)}
+          asChild
         >
-          {journey.overallStatus === SessionStatus.COMPLETED ? 'Xem lại' : 'Tiếp tục học'}
-          <ArrowRight size={16} className="ml-2" />
+          <Link href={`/learning/vocabulary/cam-method/sessions/${session.id}`}>
+            {journey.overallStatus === SessionStatus.COMPLETED ? 'Xem lại' : 'Tiếp tục học'}
+            <ArrowRight size={16} className="ml-2" />
+          </Link>
         </Button>
       </CardFooter>
     </Card>

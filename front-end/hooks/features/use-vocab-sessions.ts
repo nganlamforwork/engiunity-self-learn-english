@@ -1,0 +1,166 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { vocabService } from '@/lib/services/vocab-service';
+import { VocabSessionFilter, VocabSessionResponse } from '@/types/vocab';
+import { toast } from 'sonner';
+
+// Query Keys
+export const vocabKeys = {
+  all: ['vocab-sessions'] as const,
+  list: (filter: VocabSessionFilter, page: number, size: number) => 
+    [...vocabKeys.all, 'list', filter, page, size] as const,
+  lastActive: () => [...vocabKeys.all, 'last-active'] as const,
+  detail: (id: string) => [...vocabKeys.all, 'detail', id] as const,
+};
+
+// Hooks
+
+/**
+ * Hook to fetch vocab sessions with filtering and pagination.
+ */
+export const useVocabSessions = (
+  filter: VocabSessionFilter = {}, 
+  page: number = 0, 
+  size: number = 10
+) => {
+  return useQuery({
+    queryKey: vocabKeys.list(filter, page, size),
+    queryFn: () => vocabService.searchSessions(filter, page, size),
+    placeholderData: (previousData) => previousData, // Keep previous data while fetching new page
+  });
+};
+
+/**
+ * Hook to fetch the most recent active session.
+ */
+export const useLastActiveSession = () => {
+  return useQuery({
+    queryKey: vocabKeys.lastActive(),
+    queryFn: async () => {
+      try {
+        return await vocabService.getLastActiveSession();
+      } catch (error) {
+        // Suppress 404/204 errors for last active session as it's optional
+        return null;
+      }
+    },
+    retry: false,
+  });
+};
+
+/**
+ * Hook to create a new session.
+ */
+export const useCreateSession = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: vocabService.createSession,
+    onSuccess: () => {
+      toast.success('Tạo phiên học thành công!');
+      // Invalidate list queries to refresh the list
+      queryClient.invalidateQueries({ queryKey: vocabKeys.all });
+    },
+    onError: (error: any) => {
+      console.error('Failed to create session:', error);
+      toast.error(error.response?.data?.message || 'Không thể tạo phiên học mới');
+    },
+  });
+};
+
+/**
+ * Hook to fetch a single session details.
+ */
+export const useSessionDetail = (id: string) => {
+  return useQuery({
+    queryKey: vocabKeys.detail(id),
+    queryFn: () => vocabService.getSession(id),
+    enabled: !!id,
+    retry: 1,
+  });
+};
+
+/**
+ * Regenerate vocabulary list.
+ */
+export const useRegenerateVocabulary = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.regenerateVocabulary(id),
+    onSuccess: (data: any, id: string) => {
+      toast.success('Đã tạo lại danh sách từ vựng!');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi tạo lại danh sách');
+    },
+  });
+};
+
+/**
+ * Update vocabulary list.
+ */
+export const useUpdateVocabulary = () => {
+  const queryClient = useQueryClient();
+  return useMutation<VocabSessionResponse, any, { id: string; words: any[] }>({
+    mutationFn: ({ id, words }) => 
+      vocabService.updateVocabularyList(id, words),
+    onSuccess: (data, { id }) => {
+      toast.success('Đã cập nhật danh sách!');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi cập nhật danh sách');
+    },
+  });
+};
+
+/**
+ * Confirm vocabulary list (lock content).
+ */
+export const useConfirmVocabulary = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.confirmVocabularyList(id),
+    onSuccess: (data: any, id: string) => {
+      toast.success('Đã xác nhận danh sách từ vựng!');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi xác nhận danh sách');
+    },
+  });
+};
+
+/**
+ * Start Immersion Phase (Generate Narrative).
+ */
+export const useStartImmersion = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.startImmersion(id),
+    onSuccess: (data: any, id: string) => {
+      toast.success('Đã bắt đầu giai đoạn Immersion!');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi bắt đầu Immersion');
+    },
+  });
+};
+
+/**
+ * Regenerate Narrative.
+ */
+export const useRegenerateNarrative = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.regenerateNarrative(id),
+    onSuccess: (data: any, id: string) => {
+      toast.success('Đã tạo lại bài đọc!');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi tạo lại bài đọc');
+    },
+  });
+};

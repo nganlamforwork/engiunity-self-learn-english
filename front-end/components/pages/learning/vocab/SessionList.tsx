@@ -20,39 +20,35 @@ import { SessionPagination } from './SessionPagination';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LayoutGrid, List } from 'lucide-react';
 
+import { CreateSessionDialog } from './CreateSessionDialog';
+import { useVocabSessions } from '@/hooks/features/use-vocab-sessions';
+
 type ViewMode = 'grid' | 'list';
 
 export const SessionList: React.FC = () => {
-  const [sessions, setSessions] = useState<VocabSessionResponse[]>([]);
-  const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<VocabSessionFilter>({});
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [page, setPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const pageSize = 12;
-  
-  const fetchSessions = useCallback(async (isRefresh = false) => {
-    try {
-      setLoading(true);
-      const response = await vocabService.searchSessions(filters, isRefresh ? 0 : page, pageSize);
-      setSessions(response.content);
-      setTotalPages(response.totalPages);
-      if (isRefresh) setPage(0);
-    } catch (error) {
-      console.error('Failed to fetch sessions:', error);
-      toast.error('Không thể tải danh sách phiên học');
-    } finally {
-      setLoading(false);
-    }
-  }, [filters, page]);
+  const pageSize = 12; // Adjusted page size for better grid layout
 
-  useEffect(() => {
-    fetchSessions();
-  }, [fetchSessions]);
+  const { 
+    data, 
+    isLoading, 
+    isFetching,
+    refetch 
+  } = useVocabSessions(filters, page, pageSize);
+
+  const sessions = data?.content || [];
+  const totalPages = data?.totalPages || 0;
 
   const handleFilterChange = (newFilters: VocabSessionFilter) => {
     setFilters(newFilters);
     setPage(0); // Reset to first page on filter change
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -90,19 +86,23 @@ export const SessionList: React.FC = () => {
               </Button>
             </div>
 
-            <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl bg-background hover:bg-secondary/50" onClick={() => fetchSessions(true)} title="Làm mới">
-              <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="h-10 w-10 rounded-xl bg-background hover:bg-secondary/50" 
+              onClick={() => refetch()} 
+              title="Làm mới"
+            >
+              <RefreshCw size={18} className={isFetching ? 'animate-spin' : ''} />
             </Button>
             
-            <Button  startIcon={<Plus size={18} strokeWidth={3}/>}>
-              Tạo phiên mới
-            </Button>
+            <CreateSessionDialog />
           </div>
         </div>
 
-        {loading ? (
+        {isLoading ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[...Array(pageSize)].map((_, i) => (
+            {[...Array(6)].map((_, i) => (
               <Skeleton key={i} className="h-[280px] w-full rounded-2xl" />
             ))}
           </div>
@@ -121,7 +121,7 @@ export const SessionList: React.FC = () => {
             <SessionPagination 
               currentPage={page} 
               totalPages={totalPages} 
-              onPageChange={setPage} 
+              onPageChange={handlePageChange} 
             />
           </div>
         ) : (

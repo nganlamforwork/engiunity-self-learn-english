@@ -35,6 +35,15 @@ export interface VocabSessionFilter {
   maxWordCount?: number;
 }
 
+export interface CreateSessionRequest {
+  topic: string;
+  subTopic?: string;
+  level: string;
+  sourceTag: VocabSourceTag;
+  wordCount: number;
+  manualWords?: string[];
+}
+
 export interface Translation {
   en: string;
   vi: string;
