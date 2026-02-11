@@ -8,6 +8,7 @@ import { WordEntry } from '@/types/vocab';
 import { ChevronDown, Volume2 } from 'lucide-react';
 import { TTSButton } from '@/components/ui/tts-button';
 import { HighlightedText } from '@/components/ui/highlighted-text';
+import { WordPOSTag } from '@/components/ui/word-pos-tag';
 
 interface VocabPreviewProps {
   words: WordEntry[];
@@ -44,10 +45,10 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
             <div 
               key={wordObj.word}
               className={cn(
-                "rounded-xl transition-all duration-300 border-2",
+                "rounded-xl transition-all duration-300 ",
                 isExpanded 
-                  ? "border-primary" 
-                  : "border-transparent hover:bg-muted"
+                  ? "border border-primary bg-card/50" 
+                  : "hover:bg-muted/50"
               )}
             >
               {/* Trigger Header - Changed from <button> to <div> to avoid nested button error */}
@@ -73,25 +74,21 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                 <div className="flex-1 flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
                   <span className={cn(
                     "font-bold shrink-0 transition-all duration-300",
-                    isExpanded ? "text-primary text-xl" : "text-foreground"
+                    isExpanded ? "text-primary text-lg" : "text-foreground"
                   )}>
                     {wordObj.word}
                   </span>
                   
                   {isExpanded ? (
                     <div className="flex items-center gap-2 animate-in fade-in slide-in-from-left-2 duration-300">
-                      {wordObj.pos && (
-                        <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary uppercase">
-                          {wordObj.pos}
-                        </span>
-                      )}
+                      <WordPOSTag pos={wordObj.pos} variant="solid" />
                       {(wordObj.transliteration || wordObj.ipa) && (
-                        <div className="flex items-center gap-2">
-                          <span className="text-md font-medium italic font-serif">
-                            /{wordObj.transliteration || wordObj.ipa}/
+                        <>
+                          <span className="text-xs font-mono text-muted-foreground bg-secondary/50 px-1.5 rounded">
+                            {wordObj.transliteration || wordObj.ipa}
                           </span>
                           <TTSButton text={wordObj.word} size={12} className="p-1" />
-                        </div>
+                        </>
                       )}
                     </div>
                   ) : (

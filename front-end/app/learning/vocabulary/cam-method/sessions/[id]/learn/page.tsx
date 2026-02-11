@@ -55,14 +55,7 @@ export default function LearningSessionPage() {
         title={session.config.topic}
         description={`Learning Session: ${session.config.subTopic || session.config.topic}`}
         backHref={`/learning/vocabulary/cam-method/sessions/${id}`}
-      >
-        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-secondary/20 px-3 py-1.5 rounded-full">
-            {session.journey.currentPhase === SessionPhase.DISCOVERY && <BookOpen size={16} />}
-            {session.journey.currentPhase === SessionPhase.IMMERSION && <Brain size={16} />}
-            {session.journey.currentPhase === SessionPhase.PRODUCTION && <PenTool size={16} />}
-            <span className="font-medium">{session.journey.currentPhase}</span>
-        </div>
-      </PageHeader>
+      />
 
       <CurrentPhaseComponent session={session} />
     </div>
