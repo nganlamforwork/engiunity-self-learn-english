@@ -48,7 +48,7 @@ export default function SessionDetailPage() {
   const { config, journey, content } = session;
 
   return (
-    <div className="mx-auto space-y-8 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <PageHeader
         title={config.topic}
         description={config.subTopic || "Chi tiết phiên học từ vựng"}
@@ -66,12 +66,12 @@ export default function SessionDetailPage() {
 
       <SessionStats session={session} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        <div className="lg:col-span-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7">
           <VocabPreview words={content.words} />
         </div>
 
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-5">
           <JourneyPath journey={journey} />
         </div>
       </div>

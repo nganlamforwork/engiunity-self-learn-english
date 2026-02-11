@@ -21,7 +21,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex items-center justify-between px-2">
         <div className="flex items-center gap-3">
           <h2 className="text-sm font-bold text-muted-foreground uppercase">Danh sách từ vựng</h2>

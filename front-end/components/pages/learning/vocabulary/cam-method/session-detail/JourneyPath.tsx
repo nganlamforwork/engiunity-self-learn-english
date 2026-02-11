@@ -12,7 +12,7 @@ interface JourneyPathProps {
 
 export const JourneyPath: React.FC<JourneyPathProps> = ({ journey }) => {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex items-center gap-3 px-2">
         <h2 className="text-sm font-bold text-muted-foreground uppercase">Lộ trình học tập</h2>
       </div>
