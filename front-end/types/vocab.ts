@@ -42,6 +42,7 @@ export interface CreateSessionRequest {
   sourceTag: VocabSourceTag;
   wordCount: number;
   manualWords?: string[];
+  mode?: 'STRICT' | 'FLEXIBLE';
 }
 
 export interface Translation {

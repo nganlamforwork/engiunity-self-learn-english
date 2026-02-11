@@ -22,4 +22,5 @@ public class CreateSessionRequest {
     private VocabSourceTag sourceTag;
     private int wordCount;
     private List<String> manualWords; // Optional: specific words for MANUAL source
+    private String mode; // "STRICT" or "FLEXIBLE"
 }

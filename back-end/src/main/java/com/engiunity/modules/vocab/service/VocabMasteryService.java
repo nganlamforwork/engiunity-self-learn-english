@@ -76,6 +76,32 @@ public class VocabMasteryService {
                 .build();
 
         if (request.getSourceTag() == VocabSourceTag.VOCAB_AUTO_GEN) {
+            // Determine exclusion list based on mode (Default: STRICT)
+            List<String> excludedWords = new ArrayList<>();
+            String mode = request.getMode() != null ? request.getMode() : "STRICT";
+
+            if ("STRICT".equalsIgnoreCase(mode)) {
+                // Fetch all words from existing sessions with same topic
+                Query query = new Query();
+                query.addCriteria(Criteria.where("userId").is(userId));
+                query.addCriteria(Criteria.where("config.topic").is(request.getTopic()));
+                
+                // Projection to fetch only words is ideal, but for simplicity/safety with nested structures,
+                // we'll fetch necessary fields.
+                query.fields().include("content.vocabularyList.words.word");
+
+                List<VocabMasterySession> existingSessions = mongoTemplate.find(query, VocabMasterySession.class);
+                
+                for (VocabMasterySession s : existingSessions) {
+                    if (s.getContent() != null && s.getContent().getVocabularyList() != null 
+                            && s.getContent().getVocabularyList().getWords() != null) {
+                        for (VocabMasterySession.LearningContent.WordEntry word : s.getContent().getVocabularyList().getWords()) {
+                            excludedWords.add(word.getWord());
+                        }
+                    }
+                }
+            }
+
             // Generate words via AI
             List<VocabMasterySession.LearningContent.WordEntry> words = vocabAIService.generateVocabulary(
                     userId.toString(), 
@@ -83,7 +109,7 @@ public class VocabMasteryService {
                     request.getSubTopic(), 
                     request.getLevel(), 
                     request.getWordCount(), 
-                    new ArrayList<>()); 
+                    excludedWords); 
             
             session.getContent().getVocabularyList().setWords(words);
         }
