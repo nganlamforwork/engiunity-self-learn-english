@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 import { 
   useStartImmersion, 
-  useRegenerateNarrative 
+  useRegenerateNarrative,
+  useTransitionToProduction
 } from '@/hooks/features/use-vocab-sessions';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,6 +33,7 @@ export const ImmersionPhase: React.FC<ImmersionPhaseProps> = ({ session }) => {
 
   const startImmersionMutation = useStartImmersion();
   const regenerateNarrativeMutation = useRegenerateNarrative();
+  const transitionToProductionMutation = useTransitionToProduction();
   
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -43,6 +45,10 @@ export const ImmersionPhase: React.FC<ImmersionPhaseProps> = ({ session }) => {
     if (confirm("Bạn có muốn tạo một câu chuyện mới không?")) {
         regenerateNarrativeMutation.mutate(id);
     }
+  };
+
+  const handleTransition = () => {
+    transitionToProductionMutation.mutate(id);
   };
 
   const handlePlayAudio = (text: string) => {
@@ -176,8 +182,17 @@ export const ImmersionPhase: React.FC<ImmersionPhaseProps> = ({ session }) => {
             Tạo câu chuyện khác
           </Button>
 
-          <Button size="lg" className="min-w-[200px] gap-2 shadow-lg shadow-primary/20">
-            Tiếp tục (Giai đoạn 3) <ArrowRight size={18} />
+          <Button 
+            size="lg" 
+            className="min-w-[200px] gap-2 shadow-lg shadow-primary/20"
+            onClick={handleTransition}
+            disabled={transitionToProductionMutation.isPending}
+          >
+            {transitionToProductionMutation.isPending ? (
+                <>Đang chuẩn bị...</>
+            ) : (
+                <>Tiếp tục (Giai đoạn 3) <ArrowRight size={18} /></>
+            )}
           </Button>
       </div>
     </div>

@@ -75,10 +75,10 @@ export const vocabService = {
   },
 
   /**
-   * Start Immersion Phase (Generate Narrative).
+   * Start Immersion Phase (Step 1 -> Step 2).
    */
   startImmersion: async (id: string): Promise<VocabSessionResponse> => {
-     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/start-immersion`);
+     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/transition/immersion`);
      return response.data;
   },
 
@@ -88,5 +88,29 @@ export const vocabService = {
   regenerateNarrative: async (id: string): Promise<VocabSessionResponse> => {
      const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/regenerate-narrative`);
      return response.data;
+  },
+
+  /**
+   * Transition to Production Phase (Step 2 -> Step 3).
+   */
+  transitionToProduction: async (id: string): Promise<VocabSessionResponse> => {
+    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/transition/production`);
+    return response.data;
+  },
+
+  /**
+   * Submit writing for AI evaluation (Phase 3).
+   */
+  submitWriting: async (id: string, userDraft: string): Promise<any> => {
+    const response = await apiClient.post<any>(`/api/v1/vocab/sessions/${id}/submit`, { userDraft });
+    return response.data;
+  },
+
+  /**
+   * Finalize and complete the session.
+   */
+  completeSession: async (id: string): Promise<VocabSessionResponse> => {
+    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/complete`);
+    return response.data;
   }
 };

@@ -164,3 +164,56 @@ export const useRegenerateNarrative = () => {
     },
   });
 };
+
+/**
+ * Transition to Production Phase (Step 2 -> Step 3).
+ */
+export const useTransitionToProduction = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.transitionToProduction(id),
+    onSuccess: (data: any, id: string) => {
+      toast.success('Giai đoạn Production đã bắt đầu!');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi chuyển sang giai đoạn Production');
+    },
+  });
+};
+
+/**
+ * Submit writing for AI feedback.
+ */
+export const useSubmitWriting = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, draft }: { id: string; draft: string }) => 
+      vocabService.submitWriting(id, draft),
+    onSuccess: (data: any, { id }) => {
+      toast.success('Đã nhận được đánh giá từ AI!');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi gửi bài viết');
+    },
+  });
+};
+
+/**
+ * Finalize and complete session.
+ */
+export const useCompleteSession = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.completeSession(id),
+    onSuccess: (data: any, id: string) => {
+      toast.success('Chúc mừng! Bạn đã hoàn thành phiên học.');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: vocabKeys.all });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi kết thúc phiên học');
+    },
+  });
+};

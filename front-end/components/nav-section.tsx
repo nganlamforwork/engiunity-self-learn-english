@@ -18,17 +18,136 @@ import {
   SidebarMenuSubItem,
   SidebarMenuSubButton,
 } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 
-type ProjectItem = {
+export type ProjectItem = {
   name: string;
   url?: string;
   icon?: LucideIcon;
-  items?: {
-    name: string;
-    url: string;
-    icon?: LucideIcon;
-  }[];
+  items?: ProjectItem[];
 };
+
+function NavItem({ item }: { item: ProjectItem }) {
+  const pathname = usePathname();
+  const Icon = item.icon;
+
+  // Level 1 or Level 2 with children (Collapsible)
+  if (item.items && item.items.length > 0) {
+    return (
+      <Collapsible
+        asChild
+        defaultOpen={item.items.some(sub => sub.url && (sub.url === pathname || pathname?.startsWith(sub.url)))}
+        className="group/collapsible"
+      >
+        <SidebarMenuItem>
+          <CollapsibleTrigger asChild>
+            <SidebarMenuButton 
+                tooltip={item.name}
+                className="group-data-[state=open]/collapsible:text-primary-600 group-data-[state=open]/collapsible:bg-primary-50/50 hover:bg-primary-50/50 hover:text-primary-600 font-medium transition-all"
+            >
+              {Icon && <Icon />}
+              <span>{item.name}</span>
+              <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+            </SidebarMenuButton>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <SidebarMenuSub className="border-l-2 border-primary-200">
+              {item.items.map((subItem) => (
+                <NavSubItem key={subItem.name} item={subItem} />
+              ))}
+            </SidebarMenuSub>
+          </CollapsibleContent>
+        </SidebarMenuItem>
+      </Collapsible>
+    );
+  }
+
+  // Level 1 without children (Direct Link)
+  if (!item.url) return null; // Skip if no URL and no children
+
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={pathname === item.url}>
+        <Link href={item.url}>
+          {Icon && <Icon />}
+          <span>{item.name}</span>
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
+
+function NavSubItem({ item }: { item: ProjectItem }) {
+  const pathname = usePathname();
+
+  // Level 2 with children (Level 3)
+  if (item.items && item.items.length > 0) {
+    return (
+      <SidebarMenuSubItem>
+        <Collapsible
+             asChild 
+             defaultOpen={item.items.some(sub => sub.url && (sub.url === pathname || pathname?.startsWith(sub.url)))}
+             className="group/sub-collapsible"
+        >
+            <div> {/* Wrapper needed because SidebarMenuSubItem expects a child */}
+                <CollapsibleTrigger asChild>
+                <SidebarMenuSubButton 
+                    className="justify-between cursor-pointer group-data-[state=open]/sub-collapsible:text-primary-600 hover:text-primary-600 font-medium transition-all"
+                >
+                    <span>{item.name}</span>
+                    <ChevronRight className="h-4 w-4 transition-transform duration-200 group-data-[state=open]/sub-collapsible:rotate-90" />
+                </SidebarMenuSubButton>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <SidebarMenuSub className="mr-0 px-0 pl-3 border-l-2 border-primary-200/50"> 
+                        {/* Nested sub-menu styling */}
+                        {item.items.map((subSubItem) => {
+                            if (!subSubItem.url) return null;
+                            const isActive = pathname === subSubItem.url;
+                            return (
+                                <SidebarMenuSubItem key={subSubItem.name}>
+                                    <SidebarMenuSubButton 
+                                        asChild 
+                                        isActive={isActive}
+                                        className={cn(
+                                            "h-9 relative transition-colors",
+                                            isActive 
+                                                ? "text-primary-700 font-medium bg-primary-50" 
+                                                : "text-muted-foreground hover:text-primary-600 hover:bg-primary-50/50"
+                                        )}
+                                    >
+                                        <Link href={subSubItem.url}>
+                                            <div className={cn(
+                                                "absolute -left-[13px] top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full transition-colors",
+                                                isActive ? "bg-primary-600" : "bg-primary-200"
+                                            )} />
+                                            <span>{subSubItem.name}</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                            );
+                        })}
+                    </SidebarMenuSub>
+                </CollapsibleContent>
+            </div>
+        </Collapsible>
+      </SidebarMenuSubItem>
+    );
+  }
+
+  // Regular Level 2 Item
+  if (!item.url) return null;
+
+  return (
+    <SidebarMenuSubItem>
+      <SidebarMenuSubButton asChild isActive={pathname === item.url}>
+        <Link href={item.url}>
+          <span>{item.name}</span>
+        </Link>
+      </SidebarMenuSubButton>
+    </SidebarMenuSubItem>
+  );
+}
 
 export function NavSection({
   projects,
@@ -37,66 +156,13 @@ export function NavSection({
   projects: ProjectItem[];
   label?: string;
 }) {
-  const pathname = usePathname();
-
   return (
-    <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+    <SidebarGroup>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
       <SidebarMenu>
-        {projects.map((item) => {
-          const Icon = item.icon;
-
-          if (item.items && item.items.length > 0) {
-            return (
-              <Collapsible
-                key={item.name}
-                asChild
-                defaultOpen={false}
-                className="group/collapsible"
-              >
-                <SidebarMenuItem>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton tooltip={item.name}>
-                      {Icon && <Icon />}
-                      <span>{item.name}</span>
-                      <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
-                    <SidebarMenuSub>
-                      {item.items.map((subItem) => (
-                        <SidebarMenuSubItem key={subItem.name}>
-                          <SidebarMenuSubButton
-                            asChild
-                            isActive={pathname === subItem.url}
-                          >
-                            <Link href={subItem.url}>
-                              <span>{subItem.name}</span>
-                            </Link>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      ))}
-                    </SidebarMenuSub>
-                  </CollapsibleContent>
-                </SidebarMenuItem>
-              </Collapsible>
-            );
-          }
-
-          if (item.url) {
-            return (
-              <SidebarMenuItem key={item.name}>
-                <SidebarMenuButton asChild isActive={pathname === item.url}>
-                  <Link href={item.url}>
-                    {Icon && <Icon />}
-                    <span>{item.name}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            );
-          }
-          return null;
-        })}
+        {projects.map((item) => (
+          <NavItem key={item.name} item={item} />
+        ))}
       </SidebarMenu>
     </SidebarGroup>
   );

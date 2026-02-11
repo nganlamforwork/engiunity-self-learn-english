@@ -65,6 +65,22 @@ export interface ImmersionNarrative {
   createdAt: number;
 }
 
+export interface AIEvaluation {
+  score: number;
+  grammarCheck: string[];
+  logicConsistency: string;
+  vocabularyIntegration: string[];
+}
+
+export interface VocabProductionHistory {
+  id?: string;
+  sessionId: string;
+  userDraft: string;
+  aiEvaluation: AIEvaluation;
+  attemptIndex: number;
+  createdAt: number;
+}
+
 export interface VocabSessionResponse {
   id: string;
   config: {
@@ -83,6 +99,7 @@ export interface VocabSessionResponse {
     words: WordEntry[];
     isWordsLocked: boolean;
     narratives: ImmersionNarrative[];
+    productionHistory: VocabProductionHistory[];
   };
   createdAt: number;
   updatedAt: number;

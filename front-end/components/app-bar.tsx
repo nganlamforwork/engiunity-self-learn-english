@@ -30,8 +30,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const settingsItems = [
     { name: "Tài khoản", url: "/learning/settings/account" },
-    { name: "Giao diện", url: "/learning/settings/appearance" },
-    { name: "Thông báo", url: "/learning/settings/notifications" },
     { name: "Cấu hình AI", url: "/learning/settings/ai" },
   ];
 

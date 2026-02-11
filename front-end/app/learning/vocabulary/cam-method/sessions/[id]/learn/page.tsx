@@ -10,12 +10,13 @@ import { ArrowLeft, BookOpen, Brain, PenTool } from 'lucide-react';
 import { SessionPhase } from '@/types/vocab';
 import { DiscoveryPhase } from '@/components/pages/learning/vocab/phases/DiscoveryPhase';
 import { ImmersionPhase } from '@/components/pages/learning/vocab/phases/ImmersionPhase';
+import { ProductionPhase } from '@/components/pages/learning/vocab/phases/ProductionPhase';
 
 // Map current phase to Component
 const PhaseComponents = {
   [SessionPhase.DISCOVERY]: DiscoveryPhase,
   [SessionPhase.IMMERSION]: ImmersionPhase,
-  [SessionPhase.PRODUCTION]: () => <div>Production Phase Coming Soon</div>, // Placeholder
+  [SessionPhase.PRODUCTION]: ProductionPhase,
 };
 
 export default function LearningSessionPage() {
