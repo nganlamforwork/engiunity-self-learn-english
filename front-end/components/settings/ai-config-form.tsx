@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
-  KeyRound, 
+  Key, 
   Trash2, 
   ShieldCheck, 
   ShieldAlert, 
@@ -17,7 +17,12 @@ import {
   Calendar, 
   RefreshCw, 
   Layers, 
-  Clock 
+  Clock,
+  AlertCircle,
+  Zap,
+  Shield,
+  Target,
+  Plus
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -29,6 +34,7 @@ import { ModelSelectionDialog } from "./model-selection-dialog";
 import { format } from "date-fns";
 import { useSyncAIKeyModels, useSyncAllAIKeys } from "@/hooks/features/use-ai-config";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@/components/ui/input";
 import {
   DndContext, 
   closestCenter,
@@ -46,6 +52,9 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { SettingsHeader } from "./settings-header";
+import { cn } from "@/lib/utils";
+import { FloatingSaveToolbar } from "./floating-save-toolbar";
 
 interface AIConfigFormProps {
   config?: AIConfig;
@@ -89,53 +98,66 @@ function SortableKeyItem({ apiKey, onDelete, onClick, onSync, isSyncing, isMutat
     <div 
       ref={setNodeRef} 
       style={style} 
-      className={`p-4 flex items-center justify-between hover:bg-muted/10 transition-colors group cursor-pointer border-b last:border-0 border-border/40 ${isDragging ? 'bg-muted/20 shadow-sm' : ''}`}
+      className={cn(
+        "p-4 flex items-center justify-between hover:bg-accent/50 transition-colors group cursor-pointer border-b last:border-0 border-border/40",
+        isDragging && "bg-accent shadow-md rounded-lg"
+      )}
       onClick={() => onClick(apiKey)}
     >
-      <div className="flex items-center gap-3 flex-1">
+      <div className="flex items-center gap-4 flex-1 min-w-0">
         <div 
           {...attributes} 
           {...listeners} 
-          className="text-muted-foreground/30 hover:text-muted-foreground cursor-grab active:cursor-grabbing p-1 -ml-2"
+          className="text-muted-foreground/30 hover:text-muted-foreground cursor-grab active:cursor-grabbing p-1 -ml-2 shrink-0"
           onClick={(e) => e.stopPropagation()}
         >
           <GripVertical className="h-4 w-4" />
         </div>
-        <div className={`p-2 rounded-lg ${apiKey.valid ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
+        
+        <div className={cn(
+          "p-2 rounded-lg shrink-0",
+          apiKey.valid ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"
+        )}>
           {apiKey.valid ? <ShieldCheck className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
         </div>
         
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center gap-2 mb-2 flex-wrap">
             <span className="font-semibold text-sm truncate">{apiKey.label || "Gemini Key"}</span>
-            {apiKey.priority === 1 && <Badge variant="secondary" className="text-[10px] py-0 h-4 bg-primary/10 text-primary border-primary/20">Ưu tiên</Badge>}
+            {apiKey.priority === 1 && (
+              <Badge variant="default" className="text-xs font-bold tracking-wider px-1.5">
+                Ưu tiên
+              </Badge>
+            )}
             {apiKey.availableModels && apiKey.availableModels.length > 0 && (
-              <Badge variant="outline" className="text-[10px] py-0 h-4 gap-1 border-border/50">
+              <Badge variant="outline" className="text-xs font-medium gap-1">
                 <Layers className="h-2.5 w-2.5" />
                 {apiKey.availableModels.length} models
               </Badge>
             )}
           </div>
           
-          <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-[10px] text-muted-foreground">
-            <code className="font-mono bg-muted/50 px-1 py-0.5 rounded opacity-70">{apiKey.encryptedKey.substring(0, 8)}...</code>
+          <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-muted-foreground">
+            <code className="font-mono bg-muted px-1 py-0.5 rounded text-foreground/80 lowercase">
+              {apiKey.encryptedKey.substring(0, 8)}...
+            </code>
             
             <span className="flex items-center gap-1">
-              <Calendar className="h-3 w-3 opacity-60" />
-              Tạo: {format(apiKey.createdAt, "dd/MM/yyyy")}
+              <Calendar className="h-3 w-3" />
+              {format(apiKey.createdAt, "dd/MM/yyyy")}
             </span>
 
             {apiKey.lastSynced && (
-              <span className="flex items-center gap-1 text-primary">
-                <Clock className="h-3 w-3 opacity-60" />
-                Sync: {format(apiKey.lastSynced, "HH:mm dd/MM")}
+              <span className={cn("flex items-center gap-1 font-medium text-primary")}>
+                <Clock className="h-3 w-3" />
+                Sync: {format(apiKey.lastSynced, "HH:mm")}
               </span>
             )}
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-1 pl-4">
+      <div className="flex items-center gap-1 pl-4 shrink-0">
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -143,20 +165,23 @@ function SortableKeyItem({ apiKey, onDelete, onClick, onSync, isSyncing, isMutat
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className={`h-8 w-8 text-muted-foreground hover:text-primary transition-all ${isSyncing || isInCooldown ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
+                  className={cn(
+                    "h-8 w-8 text-muted-foreground transition-all rounded-full",
+                    (isSyncing || isInCooldown) ? "text-info" : "opacity-0 group-hover:opacity-100 hover:text-primary"
+                  )}
                   onClick={(e) => {
                     e.stopPropagation();
                     onSync(apiKey.id);
                   }}
                   disabled={isSyncing || isMutating || isInCooldown}
                 >
-                  <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={cn("h-4 w-4", isSyncing && "animate-spin")} />
                 </Button>
               </span>
             </TooltipTrigger>
             <TooltipContent>
               {isInCooldown 
-                ? `Vui lòng đợi ${remainingCooldown} phút nữa để đồng bộ lại` 
+                ? `Vui lòng đợi ${remainingCooldown} phút nữa` 
                 : "Đồng bộ Models"}
             </TooltipContent>
           </Tooltip>
@@ -165,7 +190,7 @@ function SortableKeyItem({ apiKey, onDelete, onClick, onSync, isSyncing, isMutat
         <Button 
           variant="ghost" 
           size="icon" 
-          className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all"
+          className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-all rounded-full"
           onClick={(e) => {
             e.stopPropagation();
             onDelete(apiKey.id);
@@ -190,6 +215,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
   const [orderedKeys, setOrderedKeys] = useState<AIKey[]>([]);
   const [selectedKeyId, setSelectedKeyId] = useState<string | null>(null);
   const [isModelPickerOpen, setIsModelPickerOpen] = useState(false);
+  const [isAddKeyOpen, setIsAddKeyOpen] = useState(false);
   const [now, setNow] = useState(Date.now());
 
   // Update current time every 30 seconds to refresh cooldowns
@@ -249,9 +275,6 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
   // Derive the fresh selected key from config
   const selectedKey = config?.apiKeys?.find(k => k.id === selectedKeyId) || null;
 
-  // Flatten available models from all keys or just pick the first one (since they are usually from the same provider)
-  const availableModels = config?.apiKeys?.find(k => k.valid)?.availableModels || [];
-
   return (
     <div className="space-y-6">
       {/* Detail Dialog */}
@@ -269,14 +292,20 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
         onSelect={(model) => setLocalPreferredModel(model)}
       />
 
+      <AddKeyDialog 
+        open={isAddKeyOpen} 
+        onOpenChange={setIsAddKeyOpen} 
+        isFirstSetup={config?.apiKeys.length === 0} 
+      />
+
       {/* API Keys List */}
-      <Card className="border-border/50 shadow-sm overflow-hidden">
-        <CardHeader className="bg-muted/30 pb-4">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <CardTitle className="text-base uppercase tracking-wider text-muted-foreground font-bold">API Keys</CardTitle>
-              <CardDescription>Cung cấp key từ Google AI Studio để sử dụng các tính năng.</CardDescription>
-            </div>
+      <Card variant="settings">
+        <CardHeader variant="settings">
+          <SettingsHeader 
+            title="Danh sách API Keys"
+            description="Sắp xếp theo thứ tự ưu tiên (kéo thả để thay đổi)."
+            icon={Key}
+          >
             <div className="flex items-center gap-2">
               {config && config.apiKeys.length > 0 && (
                 <TooltipProvider>
@@ -286,52 +315,67 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
                         <Button 
                           variant="outline" 
                           size="sm" 
-                          className="h-8 gap-1.5 text-xs opacity-80 hover:opacity-100"
+                          className="h-8 gap-1.5 text-xs font-medium"
                           onClick={() => syncAll.mutate()}
                           disabled={isMutating || config.apiKeys.every(k => k.lastSynced && (now - k.lastSynced < 5 * 60 * 1000))}
                         >
-                          <RefreshCw className={`h-3.5 w-3.5 ${syncAll.isPending ? 'animate-spin' : ''}`} />
+                          <RefreshCw className={cn("h-3.5 w-3.5", syncAll.isPending && "animate-spin")} />
                           Sync Tất cả
                         </Button>
                       </span>
                     </TooltipTrigger>
                     {config.apiKeys.every(k => k.lastSynced && (now - k.lastSynced < 5 * 60 * 1000)) && (
                       <TooltipContent>
-                        Tất cả các key đều vừa được đồng bộ. Vui lòng quay lại sau.
+                        Vừa được đồng bộ. Quay lại sau.
                       </TooltipContent>
                     )}
                   </Tooltip>
                 </TooltipProvider>
               )}
               {config && config.apiKeys.length < 3 && config.apiKeys.length > 0 && (
-                <AddKeyDialog />
+                <Button 
+                  onClick={() => setIsAddKeyOpen(true)}
+                  size="sm"
+                  variant="default"
+                  className="h-8 px-3 text-xs font-bold shadow-sm"
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" />
+                  Thêm Key
+                </Button>
               )}
             </div>
-          </div>
+          </SettingsHeader>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent variant="none">
           {!config || config.apiKeys.length === 0 ? (
-            <div className="p-8 text-center space-y-6">
-              <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 animate-in zoom-in-50 duration-500">
-                <KeyRound className="h-8 w-8 text-primary" />
+            <div className="p-12 text-center space-y-6">
+              <div className={cn("w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 animate-in zoom-in-50 duration-500 ring-4 ring-primary/5 bg-primary/10")}>
+                <Key className="h-10 w-10 text-primary" />
               </div>
               
               <div className="max-w-md mx-auto space-y-2">
-                <h3 className="font-semibold text-lg">Thiết lập AI Assistant</h3>
-                <p className="text-sm text-muted-foreground">
+                <h3 className="font-bold text-xl tracking-tight">Thiết lập AI Assistant</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   Để bắt đầu hành trình học tập thông minh, bạn cần kết nối tài khoản Google AI (Gemini).
-                  Hoàn toàn miễn phí và bảo mật.
+                  Miễn phí, an toàn và bảo mật.
                 </p>
               </div>
 
               <div className="pt-2">
-                 <AddKeyDialog isFirstSetup />
+                 <Button onClick={() => setIsAddKeyOpen(true)} size="lg" className="px-10 font-bold h-11 text-sm shadow-xl hover:shadow-2xl transition-all">
+                    Bắt đầu ngay
+                 </Button>
               </div>
 
-              <div className="flex justify-center gap-2 text-[10px] text-muted-foreground/70">
-                <span className="flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> Mã hóa chuẩn AES-256</span>
-                <span>•</span>
-                <span>Không chia sẻ dữ liệu</span>
+              <div className="flex justify-center gap-6 text-xs text-muted-foreground/60 font-medium">
+                <span className="flex items-center gap-1.5 leading-none">
+                  <ShieldCheck className="h-3 w-3 text-success" /> 
+                  Mã hóa AES-256
+                </span>
+                <span className="flex items-center gap-1.5 leading-none">
+                  <Zap className="h-3 w-3 text-warning" /> 
+                  Tối ưu chi phí
+                </span>
               </div>
             </div>
           ) : (
@@ -364,190 +408,153 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
         </CardContent>
       </Card>
 
-      {/* Model & Retry Settings Redesign */}
+      {/* Model & Retry Settings */}
       {config && (
         <div className="grid md:grid-cols-2 gap-4">
-          {/* Selection Mode */}
-          <Card className="border-border/50 shadow-sm flex flex-col">
-            <CardHeader className="pb-3 flex-none">
-              <div className="flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-primary" />
-                <CardTitle className="text-sm font-bold uppercase tracking-tight opacity-80">Chế độ chọn Model</CardTitle>
-              </div>
+          <Card variant="settings" className="flex flex-col">
+            <CardHeader variant="settings" className="bg-muted/20 pb-3">
+              <SettingsHeader title="Chế độ chọn Model" icon={Cpu} />
             </CardHeader>
-            <CardContent className="space-y-4 flex-1">
+            <CardContent className="space-y-4 p-4 flex-1">
+                  <p className="text-xs">
+                    Hệ thống AI Assistant hỗ trợ nhiều loại model khác nhau. Việc lựa chọn chế độ giúp bạn <strong className="text-foreground">kiểm soát cách AI vận hành</strong> dựa trên ưu tiên về hiệu suất hoặc chi phí.
+                  </p>
                 <RadioGroup 
                   value={localSelectionMode} 
-                  onValueChange={(val: string) => {
+                  onValueChange={(val) => {
                     setLocalSelectionMode(val);
-                    if (val === 'strict') {
-                      setLocalRetryMode('retry_in_order');
-                    }
+                    if (val === 'strict') setLocalRetryMode('retry_in_order');
                   }}
                   className="gap-3"
                   disabled={isMutating}
                 >
-                  <Label
-                    htmlFor="flexible"
-                    className={`flex items-start gap-3 p-3 rounded-lg border transition-all cursor-pointer hover:bg-muted/30 ${
-                      localSelectionMode === 'flexible' ? 'bg-primary/5 border-primary/30' : 'border-border/50'
-                    }`}
-                  >
-                    <RadioGroupItem value="flexible" id="flexible" className="mt-1" />
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold">Linh hoạt (Flexible)</p>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        Hệ thống đề xuất model tối ưu cho từng tác vụ. Bạn có thể tự chọn lại model cho từng tính năng (Reading, Speaking...) để cá nhân hóa sâu hơn.
-                      </p>
-                    </div>
-                  </Label>
-
-                  <Label
-                    htmlFor="strict"
-                    className={`flex items-start gap-3 p-3 rounded-lg border transition-all cursor-pointer hover:bg-muted/30 ${
-                      localSelectionMode === 'strict' ? 'bg-primary/10 border-primary/30 ring-1 ring-primary/20' : 'border-border/50'
-                    }`}
-                  >
-                    <RadioGroupItem value="strict" id="strict" className="mt-1" />
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold">Cố định (Strict)</p>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        Tiết kiệm thời gian bằng cách sử dụng một model duy nhất cho tất cả tính năng. Đảm bảo sự đồng nhất và dễ dàng kiểm soát.
-                      </p>
-                    </div>
-                  </Label>
+                  {[
+                    { 
+                      id: 'flexible', 
+                      title: 'Linh hoạt (Khuyên dùng)', 
+                      desc: 'Cho phép bạn chủ động lựa chọn model cho từng tính năng khi sử dụng. Hệ thống luôn đề xuất (recommend) lựa chọn tối ưu nhất, giúp bạn linh hoạt kiểm soát chất lượng và chi phí theo nhu cầu.' 
+                    },
+                    { 
+                      id: 'strict', 
+                      title: 'Cố định', 
+                      desc: 'Sử dụng một model duy nhất cho toàn ứng dụng. Đảm bảo chất lượng đồng nhất tuyệt đối nhưng có thể tốn kém hơn nếu dùng model cao cấp cho mọi yêu cầu.' 
+                    }
+                  ].map((mode) => (
+                    <Label
+                      key={mode.id}
+                      htmlFor={mode.id}
+                      className={cn(
+                        "flex items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer hover:bg-accent/50",
+                        localSelectionMode === mode.id 
+                          ? "bg-primary/5 border-primary ring-1 ring-primary/10" 
+                          : "border-border/50"
+                      )}
+                    >
+                      <RadioGroupItem value={mode.id} id={mode.id} className="mt-1" />
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <p className="text-xs font-bold tracking-tight">{mode.title}</p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{mode.desc}</p>
+                      </div>
+                    </Label>
+                  ))}
                 </RadioGroup>
 
                 {localSelectionMode === 'strict' && (
                   <div className="pt-2 animate-in fade-in slide-in-from-top-2 duration-300">
                     <Button 
                       variant="outline" 
-                      className="w-full justify-between h-10 border-dashed border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
+                      className="w-full justify-between h-10 border-dashed hover:border-primary/50 hover:bg-primary/5 group"
                       onClick={() => setIsModelPickerOpen(true)}
                     >
                       <div className="flex items-center gap-2 truncate pr-4">
-                        <Cpu className="h-3.5 w-3.5" />
-                        <span className="text-xs font-medium">
-                          {localPreferredModel || "Chưa chọn model"}
+                        <Cpu className="h-3.5 w-3.5 group-hover:scale-110 transition-transform text-primary" />
+                        <span className="text-xs font-semibold text-foreground/80 lowercase">
+                          {localPreferredModel || "Chọn model..."}
                         </span>
                       </div>
-                      <Badge variant="secondary" className="text-[10px] h-5 opacity-70">Thay đổi</Badge>
+                      <Badge variant="secondary" className="text-xs h-5">Sửa</Badge>
                     </Button>
-                    <p className="text-[10px] text-muted-foreground mt-2 px-1 italic">
-                      Lưu ý: Nếu API Key hiện tại không hỗ trợ, hệ thống sẽ tự động tìm các Key tiếp theo có hỗ trợ model này.
-                    </p>
                   </div>
                 )}
             </CardContent>
           </Card>
 
-          {/* Retry Mode */}
-          <Card className="border-border/50 shadow-sm flex flex-col">
-            <CardHeader className="pb-3 flex-none">
-              <div className="flex items-center gap-2">
-                <Repeat className="h-4 w-4 text-primary" />
-                <CardTitle className="text-sm font-bold uppercase tracking-tight opacity-80">Cơ chế chuyển tiếp (Retry)</CardTitle>
-              </div>
+          <Card variant="settings" className="flex flex-col">
+            <CardHeader variant="settings" className="bg-muted/20 pb-3">
+              <SettingsHeader title="Tự động Chuyển tiếp" icon={Repeat} />
             </CardHeader>
-            <CardContent className="space-y-4 flex-1">
+            <CardContent className="space-y-4 p-4 flex-1">
+                  <p className="text-xs">
+                    Giúp <strong className="text-foreground">giảm thiểu rủi ro gián đoạn</strong> khi gặp lỗi kết nối hoặc Key hiện tại hết hạn mức từ nhà cung cấp bằng cách tận dụng các Key dự phòng.
+                  </p>
                 <RadioGroup 
                   value={localRetryMode} 
-                  onValueChange={(val: string) => setLocalRetryMode(val)}
+                  onValueChange={(val) => setLocalRetryMode(val)}
                   className="gap-3"
                   disabled={isMutating || config.apiKeys.length <= 1 || localSelectionMode === 'strict'}
                 >
-                   <Label
-                    htmlFor="retry_in_order"
-                    className={`flex items-start gap-3 p-3 rounded-lg border transition-all cursor-pointer hover:bg-muted/30 ${
-                      localRetryMode === 'retry_in_order' ? 'bg-primary/5 border-primary/30' : 'border-border/50'
-                    } ${config.apiKeys.length <= 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  >
-                    <RadioGroupItem value="retry_in_order" id="retry_in_order" className="mt-1" />
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold">Tự động chuyển tiếp (Retry)</p>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        Nếu Key ưu tiên bị lỗi hoặc hết hạn ngạch, hệ thống sẽ tự động dùng Key tiếp theo trong danh sách.
-                      </p>
-                    </div>
-                  </Label>
-
-                  <Label
-                    htmlFor="first_only"
-                    className={`flex items-start gap-3 p-3 rounded-lg border transition-all cursor-pointer hover:bg-muted/30 ${
-                      localRetryMode === 'first_only' ? 'bg-primary/5 border-primary/30' : 'border-border/50'
-                    }`}
-                  >
-                    <RadioGroupItem value="first_only" id="first_only" className="mt-1" />
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold">Chỉ dùng Key chính (Strict Primary)</p>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        Chỉ sử dụng Key có độ ưu tiên cao nhất. Nếu lỗi sẽ dừng lại và thông báo cho bạn.
-                      </p>
-                    </div>
-                  </Label>
+                  {[
+                    { 
+                      id: 'retry_in_order', 
+                      title: 'Tự động (Retry)', 
+                      desc: 'Tăng tối đa khả năng nhận được phản hồi bằng cách tự động thử các Key dự phòng nếu Key đầu tiên gặp lỗi. Tốc độ có thể chậm hơn một chút khi cần chuyển đổi.' 
+                    },
+                    { 
+                      id: 'first_only', 
+                      title: 'Key chính', 
+                      desc: 'Đạt tốc độ phản hồi nhanh nhất. Tuy nhiên, hệ thống sẽ dừng ngay nếu Key hiện tại gặp lỗi hoặc không hỗ trợ model yêu cầu.' 
+                    }
+                  ].map((mode) => (
+                    <Label
+                      key={mode.id}
+                      htmlFor={mode.id}
+                      className={cn(
+                        "flex items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer hover:bg-accent/50",
+                        localRetryMode === mode.id 
+                          ? "bg-primary/5 border-primary ring-1 ring-primary/10" 
+                          : "border-border/50",
+                        (config.apiKeys.length <= 1 && mode.id === 'retry_in_order') && "opacity-50 cursor-not-allowed"
+                      )}
+                    >
+                      <RadioGroupItem value={mode.id} id={mode.id} className="mt-1" />
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <p className="text-sm font-bold tracking-tight">{mode.title}</p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{mode.desc}</p>
+                      </div>
+                    </Label>
+                  ))}
                 </RadioGroup>
                 
-                {config.apiKeys.length <= 1 ? (
-                  <p className="text-[10px] text-primary bg-primary/10 p-2 rounded-md font-medium">
-                    Hãy thêm ít nhất 2 API Key để sử dụng tính năng tự động chuyển tiếp.
-                  </p>
-                ) : localSelectionMode === 'strict' && (
-                  <p className="text-[10px] text-amber-600 bg-amber-50 p-2 rounded-md font-medium border border-amber-200/50">
-                    Chế độ Cố định yêu cầu Tự động chuyển tiếp để đảm bảo luôn tìm được Key hỗ trợ model bạn đã chọn.
-                  </p>
+                {config.apiKeys.length <= 1 && (
+                  <div className="p-2.5 rounded-lg border flex items-start gap-2 bg-info/5 border-info/20">
+                    <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-info" />
+                    <p className="text-xs font-medium leading-tight uppercase tracking-tight text-info/80">
+                      Cần tối thiểu 2 API Key để kích hoạt Retry.
+                    </p>
+                  </div>
                 )}
             </CardContent>
           </Card>
         </div>
       )}
 
-      {/* Manual Save Button Section */}
-      {hasChanges && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <Card className="bg-primary shadow-2xl border-none text-primary-foreground min-w-[300px]">
-            <CardContent className="p-4 flex items-center justify-between gap-6">
-              <div className="space-y-0.5">
-                <p className="text-xs font-bold uppercase tracking-wider opacity-80">Thay đổi chưa lưu</p>
-                <p className="text-[10px] opacity-70">Bạn đã điều chỉnh cấu hình AI của mình.</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="h-9 px-3 text-xs hover:bg-white/10 hover:text-white transition-colors"
-                  onClick={() => {
-                    if (config) {
-                      setLocalSelectionMode(config.selectionMode);
-                      setLocalRetryMode(config.retryMode);
-                      setLocalPreferredModel(config.preferredModel || null);
-                    }
-                  }}
-                  disabled={isMutating}
-                >
-                  Hủy
-                </Button>
-                <Button 
-                  size="sm" 
-                  className="h-9 px-4 text-xs bg-white text-primary hover:bg-white/90 shadow-lg font-bold"
-                  onClick={() => updatePreferences.mutate({
-                    selectionMode: localSelectionMode,
-                    retryMode: localRetryMode,
-                    preferredModel: localPreferredModel || undefined
-                  })}
-                  disabled={isMutating}
-                >
-                  {updatePreferences.isPending ? (
-                    <RefreshCw className="h-3 w-3 animate-spin mr-2" />
-                  ) : (
-                    <ShieldCheck className="h-3 w-3 mr-2" />
-                  )}
-                  Lưu thay đổi
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      <FloatingSaveToolbar
+        show={hasChanges || false}
+        message="Cấu hình AI đã thay đổi"
+        isSaving={isMutating}
+        onSave={() => updatePreferences.mutate({
+          selectionMode: localSelectionMode as any,
+          retryMode: localRetryMode as any,
+          preferredModel: localPreferredModel || undefined
+        })}
+        onCancel={() => {
+          if (config) {
+            setLocalSelectionMode(config.selectionMode);
+            setLocalRetryMode(config.retryMode);
+            setLocalPreferredModel(config.preferredModel || null);
+          }
+        }}
+      />
     </div>
   );
 }

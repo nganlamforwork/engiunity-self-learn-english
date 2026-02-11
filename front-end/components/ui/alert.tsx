@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { AlertCircle, AlertTriangle, CheckCircle, Info, ShieldAlert } from "lucide-react"
+import { AlertCircle, AlertTriangle, CheckCircle, Info, ShieldAlert, Zap, Shield } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -11,13 +11,19 @@ const alertVariants = cva(
       variant: {
         default: "bg-background text-foreground",
         destructive:
-          "border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive",
+          "border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive bg-destructive/5",
         warning: 
-          "border-yellow-500/50 text-yellow-600 dark:text-yellow-500 bg-yellow-500/10 [&>svg]:text-yellow-600 dark:[&>svg]:text-yellow-500",
+          "border-warning/50 text-warning bg-warning/10 [&>svg]:text-warning",
         success:
-          "border-green-500/50 text-green-600 dark:text-green-500 bg-green-500/10 [&>svg]:text-green-600 dark:[&>svg]:text-green-500",
+          "border-success/50 text-success bg-success/10 [&>svg]:text-success",
         info:
-          "border-blue-500/50 text-blue-600 dark:text-blue-500 bg-blue-500/10 [&>svg]:text-blue-600 dark:[&>svg]:text-blue-500",
+          "border-info/50 text-info bg-info/10 [&>svg]:text-info",
+        brandPrimary:
+          "border-brand-primary/50 text-brand-primary bg-brand-primary/5 [&>svg]:text-brand-primary",
+        brandSecondary:
+          "border-brand-secondary/50 text-brand-secondary bg-brand-secondary/5 [&>svg]:text-brand-secondary",
+        brandAccent:
+          "border-brand-accent/50 text-brand-accent bg-brand-accent/5 [&>svg]:text-brand-accent",
       },
     },
     defaultVariants: {
@@ -40,6 +46,12 @@ const Alert = React.forwardRef<
         return CheckCircle;
       case "info":
         return Info;
+      case "brandPrimary":
+        return Shield;
+      case "brandSecondary":
+        return Info;
+      case "brandAccent":
+        return Zap;
       default:
         return null;
     }

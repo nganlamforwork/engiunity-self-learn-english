@@ -181,7 +181,10 @@ export interface AIPreferencesRequest {
   selectionMode?: string;
   preferredModel?: string | null;
   retryMode?: string;
-  usageLimitsEnabled?: boolean;
+}
+
+export interface AIUsageLimitsRequest {
+  enabled?: boolean;
   daily?: {
     enabled?: boolean;
     tokenLimit?: number;
@@ -256,6 +259,22 @@ export const useSyncAllAIKeys = () => {
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Lỗi khi đồng bộ tất cả');
+    },
+  });
+};
+export const useUpdateAIUsageLimits = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (limits: AIUsageLimitsRequest) => {
+      const response = await apiClient.put<AIConfig>('/api/v1/users/ai/usage-limits', limits);
+      return response.data;
+    },
+    onSuccess: () => {
+      toast.success('Đã cập nhật hạn mức sử dụng!');
+      queryClient.invalidateQueries({ queryKey: aiKeys.config() });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Cập nhật hạn mức thất bại');
     },
   });
 };

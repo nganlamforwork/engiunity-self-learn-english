@@ -73,16 +73,16 @@ export function ModelListDialog({ models, open, onOpenChange }: ModelListDialogP
                         <div key={model.name} className="flex flex-col p-3 rounded-lg bg-background border border-border/60 hover:border-primary/30 transition-colors shadow-sm text-sm">
                             <div className="flex justify-between items-start mb-2 gap-2">
                                 <span className="font-semibold line-clamp-1" title={model.displayName}>{model.displayName}</span>
-                                <Badge variant="secondary" className="text-[10px] items-center text-muted-foreground hover:bg-secondary font-mono">
+                                <Badge variant="secondary" className="text-xs items-center text-muted-foreground hover:bg-secondary font-mono">
                                     {model.version}
                                 </Badge>
                             </div>
                             {model.description && (
-                                <p className="text-[10px] text-muted-foreground line-clamp-2 mb-3 leading-relaxed">
+                                <p className="text-xs text-muted-foreground line-clamp-2 mb-3 leading-relaxed">
                                     {model.description}
                                 </p>
                             )}
-                            <div className="mt-auto grid grid-cols-2 gap-2 text-[10px] text-muted-foreground pt-2 border-t border-border/40">
+                            <div className="mt-auto grid grid-cols-2 gap-2 text-xs text-muted-foreground pt-2 border-t border-border/40">
                                 <div>
                                     <span className="block opacity-70 mb-0.5">Input Limit</span>
                                     <span className="font-medium text-foreground">{(model.inputTokenLimit / 1000).toLocaleString()}k</span>

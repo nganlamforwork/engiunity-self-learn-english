@@ -1,10 +1,10 @@
 "use client";
 
-import { Separator } from "@/components/ui/separator";
 import { AIConfigForm } from "@/components/settings/ai-config-form";
 import { useAIConfig } from "@/hooks/features/use-ai-config";
 import { Loader2, Key } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { SettingsHeader } from "@/components/settings/settings-header";
 
 export default function AIKeysPage() {
   const { data: config, isLoading, isError } = useAIConfig();
@@ -20,16 +20,12 @@ export default function AIKeysPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
-      <div>
-        <h3 className="text-lg font-medium flex items-center gap-2">
-          <Key className="h-5 w-5 text-primary" />
-          Quản lý API Keys
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          Thiết lập và quản lý các API Key Gemini của bạn.
-        </p>
-      </div>
-      <Separator />
+      <SettingsHeader 
+        title="Quản lý API Keys"
+        description="Thiết lập và quản lý các API Key Gemini của bạn."
+        icon={Key}
+        showSeparator
+      />
 
       {isError && (
         <Alert variant="destructive">

@@ -108,6 +108,44 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        success: {
+          DEFAULT: "#16a34a", // green-600
+          foreground: "#ffffff",
+        },
+        warning: {
+          DEFAULT: "#f59e0b", // amber-500
+          foreground: "#ffffff",
+        },
+        info: {
+          DEFAULT: "#2563eb", // blue-600
+          foreground: "#ffffff",
+        },
+        orange: {
+          50: '#fff7ed',
+          100: '#ffedd5',
+          200: '#fed7aa',
+          300: '#fdba74',
+          400: '#fb923c',
+          500: '#f97316',
+          600: '#ea580c',
+          700: '#c2410c',
+          800: '#9a3412',
+          900: '#7c2d12',
+          950: '#431407',
+        },
+        brown: {
+          50: '#fdf8f6',
+          100: '#f2e8e5',
+          200: '#eaddd7',
+          300: '#e0c1b3',
+          400: '#d3a28e',
+          500: '#c27d5f',
+          600: '#ab5e3f',
+          700: '#8d462d',
+          800: '#713522',
+          900: '#5e2c1e',
+          950: '#33160f',
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

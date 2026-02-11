@@ -20,10 +20,15 @@ const formSchema = z.object({
 
 interface AddKeyDialogProps {
   isFirstSetup?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function AddKeyDialog({ isFirstSetup = false }: AddKeyDialogProps) {
-  const [open, setOpen] = useState(false);
+export function AddKeyDialog({ isFirstSetup = false, open: controlledOpen, onOpenChange: setControlledOpen }: AddKeyDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setOpen = setControlledOpen !== undefined ? setControlledOpen : setInternalOpen;
   const [showPassword, setShowPassword] = useState(false);
 
   const setupAI = useSetupAI();
@@ -55,11 +60,13 @@ export function AddKeyDialog({ isFirstSetup = false }: AddKeyDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant={isFirstSetup ? "default" : "outline"} className="gap-2">
-          {isFirstSetup ? "Bắt đầu ngay" : <><Plus className="h-4 w-4" /> Thêm Key</>}
-        </Button>
-      </DialogTrigger>
+      {controlledOpen === undefined && (
+        <DialogTrigger asChild>
+          <Button size="sm" variant={isFirstSetup ? "default" : "outline"} className="gap-2">
+            {isFirstSetup ? "Bắt đầu ngay" : <><Plus className="h-4 w-4" /> Thêm Key</>}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[650px]">
         <DialogHeader>
           <DialogTitle>Thêm API Key mới</DialogTitle>

@@ -441,7 +441,7 @@ export default function UserManagementPage() {
                     <Badge 
                       variant="outline" 
                       className={cn(
-                        "rounded-md px-2 py-0.5 font-bold text-[10px] uppercase tracking-wider transition-colors",
+                        "rounded-md px-2 py-0.5 font-bold text-xs uppercase tracking-wider transition-colors",
                         user.role === "SUPERADMIN"
                           ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-500"
                           : user.role === "ADMIN" 

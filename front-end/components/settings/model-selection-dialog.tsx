@@ -103,12 +103,12 @@ export function ModelSelectionDialog({
                         <div className="font-semibold text-sm flex items-center gap-2">
                           {model.displayName}
                           {model.version && (
-                              <Badge variant="secondary" className="text-[10px] py-0 h-4 opacity-70">
+                              <Badge variant="secondary" className="text-xs py-0 h-4 opacity-70">
                                 {model.version}
                               </Badge>
                           )}
                         </div>
-                        <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                        <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
                           {model.description || "Model thông minh từ Google AI"}
                         </p>
                       </div>
@@ -132,7 +132,7 @@ export function ModelSelectionDialog({
 
         <div className="p-4 bg-muted/30 border-t flex items-center gap-2">
              <ShieldCheck className="h-4 w-4 text-green-500" />
-             <p className="text-[10px] text-muted-foreground">
+             <p className="text-xs text-muted-foreground">
                  Hệ thống sẽ tự động tìm API Key khả dụng hỗ trợ model bạn đã chọn theo thứ tự ưu tiên.
              </p>
         </div>

@@ -34,7 +34,7 @@ const RecentActivity = () => {
                     <span className="text-sm font-semibold group-hover:text-primary transition-colors">
                       {act.type} Practice
                     </span>
-                    <span className="text-[10px] text-muted-foreground uppercase">{act.time}</span>
+                    <span className="text-xs text-muted-foreground uppercase">{act.time}</span>
                   </div>
                 </div>
                 <Badge className={cn("font-bold text-xs", styles.bg, styles.text)}>

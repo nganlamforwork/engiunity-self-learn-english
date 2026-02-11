@@ -1,6 +1,7 @@
 package com.engiunity.modules.ai.service;
 
 import com.engiunity.common.ai.*;
+import com.engiunity.modules.ai.dtos.AIUsageLimitsRequest;
 import com.engiunity.modules.ai.provider.AIProviderService;
 import com.engiunity.common.ai.enums.ModelSelectionMode;
 import com.engiunity.common.ai.enums.RetryMode;
@@ -154,24 +155,56 @@ public class AIUserManagementService {
             }
         }
 
+        if (request.getPreferredModel() != null) {
+            log.debug("[AIUserManagementService][updatePreferences] Updating preferred model to: {}", request.getPreferredModel());
+            config.setPreferredModel(request.getPreferredModel());
+        }
+
         if (request.getRetryMode() != null && config.getSelectionMode() != ModelSelectionMode.STRICT) {
             log.debug("[AIUserManagementService][updatePreferences] Updating retry mode to: {}", request.getRetryMode());
             config.setRetryMode(request.getRetryMode());
         }
 
-        if (request.getUsageLimitsEnabled() != null) {
-            log.debug("[AIUserManagementService][updatePreferences] Updating usage limits enabled to: {}", request.getUsageLimitsEnabled());
-            config.getUsageLimits().setEnabled(request.getUsageLimitsEnabled());
+        config.setUpdatedAt(Instant.now());
+        return aiConfigRepository.save(config);
+    }
+
+    /**
+     * Update AI usage limits configuration.
+     */
+    @Transactional
+    public AIConfig updateUsageLimits(String userId, AIUsageLimitsRequest request) {
+        log.info("[AIUserManagementService][updateUsageLimits] Updating usage limits for user: {}", userId);
+        AIConfig config = getOrCreateConfig(userId);
+
+        if (request.getEnabled() != null) {
+            log.debug("[AIUserManagementService][updateUsageLimits] Updating enabled to: {}", request.getEnabled());
+            config.getUsageLimits().setEnabled(request.getEnabled());
         }
 
         if (request.getDaily() != null) {
-            log.debug("[AIUserManagementService][updatePreferences] Updating daily limit configuration");
-            config.getUsageLimits().setDaily(request.getDaily());
+            log.debug("[AIUserManagementService][updateUsageLimits] Updating daily limit configuration");
+            var daily = request.getDaily();
+            if (daily.isEnabled() && (daily.getTokenLimit() <= 0 || daily.getTokenLimit() > 10_000_000)) {
+                throw new AIException(AIErrorCode.INVALID_REQUEST, "Daily token limit must be between 1 and 10,000,000");
+            }
+            config.getUsageLimits().setDaily(daily);
         }
 
         if (request.getMonthly() != null) {
-            log.debug("[AIUserManagementService][updatePreferences] Updating monthly limit configuration");
-            config.getUsageLimits().setMonthly(request.getMonthly());
+            log.debug("[AIUserManagementService][updateUsageLimits] Updating monthly limit configuration");
+            var monthly = request.getMonthly();
+            if (monthly.isEnabled() && (monthly.getTokenLimit() <= 0 || monthly.getTokenLimit() > 100_000_000)) {
+                throw new AIException(AIErrorCode.INVALID_REQUEST, "Monthly token limit must be between 1 and 100,000,000");
+            }
+            config.getUsageLimits().setMonthly(monthly);
+        }
+
+        // Final consistency check if enabled
+        if (config.getUsageLimits().isEnabled()) {
+            if (!config.getUsageLimits().getDaily().isEnabled() && !config.getUsageLimits().getMonthly().isEnabled()) {
+                throw new AIException(AIErrorCode.INVALID_REQUEST, "Usage limits are enabled, but neither daily nor monthly limit is active.");
+            }
         }
 
         config.setUpdatedAt(Instant.now());

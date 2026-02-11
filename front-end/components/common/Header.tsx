@@ -67,7 +67,7 @@ const Header = () => {
           <div>
             <Link
               href="/"
-              className="font-black text-[24px] text-primary hover:scale-105 transition-transform inline-block"
+              className="font-black text-md text-primary hover:scale-105 transition-transform inline-block"
             >
               Engiunity
             </Link>

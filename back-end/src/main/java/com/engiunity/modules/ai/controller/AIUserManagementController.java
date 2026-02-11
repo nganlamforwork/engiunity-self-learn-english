@@ -72,6 +72,16 @@ public class AIUserManagementController {
                 return ResponseEntity.ok(config);
         }
 
+        @PutMapping("/usage-limits")
+        public ResponseEntity<AIConfig> updateUsageLimits(@CurrentUser User user,
+                        @RequestBody AIUsageLimitsRequest request) {
+                log.info("[AIUserManagementController][updateUsageLimits] Received updateUsageLimits request for user: {}",
+                                user.getId());
+                String userIdStr = String.valueOf(user.getId());
+                AIConfig config = aiUserManagementService.updateUsageLimits(userIdStr, request);
+                return ResponseEntity.ok(config);
+        }
+
         @PostMapping("/keys")
         public ResponseEntity<AIConfig> addApiKey(@CurrentUser User user,
                         @RequestBody AddApiKeyRequest request) {
