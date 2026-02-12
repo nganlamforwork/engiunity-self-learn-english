@@ -145,276 +145,194 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
         nextLabel="Hoàn thành phiên học"
       />
 
-      <div className="flex flex-col lg:flex-row items-stretch transition-all duration-500 ease-in-out gap-6">
-        
-        {/* Left Column: Writing Area & History Tabs */}
-        <div className="flex-1 min-w-0 space-y-6">
-          {history.length > 0 ? (
-            <Tabs defaultValue="writing" className="w-full" value={activeTab} onValueChange={setActiveTab}>
-              <div className="flex items-center justify-between mb-4 px-1">
-                <TabsList className="bg-muted/50 p-1">
-                  <TabsTrigger value="writing" className="px-6 py-2 gap-2">
-                    <PenTool size={14} /> Thử thách mới
-                  </TabsTrigger>
-                  <TabsTrigger value="history" className="px-6 py-2 gap-2">
-                    <History size={14} /> Lịch sử đánh giá ({history.length})
-                  </TabsTrigger>
-                </TabsList>
-              </div>
+      <Tabs 
+        defaultValue="writing" 
+        className="w-full" 
+        value={activeTab} 
+        onValueChange={setActiveTab}
+      >
+        {history.length > 0 && (
+          <div className="flex items-center justify-between mb-4 px-1">
+            <TabsList className="bg-muted/50 p-1">
+              <TabsTrigger value="writing" className="gap-2">
+                <PenTool size={14} /> Thử thách mới
+              </TabsTrigger>
+              <TabsTrigger value="history" className="gap-2">
+                <History size={14} /> Lịch sử đánh giá ({history.length})
+              </TabsTrigger>
+            </TabsList>
+          </div>
+        )}
 
-              <TabsContent value="writing" className="mt-0 focus-visible:outline-none space-y-6 animate-in fade-in-50 duration-300">
-                <Card className="relative group/card overflow-hidden">
-                    <CardHeader className="pb-4">
-                        <div className="flex items-start justify-between">
-                            <div className="space-y-1.5 pt-1">
-                                <div className="flex items-center gap-2">
-                                    <Sparkles size={18} className="text-primary animate-pulse"/>
-                                    <CardTitle className="text-lg font-bold">Thực hành Viết Sáng tạo</CardTitle>
-                                </div>
-                                <CardDescription className="max-w-2xl leading-relaxed">
-                                    Vận dụng linh hoạt các từ vựng đã học vào đoạn văn. Đừng lo lắng về lỗi sai, AI sẽ đồng hành và giúp bạn hoàn thiện từng câu chữ.
-                                </CardDescription>
-                            </div>
-                            {!isSidebarOpen && (
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="text-muted-foreground hover:text-primary transition-colors h-9 w-9"
-                                    onClick={() => setIsSidebarOpen(true)}
-                                    title="Hiện danh sách từ"
-                                >
-                                    <PanelRightOpen size={20} />
-                                </Button>
-                            )}
-                        </div>
-                    </CardHeader>
-                    <CardContent className="space-y-6 pt-0">
-                        <Form {...form}>
-                          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                            <div className="space-y-3">
-                              <div className="flex items-center justify-between px-1">
-                                <label className="text-sm font-semibold text-foreground/80 flex items-center gap-2">
-                                  <PenTool size={14} className="text-primary/70" />
-                                  Nội dung bài viết
-                                </label>
-                                <div className={cn(
-                                    "text-xs font-medium px-2 py-1 rounded-md transition-colors",
-                                    draft.split(/\s+/).filter(Boolean).length > 500 ? "bg-warning/10 text-warning" : 
-                                    draft.split(/\s+/).filter(Boolean).length < 20 ? "bg-muted text-muted-foreground" : 
-                                    "bg-success/10 text-success"
-                                )}>
-                                    {draft.split(/\s+/).filter(Boolean).length} từ 
-                                    {draft.split(/\s+/).filter(Boolean).length < 20 && " (Tối thiểu 20)"}
-                                </div>
-                              </div>
-                              
-                              <FormField
-                                control={form.control}
-                                name="userParagraph"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormControl>
-                                      <Textarea
-                                          {...field}
-                                          placeholder="Nhập đoạn văn của bạn tại đây..."
-                                          className="min-h-[300px] text-base resize-none focus-visible:ring-primary/30 p-5 leading-relaxed bg-muted/30 dark:bg-muted/10 border-border/40 selection:bg-primary/20"
-                                          disabled={submitMutation.isPending}
-                                      />
-                                    </FormControl>
-                                    <FormMessage className="text-xs font-medium" />
-                                  </FormItem>
-                                )}
-                              />
-                            </div>
-                            
-                            <div className="space-y-4">
-                                <div className="space-y-2 px-1">
-                                    <div className="flex justify-between text-xs font-bold text-muted-foreground/80 uppercase tracking-wider">
-                                        <span>Độ phủ từ vựng</span>
-                                        <span className="text-primary">{usedWordsCount}/{words.length} từ</span>
-                                    </div>
-                                    <Progress value={usagePercentage} className="h-2 bg-muted/50" />
-                                </div>
-                                
-                                <Button 
-                                    type="submit"
-                                    size="lg" 
-                                    variant="brandPrimary"
-                                    className="w-full font-black text-base py-7 shadow-xl shadow-brand-primary/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
-                                    isLoading={submitMutation.isPending}
-                                    startIcon={!submitMutation.isPending && <Sparkles size={18} />}
-                                >
-                                    {submitMutation.isPending ? "Đang đánh giá với AI..." : "Chấm điểm ngay"}
-                                </Button>
-                            </div>
-                          </form>
-                        </Form>
-                    </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="history" className="mt-0 focus-visible:outline-none space-y-6 animate-in fade-in-50 duration-300">
-                <HistorySection history={history} />
-              </TabsContent>
-            </Tabs>
-          ) : (
-            <Card className="relative group/card overflow-hidden">
+        <TabsContent value="writing" className="mt-0 focus-visible:outline-none animate-in fade-in-50 duration-300">
+          <div className="flex flex-col lg:flex-row items-start transition-all duration-500 ease-in-out gap-6">
+            
+            {/* Main Writing Area */}
+            <div className="flex-1 min-w-0 space-y-6 w-full">
+              <Card className="relative group/card overflow-hidden">
                 <CardHeader className="pb-4">
-                    <div className="flex items-start justify-between">
-                        <div className="space-y-1.5 pt-1">
-                            <div className="flex items-center gap-2">
-                                <Sparkles size={18} className="text-primary animate-pulse"/>
-                                <CardTitle className="text-lg font-bold">Thực hành Viết Sáng tạo</CardTitle>
-                            </div>
-                            <CardDescription className="max-w-2xl leading-relaxed">
-                                Vận dụng linh hoạt các từ vựng đã học vào đoạn văn. Đừng lo lắng về lỗi sai, AI sẽ đồng hành và giúp bạn hoàn thiện từng câu chữ.
-                            </CardDescription>
-                        </div>
-                        {!isSidebarOpen && (
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="text-muted-foreground hover:text-primary transition-colors h-9 w-9"
-                                onClick={() => setIsSidebarOpen(true)}
-                                title="Hiện danh sách từ"
-                            >
-                                <PanelRightOpen size={20} />
-                            </Button>
-                        )}
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center gap-2">
+                        <Sparkles size={18} className="text-primary animate-pulse"/>
+                        <CardTitle className="text-lg font-bold">Thực hành Viết Sáng tạo</CardTitle>
+                      </div>
+                      <CardDescription className="max-w-2xl leading-relaxed">
+                        Vận dụng linh hoạt các từ vựng đã học vào đoạn văn. Đừng lo lắng về lỗi sai, AI sẽ đồng hành và giúp bạn hoàn thiện từng câu chữ.
+                      </CardDescription>
                     </div>
+                    {!isSidebarOpen && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-muted-foreground hover:text-primary transition-colors h-9 w-9"
+                        onClick={() => setIsSidebarOpen(true)}
+                        title="Hiện danh sách từ"
+                      >
+                        <PanelRightOpen size={20} />
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-6 pt-0">
-                    <Form {...form}>
-                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between px-1">
-                            <label className="text-sm font-semibold text-foreground/80 flex items-center gap-2">
-                              <PenTool size={14} className="text-primary/70" />
-                              Nội dung bài viết
-                            </label>
-                            <div className={cn(
-                                "text-xs font-medium px-2 py-1 rounded-md transition-colors",
-                                draft.split(/\s+/).filter(Boolean).length > 500 ? "bg-warning/10 text-warning" : 
-                                draft.split(/\s+/).filter(Boolean).length < 20 ? "bg-muted text-muted-foreground" : 
-                                "bg-success/10 text-success"
-                            )}>
-                                {draft.split(/\s+/).filter(Boolean).length} từ 
-                                {draft.split(/\s+/).filter(Boolean).length < 20 && " (Tối thiểu 20)"}
-                            </div>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between px-1">
+                          <label className="text-sm font-semibold text-foreground/80 flex items-center gap-2">
+                            <PenTool size={14} className="text-primary/70" />
+                            Nội dung bài viết
+                          </label>
+                          <div className={cn(
+                            "text-xs font-medium px-2 py-1 rounded-md transition-colors",
+                            draft.split(/\s+/).filter(Boolean).length > 500 ? "bg-warning/10 text-warning" : 
+                            draft.split(/\s+/).filter(Boolean).length < 20 ? "bg-muted text-muted-foreground" : 
+                            "bg-success/10 text-success"
+                          )}>
+                            {draft.split(/\s+/).filter(Boolean).length} từ 
+                            {draft.split(/\s+/).filter(Boolean).length < 20 && " (Tối thiểu 20)"}
                           </div>
-                          
-                          <FormField
-                            control={form.control}
-                            name="userParagraph"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormControl>
-                                  <Textarea
-                                      {...field}
-                                      placeholder="Nhập đoạn văn của bạn tại đây..."
-                                      className="min-h-[300px] text-base resize-none focus-visible:ring-primary/30 p-5 leading-relaxed bg-muted/30 dark:bg-muted/10 border-border/40 selection:bg-primary/20"
-                                      disabled={submitMutation.isPending}
-                                  />
-                                </FormControl>
-                                <FormMessage className="text-xs font-medium" />
-                              </FormItem>
-                            )}
-                          />
                         </div>
                         
-                        <div className="space-y-4">
-                            <div className="space-y-2 px-1">
-                                <div className="flex justify-between text-xs font-bold text-muted-foreground/80 uppercase tracking-wider">
-                                    <span>Độ phủ từ vựng</span>
-                                    <span className="text-primary">{usedWordsCount}/{words.length} từ</span>
-                                </div>
-                                <Progress value={usagePercentage} className="h-2 bg-muted/50" />
-                            </div>
-                            
-                            <Button 
-                                type="submit"
-                                size="lg" 
-                                className="w-full font-black text-base py-7 shadow-xl shadow-brand-primary/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
-                                isLoading={submitMutation.isPending}
-                                startIcon={!submitMutation.isPending && <Sparkles size={18} />}
-                            >
-                                {submitMutation.isPending ? "Đang đánh giá với AI..." : "Chấm điểm ngay"}
-                            </Button>
+                        <FormField
+                          control={form.control}
+                          name="userParagraph"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Textarea
+                                  {...field}
+                                  placeholder="Nhập đoạn văn của bạn tại đây..."
+                                  className="min-h-[300px] text-base resize-none focus-visible:ring-primary/30 p-5 leading-relaxed bg-muted/30 dark:bg-muted/10 border-border/40 selection:bg-primary/20"
+                                  disabled={submitMutation.isPending}
+                                />
+                              </FormControl>
+                              <FormMessage className="text-xs font-medium" />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      
+                      <div className="space-y-4">
+                        <div className="space-y-2 px-1">
+                          <div className="flex justify-between text-xs font-medium text-muted-foreground">
+                            <span>Độ phủ từ vựng</span>
+                            <span className="text-primary">{usedWordsCount}/{words.length} từ</span>
+                          </div>
+                          <Progress value={usagePercentage} className="h-2 bg-muted/50" />
                         </div>
-                      </form>
-                    </Form>
+                        
+                        <Button 
+                          type="submit"
+                          size="lg" 
+                          variant="brandPrimary"
+                          className="w-full font-black text-base py-7 shadow-xl shadow-brand-primary/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
+                          isLoading={submitMutation.isPending}
+                          startIcon={!submitMutation.isPending && <Sparkles size={18} />}
+                        >
+                          {submitMutation.isPending ? "Đang đánh giá với AI..." : "Chấm điểm ngay"}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
                 </CardContent>
-            </Card>
-          )}
-        </div>
+              </Card>
+            </div>
 
-        {/* Right Column: Reference Panel */}
-        <div className={cn(
-            "space-y-6 flex flex-col h-full transition-all duration-500 ease-in-out shrink-0",
-            (isSidebarOpen && activeTab === 'writing') ? "w-full lg:w-[350px] xl:w-[400px] opacity-100 translate-x-0 ml-0 lg:ml-6" : "w-0 opacity-0 overflow-hidden ml-0"
-        )}>
-          <Card className="sticky top-20 border-border/40">
-            <CardHeader className="py-4 border-b border-border/40">
-              <CardTitle className="text-base flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <Button
+            {/* Sidebar: Vocabulary List */}
+            <div className={cn(
+              "h-full transition-all duration-500 ease-in-out shrink-0",
+              isSidebarOpen ? "w-full lg:w-[350px] xl:w-[400px] opacity-100 translate-x-0" : "w-0 opacity-0 overflow-hidden"
+            )}>
+              <Card className="sticky top-20 border-border/40">
+                <CardHeader className="py-4 border-b border-border/40">
+                  <CardTitle className="text-base flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Button
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6 text-muted-foreground hover:text-foreground"
                         onClick={() => setIsSidebarOpen(false)}
                         title="Thu gọn"
-                    >
+                      >
                         <PanelRightClose size={16} />
-                    </Button>
-                    <span>Danh sách từ vựng</span>
-                    <Badge variant="secondary" className="bg-muted text-muted-foreground border-none px-2 py-0 h-5 text-xs font-medium">{words.length} từ</Badge>
-                </div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-               <ScrollArea className="h-[500px] px-4 pb-4">
-                  <div className="space-y-3 pt-4">
-                    {words.map((word, i) => {
-                         const isUsed = draft.toLowerCase().includes(word.word.toLowerCase());
-                         
-                         return (
-                            <div 
-                                key={i} 
-                                className={cn(
-                                    "p-3 rounded-xl border transition-all duration-300",
-                                    isUsed 
-                                        ? "bg-emerald-500/5 border-emerald-500/20 shadow-[0_0_15px_-5px_rgba(16,185,129,0.1)] dark:bg-emerald-500/10 dark:border-emerald-500/30" 
-                                        : "bg-muted/30 border-transparent text-muted-foreground dark:bg-muted/5"
-                                )}
-                            >
-                                <div className="flex items-start justify-between mb-1 gap-2">
-                                    <div className="flex flex-col gap-0.5">
-                                        <div className="flex items-center gap-2">
-                                            <span className={cn(
-                                                "font-bold text-sm",
-                                                isUsed ? "text-emerald-600 dark:text-emerald-400" : "text-foreground/70"
-                                            )}>
-                                                {word.word}
-                                            </span>
-                                            {word.pos && (
-                                                <WordPOSTag pos={word.pos} variant="solid" className="py-0.5 text-xs h-fit opacity-70" />
-                                            )}
-
-                                        <TTSButton text={word.word} size={14} className="opacity-50 hover:opacity-100" />
-                                        </div>
-                                        <p className="text-xs text-muted-foreground line-clamp-1">{word.definition.vi}</p>
-                                    </div>
-                                        {isUsed && <CheckCircle2 size={16} className="text-emerald-500 animate-in zoom-in-50 duration-300" />}
+                      </Button>
+                      <span>Danh sách từ vựng</span>
+                      <Badge variant="secondary" className="bg-muted text-muted-foreground border-none px-2 py-0 h-5 text-xs font-medium">{words.length} từ</Badge>
+                    </div>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <ScrollArea className="h-[500px] px-4 pb-4">
+                    <div className="space-y-3 pt-4">
+                      {words.map((word, i) => {
+                        const isUsed = draft.toLowerCase().includes(word.word.toLowerCase());
+                        
+                        return (
+                          <div 
+                            key={i} 
+                            className={cn(
+                              "p-3 rounded-xl border transition-all duration-300",
+                              isUsed 
+                                ? "bg-emerald-500/5 border-emerald-500/20 shadow-[0_0_15px_-5px_rgba(16,185,129,0.1)] dark:bg-emerald-500/10 dark:border-emerald-500/30" 
+                                : "bg-muted"
+                            )}
+                          >
+                            <div className="flex items-start justify-between mb-1 gap-2">
+                              <div className="flex flex-col gap-0.5">
+                                <div className="flex items-center gap-2">
+                                  <span className={cn(
+                                    "font-bold text-sm",
+                                    isUsed ? "text-emerald-600 dark:text-emerald-400" : "text-foreground/70"
+                                  )}>
+                                    {word.word}
+                                  </span>
+                                  {word.pos && (
+                                    <WordPOSTag pos={word.pos} variant="solid" />
+                                  )}
+                                  <TTSButton text={word.word} size={14}/>
                                 </div>
+                                <p className="text-xs text-muted-foreground line-clamp-1">{word.definition.vi}</p>
+                              </div>
+                              {isUsed && <CheckCircle2 size={16} className="text-emerald-500 animate-in zoom-in-50 duration-300" />}
                             </div>
-                         );
-                    })}
-                  </div>
-               </ScrollArea>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </ScrollArea>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </TabsContent>
+
+        {history.length > 0 && (
+          <TabsContent value="history" className="mt-0 focus-visible:outline-none space-y-6 animate-in fade-in-50 duration-300">
+            <HistorySection history={history} />
+          </TabsContent>
+        )}
+      </Tabs>
     </div>
   );
 };
