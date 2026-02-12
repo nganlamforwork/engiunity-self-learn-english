@@ -1,74 +1,47 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useSessionDetail } from '@/hooks/features/use-vocab-sessions';
-import { PageHeader } from '@/components/ui/page-header';
-import { Button } from '@/components/ui/button';
-import { SessionPhase, SESSION_PHASE_METADATA } from '@/types/vocab';
-import { DiscoveryPhase } from '@/components/pages/learning/vocab/phases/DiscoveryPhase';
-import { ContextualizationPhase } from '@/components/pages/learning/vocab/phases/ContextualizationPhase';
-import { ProductionPhase } from '@/components/pages/learning/vocab/phases/ProductionPhase';
-import { Stepper } from '@/components/ui/stepper';
+import { SessionPhase } from '@/types/vocab';
+import { LoadingBlock } from '@/components/ui/loading-block';
 
-// Map current phase to Component
-const PhaseComponents = {
-  [SessionPhase.DISCOVERY]: DiscoveryPhase,
-  [SessionPhase.CONTEXTUALIZATION]: ContextualizationPhase,
-  [SessionPhase.PRODUCTION]: ProductionPhase,
-};
-
-export default function LearningSessionPage() {
+/**
+ * Smart Router Page
+ * This page fetches the session overview and redirects the user to the appropriate
+ * phase-specific URL based on their current progress.
+ */
+export default function LearningSessionRouter() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
 
   const { data: session, isLoading, error } = useSessionDetail(id);
 
+  useEffect(() => {
+    if (session) {
+      const phase = session.journey.currentPhase.toLowerCase();
+      router.replace(`/learning/vocabulary/cam-method/sessions/${id}/${phase}`);
+    }
+  }, [session, id, router]);
+
   if (isLoading) {
-    return (
-      <div className="space-y-6 p-6 animate-pulse">
-        <div className="h-12 w-1/3 bg-secondary/30 rounded-lg"/>
-        <div className="grid grid-cols-2 gap-4">
-            <div className="h-64 bg-secondary/30 rounded-xl"/>
-            <div className="h-64 bg-secondary/30 rounded-xl"/>
-        </div>
-      </div>
-    );
+    return <LoadingBlock variant="overlay" title="Đang xác định lộ trình..." description="Hệ thống đang kiểm tra tiến độ học tập của bạn." />;
   }
 
   if (error || !session) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-4">
-        <h2 className="text-xl font-bold">Không thể tải dữ liệu</h2>
-        <Button onClick={() => router.back()}>Quay lại</Button>
+        <h2 className="text-xl font-bold text-destructive">Không thể tải dữ liệu session</h2>
+        <button 
+          onClick={() => router.push('/learning/vocabulary/cam-method')}
+          className="text-primary hover:underline"
+        >
+          Quay lại danh sách
+        </button>
       </div>
     );
   }
 
-  const CurrentPhaseComponent = PhaseComponents[session.journey.currentPhase] || DiscoveryPhase;
-
-  return (
-    <div className="space-y-6 pb-20">
-      <PageHeader
-        title={session.config.topic}
-        description={`Learning Session: ${session.config.subTopic || session.config.topic}`}
-        backHref={`/learning/vocabulary/cam-method/sessions/${id}`}
-      >
-        <div className="hidden lg:block min-w-[400px]">
-          <Stepper 
-            size="sm"
-            showDescription={false}
-            steps={Object.values(SessionPhase).map(phase => ({
-               id: phase,
-               ...SESSION_PHASE_METADATA[phase]
-            }))}
-            currentStepIndex={Object.values(SessionPhase).indexOf(session.journey.currentPhase)}
-          />
-        </div>
-      </PageHeader>
-
-      <CurrentPhaseComponent session={session} />
-    </div>
-  );
+  return <LoadingBlock variant="overlay" title="Đang chuyển hướng..." />;
 }

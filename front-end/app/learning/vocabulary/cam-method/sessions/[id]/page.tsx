@@ -72,7 +72,7 @@ export default function SessionDetailPage() {
         </div>
 
         <div className="lg:col-span-5">
-          <JourneyPath journey={journey} />
+          <JourneyPath journey={journey} sessionId={id} />
         </div>
       </div>
     </div>

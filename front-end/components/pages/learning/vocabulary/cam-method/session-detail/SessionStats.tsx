@@ -17,7 +17,7 @@ export const SessionStats: React.FC<SessionStatsProps> = ({ session }) => {
     { label: 'Cấp độ', value: config.level, icon: Target },
     { label: 'Số từ', value: `${config.wordCount} từ`, icon: BookOpen },
     { label: 'Trạng thái', value: journey.overallStatus, icon: Clock },
-    { label: 'Ngày tạo', value: format(new Date(session?.createdAt || Date.now()), 'dd/MM/yyyy'), icon: Calendar },
+    { label: 'Ngày tạo', value: format(new Date(session?.createdAt || Date.now()), 'dd/MM/yyyy HH:mm'), icon: Calendar },
   ];
 
   return (

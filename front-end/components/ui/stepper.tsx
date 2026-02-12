@@ -12,11 +12,14 @@ export interface StepItem {
   description?: string;
 }
 
+export type StepStatus = "completed" | "active" | "future";
+
 type StepperSize = "sm" | "md" | "lg" | "xl";
 
 interface StepperProps {
   steps: StepItem[];
   currentStepIndex: number;
+  stepStatuses?: StepStatus[];
   size?: StepperSize;
   showDescription?: boolean;
   onStepClick?: (index: number) => void;
@@ -28,7 +31,7 @@ const SIZE_CONFIGS = {
     dot: "h-8 w-8",
     number: "text-xs",
     title: "text-sm",
-    label: "text-[11px]",
+    label: "text-xs",
     icon: 16,
     connectorTop: "top-4",
   },
@@ -61,6 +64,7 @@ const SIZE_CONFIGS = {
 export const Stepper: React.FC<StepperProps> = ({ 
   steps, 
   currentStepIndex, 
+  stepStatuses,
   size = "md",
   showDescription = true,
   onStepClick,
@@ -76,10 +80,18 @@ export const Stepper: React.FC<StepperProps> = ({
 
       <div className="flex items-start justify-between relative">
         {steps.map((step, i) => {
-          const isActive = i === currentStepIndex;
-          const isPast = i < currentStepIndex;
+          // Determine status: either from stepStatuses prop or inferred from currentStepIndex
+          const status = stepStatuses ? stepStatuses[i] : 
+                        (i < currentStepIndex ? "completed" : i === currentStepIndex ? "active" : "future");
+          
+          const isCompleted = status === "completed";
+          const isActive = status === "active";
+          const isViewing = i === currentStepIndex;
           const isLast = i === steps.length - 1;
-          const isClickable = i <= currentStepIndex || (onStepClick !== undefined);
+          
+          // A step is clickable if it's completed or active, but NOT if we're already viewing it
+          const isClickable = onStepClick !== undefined && !isViewing && (isCompleted || isActive);
+          const isFuture = status === "future";
 
           return (
             <div 
@@ -89,8 +101,8 @@ export const Stepper: React.FC<StepperProps> = ({
             >
               {/* Dot Wrapper */}
               <div className="relative flex items-center justify-center">
-                {/* Heartbeat Animation for Active Dot */}
-                {isActive && (
+                {/* Heartbeat Animation for "Viewing" Dot */}
+                {isViewing && (
                   <motion.div
                     animate={{
                       scale: [1, 1.4, 1],
@@ -101,7 +113,11 @@ export const Stepper: React.FC<StepperProps> = ({
                       repeat: Infinity,
                       ease: "easeInOut",
                     }}
-                    className={cn("absolute rounded-full bg-primary/20", config.dot)}
+                    className={cn(
+                      "absolute rounded-full",
+                      isCompleted ? "bg-emerald-500/20" : (isActive || isViewing) ? "bg-primary/20" : "bg-muted/20",
+                      config.dot
+                    )}
                   />
                 )}
 
@@ -109,15 +125,19 @@ export const Stepper: React.FC<StepperProps> = ({
                 <motion.div 
                   initial={false}
                   className={cn(
-                    "rounded-full flex items-center justify-center font-black border transition-all duration-500 shadow-sm cursor-pointer",
+                    "rounded-full flex items-center justify-center font-black border transition-all duration-500 shadow-sm",
                     config.dot,
-                    isActive ? "border-primary text-primary shadow-4xl shadow-primary/20" : 
-                    isPast ? "border-emerald-500 text-white" : "border-border text-muted-foreground/60",
-                    !isClickable && "cursor-not-allowed opacity-50"
+                    isCompleted 
+                      ? "bg-emerald-500 border-emerald-500 text-white shadow-emerald-500/10" : 
+                    (isActive || isViewing)
+                      ? "bg-primary border-primary text-white shadow-lg shadow-primary/20" : 
+                      "bg-background border-border text-muted-foreground/40",
+                    isViewing ? "cursor-default" : isClickable ? "cursor-pointer" : "cursor-not-allowed opacity-50",
+                    isViewing && (isCompleted ? "ring-4 ring-emerald-500/20" : "ring-4 ring-primary/20")
                   )}
                 >
                   <AnimatePresence mode="wait">
-                    {isPast ? (
+                    {isCompleted ? (
                       <motion.div
                         key="check"
                         initial={{ scale: 0 }}
@@ -132,42 +152,49 @@ export const Stepper: React.FC<StepperProps> = ({
                     )}
                   </AnimatePresence>
                 </motion.div>
-                
-                {/* Progress Connector (Internal to dot spacing concept) */}
-                {!isLast && (
-                  <div className={cn("absolute left-1/2 w-full h-[2px] -z-10", config.connectorTop)}>
-                    <motion.div 
-                      initial={{ width: "0%" }}
-                      animate={{ width: isPast ? "100%" : "0%" }}
-                      className="h-full bg-emerald-500"
-                      transition={{ duration: 0.8 }}
-                    />
-                  </div>
-                )}
               </div>
+
+              {/* Progress Connector - Moved outside dot wrapper to span full column width */}
+              {!isLast && (
+                <div className={cn("absolute left-1/2 w-full h-[2px] -z-10", config.connectorTop)}>
+                  <motion.div 
+                    initial={false}
+                    animate={{ width: isCompleted ? "100%" : "0%" }}
+                    className="h-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)] transition-all duration-700"
+                  />
+                </div>
+              )}
 
               {/* Text Content */}
               <div className="text-center mt-3 space-y-0.5 px-1 max-w-full overflow-hidden">
                 <h3 className={cn(
-                  "font-black transition-colors duration-500 truncate ",
+                  "font-black transition-all duration-500 truncate ",
                   config.title,
-                  isActive ? "text-primary transition-all scale-105 origin-center" : isPast ? "text-emerald-600" : "text-muted-foreground/40"
+                  isCompleted ? "text-emerald-600" : 
+                  (isActive || isViewing) ? "text-primary" : 
+                  "text-muted-foreground/40",
+                  isViewing && "scale-105 origin-center"
                 )}>
                   {step.title}
                 </h3>
                 <span className={cn(
-                  "block opacity-70 font-medium truncate",
+                  "block opacity-70 font-medium truncate transition-colors duration-500",
                   config.label,
-                  isActive ? "text-primary/80" : "text-muted-foreground/60"
+                  isCompleted ? "text-emerald-500/80" : 
+                  (isActive || isViewing) ? "text-primary/80" : 
+                  "text-muted-foreground/40"
                 )}>
                   {step.label}
                 </span>
                 
-                {isActive && showDescription && step.description && (
+                {isViewing && showDescription && step.description && (
                   <motion.p 
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
-                    className="text-xs text-muted-foreground font-medium italic  max-w-[140px] mx-auto hidden lg:block mt-1.5"
+                    className={cn(
+                      "text-xs font-medium italic max-w-[140px] mx-auto hidden lg:block mt-1.5",
+                      isCompleted ? "text-emerald-600/60" : "text-muted-foreground"
+                    )}
                   >
                     {step.description}
                   </motion.p>

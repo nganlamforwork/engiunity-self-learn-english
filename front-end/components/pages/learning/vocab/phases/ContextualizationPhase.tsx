@@ -5,14 +5,18 @@ import { VocabSessionResponse, ContextualNarrative } from '@/types/vocab';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { InteractiveNarrative } from '@/components/ui/interactive-narrative';
 import { 
   Play, 
   RotateCw, 
-  ArrowRight, 
+  ArrowRight,
+  ArrowLeft,
   FileText, 
   Languages, 
   Volume2,
-  Sparkles 
+  Sparkles, 
+  Brain
 } from 'lucide-react';
 import { 
   useSessionDetail, 
@@ -20,9 +24,9 @@ import {
   useRegenerateNarrative, 
   useTransitionToProduction 
 } from '@/hooks/features/use-vocab-sessions';
-import { cn } from '@/lib/utils';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Stepper } from '@/components/ui/stepper';
+import { LoadingBlock } from '@/components/ui/loading-block';
+import { useRouter } from 'next/navigation';
+import { Home } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +38,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { SessionPhase, SESSION_PHASE_METADATA } from '@/types/vocab';
+import { PhaseNavigationHeader } from './PhaseNavigationHeader';
 
 interface ContextualizationPhaseProps {
   session: VocabSessionResponse;
@@ -52,13 +57,14 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
 
   const [showRegenerateAlert, setShowRegenerateAlert] = useState(false);
 
-  const handleRegenerate = () => {
-    regenerateNarrativeMutation.mutate(id);
-    setShowRegenerateAlert(false);
-  };
+  const router = useRouter();
 
   const handleTransition = () => {
-    transitionToProductionMutation.mutate(id);
+    transitionToProductionMutation.mutate(id, {
+      onSuccess: () => {
+        router.push(`/learning/vocabulary/cam-method/sessions/${id}/production`);
+      }
+    });
   };
 
   const handlePlayAudio = (text: string) => {
@@ -69,7 +75,9 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
         return;
       }
 
-      const utterance = new SpeechSynthesisUtterance(text);
+      // Clean up punctuation and markers (**, *, _) for better speech
+      const cleanedText = text.replace(/\*\*|[*_]/g, '');
+      const utterance = new SpeechSynthesisUtterance(cleanedText);
       utterance.lang = 'en-US';
       utterance.onend = () => setIsPlaying(false);
       utterance.onerror = () => setIsPlaying(false);
@@ -79,128 +87,146 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
     }
   };
 
+
   const currentPhaseIndex = Object.values(SessionPhase).indexOf(journey.currentPhase);
 
   if (!activeNarrative) {
     return (
-      <div className="space-y-6">
-        <Card className="max-w-3xl mx-auto text-center py-12">
-          <CardContent className="space-y-6">
-            <div className="bg-primary/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto text-primary">
-              <Sparkles size={40} />
+      <div className="space-y-12 max-w-2xl mx-auto py-16 text-center">
+        <div className="space-y-6">
+            <div className="mx-auto w-20 h-20 bg-primary/5 rounded-full flex items-center justify-center text-primary/60 border border-primary/10 dark:bg-primary/10 dark:border-primary/20">
+                <Brain size={40} />
             </div>
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold">Hãy bắt đầu đắm mình</h2>
-              <p className="text-muted-foreground max-w-lg mx-auto">
-                AI sẽ tạo ra một câu chuyện thú vị sử dụng toàn bộ từ vựng bạn vừa học. 
-                Hãy đọc và hiểu từ vựng trong ngữ cảnh thực tế.
+            
+            <div className="space-y-4">
+              <h2 className="text-2xl font-black tracking-tight text-foreground/90 dark:text-foreground">
+                ĐẮM MÌNH VÀO NGỮ CẢNH
+              </h2>
+              <p className="text-muted-foreground text-md max-w-md mx-auto leading-relaxed">
+                Hệ thống đã sẵn sàng. AI sẽ dệt nên một câu chuyện thú vị từ vựng của bạn, giúp bạn hiểu sâu cách dùng từ trong thực tế.
               </p>
             </div>
-            <Button 
-                size="lg" 
-                onClick={() => startContextualization(id)} 
-                disabled={isStarting}
-                startIcon={!isStarting && <Play size={18} fill="currentColor" />}
-            >
-              {isStarting ? "Đang tạo nội dung..." : "Bắt đầu ngay"}
-            </Button>
-          </CardContent>
-        </Card>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center pt-4">
+                {[
+                    { title: "Đọc & Hiểu", desc: "Tiếp cận từ vựng logic" },
+                    { title: "Song ngữ", desc: "Mixed-English độc đáo" },
+                    { title: "Luyện nghe", desc: "Giọng đọc AI chuẩn xác" }
+                ].map((item, i) => (
+                    <div key={i} className="space-y-1 border p-2 rounded-lg">
+                        <div className="text-primary dark:text-primary-foreground font-bold uppercase ">{item.title}</div>
+                        <p className="text-muted-foreground dark:text-muted-foreground leading-snug">{item.desc}</p>
+                    </div>
+                ))}
+            </div>
+
+            <div className="pt-8 text-center">
+                <Button 
+                    size="lg" 
+                    variant="brandPrimary"
+                    onClick={() => regenerateNarrativeMutation.mutate(id)} 
+                    isLoading={regenerateNarrativeMutation.isPending}
+                    startIcon={!regenerateNarrativeMutation.isPending && <Sparkles size={20} />}
+                >
+                  {regenerateNarrativeMutation.isPending ? "Đang chuẩn bị..." : "Bắt đầu bài học"}
+                </Button>
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground/60 mt-4 italic opacity-60">
+                    * AI cần khoảng 15 giây để hoàn tất nội dung.
+                </p>
+            </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-10">
-      <Card className="border-primary/20 bg-gradient-to-br from-background via-background to-primary/5 dark:to-primary/10">
-        <CardHeader>
-           <div className="flex items-center gap-3 mb-2">
-                <div className="bg-primary/10 p-2 rounded-lg text-primary dark:bg-primary/20">
-                    <FileText size={24} />
-                </div>
-                <div>
-                    <CardTitle className="text-xl">Ngữ cảnh & Cốt truyện</CardTitle>
-                    <CardDescription>Đọc hiểu từ vựng trong ngữ cảnh câu chuyện.</CardDescription>
-                </div>
-           </div>
-        </CardHeader>
-        <CardContent>
-            <Tabs defaultValue="english" className="w-full">
-                <div className="flex items-center justify-between mb-4">
-                    <TabsList>
+    <div className="relative space-y-8 mx-auto pb-10">
+      {/* Loading Overlays */}
+      {isStarting && (
+        <LoadingBlock 
+            variant="overlay"
+            size="lg"
+            align="start"
+            title="Đang khởi tạo cốt truyện..."
+            description="AI đang dệt nên một câu chuyện thú vị từ danh sách từ vựng của bạn. Quá trình này thường mất khoảng 15 giây."
+        />
+      )}
+
+      {regenerateNarrativeMutation.isPending && (
+        <LoadingBlock 
+            variant="overlay"
+            size="lg"
+            align="start"
+            title="Đang làm mới nội dung..."
+            description="AI đang thay đổi góc nhìn và bối cảnh để tạo ra một câu chuyện mới mẻ hơn cho bạn."
+        />
+      )}
+
+      {transitionToProductionMutation.isPending && (
+        <LoadingBlock 
+            variant="overlay"
+            size="lg"
+            align="start"
+            title="Đang chuẩn bị giai đoạn Thực hành..."
+            description="Hệ thống đang chuẩn bị môi trường để bạn có thể tự mình sáng tạo nội dung từ vựng."
+        />
+      )}
+
+      <PhaseNavigationHeader 
+        phase={SessionPhase.CONTEXTUALIZATION}
+        sessionId={id}
+        onNext={handleTransition}
+        nextLoading={transitionToProductionMutation.isPending}
+      />
+
+            <Tabs defaultValue="english" className="w-full" >
+                <div className="flex items-center justify-between mb-6">
+                    <TabsList className="bg-muted/50 p-1" size="sm">
                         <TabsTrigger value="english" className="gap-2">
-                            <Languages size={14} /> English Only
+                            <Languages size={12} /> English Only
                         </TabsTrigger>
                         <TabsTrigger value="mixed" className="gap-2">
-                            <Sparkles size={14} /> Song ngữ (Mixed)
+                            <Sparkles size={12} /> Song ngữ (Mixed)
                         </TabsTrigger>
                     </TabsList>
-                    
-                    <div className="flex items-center gap-2">
-                         <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => handlePlayAudio(activeNarrative.textEn)}
-                            className={cn(isPlaying && "bg-primary/10 text-primary border-primary dark:bg-primary/20")}
-                            startIcon={<Volume2 size={16} className={cn(isPlaying && "animate-pulse")} />}
-                         >
-                            {isPlaying ? "Dừng đọc" : "Nghe đoạn văn"}
-                         </Button>
-                    </div>
+
+                  <div className="flex gap-2">
+
+                    <Button 
+                        variant={isPlaying ? "active" : "outline"}
+                        size="sm"
+                        onClick={() => handlePlayAudio(activeNarrative.textEn)}
+                        startIcon={!isPlaying && <Volume2 size={16} />}
+                    >
+                        {isPlaying ? "Dừng đọc" : "Nghe đoạn văn"}
+                    </Button>
+                    <Button 
+                      variant="secondary" 
+                      size="sm"
+                      onClick={() => setShowRegenerateAlert(true)}
+                      isLoading={regenerateNarrativeMutation.isPending}
+                      startIcon={!regenerateNarrativeMutation.isPending && <Sparkles size={16} />}
+                    >
+                      Tạo câu chuyện khác
+                    </Button>
+                  </div>
                 </div>
 
-                <div className="bg-card border rounded-xl p-6 shadow-sm min-h-[200px] relative">
-                     {regenerateNarrativeMutation.isPending && (
-                        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-10 rounded-xl dark:bg-background/90">
-                            <div className="flex flex-col items-center gap-2">
-                                <RotateCw className="animate-spin text-primary" size={32} />
-                                <span className="text-sm font-medium text-muted-foreground">Đang viết lại câu chuyện...</span>
-                            </div>
-                        </div>
-                     )}
-
+                <div className="relative">
                     <TabsContent value="english" className="mt-0 animate-in fade-in duration-300">
-                        <p className="whitespace-pre-wrap font-serif text-foreground/90">
-                            {activeNarrative.textEn}
-                        </p>
+                        <InteractiveNarrative text={activeNarrative.textEn} words={content.words} />
                     </TabsContent>
                     
                     <TabsContent value="mixed" className="mt-0 animate-in fade-in duration-300">
-                        <p className="whitespace-pre-wrap font-serif text-foreground/90">
-                            {activeNarrative.textMixedVi}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-4 italic border-t pt-2">
-                            * Bản dịch giữ nguyên các từ khóa tiếng Anh để giúp bạn học cách dùng từ trong ngữ cảnh tiếng Việt.
-                        </p>
+                        <Alert variant="info" className="mt-4">
+                            <AlertTitle>
+                                Bản dịch giữ nguyên từ khóa tiếng Anh để tối ưu việc ghi nhớ. Các từ vựng mục tiêu được đánh dấu riêng biệt.
+                            </AlertTitle>
+                        </Alert>
+                        <InteractiveNarrative text={activeNarrative.textMixedVi} words={content.words} className="mt-6" />
                     </TabsContent>
                 </div>
             </Tabs>
-        </CardContent>
-      </Card>
-
-      {/* Actions Footer */}
-      <div className="flex justify-center gap-4">
-          <Button 
-            variant="ghost" 
-            onClick={() => setShowRegenerateAlert(true)}
-            disabled={regenerateNarrativeMutation.isPending}
-            className="text-muted-foreground hover:text-primary dark:hover:text-primary"
-            startIcon={<RotateCw size={16} />}
-          >
-            Tạo câu chuyện khác
-          </Button>
-
-          <Button 
-            size="lg" 
-            variant="brandPrimary"
-            className="min-w-[200px]"
-            onClick={handleTransition}
-            disabled={transitionToProductionMutation.isPending}
-            endIcon={!transitionToProductionMutation.isPending && <ArrowRight size={18} />}
-          >
-            {transitionToProductionMutation.isPending ? "Đang chuẩn bị..." : "Tiếp tục (Giai đoạn 3)"}
-          </Button>
-      </div>
 
       <AlertDialog open={showRegenerateAlert} onOpenChange={setShowRegenerateAlert}>
         <AlertDialogContent variant="info">
@@ -212,7 +238,14 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Hủy bỏ</AlertDialogCancel>
-            <AlertDialogAction onClick={handleRegenerate}>Đồng ý tạo mới</AlertDialogAction>
+            <AlertDialogAction 
+                onClick={() => {
+                    regenerateNarrativeMutation.mutate(id);
+                    setShowRegenerateAlert(false);
+                }}
+            >
+                Đồng ý tạo mới
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -64,6 +64,12 @@ public class VocabMasteryService {
                                         .status(PhaseStatus.IN_PROGRESS)
                                         .updatedAt(System.currentTimeMillis())
                                         .build())
+                                .contextualization(VocabMasterySession.LearningJourney.PhaseState.builder()
+                                        .status(PhaseStatus.NOT_STARTED)
+                                        .build())
+                                .production(VocabMasterySession.LearningJourney.PhaseState.builder()
+                                        .status(PhaseStatus.NOT_STARTED)
+                                        .build())
                                 .build())
                         .build())
                 .content(VocabMasterySession.LearningContent.builder()
@@ -111,6 +117,7 @@ public class VocabMasteryService {
                     request.getWordCount(), 
                     excludedWords); 
             
+            words.forEach(this::normalizeWordEntry);
             session.getContent().getVocabularyList().setWords(words);
         }
 
@@ -148,6 +155,7 @@ public class VocabMasteryService {
                 session.getConfig().getWordCount(), 
                 new ArrayList<>()); // Potentially pass previous words here to avoid repeats
 
+        words.forEach(this::normalizeWordEntry);
         session.getContent().getVocabularyList().setWords(words);
         discovery.setEditCount(discovery.getEditCount() + 1);
         discovery.setUpdatedAt(System.currentTimeMillis());
@@ -197,8 +205,10 @@ public class VocabMasteryService {
             throw new RuntimeException("Unauthorized");
         }
 
+        VocabMasterySession.LearningJourney.PhaseState discovery = session.getJourney().getPhaseStates().getDiscovery();
         session.getContent().getVocabularyList().setLocked(true);
-        session.getJourney().getPhaseStates().getDiscovery().setUpdatedAt(System.currentTimeMillis());
+        discovery.setStatus(PhaseStatus.COMPLETED);
+        discovery.setUpdatedAt(System.currentTimeMillis());
         session.setUpdatedAt(System.currentTimeMillis());
 
         return sessionRepository.save(session);
@@ -216,18 +226,36 @@ public class VocabMasteryService {
             throw new RuntimeException("Unauthorized");
         }
 
-        // Lock vocab list
+        // Lock vocab list and update phase status
         session.getContent().getVocabularyList().setLocked(true);
         session.getJourney().getPhaseStates().getDiscovery().setStatus(PhaseStatus.COMPLETED);
         session.getJourney().getPhaseStates().getDiscovery().setUpdatedAt(System.currentTimeMillis());
 
-        // Prepare Contextualization
+        // Prepare Contextualization (Start as NEW, not IN_PROGRESS)
         session.getJourney().setCurrentPhase(SessionPhase.CONTEXTUALIZATION);
-        session.getJourney().getPhaseStates().getContextualization().setStatus(PhaseStatus.IN_PROGRESS);
+        if (session.getJourney().getPhaseStates().getContextualization() == null) {
+            session.getJourney().getPhaseStates().setContextualization(new VocabMasterySession.LearningJourney.PhaseState());
+        }
+        session.getJourney().getPhaseStates().getContextualization().setStatus(PhaseStatus.NEW);
         session.getJourney().getPhaseStates().getContextualization().setUpdatedAt(System.currentTimeMillis());
+        
         session.getJourney().setOverallStatus(SessionStatus.LEARNING);
+        session.setUpdatedAt(System.currentTimeMillis());
 
-        // Generate Narratives
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Explicitly regenerates the contextual narrative for a session.
+     */
+    public VocabMasterySession regenerateNarrative(String sessionId, Long userId) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
         List<String> words = session.getContent().getVocabularyList().getWords().stream()
                 .map(VocabMasterySession.LearningContent.WordEntry::getWord)
                 .collect(Collectors.toList());
@@ -238,10 +266,11 @@ public class VocabMasteryService {
                 session.getConfig().getSubTopic(),
                 session.getConfig().getLevel(),
                 words);
- 
-        session.getContent().getContextualNarratives().add(narrative);
 
+        session.getContent().getContextualNarratives().add(narrative);
+        session.getJourney().getPhaseStates().getContextualization().setUpdatedAt(System.currentTimeMillis());
         session.setUpdatedAt(System.currentTimeMillis());
+
         return sessionRepository.save(session);
     }
 
@@ -260,6 +289,9 @@ public class VocabMasteryService {
         session.getJourney().getPhaseStates().getContextualization().setUpdatedAt(System.currentTimeMillis());
 
         session.getJourney().setCurrentPhase(SessionPhase.PRODUCTION);
+        if (session.getJourney().getPhaseStates().getProduction() == null) {
+            session.getJourney().getPhaseStates().setProduction(new VocabMasterySession.LearningJourney.PhaseState());
+        }
         session.getJourney().getPhaseStates().getProduction().setStatus(PhaseStatus.IN_PROGRESS);
         session.getJourney().getPhaseStates().getProduction().setUpdatedAt(System.currentTimeMillis());
 
@@ -417,6 +449,61 @@ public class VocabMasteryService {
     }
 
     /**
+     * Optimized fetch for Phase 1: Discovery.
+     * Only returns config, journey, and vocabulary words.
+     */
+    public VocabMasterySession getDiscoveryData(String sessionId, Long userId) {
+        Query query = new Query(Criteria.where("id").is(sessionId).and("userId").is(userId));
+        query.fields()
+                .include("id", "userId", "config", "journey", "createdAt", "updatedAt")
+                .include("content.vocabularyList");
+        
+        VocabMasterySession session = mongoTemplate.findOne(query, VocabMasterySession.class);
+        if (session == null) throw new RuntimeException("Session not found or unauthorized");
+        return session;
+    }
+
+    /**
+     * Optimized fetch for Phase 2: Contextualization.
+     * Returns config, journey, vocabulary, and narratives.
+     */
+    public VocabMasterySession getContextualizationData(String sessionId, Long userId) {
+        Query query = new Query(Criteria.where("id").is(sessionId).and("userId").is(userId));
+        query.fields()
+                .include("id", "userId", "config", "journey", "createdAt", "updatedAt")
+                .include("content.vocabularyList")
+                .include("content.contextualNarratives");
+        
+        VocabMasterySession session = mongoTemplate.findOne(query, VocabMasterySession.class);
+        if (session == null) throw new RuntimeException("Session not found or unauthorized");
+        return session;
+    }
+
+    /**
+     * Optimized fetch for Phase 3: Production.
+     * Returns config, journey, and vocabulary. Excludes narratives.
+     */
+    public VocabMasterySession getProductionData(String sessionId, Long userId) {
+        Query query = new Query(Criteria.where("id").is(sessionId).and("userId").is(userId));
+        query.fields()
+                .include("id", "userId", "config", "journey", "createdAt", "updatedAt")
+                .include("content.vocabularyList");
+        
+        VocabMasterySession session = mongoTemplate.findOne(query, VocabMasterySession.class);
+        if (session == null) throw new RuntimeException("Session not found or unauthorized");
+        return session;
+    }
+
+    /**
+     * Fetch production history for a session.
+     */
+    public List<VocabProductionHistory> getProductionHistory(String sessionId, Long userId) {
+        // Verification of session ownership before fetching history
+        getSessionById(sessionId, userId);
+        return productionHistoryRepository.findBySessionIdOrderByAttemptIndexAsc(sessionId);
+    }
+
+    /**
      * Helper to insert or update a word in the wordbook.
      */
     private void upsertWord(Long userId, String sessionId, VocabMasterySession.LearningContent.WordEntry entry) {
@@ -443,5 +530,17 @@ public class VocabMasteryService {
 
         word.setUpdatedAt(System.currentTimeMillis());
         wordbookRepository.save(word);
+    }
+
+    /**
+     * Normalizes a word entry by lowercasing word and part of speech.
+     */
+    private void normalizeWordEntry(VocabMasterySession.LearningContent.WordEntry entry) {
+        if (entry.getWord() != null) {
+            entry.setWord(entry.getWord().toLowerCase().trim());
+        }
+        if (entry.getPos() != null) {
+            entry.setPos(entry.getPos().toLowerCase().trim());
+        }
     }
 }

@@ -3,11 +3,11 @@ Write a coherent 150-250 word paragraph about "{topic} - {subTopic}" at CEFR {le
 
 Requirements:
 - Natural narrative flow
-- All words used in appropriate context
+- All vocabulary words MUST be wrapped in double asterisks (e.g. **word**) in both English and Mixed-Vi versions. This is CRITICAL for system parsing.
 - Engaging storytelling
 - Appropriate complexity for {level}
 
-Then provide a Vietnamese translation where the target English words are NOT translated (code-switching approach).
+Then provide a Vietnamese translation where the target English words are NOT translated (code-switching approach). These English words must also be wrapped in double asterisks (e.g. **word**).
 
 Return ONLY as a JSON object with structure:
 {

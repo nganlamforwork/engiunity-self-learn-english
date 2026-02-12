@@ -43,10 +43,34 @@ export const vocabService = {
   },
 
   /**
-   * Retrieves a specific session by ID.
+   * Retrieves a specific session by ID (Overview).
    */
   getSession: async (id: string): Promise<VocabSessionResponse> => {
     const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}`);
+    return response.data;
+  },
+
+  /**
+   * Retrieves Discovery Phase data.
+   */
+  getDiscoveryPhase: async (id: string): Promise<VocabSessionResponse> => {
+    const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/phases/discovery`);
+    return response.data;
+  },
+
+  /**
+   * Retrieves Contextualization Phase data.
+   */
+  getContextualizationPhase: async (id: string): Promise<VocabSessionResponse> => {
+    const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/phases/contextualization`);
+    return response.data;
+  },
+
+  /**
+   * Retrieves Production Phase data.
+   */
+  getProductionPhase: async (id: string): Promise<VocabSessionResponse> => {
+    const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/phases/production`);
     return response.data;
   },
 

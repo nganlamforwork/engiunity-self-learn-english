@@ -7,16 +7,23 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { WordEntry } from '@/types/vocab';
-import { Edit3 } from 'lucide-react';
+import { Languages, Sparkles } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { toSentenceCase, formatIPA, cn } from '@/lib/utils';
 import * as z from 'zod';
 
 const editWordSchema = z.object({
@@ -46,81 +53,201 @@ export const EditWordDialog: React.FC<EditWordDialogProps> = ({
   open, 
   onOpenChange 
 }) => {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<WordEntry>({
+  const form = useForm<WordEntry>({
     resolver: zodResolver(editWordSchema),
-    defaultValues: word,
+    defaultValues: {
+      ...word,
+      transliteration: word.transliteration?.replace(/^\/+|\/+$/g, "") || "",
+    },
   });
 
   // Reset form when modal opens with new word
   useEffect(() => {
     if (open) {
-        reset(word);
+        form.reset({
+          ...word,
+          transliteration: word.transliteration?.replace(/^\/+|\/+$/g, "") || "",
+        });
     }
-  }, [open, word, reset]);
+  }, [open, word, form]);
 
   const onSubmit = (data: WordEntry) => {
-    onSave(data);
+    const normalizedData = {
+      ...data,
+      word: data.word.toLowerCase().trim(),
+      pos: data.pos?.toLowerCase().trim(),
+      transliteration: formatIPA(data.transliteration || ""),
+    };
+    onSave(normalizedData);
     onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Chỉnh sửa từ vựng</DialogTitle>
+          <DialogTitle>Chỉnh sửa: {toSentenceCase(word.word)}</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="word">Từ vựng</Label>
-              <Input id="word" {...register('word')} placeholder="e.g. Innovative" />
-              {errors.word && <p className="text-red-500 text-xs">{errors.word.message}</p>}
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="word" required
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel >
+                      Từ vựng
+                    </FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="e.g. Innovative" 
+                        {...field} 
+                        onChange={(e) => field.onChange(e.target.value.toLowerCase())}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="pos" required
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Loại từ</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="e.g. Adjective" 
+                        {...field} 
+                        onChange={(e) => field.onChange(e.target.value.toLowerCase())}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="pos">Loại từ</Label>
-              <Input id="pos" {...register('pos')} placeholder="e.g. Adjective" />
+
+            <FormField
+              control={form.control}
+              name="transliteration" required
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Phiên âm (IPA)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="/ˈɪnəveɪtɪv/" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Left Column: English Content */}
+              <div className="space-y-4 p-4 bg-primary/5 rounded-xl border border-primary/10">
+                <h4 className="font-bold text-sm flex items-center gap-2 text-primary">
+                  <Languages size={16} /> Content (English)
+                </h4>
+                
+                <FormField
+                  control={form.control}
+                  name="definition.en" required
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        English Definition
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="English definition..." 
+                          className="min-h-[100px] resize-none bg-background shadow-inner"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="example.en" required
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        English Example
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="English example..." 
+                          className="min-h-[100px] resize-none bg-background shadow-inner"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Right Column: Vietnamese Content */}
+              <div className="space-y-4 p-4 bg-success/5 rounded-xl border border-success/10">
+                <h4 className="font-bold text-sm flex items-center gap-2 text-success">
+                  <Sparkles size={16} /> Nội dung (Tiếng Việt)
+                </h4>
+                
+                <FormField
+                  control={form.control}
+                  name="definition.vi" required
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Định nghĩa tiếng Việt
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Định nghĩa tiếng Việt..." 
+                          className="min-h-[100px] resize-none bg-background shadow-inner"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="example.vi" required
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Ví dụ tiếng Việt
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Ví dụ tiếng Việt..." 
+                          className="min-h-[100px] resize-none bg-background shadow-inner"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="space-y-2">
-              <Label htmlFor="transliteration">Phiên âm (IPA)</Label>
-              <Input id="transliteration" {...register('transliteration')} placeholder="/ˈɪnəveɪtɪv/" />
-          </div>
-
-          <div className="grid gap-4 p-4 bg-secondary/20 rounded-lg">
-             <h4 className="font-semibold text-sm">Định nghĩa</h4>
-             <div className="space-y-2">
-                <Label>Tiếng Anh</Label>
-                <Textarea {...register('definition.en')} placeholder="English definition..." />
-                {errors.definition?.en && <p className="text-red-500 text-xs">{errors.definition.en.message}</p>}
-             </div>
-             <div className="space-y-2">
-                <Label>Tiếng Việt</Label>
-                <Textarea {...register('definition.vi')} placeholder="Định nghĩa tiếng Việt..." />
-                {errors.definition?.vi && <p className="text-red-500 text-xs">{errors.definition.vi.message}</p>}
-             </div>
-          </div>
-
-          <div className="grid gap-4 p-4 bg-secondary/20 rounded-lg">
-             <h4 className="font-semibold text-sm">Ví dụ</h4>
-             <div className="space-y-2">
-                <Label>Tiếng Anh</Label>
-                <Textarea {...register('example.en')} placeholder="English example..." />
-                {errors.example?.en && <p className="text-red-500 text-xs">{errors.example.en.message}</p>}
-             </div>
-             <div className="space-y-2">
-                <Label>Tiếng Việt</Label>
-                <Textarea {...register('example.vi')} placeholder="Ví dụ tiếng Việt..." />
-                {errors.example?.vi && <p className="text-red-500 text-xs">{errors.example.vi.message}</p>}
-             </div>
-          </div>
-
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Hủy</Button>
-            <Button type="submit">Lưu thay đổi</Button>
-          </DialogFooter>
-        </form>
+            <DialogFooter className="pt-4 border-t gap-2">
+              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+                Hủy
+              </Button>
+              <Button type="submit">Lưu thay đổi</Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

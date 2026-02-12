@@ -1,6 +1,8 @@
 package com.engiunity.modules.vocab.dtos;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.engiunity.modules.vocab.entities.VocabMasterySession;
+import com.engiunity.modules.vocab.entities.VocabProductionHistory;
 import com.engiunity.modules.vocab.enums.SessionPhase;
 import com.engiunity.modules.vocab.enums.SessionStatus;
 import lombok.AllArgsConstructor;
@@ -17,11 +19,13 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class VocabSessionResponse {
     private String id;
     private ConfigDto config;
     private LearningJourneyDto journey;
     private LearningContentDto content;
+    private List<VocabProductionHistory> productionHistory;
     private Long createdAt;
     private Long updatedAt;
 
@@ -32,12 +36,13 @@ public class VocabSessionResponse {
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class ConfigDto {
         private String topic;
         private String subTopic;
         private String level;
         private String sourceTag;
-        private int wordCount;
+        private Integer wordCount;
     }
 
     /**
@@ -47,10 +52,33 @@ public class VocabSessionResponse {
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class LearningJourneyDto {
         private SessionPhase currentPhase;
         private SessionStatus overallStatus;
-        private int discoveryEditCount;
+        private Integer discoveryEditCount;
+        private PhaseStatesDto phaseStates;
+
+        @Data
+        @Builder
+        @NoArgsConstructor
+        @AllArgsConstructor
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public static class PhaseStatesDto {
+            private PhaseStateDto discovery;
+            private PhaseStateDto contextualization;
+            private PhaseStateDto production;
+        }
+
+        @Data
+        @Builder
+        @NoArgsConstructor
+        @AllArgsConstructor
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public static class PhaseStateDto {
+            private com.engiunity.modules.vocab.enums.PhaseStatus status;
+            private Long updatedAt;
+        }
     }
 
     /**
@@ -60,9 +88,10 @@ public class VocabSessionResponse {
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class LearningContentDto {
         private List<VocabMasterySession.LearningContent.WordEntry> words;
-        private boolean isWordsLocked;
+        private Boolean isWordsLocked;
         private List<VocabMasterySession.LearningContent.ContextualNarrative> narratives;
     }
 }

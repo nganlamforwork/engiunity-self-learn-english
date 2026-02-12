@@ -80,10 +80,12 @@ public class AIOrchestratorService {
             usedKey = availableKeys.get(0);
             try {
                 response = executeRequest(usedKey, config.getProvider(), request);
+            } catch (AIException e) {
+                lastError = e.getErrorCode();
+                log.error("AI Request failed with FIRST_ONLY mode: {}", e.getMessage());
             } catch (Exception e) {
-                lastError = AIErrorCode.NETWORK_ERROR; // Simplified mapping
-                log.error("AI Request failed with FIRST_ONLY mode", e);
-                // Handle specific exceptions to map to AIErrorCode
+                lastError = AIErrorCode.NETWORK_ERROR;
+                log.error("Unexpected error in AI FIRST_ONLY mode", e);
             }
         } else {
             // RETRY_IN_ORDER
@@ -92,17 +94,18 @@ public class AIOrchestratorService {
                 try {
                     response = executeRequest(key, config.getProvider(), request);
                     break; // Success!
+                } catch (AIException e) {
+                    lastError = e.getErrorCode();
+                    log.warn("AI Request failed for key: {}. Error: {}. Retrying next key...", key.getLabel(), e.getErrorCode());
                 } catch (Exception e) {
-                    log.warn("AI Request failed for key: " + key.getLabel() + ". Retrying next key...", e);
                     lastError = AIErrorCode.NETWORK_ERROR;
-                    // Continue to next key
+                    log.warn("Unexpected error for key: {}. Retrying next key...", key.getLabel(), e);
                 }
             }
         }
 
         if (response == null) {
             // All attempts failed
-            // Record failure usage (optional - usually we track failures too)
             aiUsageService.trackUsage(
                     userId,
                     usedKey != null ? usedKey.getId() : "unknown",
@@ -111,7 +114,11 @@ public class AIOrchestratorService {
                     0, 0,
                     AICallStatus.ERROR,
                     lastError);
-            throw new RuntimeException("AI Request failed after attempts. Last error: " + lastError);
+            
+            throw new AIException(
+                lastError != null ? lastError : AIErrorCode.UNKNOWN_ERROR,
+                "AI Request failed after attempts. Last error: " + (lastError != null ? lastError.name() : "UNKNOWN")
+            );
         }
 
         // 6. Record Usage (Success)

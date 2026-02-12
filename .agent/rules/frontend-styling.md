@@ -6,8 +6,10 @@ trigger: always_on
 
 ## 1. Zero Hard-coding Policy
 - **Colors:** STRICTLY PROHIBITED to use HEX, RGBA, or HSL (e.g., #FFFFFF). Use theme variables or Tailwind palette.
-- **Typography:** NO arbitrary values like `text-[13px]`, `leading-[20px]`. Use Tailwind standard scales (e.g., `text-sm`, `leading-relaxed`).
-- **Shadows/Tracking:** Use standard utility classes only.
+- **Typography:** - NO arbitrary sizes like `text-[13px]`, `leading-[20px]`. 
+    - NO custom tracking/letter-spacing (e.g., `tracking-[0.1em]`). 
+    - Use standard Tailwind utility classes only (e.g., `text-sm`, `leading-relaxed`, `tracking-tight`).
+- **Shadows:** Use standard utility classes only. No custom `shadow-[...]`.
 - **Exceptions:** Absolute positioning (`top`, `left`) or unique fixed dimensions (`w-[440px]`) are allowed only when necessary for specific layouts.
 
 ## 2. Component Variant & State Strategy
@@ -30,4 +32,4 @@ trigger: always_on
 
 ## 5. Clean Code Workflow
 - **S.O.T (Single Source of Truth):** All UI-related style changes must happen in the `components/ui/` folder.
-- **Verification:** Before delivering code, scan for raw color codes or inline state styling. If found, refactor into the component's variant.
+- **Verification:** Before delivering code, scan for raw color codes, custom tracking, or inline state styling. If found, refactor into the component's variant.

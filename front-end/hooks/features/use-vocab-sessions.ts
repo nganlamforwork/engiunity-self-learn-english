@@ -10,6 +10,9 @@ export const vocabKeys = {
     [...vocabKeys.all, 'list', filter, page, size] as const,
   lastActive: () => [...vocabKeys.all, 'last-active'] as const,
   detail: (id: string) => [...vocabKeys.all, 'detail', id] as const,
+  phaseDiscovery: (id: string) => [...vocabKeys.all, 'phase', 'discovery', id] as const,
+  phaseContextualization: (id: string) => [...vocabKeys.all, 'phase', 'contextualization', id] as const,
+  phaseProduction: (id: string) => [...vocabKeys.all, 'phase', 'production', id] as const,
 };
 
 // Hooks
@@ -74,6 +77,42 @@ export const useSessionDetail = (id: string) => {
   return useQuery({
     queryKey: vocabKeys.detail(id),
     queryFn: () => vocabService.getSession(id),
+    enabled: !!id,
+    retry: 1,
+  });
+};
+
+/**
+ * Hook to fetch Discovery Phase data.
+ */
+export const useDiscoveryPhase = (id: string) => {
+  return useQuery({
+    queryKey: vocabKeys.phaseDiscovery(id),
+    queryFn: () => vocabService.getDiscoveryPhase(id),
+    enabled: !!id,
+    retry: 1,
+  });
+};
+
+/**
+ * Hook to fetch Contextualization Phase data.
+ */
+export const useContextualizationPhase = (id: string) => {
+  return useQuery({
+    queryKey: vocabKeys.phaseContextualization(id),
+    queryFn: () => vocabService.getContextualizationPhase(id),
+    enabled: !!id,
+    retry: 1,
+  });
+};
+
+/**
+ * Hook to fetch Production Phase data.
+ */
+export const useProductionPhase = (id: string) => {
+  return useQuery({
+    queryKey: vocabKeys.phaseProduction(id),
+    queryFn: () => vocabService.getProductionPhase(id),
     enabled: !!id,
     retry: 1,
   });

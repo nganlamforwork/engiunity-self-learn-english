@@ -14,6 +14,7 @@ import {
   Sparkles,
   Trophy,
   ChevronRight,
+  ArrowLeft,
   MessageSquare
 } from 'lucide-react';
 import { 
@@ -28,6 +29,7 @@ import { Stepper } from '@/components/ui/stepper';
 import { SessionPhase, SESSION_PHASE_METADATA } from '@/types/vocab';
 
 import { useRouter } from 'next/navigation';
+import { PhaseNavigationHeader } from './PhaseNavigationHeader';
 
 interface ProductionPhaseProps {
   session: VocabSessionResponse;
@@ -71,6 +73,15 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-20">
+      <PhaseNavigationHeader 
+        phase={SessionPhase.PRODUCTION}
+        sessionId={id}
+        onNext={handleComplete}
+        nextLoading={completeMutation.isPending}
+        nextDisabled={!lastAttempt || lastAttempt.aiEvaluation.score < 50}
+        nextLabel="Hoàn thành phiên học"
+      />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left Column: Writing Area */}

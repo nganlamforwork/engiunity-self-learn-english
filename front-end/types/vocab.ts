@@ -18,26 +18,28 @@ export interface PhaseMetadata {
   description: string;
 }
 
+// Do not change this metadata
 export const SESSION_PHASE_METADATA: Record<SessionPhase, PhaseMetadata> = {
   [SessionPhase.DISCOVERY]: {
     title: 'Discovery',
-    label: 'Khám phá',
-    description: 'Tiếp nhận từ vựng qua định nghĩa và ví dụ, câu từ đơn giản.'
+    label: 'Khám phá từ vựng',
+    description: 'Lựa chọn và tinh chỉnh danh sách từ vựng mục tiêu'
   },
   [SessionPhase.CONTEXTUALIZATION]: {
     title: 'Contextualization',
-    label: 'Ngữ cảnh hoá',
-    description: 'Hiểu ngữ cảnh đặt từ vựng qua các câu chuyện, đoạn văn.'
+    label: 'Ngữ cảnh & Cốt truyện',
+    description: 'Hiểu từ vựng qua câu chuyện, đoạn văn thực tế'
   },
   [SessionPhase.PRODUCTION]: {
     title: 'Production',
-    label: 'Sản xuất',
-    description: 'Tự sáng tạo nội dung và nhận phản hồi từ AI Coach.'
+    label: 'Thực hành sáng tạo',
+    description: 'Sử dụng từ vựng đã học để tự viết nội dung'
   }
 };
 
 export enum PhaseStatus {
   NOT_STARTED = 'NOT_STARTED',
+  NEW = 'NEW',
   IN_PROGRESS = 'IN_PROGRESS',
   COMPLETED = 'COMPLETED'
 }
@@ -117,6 +119,11 @@ export interface VocabJourney {
   currentPhase: SessionPhase;
   overallStatus: SessionStatus;
   discoveryEditCount: number;
+  phaseStates?: {
+    discovery: { status: PhaseStatus; updatedAt: number };
+    contextualization: { status: PhaseStatus; updatedAt: number };
+    production: { status: PhaseStatus; updatedAt: number };
+  };
 }
 
 export interface VocabSessionResponse {

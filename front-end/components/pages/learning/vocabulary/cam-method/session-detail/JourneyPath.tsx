@@ -2,25 +2,33 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SessionPhase, CAMJourney, SESSION_PHASE_METADATA } from '@/types/vocab';
 
+import { useRouter } from 'next/navigation';
+
 interface JourneyPathProps {
   journey: CAMJourney;
+  sessionId: string;
 }
 
-export const JourneyPath: React.FC<JourneyPathProps> = ({ journey }) => {
+export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) => {
+  const router = useRouter();
+  const phases = Object.values(SessionPhase);
+  const currentPhaseIndex = phases.indexOf(journey.currentPhase);
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 px-2">
-        <h2 className="text-sm font-bold text-muted-foreground uppercase">Lộ trình học tập</h2>
+        <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Lộ trình học tập</h2>
       </div>
       
-      <div className="relative border-l-4 border-muted/30 pl-8 md:pl-12 ml-4 md:ml-6 space-y-6">
-        {Object.values(SessionPhase).map((phase, index) => {
+      <div className="relative pl-8 md:pl-12 ml-4 md:ml-6 space-y-6">
+        {phases.map((phase, index) => {
           const isActive = journey.currentPhase === phase;
-          const isPast = Object.values(SessionPhase).indexOf(journey.currentPhase) > index;
+          const isPast = currentPhaseIndex > index;
+          const isAccessible = index <= currentPhaseIndex;
           
           return (
             <motion.div 
@@ -30,6 +38,14 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey }) => {
               transition={{ delay: 0.3 + index * 0.15, duration: 0.5 }}
               className="relative"
             >
+              {/* Progress Line Segment */}
+              {index < phases.length - 1 && (
+                <div className={cn(
+                  "absolute -left-[34.5px] md:-left-[50.5px] top-6 w-1 h-[calc(100%+24px)] transition-colors duration-500",
+                  isPast ? "bg-success shadow-[0_0_8px_rgba(34,197,94,0.3)]" : "bg-muted/30"
+                )} />
+              )}
+
               <motion.div 
                 animate={isActive ? { 
                   scale: [1, 1.15, 1],
@@ -44,12 +60,20 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey }) => {
                 )} 
               />
               
-              <div className={cn(
-                "group p-4 rounded-2xl transition-all duration-500 border",
-                isActive ? "bg-primary/5 border-primary shadow-md shadow-primary/5 dark:bg-primary/10 dark:border-primary/50" : 
-                isPast ? "bg-success/10 border-success/30 opacity-90 dark:bg-success/5 dark:border-success/20" : 
-                "bg-muted/30 border-transparent opacity-40 hover:opacity-60 dark:bg-muted/10 shadow-sm transition-colors"
-              )}>
+              <div 
+                onClick={() => {
+                  if (isAccessible) {
+                    router.push(`/learning/vocabulary/cam-method/sessions/${sessionId}/${phase.toLowerCase()}`);
+                  }
+                }}
+                className={cn(
+                  "group relative p-4 rounded-2xl transition-all duration-500 border overflow-hidden",
+                  isActive ? "bg-primary/5 border-primary shadow-md shadow-primary/5 dark:bg-primary/10 dark:border-primary/50" : 
+                  isPast ? "bg-success/5 border-success/30 hover:border-success/60 opacity-90 dark:bg-success/5 dark:border-success/20" : 
+                  "bg-muted/30 border-transparent opacity-40 dark:bg-muted/10 shadow-sm",
+                  isAccessible ? "cursor-pointer hover:shadow-lg" : "cursor-not-allowed"
+                )}
+              >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2">
                   <h4 className={cn(
                     "text-base font-black transition-colors ",
@@ -58,24 +82,37 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey }) => {
                     {index + 1}. {SESSION_PHASE_METADATA[phase].title} ({SESSION_PHASE_METADATA[phase].label})
                   </h4>
 
-                  {isActive && (
-                    <div className="inline-flex items-center gap-2 text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20 dark:bg-primary/20 dark:border-primary/30">
-                      Đang thực hiện
-                    </div>
-                  )}
-                  {isPast && (
-                    <div className="inline-flex items-center gap-2 text-xs font-bold text-success bg-success/10 px-2.5 py-1 rounded-full border border-success/20 dark:bg-success/5 dark:border-success/10">
-                      <CheckCircle2 size={10} strokeWidth={3} /> Đã hoàn thành
+                  <div className="flex items-center gap-2">
+                    {isActive && (
+                      <div className="whitespace-nowrap inline-flex items-center gap-2 text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20 dark:bg-primary/20 dark:border-primary/30">
+                        Đang thực hiện
+                      </div>
+                    )}
+                    {isPast && (
+                      <div className="whitespace-nowrap inline-flex items-center gap-2 text-xs font-bold text-success bg-success/10 px-2.5 py-1 rounded-full border border-success/20 dark:bg-success/5 dark:border-success/10">
+                        <CheckCircle2 size={10} strokeWidth={3} /> Đã hoàn thành
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="relative mt-1">
+                  <p className={cn(
+                    "text-sm font-medium text-muted-foreground transition-all duration-300",
+                    isAccessible && "group-hover:opacity-0 group-hover:translate-y-1"
+                  )}>
+                    {SESSION_PHASE_METADATA[phase].description}
+                  </p>
+
+                  {isAccessible && (
+                    <div className={cn(
+                      "absolute inset-0 flex items-center justify-start gap-1 text-xs font-medium opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1 group-hover:translate-y-0",
+                      isActive ? "text-primary" : "text-success"
+                    )}>
+                      Nhấn để xem chi tiết <ChevronRight size={14} strokeWidth={3} />
                     </div>
                   )}
                 </div>
-
-                <p className={cn(
-                  "text-sm font-medium",
-                  isActive ? "text-foreground/70 dark:text-foreground/80" : "text-muted-foreground/60"
-                )}>
-                  {SESSION_PHASE_METADATA[phase].description}
-                </p>
               </div>
             </motion.div>
           );

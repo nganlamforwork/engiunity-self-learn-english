@@ -2,9 +2,12 @@ package com.engiunity.modules.vocab.mapper;
 
 import com.engiunity.modules.vocab.dtos.VocabSessionResponse;
 import com.engiunity.modules.vocab.entities.VocabMasterySession;
+import com.engiunity.modules.vocab.entities.VocabProductionHistory;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+
+import java.util.List;
 
 /**
  * MapStruct mapper for converting Vocab module entities to DTOs.
@@ -12,8 +15,14 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface VocabMapper {
 
+    @Mapping(target = "config", source = "session.config")
+    @Mapping(target = "journey", source = "session.journey")
+    @Mapping(target = "content", source = "session.content")
+    @Mapping(target = "productionHistory", source = "history")
+    VocabSessionResponse toResponse(VocabMasterySession session, List<VocabProductionHistory> history);
+
     /**
-     * Converts a VocabMasterySession entity to a detailed response DTO.
+     * Converts a VocabMasterySession entity to a detailed response DTO (Standard).
      */
     @Mapping(target = "config", source = "config")
     @Mapping(target = "journey", source = "journey")
@@ -29,6 +38,7 @@ public interface VocabMapper {
     /**
      * Map learning journey state.
      */
+    @Mapping(target = "phaseStates", source = "phaseStates")
     @Mapping(target = "discoveryEditCount", source = "phaseStates.discovery.editCount")
     VocabSessionResponse.LearningJourneyDto toJourneyDto(VocabMasterySession.LearningJourney journey);
 
