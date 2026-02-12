@@ -67,8 +67,8 @@ export const PhaseNavigationHeader: React.FC<PhaseNavigationHeaderProps> = ({
           <Icon size={20} />
         </div>
         <div className="space-y-0.5">
-          <h2 className="text-base font-bold tracking-tight uppercase leading-none">{metadata.label}</h2>
-          <p className="text-xs text-muted-foreground font-medium">{metadata.title}</p>
+          <h2 className="text-base font-bold tracking-tight">{metadata.title} ({metadata.label})</h2>
+          <p className="text-xs text-muted-foreground font-medium">{metadata.description}</p>
         </div>
       </div>
 
