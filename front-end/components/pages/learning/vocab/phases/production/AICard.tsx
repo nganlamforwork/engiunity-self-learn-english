@@ -64,27 +64,31 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                     </div>
                 </div>
 
-                <div className="space-y-3">
-                    <h4 className="text-sm font-bold text-primary"> Bản viết đầy đủ (English Refined)</h4>
-                    <div className="p-4 rounded-xl border bg-muted/30">
-                        <InteractiveNarrative 
-                            text={lastAttempt.aiEvaluation.refinedVersion.text} 
-                            variant="simple" 
-                        />
-                    </div>
-                </div>
-            </div>
-            
-            <div>
-                <h5 className="text-xs font-bold text-primary mb-2">Điểm hay từ bài mẫu:</h5>
-                <ul className="space-y-1.5">
-                    {lastAttempt.aiEvaluation.refinedVersion.improvements.map((improvement: string, i: number) => (
-                        <li key={i} className="text-xs text-muted-foreground flex gap-2">
-                            <span className="text-primary font-bold">•</span>
-                            <span>{improvement}</span>
-                        </li>
-                    ))}
-                </ul>
+                {lastAttempt.aiEvaluation.refinedVersion && (
+                    <>
+                        <div className="space-y-3">
+                            <h4 className="text-sm font-bold text-primary"> Bản viết đầy đủ (English Refined)</h4>
+                            <div className="p-4 rounded-xl border bg-muted/30">
+                                <InteractiveNarrative 
+                                    text={lastAttempt.aiEvaluation.refinedVersion.text} 
+                                    variant="simple" 
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 className="text-xs font-bold text-primary mb-2">Điểm hay từ bài mẫu:</h5>
+                            <ul className="space-y-1.5">
+                                {lastAttempt.aiEvaluation.refinedVersion.improvements.map((improvement: string, i: number) => (
+                                    <li key={i} className="text-xs text-muted-foreground flex gap-2">
+                                        <span className="text-primary font-bold">•</span>
+                                        <span>{improvement}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </>
+                )}
             </div>
         </div>
     </div>

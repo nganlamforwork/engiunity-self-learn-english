@@ -110,7 +110,7 @@ export interface AIEvaluation {
   overallFeedback: string;
   vocabAnalysis: VocabAnalysis[];
   grammarNotes: string[];
-  refinedVersion: RefinedVersion;
+  refinedVersion?: RefinedVersion;
 }
 
 export interface VocabProductionHistory {

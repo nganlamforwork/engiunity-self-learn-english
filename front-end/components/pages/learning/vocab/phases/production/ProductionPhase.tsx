@@ -76,15 +76,18 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
   ).length;
   const usagePercentage = Math.round((usedWordsCount / words.length) * 100);
 
+  const productionStatus = session.journey.phaseStates?.production?.status;
+  const isCompleted = productionStatus === 'COMPLETED';
+
   return (
     <div className="space-y-6 mx-auto pb-20">
       <PhaseNavigationHeader 
         phase={SessionPhase.PRODUCTION}
         sessionId={id}
-        onNext={handleComplete}
+        onNext={!isCompleted ? handleComplete : undefined}
         nextLoading={completeMutation.isPending}
-        nextDisabled={!lastAttempt || lastAttempt.aiEvaluation.score < 50}
-        nextLabel="Hoàn thành phiên học"
+        nextDisabled={!lastAttempt || lastAttempt.aiEvaluation.score < 50 || isCompleted}
+        nextLabel={isCompleted ? "Đã hoàn thành phiên" : "Hoàn thành phiên học"}
       />
 
       <Tabs 

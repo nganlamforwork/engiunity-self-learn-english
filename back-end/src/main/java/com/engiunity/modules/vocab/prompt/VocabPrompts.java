@@ -18,7 +18,7 @@ public class VocabPrompts {
 
     private static final String PATH_VOCAB_GEN = "prompts/vocab/vocab_generation.txt";
     private static final String PATH_NARRATIVE_GEN = "prompts/vocab/narrative_generation.txt";
-    private static final String PATH_EVALUATION = "prompts/vocab/writing_evaluation.txt";
+    private static final String PATH_EVALUATION = "prompts/vocab/production_evaluation.txt";
     private static final String PATH_REWRITE = "prompts/vocab/content_rewrite.txt";
 
     /**

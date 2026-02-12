@@ -191,8 +191,10 @@ export const Stepper: React.FC<StepperProps> = ({
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     className={cn(
-                      "text-xs font-medium italic max-w-[140px] mx-auto hidden lg:block mt-1.5 text-muted-foreground",
-                      isCompleted && "text-emerald-600/60"
+                      "text-xs font-medium italic max-w-[140px] mx-auto hidden lg:block mt-1.5 transition-colors duration-500",
+                      isCompleted ? "text-emerald-600/60" :
+                      (isActive || isViewing) ? "text-primary/60" :
+                      "text-muted-foreground"
                     )}
                   >
                     {step.description}

@@ -146,9 +146,16 @@ public class VocabAIService {
         String cleanedContent = aiResponseValidator.cleanJsonResponse(aiResponse.getContent());
 
         try {
-            return objectMapper.readValue(
+            VocabProductionHistory.AIEvaluation evaluation = objectMapper.readValue(
                     cleanedContent, 
                     VocabProductionHistory.AIEvaluation.class);
+
+            // If score is good enough (>= 80), we can skip showing the refined version to focus on their achievement
+            if (evaluation.getScore() >= 80) {
+                evaluation.setRefinedVersion(null);
+            }
+
+            return evaluation;
         } catch (Exception e) {
             log.error("Failed to parse AI response for writing evaluation", e);
             throw new RuntimeException("AI evaluation failed");

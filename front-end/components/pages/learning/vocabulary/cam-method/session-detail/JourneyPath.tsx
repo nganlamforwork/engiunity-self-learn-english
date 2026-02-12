@@ -26,9 +26,17 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
       
       <div className="relative pl-8 md:pl-12 ml-4 md:ml-6 space-y-6">
         {phases.map((phase, index) => {
-          const isActive = journey.currentPhase === phase;
-          const isPast = currentPhaseIndex > index;
-          const isAccessible = index <= currentPhaseIndex;
+          const phaseKey = phase.toLowerCase() as 'discovery' | 'contextualization' | 'production';
+          const phaseState = journey.phaseStates?.[phaseKey];
+          const isCompleted = phaseState?.status === 'COMPLETED';
+          
+          // Phase is active if it's the current journey phase AND not completed
+          const isActive = journey.currentPhase === phase && !isCompleted;
+          
+          // Phase is past if it was completed or its index is less than the current session phase's index
+          const isPast = isCompleted; 
+          
+          const isAccessible = index <= currentPhaseIndex || isCompleted;
           
           return (
             <motion.div 
@@ -45,7 +53,7 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
                   isPast ? "bg-success shadow-[0_0_8px_rgba(34,197,94,0.3)]" : "bg-muted/30"
                 )} />
               )}
-
+ 
               <motion.div 
                 animate={isActive ? { 
                   scale: [1, 1.15, 1],

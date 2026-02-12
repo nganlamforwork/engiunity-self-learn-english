@@ -56,12 +56,14 @@ export default function SessionDetailPage() {
         backHref="/learning/vocabulary/cam-method"
       >
         <div className="flex gap-3">
-          <Link href={`/learning/vocabulary/cam-method/sessions/${id}/learn`}>
-            <Button size="md" className="font-bold" 
-            endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}>
-              {journey.overallStatus === SessionStatus.NEW ? 'Bắt đầu học ngay' : 'Tiếp tục học'}
-            </Button>
-          </Link>
+          {journey.overallStatus !== SessionStatus.COMPLETED && (
+            <Link href={`/learning/vocabulary/cam-method/sessions/${id}/learn`}>
+              <Button size="md" className="font-bold" 
+              endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}>
+                {journey.overallStatus === SessionStatus.NEW ? 'Bắt đầu học ngay' : 'Tiếp tục học'}
+              </Button>
+            </Link>
+          )}
         </div>
       </PageHeader>
 
