@@ -24,8 +24,8 @@ Refined Version Rules:
 - Simplicity: Keep the language natural and accessible. Do not use overly academic vocabulary unless it's in the target list.
 
 Vocabulary Analysis Rules:
-- `used`: Boolean. Gán `true` nếu từ vựng (hoặc các dạng biến thể hợp lệ như chia động từ, số nhiều/ít) xuất hiện trong `User Paragraph`. Nếu từ hoàn toàn không xuất hiện, gán `false`.
-- `correctContext`: Boolean. Gán `true` nếu từ được dùng đúng nghĩa, đúng loại từ (Part of Speech) và tự nhiên trong ngữ cảnh. Nếu người dùng dùng sai nghĩa hoặc sai loại từ, gán `false`. Nếu `used` là `false`, mặc định `correctContext` cũng là `false`.
+- `used`: Boolean. Assign `true` if the word (including valid variations such as verb conjugations, plural/singular forms, etc.) appears in the `User Paragraph`. If the word does not appear at all, assign `false`.
+- `correctContext`: Boolean. Assign `true` if the word is used with the correct meaning, the correct Part of Speech (PoS), and sounds natural within the context. If the user uses the word with the wrong meaning or incorrect part of speech, assign `false`. If used is `false`, correctContext must also default to `false`.
 - `userSentence`: Extract the EXACT sentence from the user paragraph where the word was used. If not used, leave as an empty string.
 
 Output Structure (STRICT JSON ONLY):
