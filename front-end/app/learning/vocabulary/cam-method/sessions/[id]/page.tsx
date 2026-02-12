@@ -6,7 +6,7 @@ import { useSessionDetail } from '@/hooks/features/use-vocab-sessions';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
 import { SessionStatus } from '@/types/vocab';
 import { SessionStats } from '@/components/pages/learning/vocabulary/cam-method/session-detail/SessionStats';
 import { VocabPreview } from '@/components/pages/learning/vocabulary/cam-method/session-detail/VocabPreview';
@@ -37,10 +37,11 @@ export default function SessionDetailPage() {
       <div className="flex flex-col items-center justify-center min-h-[400px] text-center space-y-4">
         <h2 className="text-2xl font-bold">Không tìm thấy phiên học</h2>
         <p className="text-muted-foreground">Phiên học này không tồn tại hoặc đã bị xóa.</p>
-        <Button onClick={() => router.push('/learning/vocabulary/cam-method')}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Quay lại danh sách
-        </Button>
+        <Link href="/learning/vocabulary/cam-method">
+          <Button variant="outline" className="font-bold" startIcon={<ArrowLeft />}>
+            Quay lại danh sách
+          </Button>
+        </Link>
       </div>
     );
   }
@@ -48,19 +49,19 @@ export default function SessionDetailPage() {
   const { config, journey, content } = session;
 
   return (
-    <div className="mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="mx-auto space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <PageHeader
         title={config.topic}
         description={config.subTopic || "Chi tiết phiên học từ vựng"}
         backHref="/learning/vocabulary/cam-method"
       >
         <div className="flex gap-3">
-            <Button size="md" asChild>
-                <Link href={`/learning/vocabulary/cam-method/sessions/${id}/learn`}>
-                    <Play className="mr-2 h-4 w-4" fill="currentColor" />
-                    {journey.overallStatus === SessionStatus.NEW ? 'Bắt đầu học ngay' : 'Tiếp tục học'}
-                </Link>
+          <Link href={`/learning/vocabulary/cam-method/sessions/${id}/learn`}>
+            <Button size="md" className="font-bold" 
+            endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}>
+              {journey.overallStatus === SessionStatus.NEW ? 'Bắt đầu học ngay' : 'Tiếp tục học'}
             </Button>
+          </Link>
         </div>
       </PageHeader>
 

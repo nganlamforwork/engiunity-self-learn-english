@@ -4,7 +4,8 @@ import {
   SessionStatus, 
   SessionPhase, 
   VocabSourceTag, 
-  VocabSessionFilter 
+  VocabSessionFilter,
+  SESSION_PHASE_METADATA
 } from '@/types/vocab';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -77,7 +78,7 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
             <Filter size={16} />
             <span className="hidden sm:inline">Bộ lọc</span>
             {activeFilterCount > 0 && (
-              <Badge variant="secondary" className="ml-1 px-1.5 h-5 min-w-5 flex items-center justify-center rounded-full text-[10px]">
+              <Badge variant="secondary" className="ml-1 px-1.5 h-5 min-w-5 flex items-center justify-center rounded-full text-xs">
                 {activeFilterCount}
               </Badge>
             )}
@@ -143,7 +144,9 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
                   <SelectContent>
                     <SelectItem value="all">Tất cả</SelectItem>
                     {Object.values(SessionPhase).map((phase) => (
-                      <SelectItem key={phase} value={phase}>{phase}</SelectItem>
+                      <SelectItem key={phase} value={phase}>
+                        {SESSION_PHASE_METADATA[phase].title} - {SESSION_PHASE_METADATA[phase].label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

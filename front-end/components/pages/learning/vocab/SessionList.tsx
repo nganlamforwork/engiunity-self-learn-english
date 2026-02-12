@@ -109,7 +109,7 @@ export const SessionList: React.FC = () => {
         ) : sessions.length > 0 ? (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
             {viewMode === 'grid' ? (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 sm:grid-cols-1">
                 {sessions.map((session) => (
                   <SessionCard key={session.id} session={session} />
                 ))}

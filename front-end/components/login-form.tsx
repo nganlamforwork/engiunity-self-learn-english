@@ -93,7 +93,7 @@ export function LoginForm({
                           placeholder="name@example.com" 
                           {...field} 
                           type="email" 
-                          className="h-11 px-4 border-slate-200 focus:border-primary transition-all"
+                          className="h-11 px-4 border-input dark:border-border/40 focus:border-primary transition-all transition-colors"
                           disabled={isLoading}
                         />
                       </FormControl>
@@ -120,7 +120,7 @@ export function LoginForm({
                           placeholder="••••••••" 
                           {...field} 
                           type="password" 
-                          className="h-11 px-4 border-slate-200 focus:border-primary transition-all"
+                          className="h-11 px-4 border-input dark:border-border/40 focus:border-primary transition-all transition-colors"
                           disabled={isLoading}
                         />
                       </FormControl>
@@ -131,21 +131,15 @@ export function LoginForm({
                 <Button 
                   type="submit" 
                   className="w-full h-11 text-base font-semibold transition-all hover:scale-[1.01]" 
+                  isLoading={isLoading}
                   disabled={isLoading}
                 >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Đang đăng nhập...
-                    </>
-                  ) : (
-                    "Đăng nhập"
-                  )}
+                  Đăng nhập
                 </Button>
                 
                 <div className="relative py-2">
                   <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-slate-200" />
+                    <span className="w-full border-t border-border/60 dark:border-border/40" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
                     <span className="bg-background px-2 text-muted-foreground">
@@ -156,7 +150,7 @@ export function LoginForm({
 
                 <Button 
                   variant="outline" 
-                  className="w-full h-11 hover:bg-slate-50 transition-all"
+                  className="w-full h-11 hover:bg-accent transition-all dark:border-border/40"
                   type="button"
                   disabled={isLoading}
                 >

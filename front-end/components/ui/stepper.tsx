@@ -160,7 +160,7 @@ export const Stepper: React.FC<StepperProps> = ({
                   <motion.div 
                     initial={false}
                     animate={{ width: isCompleted ? "100%" : "0%" }}
-                    className="h-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)] transition-all duration-700"
+                    className="h-full bg-emerald-500 shadow-md shadow-emerald-500/30 transition-all duration-700"
                   />
                 </div>
               )}
@@ -170,8 +170,8 @@ export const Stepper: React.FC<StepperProps> = ({
                 <h3 className={cn(
                   "font-black transition-all duration-500 truncate ",
                   config.title,
-                  isCompleted ? "text-emerald-600" : 
-                  (isActive || isViewing) ? "text-primary" : 
+                  isCompleted ? "text-emerald-600 dark:text-emerald-500" : 
+                  (isActive || isViewing) ? "text-primary dark:text-primary" : 
                   "text-muted-foreground/40",
                   isViewing && "scale-105 origin-center"
                 )}>
@@ -180,8 +180,8 @@ export const Stepper: React.FC<StepperProps> = ({
                 <span className={cn(
                   "block opacity-70 font-medium truncate transition-colors duration-500",
                   config.label,
-                  isCompleted ? "text-emerald-500/80" : 
-                  (isActive || isViewing) ? "text-primary/80" : 
+                  isCompleted ? "text-emerald-500/80 dark:text-emerald-500/60" : 
+                  (isActive || isViewing) ? "text-primary/80 dark:text-primary-foreground/60" : 
                   "text-muted-foreground/40"
                 )}>
                   {step.label}

@@ -26,21 +26,21 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
     <div className="space-y-4">
       <div className="flex items-center justify-between px-2">
         <div className="flex items-center gap-3">
-          <h2 className="text-sm font-bold text-muted-foreground uppercase">Danh sách từ vựng</h2>
+          <h2 className="text-sm font-bold text-muted-foreground">Danh sách từ vựng</h2>
           <Badge variant="secondary" className="rounded-full font-bold">{words.length}</Badge>
         </div>
       </div>
 
       <div className="max-h-[600px] overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-muted-foreground/20 dark:scrollbar-thumb-muted-foreground/10 space-y-2">
-        {words.map((wordObj: any, idx) => {
+        {words.map((wordObj: WordEntry, idx) => {
           const isExpanded = expandedWord === wordObj.word;
-          const definition = wordObj.definition || wordObj.meaning;
+          const definition = wordObj.definition;
           const example = wordObj.example;
           
-          const defVi = typeof definition === 'object' ? definition.vi : definition;
+          const defVi = typeof definition === 'object' ? definition.vi : (typeof definition === 'string' ? definition : '');
           const defEn = typeof definition === 'object' ? definition.en : null;
           const exVi = typeof example === 'object' ? example.vi : null;
-          const exEn = typeof example === 'object' ? (example.en || example) : (typeof example === 'string' ? example : null);
+          const exEn = typeof example === 'object' ? example.en : (typeof example === 'string' ? example : null);
 
           return (
             <div 
@@ -83,7 +83,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                   {isExpanded ? (
                     <div className="flex items-center gap-2 animate-in fade-in slide-in-from-left-2 duration-300">
                       <WordPOSTag pos={wordObj.pos} variant="solid" />
-                      <WordTranscription transcription={wordObj.transliteration || wordObj.ipa} size="sm" />
+                      <WordTranscription transcription={wordObj.transliteration} size="sm" />
                       <TTSButton text={wordObj.word} size={12} className="p-1" />
                     </div>
                   ) : (
@@ -118,14 +118,14 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                       {/* Definitions */}
                       <div className="space-y-2">
                         <div className="flex gap-3">
-                          <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
+                          <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
                           <p className="text-base text-foreground font-bold">
                             {defVi}
                           </p>
                         </div>
                         {defEn && (
                           <div className="flex gap-3">
-                            <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
+                            <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
                             <p className="text-sm text-muted-foreground font-medium italic">
                               {defEn}
                             </p>
@@ -140,15 +140,13 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                           {exEn && (
                             <div className="flex items-start gap-2">
                               <p className="text-sm text-foreground/80 font-medium italic">
-                                "
                                 <HighlightedText 
-                                  text={exEn} 
+                                  text={exEn || ""} 
                                   highlights={wordObj.word} 
                                   highlightClassName="text-primary underline-offset-4"
                                 />
-                                "
                               </p>
-                              <TTSButton text={exEn} size={12} className="p-1 mt-0.5 shrink-0" />
+                              <TTSButton text={exEn || ""} size={12} className="p-1 mt-0.5 shrink-0" />
                             </div>
                           )}
                           {exVi && (

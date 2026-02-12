@@ -63,7 +63,7 @@ export const PhaseNavigationHeader: React.FC<PhaseNavigationHeaderProps> = ({
   return (
     <div className="flex items-center justify-between border-b pb-4 mb-6">
       <div className="flex items-center gap-3">
-        <div className="bg-primary/5 p-2 rounded-lg text-primary/60 dark:bg-primary/10">
+        <div className="bg-primary/5 p-2 rounded-lg text-primary/60 dark:bg-primary/20 dark:text-primary-foreground/80">
           <Icon size={20} />
         </div>
         <div>

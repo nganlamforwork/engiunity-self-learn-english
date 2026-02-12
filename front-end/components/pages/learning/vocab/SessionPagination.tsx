@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface SessionPaginationProps {
   currentPage: number;
@@ -15,7 +16,7 @@ export const SessionPagination = ({
   totalPages,
   onPageChange,
 }: SessionPaginationProps) => {
-  if (totalPages <= 1) return null;
+  if (totalPages <= 0) return null;
 
   const renderPageButtons = () => {
     const pages = [];
@@ -32,9 +33,12 @@ export const SessionPagination = ({
       pages.push(
         <Button
           key={i}
-          variant={currentPage === i ? "default" : "outline"}
-          size="icon"
-          className="h-9 w-9 rounded-xl font-bold transition-all"
+          variant={currentPage === i ? "default" : "ghost"}
+          size="sm"
+          className={cn(
+            "h-9 w-9 rounded-xl font-bold transition-all",
+            currentPage === i ? "shadow-md scale-105" : "text-muted-foreground hover:bg-secondary"
+          )}
           onClick={() => onPageChange(i)}
         >
           {i + 1}
@@ -45,30 +49,60 @@ export const SessionPagination = ({
   };
 
   return (
-    <div className="flex items-center justify-center gap-2 mt-8">
-      <Button
-        variant="outline"
-        size="icon"
-        className="h-9 w-9 rounded-xl disabled:opacity-30"
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 0}
-      >
-        <ChevronLeft size={18} />
-      </Button>
+    <div className="flex flex-col items-center gap-4 mt-12 pb-8">
+      <div className="flex items-center gap-1.5">
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-9 w-9 rounded-xl border-border disabled:opacity-20 transition-all font-bold"
+          onClick={() => onPageChange(0)}
+          disabled={currentPage === 0}
+          title="Trang đầu"
+        >
+          <ChevronsLeft size={16} />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-9 w-9 rounded-xl border-border disabled:opacity-20 transition-all"
+          onClick={() => onPageChange(currentPage - 1)}
+          disabled={currentPage === 0}
+          title="Trang trước"
+        >
+          <ChevronLeft size={18} />
+        </Button>
 
-      <div className="flex items-center gap-2">
-        {renderPageButtons()}
+        <div className="flex items-center gap-1 mx-2">
+          {renderPageButtons()}
+        </div>
+
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-9 w-9 rounded-xl border-border disabled:opacity-20 transition-all"
+          onClick={() => onPageChange(currentPage + 1)}
+          disabled={currentPage === totalPages - 1}
+          title="Trang sau"
+        >
+          <ChevronRight size={18} />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-9 w-9 rounded-xl border-border disabled:opacity-20 transition-all font-bold"
+          onClick={() => onPageChange(totalPages - 1)}
+          disabled={currentPage === totalPages - 1}
+          title="Trang cuối"
+        >
+          <ChevronsRight size={16} />
+        </Button>
       </div>
-
-      <Button
-        variant="outline"
-        size="icon"
-        className="h-9 w-9 rounded-xl disabled:opacity-30"
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages - 1}
-      >
-        <ChevronRight size={18} />
-      </Button>
+      
+      <div className="text-xs font-bold text-muted-foreground flex items-center gap-3">
+        <div className="h-[1px] w-8 bg-border" />
+        Trang {currentPage + 1} / {totalPages}
+        <div className="h-[1px] w-8 bg-border" />
+      </div>
     </div>
   );
 };

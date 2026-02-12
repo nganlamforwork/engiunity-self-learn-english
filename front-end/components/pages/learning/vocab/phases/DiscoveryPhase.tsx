@@ -196,7 +196,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                                 <TooltipTrigger asChild>
                                     <div className="flex flex-col items-end cursor-help group">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-xs font-black uppercase text-muted-foreground">
+                                            <span className="text-xs font-bold text-muted-foreground">
                                                 Rule of 3
                                             </span>
                                             <div className="flex gap-1">
@@ -309,7 +309,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
               >
                 <div className="p-4 space-y-3">
                     {dirtyIndexes.has(index) && (
-                        <div className="flex items-center gap-1.5 mb-2 py-0.5 px-2 bg-warning/10 text-warning dark:bg-warning/20 text-xs font-bold uppercase rounded-full w-fit animate-pulse">
+                        <div className="flex items-center gap-1.5 mb-2 py-0.5 px-2 bg-warning/10 text-warning dark:bg-warning/20 text-xs font-bold rounded-full w-fit animate-pulse">
                             <History size={10} />
                             Đã thay đổi chưa lưu
                         </div>
@@ -400,7 +400,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                       <WordTranscription transcription={word.transliteration} size="sm" />
                       <TTSButton text={word.word} size={12} className="p-1" />
                       {dirtyIndexes.has(index) && (
-                        <span className="text-xs px-1.5 py-0.5 bg-warning/20 text-warning dark:bg-warning/30 font-black uppercase rounded animate-pulse">
+                        <span className="text-xs px-1.5 py-0.5 bg-warning/20 text-warning dark:bg-warning/30 font-bold rounded animate-pulse">
                             Nháp
                         </span>
                       )}

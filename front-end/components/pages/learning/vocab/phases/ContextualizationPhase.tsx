@@ -99,7 +99,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
             </div>
             
             <div className="space-y-4">
-              <h2 className="text-2xl font-black tracking-tight text-foreground/90 dark:text-foreground">
+              <h2 className="text-2xl font-bold tracking-tight text-foreground/90 dark:text-foreground">
                 ĐẮM MÌNH VÀO NGỮ CẢNH
               </h2>
               <p className="text-muted-foreground text-md max-w-md mx-auto leading-relaxed">
@@ -114,7 +114,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
                     { title: "Luyện nghe", desc: "Giọng đọc AI chuẩn xác" }
                 ].map((item, i) => (
                     <div key={i} className="space-y-1 border p-2 rounded-lg">
-                        <div className="text-primary dark:text-primary-foreground font-bold uppercase ">{item.title}</div>
+                        <div className="text-primary dark:text-primary-foreground font-bold">{item.title}</div>
                         <p className="text-muted-foreground dark:text-muted-foreground leading-snug">{item.desc}</p>
                     </div>
                 ))}

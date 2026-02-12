@@ -21,7 +21,7 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 px-2">
-        <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Lộ trình học tập</h2>
+        <h2 className="text-sm font-bold text-muted-foreground">Lộ trình học tập</h2>
       </div>
       
       <div className="relative pl-8 md:pl-12 ml-4 md:ml-6 space-y-6">
@@ -76,7 +76,7 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2">
                   <h4 className={cn(
-                    "text-base font-black transition-colors ",
+                    "text-base font-bold transition-colors ",
                     isActive ? "text-primary" : isPast ? "text-success" : "text-muted-foreground"
                   )}>
                     {index + 1}. {SESSION_PHASE_METADATA[phase].title} ({SESSION_PHASE_METADATA[phase].label})
