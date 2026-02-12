@@ -15,7 +15,9 @@ const wordPOSTagVariants = cva(
       },
       type: {
         noun: "bg-green-500/10 text-green-600 border-green-200 dark:bg-green-500/20 dark:text-green-400 dark:border-green-900/30",
+        n: "bg-green-500/10 text-green-600 border-green-200 dark:bg-green-500/20 dark:text-green-400 dark:border-green-900/30",
         verb: "bg-red-500/10 text-red-600 border-red-200 dark:bg-red-500/20 dark:text-red-400 dark:border-red-900/30",
+        v: "bg-red-500/10 text-red-600 border-red-200 dark:bg-red-500/20 dark:text-red-400 dark:border-red-900/30",
         adjective: "bg-amber-500/10 text-amber-600 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-900/30",
         adj: "bg-amber-500/10 text-amber-600 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-900/30",
         adverb: "bg-emerald-500/10 text-emerald-600 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-900/30",
@@ -46,7 +48,7 @@ export const WordPOSTag: React.FC<WordPOSTagProps> = ({
   if (!pos) return null;
 
   const normalizedPos = pos.toLowerCase().trim() as any;
-  const posType = ["noun", "verb", "adjective", "adj", "adverb", "adv", "preposition", "conjunction", "pronoun"].includes(normalizedPos) 
+  const posType = ["noun", "n", "verb", "v", "adjective", "adj", "adverb", "adv", "preposition", "conjunction", "pronoun"].includes(normalizedPos) 
     ? normalizedPos 
     : "default";
 

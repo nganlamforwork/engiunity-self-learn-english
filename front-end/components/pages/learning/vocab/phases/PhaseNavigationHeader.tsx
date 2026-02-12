@@ -98,7 +98,7 @@ export const PhaseNavigationHeader: React.FC<PhaseNavigationHeaderProps> = ({
             disabled={nextDisabled}
             endIcon={nextIcon || <ArrowRight />}
           >
-            {nextLabel || `Tiếp theo: ${SESSION_PHASE_METADATA[phases[currentIndex + 1]].title}`}
+            {nextLabel || `${SESSION_PHASE_METADATA[phases[currentIndex + 1]].title}`}
           </Button>
         ) : (
           onNext && (
