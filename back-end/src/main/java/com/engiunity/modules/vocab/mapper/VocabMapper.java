@@ -37,6 +37,6 @@ public interface VocabMapper {
      */
     @Mapping(target = "isWordsLocked", source = "vocabularyList.locked")
     @Mapping(target = "words", source = "vocabularyList.words")
-    @Mapping(target = "narratives", source = "immersionNarratives")
+    @Mapping(target = "narratives", source = "contextualNarratives")
     VocabSessionResponse.LearningContentDto toContentDto(VocabMasterySession.LearningContent content);
 }

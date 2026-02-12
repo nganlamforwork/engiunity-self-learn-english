@@ -21,7 +21,7 @@ export const SessionStats: React.FC<SessionStatsProps> = ({ session }) => {
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-2 px-1 text-sm border-b border-border/50">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-2 px-1 text-sm border-b border-border/50 dark:border-border/30">
       {stats.map((stat, i) => (
         <div key={i} className="flex items-center gap-2 group">
           <stat.icon size={14} className="text-muted-foreground group-hover:text-primary transition-colors" />

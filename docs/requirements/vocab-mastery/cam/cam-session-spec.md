@@ -17,8 +17,8 @@
 
 ### 1.1 Purpose
 The Smart Vocabulary Mastery System is designed to move vocabulary learning from short-term recognition to long-term active mastery through three cognitive phases:
-- **Discovery Phase**: Immersive exposure to word properties
-- **Contextual Immersion Phase**: Understanding words in thematic narratives
+- **Discovery Phase**: Comprehensive exposure to word properties
+- **Contextualization Phase**: Understanding words in thematic narratives
 - **Active Production Phase**: Personal synthesis with AI coaching
 
 ### 1.2 Key Principles
@@ -41,7 +41,7 @@ The Smart Vocabulary Mastery System is designed to move vocabulary learning from
 - Contextual usage examples (syntactic patterns)
 - Dual-language sentence examples
 
-### 2.2 Phase 2: Contextual Immersion (Contextual Input)
+### 2.2 Phase 2: Contextualization (Contextual Input)
 **Objective**: Comprehend words within thematic narratives and optional bilingual support.
 
 **Components**:
@@ -126,13 +126,13 @@ For each word in the session, provide:
 - After 3 actions, list auto-locks
 
 **Locking Mechanism**:
-- Once confirmed or moved to Phase 2: `content.vocabulary_list.isLocked = true`
+- Once confirmed or moved to Phase 2: `content.vocabularyList.isLocked = true`
 - **No further edits allowed**
 - Ensures data integrity for subsequent phases
 
 ---
 
-### 3.3 Phase 2: Contextual Immersion (Step 2)
+### 3.3 Phase 2: Contextualization (Step 2)
 
 #### 3.3.1 Narrative Generation
 
@@ -271,7 +271,7 @@ Các công ty cạnh tranh để release các thiết bị với cutting-edge fe
   
   // Learning Journey Tracking
   "journey": {
-    "currentPhase": String,       // "DISCOVERY" | "IMMERSION" | "PRODUCTION"
+    "currentPhase": String,       // "DISCOVERY" | "CONTEXTUALIZATION" | "PRODUCTION"
     "overallStatus": String,      // "new" | "learning" | "completed" | "archived" | "deleted"
     "phaseStates": {
       "discovery": {
@@ -279,7 +279,7 @@ Các công ty cạnh tranh để release các thiết bị với cutting-edge fe
         "updatedAt": Number,      // Epoch millis
         "editCount": Number       // Max 3
       },
-      "immersion": {
+      "contextualization": {
         "status": String,
         "updatedAt": Number
       },
@@ -292,7 +292,7 @@ Các công ty cạnh tranh để release các thiết bị với cutting-edge fe
   
   // Learning Content
   "content": {
-    "vocabulary_list": {
+    "vocabularyList": {
       "words": [
         {
           "word": String,
@@ -319,7 +319,7 @@ Các công ty cạnh tranh để release các thiết bị với cutting-edge fe
       ]
     },
     
-    "immersion_narratives": [
+    "contextual_narratives": [
       {
         "versionId": String,      // UUID
         "text_en": String,        // English paragraph

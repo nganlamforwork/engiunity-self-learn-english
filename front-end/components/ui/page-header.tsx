@@ -36,7 +36,7 @@ export const PageHeader = ({
     <motion.div
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
-      className={cn("relative flex items-end justify-between gap-6 py-2", className)}
+      className={cn("relative flex items-start justify-between gap-6 py-2", className)}
     >
       <div className="flex items-start gap-4">
         <Button

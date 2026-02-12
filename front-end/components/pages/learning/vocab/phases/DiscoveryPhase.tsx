@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { VocabSessionResponse, WordEntry } from '@/types/vocab';
+import { VocabSessionResponse, WordEntry, SessionPhase, SessionStatus } from '@/types/vocab';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
@@ -11,7 +11,10 @@ import {
   Lock, 
   AlertTriangle,
   LayoutGrid,
-  List as ListIcon
+  List as ListIcon,
+  Brain,
+  PenTool,
+  BookOpen
 } from 'lucide-react';
 import { 
   useRegenerateVocabulary, 
@@ -25,12 +28,22 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { EditWordDialog } from './EditWordDialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { TTSButton } from '@/components/ui/tts-button';
 import { HighlightedText } from '@/components/ui/highlighted-text';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
-
+import { WordTranscription } from '@/components/ui/word-transcription';
 interface DiscoveryPhaseProps {
   session: VocabSessionResponse;
 }
@@ -49,69 +62,35 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
   const updateMutation = useUpdateVocabulary();
   const confirmMutation = useConfirmVocabulary();
 
+  const [showRegenerateAlert, setShowRegenerateAlert] = useState(false);
+  const [showConfirmAlert, setShowConfirmAlert] = useState(false);
+  const [pendingWordUpdate, setPendingWordUpdate] = useState<WordEntry | null>(null);
+
   const handleRegenerate = () => {
-    if (confirm("Bạn có chắc chắn muốn tạo lại toàn bộ danh sách từ vựng? Hành động này sẽ được tính là 1 lần chỉnh sửa.")) {
-      regenerateMutation.mutate(id);
-    }
+    regenerateMutation.mutate(id);
+    setShowRegenerateAlert(false);
   };
 
   const handleConfirm = () => {
-    if (confirm("Xác nhận danh sách từ vựng này? Bạn sẽ không thể chỉnh sửa sau khi xác nhận.")) {
-      confirmMutation.mutate(id);
-    }
+    confirmMutation.mutate(id);
+    setShowConfirmAlert(false);
   };
 
-  const handleUpdateWord = (updatedWord: WordEntry) => {
-    if (editingIndex === null) return;
-    
-    // Create new array with updated word
-    const newWords = [...words];
-    newWords[editingIndex] = updatedWord;
-    
-    // Optimistic update or wait for mutation
-    if (confirm("Lưu chỉnh sửa? Hành động này sẽ được tính là 1 lần chỉnh sửa.")) {
-        updateMutation.mutate({ id, words: newWords });
-        setEditingIndex(null);
-    }
+  const handleUpdateWord = () => {
+    if (editingIndex === null || !pendingWordUpdate) return;
+    updateMutation.mutate({ id, words: words.map((w, i) => i === editingIndex ? pendingWordUpdate : w) });
+    setEditingIndex(null);
+    setPendingWordUpdate(null);
   };
+
+  const currentPhaseIndex = Object.values(SessionPhase).indexOf(journey.currentPhase);
 
   return (
     <div className="space-y-6 pb-10">
-      {/* Header / StatusBar */}
-      <Card className="bg-secondary/20 border-border/60">
-        <CardContent className="p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-             <div className="bg-primary/10 p-2 rounded-full text-primary">
-                <CheckCircle size={24} />
-             </div>
-             <div>
-                <h2 className="font-bold text-lg">Giai đoạn 1: Khám phá</h2>
-                <p className="text-sm text-muted-foreground">Làm quen với từ vựng, ngữ nghĩa và cách phát âm.</p>
-             </div>
-          </div>
-          
-          <div className="flex items-center gap-2 text-sm bg-background p-2 rounded-lg border border-border/50 shadow-sm">
-             <span className={cn("font-bold", remainingEdits === 0 ? "text-destructive" : "text-primary")}>
-                {remainingEdits}
-             </span>
-             <span className="text-muted-foreground">lượt chỉnh sửa còn lại</span>
-             <TooltipProvider>
-                <Tooltip>
-                    <TooltipTrigger>
-                        <AlertTriangle size={14} className="text-amber-500 cursor-help" />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p className="max-w-xs">Bạn chỉ có 3 lượt để tạo lại hoặc chỉnh sửa danh sách. Hãy cân nhắc kỹ!</p>
-                    </TooltipContent>
-                </Tooltip>
-             </TooltipProvider>
-          </div>
-        </CardContent>
-      </Card>
-
+      {/* Header / Stepper & Actions */}
       <Tabs defaultValue="card" className="w-full" onValueChange={(v) => setViewMode(v as any)}>
-        <div className="flex justify-start mb-4">
-          <TabsList size="sm" className="bg-muted/50">
+        <div className="flex items-center justify-between mb-6">
+          <TabsList size="sm" className="bg-muted/50 dark:bg-muted/20">
             <TabsTrigger value="card" className="gap-2">
               <LayoutGrid size={14} />
               <span>Dạng thẻ</span>
@@ -121,10 +100,98 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
               <span>Dạng danh sách</span>
             </TabsTrigger>
           </TabsList>
+
+          <div className="flex items-center gap-4">
+            {!isWordsLocked && (
+                <div className="flex items-center gap-4">
+                    {/* Refined Rule of 3 Indicator */}
+                    <div className="hidden sm:flex flex-col items-end gap-1">
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex flex-col items-end cursor-help group">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-xs font-black uppercase text-muted-foreground">
+                                                Rule of 3
+                                            </span>
+                                            <div className="flex gap-1">
+                                                {[1, 2, 3].map((i) => (
+                                                    <div 
+                                                        key={i}
+                                                        className={cn(
+                                                            "h-1.5 w-4 rounded-full transition-all duration-500",
+                                                            i <= remainingEdits 
+                                                                ? cn(
+                                                                    "shadow-sm",
+                                                                    remainingEdits === 3 ? "bg-success" : 
+                                                                    remainingEdits === 2 ? "bg-warning" : 
+                                                                    "bg-destructive"
+                                                                  )
+                                                                : "bg-muted-foreground/20 dark:bg-muted-foreground/10"
+                                                        )}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground font-medium italic">
+                                            Tối ưu tập trung & Dữ liệu đồng nhất
+                                        </p>
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom" className="max-w-[280px] p-3 space-y-2">
+                                    <div className={cn(
+                                        "flex items-center gap-2 font-bold",
+                                        remainingEdits === 3 ? "text-success" : 
+                                        remainingEdits === 2 ? "text-warning" : 
+                                        "text-destructive"
+                                    )}>
+                                        <AlertTriangle size={14} />
+                                        <span>Nguyên tắc Rule of 3</span>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground">
+                                        Để đảm bảo tính hiệu quả của phương pháp <b>CAM</b>, bạn chỉ có tối đa <b>3 lần</b> thay đổi nội dung (Tạo lại hoặc Lưu chỉnh sửa). Điều này giúp bạn tập trung vào việc học thay vì sa đà vào việc tinh chỉnh dữ liệu.
+                                    </p>
+                                    <div className="pt-1 border-t border-border/40">
+                                        <p className="text-xs font-bold text-foreground">
+                                            {remainingEdits > 0 
+                                                ? `Bạn còn ${remainingEdits} lượt thay đổi.` 
+                                                : "Bạn đã hết lượt thay đổi cho danh sách này."}
+                                        </p>
+                                    </div>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    </div>
+
+                    <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => setShowRegenerateAlert(true)}
+                        disabled={remainingEdits <= 0 || regenerateMutation.isPending}
+                        startIcon={<RotateCw size={14} className={regenerateMutation.isPending ? "animate-spin" : ""} />}
+                    >
+                        Tạo lại danh sách
+                    </Button>
+                </div>
+            )}
+            
+            <Button 
+                size="sm"
+                onClick={() => setShowConfirmAlert(true)} 
+                disabled={isWordsLocked || confirmMutation.isPending}
+                startIcon={isWordsLocked ? <Lock size={14} /> : <CheckCircle size={14} />}
+            >
+                {isWordsLocked ? (
+                    <>Đã khóa</>
+                ) : (
+                    <>Xác nhận & Tiếp tục</>
+                )}
+            </Button>
+          </div>
         </div>
 
         <TabsContent value="card">
-          <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 animate-in fade-in slide-in-from-bottom-2 duration-500">
             {words.map((word: WordEntry, index: number) => (
               <Card key={index} className="overflow-hidden hover:shadow-md transition-shadow">
                 <div className="p-4 space-y-3">
@@ -133,14 +200,14 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                         <div className="flex-1 flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
                             <h2 className="text-xl font-bold text-primary shrink-0">{word.word}</h2>
                             <WordPOSTag pos={word.pos} variant="solid" />
-                            <span className="text-xs font-mono text-muted-foreground bg-secondary/50 px-1.5 rounded">{word.transliteration}</span>
+                            <WordTranscription transcription={word.transliteration} size="sm" />
                             <TTSButton text={word.word} size={12} className="p-1" />
                         </div>
                         {!isWordsLocked && (
                             <Button 
                                 variant="ghost" 
                                 size="icon" 
-                                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                                className="h-8 w-8 text-muted-foreground hover:text-primary transition-colors"
                                 onClick={() => setEditingIndex(index)}
                             >
                                 <Edit3 size={16} />
@@ -149,15 +216,15 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                     </div>
 
                     {/* Definitions */}
-                    <div className="space-y-3">
+                    <div className="space-y-3 font-sans">
                         <div className="flex gap-2.5">
-                            <span className="shrink-0 text-[10px] font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1">V</span>
+                            <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
                             <p className="text-sm text-foreground font-bold">
                                 {word.definition.vi}
                             </p>
                         </div>
                         <div className="flex gap-2.5">
-                            <span className="shrink-0 text-[10px] font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5">E</span>
+                            <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
                             <p className="text-xs text-muted-foreground font-medium italic">
                                 {word.definition.en}
                             </p>
@@ -166,7 +233,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
 
                     {/* Examples */}
                     <div className="relative pl-5 space-y-2 mt-2">
-                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20 rounded-full" />
+                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20 rounded-full dark:bg-primary/30" />
                         <div className="flex items-start gap-2">
                             <p className="text-sm text-foreground/80 font-medium italic">
                                 "
@@ -179,7 +246,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                             </p>
                             <TTSButton text={word.example.en} size={12} className="p-1 mt-0.5 shrink-0" />
                         </div>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-muted-foreground font-medium">
                             {word.example.vi}
                         </p>
                     </div>
@@ -190,10 +257,10 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
         </TabsContent>
 
         <TabsContent value="list">
-          <Card className="overflow-hidden border-border/60 shadow-sm">
-            <div className="divide-y divide-border/40">
+          <Card className="overflow-hidden border-border/60 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-500 dark:border-border/40">
+            <div className="divide-y divide-border/40 dark:divide-border/20">
               {words.map((word: WordEntry, index: number) => (
-                <div key={index} className="flex gap-4 p-3 hover:bg-muted/30 transition-colors group">
+                <div key={index} className="flex gap-4 p-3 hover:bg-muted/30 transition-colors group dark:hover:bg-muted/10">
                   <div className="w-8 shrink-0 flex items-center justify-center">
                     <span className="text-xs font-bold text-muted-foreground group-hover:text-primary transition-colors">
                       {(index + 1).toString().padStart(2, '0')}
@@ -204,7 +271,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                     <div className="flex items-center gap-3 mb-1">
                       <span className="font-bold text-base text-foreground">{word.word}</span>
                       <WordPOSTag pos={word.pos} variant="solid" />
-                      <span className="text-xs font-mono text-muted-foreground">/{word.transliteration}/</span>
+                      <WordTranscription transcription={word.transliteration} size="sm" />
                       <TTSButton text={word.word} size={12} className="p-1" />
                     </div>
                     
@@ -240,40 +307,55 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
             word={words[editingIndex]}
             open={editingIndex !== null}
             onOpenChange={(open) => !open && setEditingIndex(null)}
-            onSave={handleUpdateWord}
+            onSave={(updated) => setPendingWordUpdate(updated)}
         />
       )}
 
-      {/* Actions Footer */}
-      <div className="sticky bottom-4 z-10 flex justify-center gap-4 bg-background/80 backdrop-blur-md p-4 rounded-2xl border border-border/50 shadow-lg max-w-2xl mx-auto">
-        {!isWordsLocked && (
-          <Button 
-            variant="outline" 
-            onClick={handleRegenerate}
-            disabled={remainingEdits <= 0 || regenerateMutation.isPending}
-            className="gap-2"
-          >
-            <RotateCw size={18} className={regenerateMutation.isPending ? "animate-spin" : ""} />
-            Tạo lại ({remainingEdits})
-          </Button>
-        )}
-        
-        <Button 
-            onClick={handleConfirm} 
-            disabled={isWordsLocked || confirmMutation.isPending}
-            className="gap-2 min-w-[200px] font-bold"
-        >
-            {isWordsLocked ? (
-                <>
-                    <Lock size={18} /> Đã khóa
-                </>
-            ) : (
-                <>
-                    <CheckCircle size={18} /> Xác nhận danh sách
-                </>
-            )}
-        </Button>
-      </div>
+      {/* AlertDialogs for Confirmations */}
+      <AlertDialog open={showRegenerateAlert} onOpenChange={setShowRegenerateAlert}>
+        <AlertDialogContent variant="warning">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Tạo lại danh sách từ vựng?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Hành động này sẽ tạo lại toàn bộ danh sách từ vựng mới và được tính là <b>1 lần chỉnh sửa</b> trong Rule of 3.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy bỏ</AlertDialogCancel>
+            <AlertDialogAction onClick={handleRegenerate}>Đồng ý tạo lại</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={showConfirmAlert} onOpenChange={setShowConfirmAlert}>
+        <AlertDialogContent variant="success">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận danh sách từ vựng?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Sau khi xác nhận, bạn sẽ không thể chỉnh sửa danh sách này nữa và sẽ chuyển sang giai đoạn tiếp theo.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Kiểm tra lại</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirm}>Xác nhận ngay</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={!!pendingWordUpdate} onOpenChange={(open) => !open && setPendingWordUpdate(null)}>
+        <AlertDialogContent variant="warning">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Lưu chỉnh sửa từ vựng?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Việc lưu chỉnh sửa sẽ được tính là <b>1 lần chỉnh sửa</b> trong Rule of 3.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Tiếp tục sửa</AlertDialogCancel>
+            <AlertDialogAction onClick={handleUpdateWord}>Lưu thay đổi</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

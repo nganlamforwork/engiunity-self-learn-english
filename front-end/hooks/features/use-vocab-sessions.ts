@@ -132,18 +132,18 @@ export const useConfirmVocabulary = () => {
 };
 
 /**
- * Start Immersion Phase (Generate Narrative).
+ * Start Contextualization Phase (Generate Narrative).
  */
-export const useStartImmersion = () => {
+export const useStartContextualization = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => vocabService.startImmersion(id),
+    mutationFn: (id: string) => vocabService.startContextualization(id),
     onSuccess: (data: any, id: string) => {
-      toast.success('Đã bắt đầu giai đoạn Immersion!');
+      toast.success('Đã bắt đầu giai đoạn Ngữ cảnh hoá!');
       queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Lỗi khi bắt đầu Immersion');
+      toast.error(error.response?.data?.message || 'Lỗi khi bắt đầu Ngữ cảnh hoá');
     },
   });
 };

@@ -156,7 +156,7 @@
 - [x] User can click "Confirm & Continue" button
 - [x] System sets `isLocked = true` on vocabulary list
 - [x] No further edits are allowed after locking
-- [x] Session phase changes from DISCOVERY to IMMERSION
+- [x] Session phase changes from DISCOVERY to CONTEXTUALIZATION
 - [x] Phase 1 status changes to "completed"
 - [ ] User is automatically navigated to Phase 2
 - [x] Lock action is irreversible
@@ -168,7 +168,7 @@
 
 ---
 
-## Epic 3: Phase 2 - Contextual Immersion
+## Epic 3: Phase 2 - Contextualization
 
 ### US-3.1: View AI-Generated Narrative
 **As a** language learner  
@@ -760,7 +760,7 @@
 |------|--------------|---------------|----------------------|
 | **Session Initialization** | 3 | 5 | 1 |
 | **Phase 1: Discovery** | 4 | 5 | 1 |
-| **Phase 2: Immersion** | 4 | 4 | 2 |
+| **Phase 2: Contextualization** | 4 | 4 | 2 |
 | **Phase 3: Production** | 5 | 7 | 2 |
 | **Wordbook Management** | 4 | 6 | 0 |
 | **Admin & Batch** | 3 | 5 | 0 |

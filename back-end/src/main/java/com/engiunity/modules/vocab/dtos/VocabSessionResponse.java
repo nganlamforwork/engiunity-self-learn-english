@@ -63,6 +63,6 @@ public class VocabSessionResponse {
     public static class LearningContentDto {
         private List<VocabMasterySession.LearningContent.WordEntry> words;
         private boolean isWordsLocked;
-        private List<VocabMasterySession.LearningContent.ImmersionNarrative> narratives;
+        private List<VocabMasterySession.LearningContent.ContextualNarrative> narratives;
     }
 }

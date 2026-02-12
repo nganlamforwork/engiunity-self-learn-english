@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * The primary entity for a CAM (Contextual, Active, Memorable) learning session.
- * Tracks the entire journey from Discovery (Step 1) to Immersion (Step 2) and Production (Step 3).
+ * Tracks the entire journey from Discovery (Step 1) to Contextualization (Step 2) and Production (Step 3).
  */
 @Data
 @Document(collection = "vocab_mastery_sessions")
@@ -104,7 +104,7 @@ public class VocabMasterySession {
             private PhaseState discovery = new PhaseState();
             
             @Builder.Default
-            private PhaseState immersion = new PhaseState();
+            private PhaseState contextualization = new PhaseState();
             
             @Builder.Default
             private PhaseState production = new PhaseState();
@@ -134,7 +134,7 @@ public class VocabMasterySession {
         private VocabularyList vocabularyList = new VocabularyList();
         
         @Builder.Default
-        private List<ImmersionNarrative> immersionNarratives = new ArrayList<>();
+        private List<ContextualNarrative> contextualNarratives = new ArrayList<>();
 
         @Data
         @Builder
@@ -174,7 +174,7 @@ public class VocabMasterySession {
         @Builder
         @NoArgsConstructor
         @AllArgsConstructor
-        public static class ImmersionNarrative {
+        public static class ContextualNarrative {
             private String versionId;
             private String textEn;
             private String textMixedVi;

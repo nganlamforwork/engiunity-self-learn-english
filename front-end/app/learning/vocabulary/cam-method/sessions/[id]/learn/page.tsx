@@ -5,17 +5,16 @@ import { useParams, useRouter } from 'next/navigation';
 import { useSessionDetail } from '@/hooks/features/use-vocab-sessions';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ArrowLeft, BookOpen, Brain, PenTool } from 'lucide-react';
-import { SessionPhase } from '@/types/vocab';
+import { SessionPhase, SESSION_PHASE_METADATA } from '@/types/vocab';
 import { DiscoveryPhase } from '@/components/pages/learning/vocab/phases/DiscoveryPhase';
-import { ImmersionPhase } from '@/components/pages/learning/vocab/phases/ImmersionPhase';
+import { ContextualizationPhase } from '@/components/pages/learning/vocab/phases/ContextualizationPhase';
 import { ProductionPhase } from '@/components/pages/learning/vocab/phases/ProductionPhase';
+import { Stepper } from '@/components/ui/stepper';
 
 // Map current phase to Component
 const PhaseComponents = {
   [SessionPhase.DISCOVERY]: DiscoveryPhase,
-  [SessionPhase.IMMERSION]: ImmersionPhase,
+  [SessionPhase.CONTEXTUALIZATION]: ContextualizationPhase,
   [SessionPhase.PRODUCTION]: ProductionPhase,
 };
 
@@ -55,7 +54,19 @@ export default function LearningSessionPage() {
         title={session.config.topic}
         description={`Learning Session: ${session.config.subTopic || session.config.topic}`}
         backHref={`/learning/vocabulary/cam-method/sessions/${id}`}
-      />
+      >
+        <div className="hidden lg:block min-w-[400px]">
+          <Stepper 
+            size="sm"
+            showDescription={false}
+            steps={Object.values(SessionPhase).map(phase => ({
+               id: phase,
+               ...SESSION_PHASE_METADATA[phase]
+            }))}
+            currentStepIndex={Object.values(SessionPhase).indexOf(session.journey.currentPhase)}
+          />
+        </div>
+      </PageHeader>
 
       <CurrentPhaseComponent session={session} />
     </div>

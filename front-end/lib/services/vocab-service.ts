@@ -75,10 +75,10 @@ export const vocabService = {
   },
 
   /**
-   * Start Immersion Phase (Step 1 -> Step 2).
+   * Start Contextualization Phase (Step 1 -> Step 2).
    */
-  startImmersion: async (id: string): Promise<VocabSessionResponse> => {
-     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/transition/immersion`);
+  startContextualization: async (id: string): Promise<VocabSessionResponse> => {
+     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/transition/contextualization`);
      return response.data;
   },
 

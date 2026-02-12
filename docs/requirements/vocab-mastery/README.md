@@ -29,7 +29,7 @@ This documentation package specifies the **Vocab Mastery CAM Session** feature, 
 **Detailed implementation tasks for CAM implementation.**
 
 **Key Highlights**:
-- 3-phase learning journey (Discovery → Immersion → Production)
+- 3-phase learning journey (Discovery → Contextualization → Production)
 - Rule of 3 editing system
 - Code-switching translation for contextual learning
 - Spaced repetition with SM-2 algorithm
@@ -43,7 +43,7 @@ This documentation package specifies the **Vocab Mastery CAM Session** feature, 
 **Epics**:
 1. **Session Initialization** (3 stories) - Auto AI generation, manual entry, session management
 2. **Phase 1: Discovery** (4 stories) - Vocabulary display, editing, regeneration, locking
-3. **Phase 2: Immersion** (4 stories) - Narrative generation, code-switching, multi-versioning
+3. **Phase 2: Contextualization** (4 stories) - Narrative generation, code-switching, multi-versioning
 4. **Phase 3: Production** (5 stories) - Writing, AI evaluation, rewrite, multiple attempts
 5. **Wordbook Management** (4 stories) - Personal vocabulary, spaced repetition, CRUD
 6. **Admin & Batch** (3 stories) - CSV/Anki import/export, batch sync
@@ -127,7 +127,7 @@ This documentation package specifies the **Vocab Mastery CAM Session** feature, 
 - "Rule of 3" editing system (max 3 actions)
 - AI-powered vocabulary generation
 
-**Phase 2: Contextual Immersion (Contextual Input)**
+**Phase 2: Contextualization (Contextual Input)**
 - AI-generated thematic narratives
 - Code-switching translation (Vietnamese with English keywords)
 - Multi-version support (up to 5 versions)
@@ -233,7 +233,7 @@ This documentation package specifies the **Vocab Mastery CAM Session** feature, 
 
 ### Phase 2: Learning Flow (Weeks 3-5)
 - Implement Phase 1 (Discovery)
-- Implement Phase 2 (Immersion)
+- Implement Phase 2 (Contextualization)
 - Implement Phase 3 (Production)
 - Build all AI services
 

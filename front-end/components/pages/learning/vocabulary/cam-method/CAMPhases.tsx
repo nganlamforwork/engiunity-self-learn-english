@@ -16,7 +16,7 @@ const phases = [
     nền_tảng: "Cognitive Science & Semantic Mapping"
   },
   {
-    title: "Bước 2. Contextual Immersion: Đắm mình trong Ngữ cảnh",
+    title: "Bước 2. Contextualization: Ngữ cảnh hoá",
     description: "Tiếp cận từ vựng qua nội dung chính là các Narrative (câu chuyện) thuần tiếng Anh do AI tạo. Bạn cũng có thể tùy chọn chế độ Code-switching (Trộn ngôn ngữ) dựa theo nguyên lý Comprehensible Input để hỗ trợ việc hấp thụ từ vựng một cách tự nhiên và mượt mà nhất.",
     icon: BookOpen,
     variant: "amber",

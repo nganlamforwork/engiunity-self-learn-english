@@ -29,7 +29,7 @@ const statusMap = {
 
 const phaseMap = {
   [SessionPhase.DISCOVERY]: { label: 'Khám phá', icon: BookOpen },
-  [SessionPhase.IMMERSION]: { label: 'Đắm mình', icon: Brain },
+  [SessionPhase.CONTEXTUALIZATION]: { label: 'Ngữ cảnh hoá', icon: Brain },
   [SessionPhase.PRODUCTION]: { label: 'Tạo tác', icon: PenTool },
 };
 

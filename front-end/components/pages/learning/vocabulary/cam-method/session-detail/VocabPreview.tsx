@@ -9,6 +9,7 @@ import { ChevronDown, Volume2 } from 'lucide-react';
 import { TTSButton } from '@/components/ui/tts-button';
 import { HighlightedText } from '@/components/ui/highlighted-text';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
+import { WordTranscription } from '@/components/ui/word-transcription';
 
 interface VocabPreviewProps {
   words: WordEntry[];
@@ -30,7 +31,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
         </div>
       </div>
 
-      <div className="max-h-[600px] overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-muted-foreground/20 space-y-2">
+      <div className="max-h-[600px] overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-muted-foreground/20 dark:scrollbar-thumb-muted-foreground/10 space-y-2">
         {words.map((wordObj: any, idx) => {
           const isExpanded = expandedWord === wordObj.word;
           const definition = wordObj.definition || wordObj.meaning;
@@ -47,8 +48,8 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
               className={cn(
                 "rounded-xl transition-all duration-300 ",
                 isExpanded 
-                  ? "border border-primary bg-card/50" 
-                  : "hover:bg-muted/50"
+                  ? "border border-primary bg-card/50 dark:bg-card/20" 
+                  : "hover:bg-muted/50 dark:hover:bg-muted/10"
               )}
             >
               {/* Trigger Header - Changed from <button> to <div> to avoid nested button error */}
@@ -82,14 +83,8 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                   {isExpanded ? (
                     <div className="flex items-center gap-2 animate-in fade-in slide-in-from-left-2 duration-300">
                       <WordPOSTag pos={wordObj.pos} variant="solid" />
-                      {(wordObj.transliteration || wordObj.ipa) && (
-                        <>
-                          <span className="text-xs font-mono text-muted-foreground bg-secondary/50 px-1.5 rounded">
-                            {wordObj.transliteration || wordObj.ipa}
-                          </span>
-                          <TTSButton text={wordObj.word} size={12} className="p-1" />
-                        </>
-                      )}
+                      <WordTranscription transcription={wordObj.transliteration || wordObj.ipa} size="sm" />
+                      <TTSButton text={wordObj.word} size={12} className="p-1" />
                     </div>
                   ) : (
                     <span className="text-xs text-muted-foreground font-medium truncate italic pt-0.5">
@@ -123,14 +118,14 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                       {/* Definitions */}
                       <div className="space-y-2">
                         <div className="flex gap-3">
-                          <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1">V</span>
+                          <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
                           <p className="text-base text-foreground font-bold">
                             {defVi}
                           </p>
                         </div>
                         {defEn && (
                           <div className="flex gap-3">
-                            <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5">E</span>
+                            <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
                             <p className="text-sm text-muted-foreground font-medium italic">
                               {defEn}
                             </p>
@@ -141,7 +136,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                       {/* Examples */}
                       {(exEn || exVi) && (
                         <div className="relative pl-6 space-y-2">
-                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20 rounded-full" />
+                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20 rounded-full dark:bg-primary/30" />
                           {exEn && (
                             <div className="flex items-start gap-2">
                               <p className="text-sm text-foreground/80 font-medium italic">

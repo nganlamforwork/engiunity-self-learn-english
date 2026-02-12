@@ -56,7 +56,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                   <div className={cn(
                     "w-1.5 h-1.5 rounded-full",
                     session.journey.currentPhase === 'DISCOVERY' ? "bg-blue-400" :
-                    session.journey.currentPhase === 'IMMERSION' ? "bg-orange-400" : "bg-purple-400"
+                    session.journey.currentPhase === 'CONTEXTUALIZATION' ? "bg-orange-400" : "bg-purple-400"
                   )} />
                   <span className="text-sm font-semibold">{session.journey.currentPhase}</span>
                 </div>

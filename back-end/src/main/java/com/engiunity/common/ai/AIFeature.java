@@ -10,7 +10,7 @@ public enum AIFeature {
 
     VOCAB_GENERATION, // Generates vocab words (Discovery phase)
 
-    NARRATIVE_GENERATION, // Generates immersion narratives (Immersion phase)
+    NARRATIVE_GENERATION, // Generates contextual narratives (Contextualization phase)
 
     WRITING_EVALUATION, // Evaluates user writing (Production phase)
 

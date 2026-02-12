@@ -52,19 +52,56 @@ public class VocabController {
     }
 
     /**
-     * Progress from Step 1 (Discovery) to Step 2 (Immersion).
+     * Regenerate vocabulary list (Phase 1).
      */
-    @PostMapping("/{sessionId}/transition/immersion")
-    public ResponseEntity<VocabSessionResponse> transitionToImmersion(
+    @PostMapping("/{sessionId}/regenerate")
+    public ResponseEntity<VocabSessionResponse> regenerateVocabulary(
             @CurrentUser User user,
             @PathVariable String sessionId) {
-        log.info("Transitioning session {} to immersion for user: {}", sessionId, user.getId());
-        VocabMasterySession session = vocabMasteryService.transitionToImmersion(sessionId, user.getId());
+        log.info("Regenerating vocabulary for session {} for user: {}", sessionId, user.getId());
+        VocabMasterySession session = vocabMasteryService.regenerateVocabulary(sessionId, user.getId());
         return ResponseEntity.ok(vocabMapper.toResponse(session));
     }
 
     /**
-     * Progress from Step 2 (Immersion) to Step 3 (Production).
+     * Update the vocabulary list manually.
+     */
+    @PutMapping("/{sessionId}/vocabulary")
+    public ResponseEntity<VocabSessionResponse> updateVocabularyList(
+            @CurrentUser User user,
+            @PathVariable String sessionId,
+            @RequestBody com.engiunity.modules.vocab.dtos.UpdateVocabularyRequest request) {
+        log.info("Updating vocabulary list for session {} for user: {}", sessionId, user.getId());
+        VocabMasterySession session = vocabMasteryService.updateVocabularyList(sessionId, user.getId(), request.getWords());
+        return ResponseEntity.ok(vocabMapper.toResponse(session));
+    }
+
+    /**
+     * Lock the vocabulary list (Discovery phase).
+     */
+    @PostMapping("/{sessionId}/confirm-vocabulary")
+    public ResponseEntity<VocabSessionResponse> confirmVocabulary(
+            @CurrentUser User user,
+            @PathVariable String sessionId) {
+        log.info("Confirming vocabulary for session {} for user: {}", sessionId, user.getId());
+        VocabMasterySession session = vocabMasteryService.confirmVocabularyList(sessionId, user.getId());
+        return ResponseEntity.ok(vocabMapper.toResponse(session));
+    }
+
+    /**
+     * Progress from Step 1 (Discovery) to Step 2 (Contextualization).
+     */
+    @PostMapping("/{sessionId}/transition/contextualization")
+    public ResponseEntity<VocabSessionResponse> transitionToContextualization(
+            @CurrentUser User user,
+            @PathVariable String sessionId) {
+        log.info("Transitioning session {} to contextualization for user: {}", sessionId, user.getId());
+        VocabMasterySession session = vocabMasteryService.transitionToContextualization(sessionId, user.getId());
+        return ResponseEntity.ok(vocabMapper.toResponse(session));
+    }
+
+    /**
+     * Progress from Step 2 (Contextualization) to Step 3 (Production).
      */
     @PostMapping("/{sessionId}/transition/production")
     public ResponseEntity<VocabSessionResponse> transitionToProduction(

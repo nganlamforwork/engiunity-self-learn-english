@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 /**
  * Orchestrator service for the Vocabulary Mastery module.
- * Manages session lifecycle transitions (Discovery -> Immersion -> Production),
+ * Manages session lifecycle transitions (Discovery -> Contextualization -> Production),
  * persists learning progress, and synchronizes results with the user's wordbook.
  */
 @Service
@@ -118,10 +118,97 @@ public class VocabMasteryService {
     }
 
     /**
-     * Finalizes the Discovery phase (locks vocabulary) and transitions to the Immersion phase.
-     * Generates the first AI immersion narrative during transition.
+     * Regenerates the vocabulary list for an existing session.
+     * Counts as 1 action toward the "Rule of 3" limit.
      */
-    public VocabMasterySession transitionToImmersion(String sessionId, Long userId) {
+    public VocabMasterySession regenerateVocabulary(String sessionId, Long userId) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        VocabMasterySession.LearningJourney.PhaseState discovery = session.getJourney().getPhaseStates().getDiscovery();
+        
+        if (discovery.getEditCount() >= 3) {
+            throw new RuntimeException("Maximum edits reached for this session");
+        }
+
+        if (session.getContent().getVocabularyList().isLocked()) {
+            throw new RuntimeException("Vocabulary list is locked");
+        }
+
+        // Generate new words via AI
+        List<VocabMasterySession.LearningContent.WordEntry> words = vocabAIService.generateVocabulary(
+                userId.toString(), 
+                session.getConfig().getTopic(), 
+                session.getConfig().getSubTopic(), 
+                session.getConfig().getLevel(), 
+                session.getConfig().getWordCount(), 
+                new ArrayList<>()); // Potentially pass previous words here to avoid repeats
+
+        session.getContent().getVocabularyList().setWords(words);
+        discovery.setEditCount(discovery.getEditCount() + 1);
+        discovery.setUpdatedAt(System.currentTimeMillis());
+        session.setUpdatedAt(System.currentTimeMillis());
+
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Updates the vocabulary list with manually edited entries.
+     * Counts as 1 action toward the "Rule of 3" limit.
+     */
+    public VocabMasterySession updateVocabularyList(String sessionId, Long userId, List<VocabMasterySession.LearningContent.WordEntry> words) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        VocabMasterySession.LearningJourney.PhaseState discovery = session.getJourney().getPhaseStates().getDiscovery();
+
+        if (discovery.getEditCount() >= 3) {
+            throw new RuntimeException("Maximum edits reached for this session");
+        }
+
+        if (session.getContent().getVocabularyList().isLocked()) {
+            throw new RuntimeException("Vocabulary list is locked");
+        }
+
+        session.getContent().getVocabularyList().setWords(words);
+        discovery.setEditCount(discovery.getEditCount() + 1);
+        discovery.setUpdatedAt(System.currentTimeMillis());
+        session.setUpdatedAt(System.currentTimeMillis());
+
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Explicitly locks the vocabulary list for the session.
+     */
+    public VocabMasterySession confirmVocabularyList(String sessionId, Long userId) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        session.getContent().getVocabularyList().setLocked(true);
+        session.getJourney().getPhaseStates().getDiscovery().setUpdatedAt(System.currentTimeMillis());
+        session.setUpdatedAt(System.currentTimeMillis());
+
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Finalizes the Discovery phase (locks vocabulary) and transitions to the Contextualization phase.
+     * Generates the first AI contextual narrative during transition.
+     */
+    public VocabMasterySession transitionToContextualization(String sessionId, Long userId) {
         VocabMasterySession session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
 
@@ -134,10 +221,10 @@ public class VocabMasteryService {
         session.getJourney().getPhaseStates().getDiscovery().setStatus(PhaseStatus.COMPLETED);
         session.getJourney().getPhaseStates().getDiscovery().setUpdatedAt(System.currentTimeMillis());
 
-        // Prepare Immersion
-        session.getJourney().setCurrentPhase(SessionPhase.IMMERSION);
-        session.getJourney().getPhaseStates().getImmersion().setStatus(PhaseStatus.IN_PROGRESS);
-        session.getJourney().getPhaseStates().getImmersion().setUpdatedAt(System.currentTimeMillis());
+        // Prepare Contextualization
+        session.getJourney().setCurrentPhase(SessionPhase.CONTEXTUALIZATION);
+        session.getJourney().getPhaseStates().getContextualization().setStatus(PhaseStatus.IN_PROGRESS);
+        session.getJourney().getPhaseStates().getContextualization().setUpdatedAt(System.currentTimeMillis());
         session.getJourney().setOverallStatus(SessionStatus.LEARNING);
 
         // Generate Narratives
@@ -145,21 +232,21 @@ public class VocabMasteryService {
                 .map(VocabMasterySession.LearningContent.WordEntry::getWord)
                 .collect(Collectors.toList());
 
-        VocabMasterySession.LearningContent.ImmersionNarrative narrative = vocabAIService.generateNarrative(
+        VocabMasterySession.LearningContent.ContextualNarrative narrative = vocabAIService.generateNarrative(
                 userId.toString(),
                 session.getConfig().getTopic(),
                 session.getConfig().getSubTopic(),
                 session.getConfig().getLevel(),
                 words);
-
-        session.getContent().getImmersionNarratives().add(narrative);
+ 
+        session.getContent().getContextualNarratives().add(narrative);
 
         session.setUpdatedAt(System.currentTimeMillis());
         return sessionRepository.save(session);
     }
 
     /**
-     * Finalizes the Immersion phase and transitions to the Production (Active Usage) phase.
+     * Finalizes the Contextualization phase and transitions to the Production (Active Usage) phase.
      */
     public VocabMasterySession transitionToProduction(String sessionId, Long userId) {
         VocabMasterySession session = sessionRepository.findById(sessionId)
@@ -169,8 +256,8 @@ public class VocabMasteryService {
             throw new RuntimeException("Unauthorized");
         }
 
-        session.getJourney().getPhaseStates().getImmersion().setStatus(PhaseStatus.COMPLETED);
-        session.getJourney().getPhaseStates().getImmersion().setUpdatedAt(System.currentTimeMillis());
+        session.getJourney().getPhaseStates().getContextualization().setStatus(PhaseStatus.COMPLETED);
+        session.getJourney().getPhaseStates().getContextualization().setUpdatedAt(System.currentTimeMillis());
 
         session.getJourney().setCurrentPhase(SessionPhase.PRODUCTION);
         session.getJourney().getPhaseStates().getProduction().setStatus(PhaseStatus.IN_PROGRESS);

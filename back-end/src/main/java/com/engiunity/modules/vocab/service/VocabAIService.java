@@ -74,7 +74,7 @@ public class VocabAIService {
     }
 
     /**
-     * Generates an immersion narrative incorporating specific vocabulary.
+     * Generates a contextual narrative incorporating specific vocabulary.
      * Uses a "Code-Switching" approach (English text + Mixed Vietnamese translation).
      * 
      * @param userId context for AI configuration.
@@ -82,9 +82,9 @@ public class VocabAIService {
      * @param subTopic session sub-topic.
      * @param level session CEFR level.
      * @param words target vocabulary to include.
-     * @return ImmersionNarrative containing English and Mixed-Vi versions.
+     * @return ContextualNarrative containing English and Mixed-Vi versions.
      */
-    public VocabMasterySession.LearningContent.ImmersionNarrative generateNarrative(
+    public VocabMasterySession.LearningContent.ContextualNarrative generateNarrative(
             String userId, 
             String topic, 
             String subTopic, 
@@ -103,9 +103,9 @@ public class VocabAIService {
         String cleanedContent = aiResponseValidator.cleanJsonResponse(aiResponse.getContent());
 
         try {
-            VocabMasterySession.LearningContent.ImmersionNarrative narrative = objectMapper.readValue(
+            VocabMasterySession.LearningContent.ContextualNarrative narrative = objectMapper.readValue(
                     cleanedContent, 
-                    VocabMasterySession.LearningContent.ImmersionNarrative.class);
+                    VocabMasterySession.LearningContent.ContextualNarrative.class);
             
             narrative.setVersionId(UUID.randomUUID().toString());
             narrative.setCreatedAt(System.currentTimeMillis());

@@ -35,7 +35,7 @@ public class VocabPrompts {
     }
 
     /**
-     * Prompt for generating an immersion narrative incorporating specific vocabulary.
+     * Prompt for generating a contextual narrative incorporating specific vocabulary.
      */
     public String getNarrativeGenerationPrompt(String topic, String subTopic, String level, List<String> words) {
         String template = promptLoader.load(PATH_NARRATIVE_GEN);

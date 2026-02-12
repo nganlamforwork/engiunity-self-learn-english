@@ -8,9 +8,33 @@ export enum SessionStatus {
 
 export enum SessionPhase {
   DISCOVERY = 'DISCOVERY',
-  IMMERSION = 'IMMERSION',
+  CONTEXTUALIZATION = 'CONTEXTUALIZATION',
   PRODUCTION = 'PRODUCTION'
 }
+
+export interface PhaseMetadata {
+  label: string;
+  title: string;
+  description: string;
+}
+
+export const SESSION_PHASE_METADATA: Record<SessionPhase, PhaseMetadata> = {
+  [SessionPhase.DISCOVERY]: {
+    title: 'Discovery',
+    label: 'Khám phá',
+    description: 'Tiếp nhận từ vựng qua định nghĩa và ví dụ, câu từ đơn giản.'
+  },
+  [SessionPhase.CONTEXTUALIZATION]: {
+    title: 'Contextualization',
+    label: 'Ngữ cảnh hoá',
+    description: 'Hiểu ngữ cảnh đặt từ vựng qua các câu chuyện, đoạn văn.'
+  },
+  [SessionPhase.PRODUCTION]: {
+    title: 'Production',
+    label: 'Sản xuất',
+    description: 'Tự sáng tạo nội dung và nhận phản hồi từ AI Coach.'
+  }
+};
 
 export enum PhaseStatus {
   NOT_STARTED = 'NOT_STARTED',
@@ -58,7 +82,7 @@ export interface WordEntry {
   example: Translation;
 }
 
-export interface ImmersionNarrative {
+export interface ContextualNarrative {
   versionId: string;
   textEn: string;
   textMixedVi: string;
@@ -102,7 +126,7 @@ export interface VocabSessionResponse {
   content: {
     words: WordEntry[];
     isWordsLocked: boolean;
-    narratives: ImmersionNarrative[];
+    narratives: ContextualNarrative[];
     productionHistory: VocabProductionHistory[];
   };
   createdAt: number;
