@@ -142,6 +142,13 @@ public class GoogleGeminiProvider implements AIProviderService {
             var payloadMap = new HashMap<String, Object>();
             payloadMap.put("contents", List.of(content));
 
+            // Add system instruction if present
+            if (request.getSystemInstruction() != null && !request.getSystemInstruction().trim().isEmpty()) {
+                payloadMap.put("system_instruction", Map.of(
+                    "parts", List.of(Map.of("text", request.getSystemInstruction()))
+                ));
+            }
+
             // Add generation config
             var genConfig = new HashMap<String, Object>();
             if (request.getMaxOutputTokens() > 0) {

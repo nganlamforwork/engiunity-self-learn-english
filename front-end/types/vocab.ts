@@ -91,17 +91,32 @@ export interface ContextualNarrative {
   createdAt: number;
 }
 
+export interface VocabAnalysis {
+  word: string;
+  used: boolean;
+  correctContext: boolean;
+  userSentence?: string;
+  comment: string;
+  suggestion: string;
+}
+
+export interface RefinedVersion {
+  text: string;
+  improvements: string;
+}
+
 export interface AIEvaluation {
   score: number;
-  grammarCheck: string[];
-  logicConsistency: string;
-  vocabularyIntegration: string[];
+  overallFeedback: string;
+  vocabAnalysis: VocabAnalysis[];
+  grammarNotes: string[];
+  refinedVersion: RefinedVersion;
 }
 
 export interface VocabProductionHistory {
   id?: string;
   sessionId: string;
-  userDraft: string;
+  userParagraph: string;
   aiEvaluation: AIEvaluation;
   attemptIndex: number;
   createdAt: number;

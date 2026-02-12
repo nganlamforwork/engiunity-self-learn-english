@@ -125,8 +125,16 @@ export const vocabService = {
   /**
    * Submit writing for AI evaluation (Phase 3).
    */
-  submitWriting: async (id: string, userDraft: string): Promise<any> => {
-    const response = await apiClient.post<any>(`/api/v1/vocab/sessions/${id}/submit`, { userDraft });
+  submitWriting: async (id: string, userParagraph: string): Promise<any> => {
+    const response = await apiClient.post<any>(`/api/v1/vocab/sessions/${id}/submit`, { userParagraph });
+    return response.data;
+  },
+
+  /**
+   * Get production history.
+   */
+  getProductionHistory: async (id: string): Promise<any[]> => {
+    const response = await apiClient.get<any[]>(`/api/v1/vocab/sessions/${id}/history`);
     return response.data;
   },
 

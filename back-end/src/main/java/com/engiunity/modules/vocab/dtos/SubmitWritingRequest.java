@@ -13,8 +13,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SubmitWritingRequest {
-    /**
-     * The paragraph or sentences written by the user.
-     */
-    private String userDraft;
+    private String userParagraph;
 }

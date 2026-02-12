@@ -52,11 +52,12 @@ public class VocabAIService {
             int count,
             List<String> excludedWords) {
 
-        String prompt = vocabPrompts.getVocabGenerationPrompt(count, topic, subTopic, level, excludedWords);
+        VocabPrompts.PromptBundle bundle = vocabPrompts.getVocabGenerationPrompt(count, topic, subTopic, level, excludedWords);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.VOCAB_GENERATION)
-                .prompt(prompt)
+                .systemInstruction(bundle.system())
+                .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.JSON)
                 .build();
 
@@ -91,11 +92,12 @@ public class VocabAIService {
             String level, 
             List<String> words) {
 
-        String prompt = vocabPrompts.getNarrativeGenerationPrompt(topic, subTopic, level, words);
+        VocabPrompts.PromptBundle bundle = vocabPrompts.getNarrativeGenerationPrompt(topic, subTopic, level, words);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.NARRATIVE_GENERATION)
-                .prompt(prompt)
+                .systemInstruction(bundle.system())
+                .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.JSON)
                 .build();
 
@@ -127,15 +129,16 @@ public class VocabAIService {
      */
     public VocabProductionHistory.AIEvaluation evaluateWriting(
             String userId, 
-            String userDraft, 
+            String userParagraph, 
             List<String> wordList, 
             String level) {
 
-        String prompt = vocabPrompts.getWritingEvaluationPrompt(level, userDraft, wordList);
+        VocabPrompts.PromptBundle bundle = vocabPrompts.getWritingEvaluationPrompt(level, userParagraph, wordList);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.WRITING_EVALUATION)
-                .prompt(prompt)
+                .systemInstruction(bundle.system())
+                .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.JSON)
                 .build();
 
@@ -160,12 +163,13 @@ public class VocabAIService {
      * @param wordList target words to focus on.
      * @return Corrected text as a string.
      */
-    public String rewriteWriting(String userId, String userDraft, List<String> wordList) {
-        String prompt = vocabPrompts.getContentRewritePrompt(userDraft, wordList);
+    public String rewriteWriting(String userId, String userParagraph, List<String> wordList) {
+        VocabPrompts.PromptBundle bundle = vocabPrompts.getContentRewritePrompt(userParagraph, wordList);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.CONTENT_REWRITE)
-                .prompt(prompt)
+                .systemInstruction(bundle.system())
+                .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.TEXT)
                 .build();
 

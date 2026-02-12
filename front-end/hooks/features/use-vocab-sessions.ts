@@ -13,6 +13,7 @@ export const vocabKeys = {
   phaseDiscovery: (id: string) => [...vocabKeys.all, 'phase', 'discovery', id] as const,
   phaseContextualization: (id: string) => [...vocabKeys.all, 'phase', 'contextualization', id] as const,
   phaseProduction: (id: string) => [...vocabKeys.all, 'phase', 'production', id] as const,
+  productionHistory: (id: string) => [...vocabKeys.all, 'production-history', id] as const,
 };
 
 // Hooks
@@ -113,6 +114,18 @@ export const useProductionPhase = (id: string) => {
   return useQuery({
     queryKey: vocabKeys.phaseProduction(id),
     queryFn: () => vocabService.getProductionPhase(id),
+    enabled: !!id,
+    retry: 1,
+  });
+};
+
+/**
+ * Hook to fetch Production History.
+ */
+export const useProductionHistory = (id: string) => {
+  return useQuery({
+    queryKey: vocabKeys.productionHistory(id),
+    queryFn: () => vocabService.getProductionHistory(id),
     enabled: !!id,
     retry: 1,
   });
@@ -227,11 +240,13 @@ export const useTransitionToProduction = () => {
 export const useSubmitWriting = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, draft }: { id: string; draft: string }) => 
-      vocabService.submitWriting(id, draft),
+    mutationFn: ({ id, userParagraph }: { id: string; userParagraph: string }) => 
+      vocabService.submitWriting(id, userParagraph),
     onSuccess: (data: any, { id }) => {
       toast.success('Đã nhận được đánh giá từ AI!');
       queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: vocabKeys.phaseProduction(id) });
+      queryClient.invalidateQueries({ queryKey: vocabKeys.productionHistory(id) });
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Lỗi khi gửi bài viết');

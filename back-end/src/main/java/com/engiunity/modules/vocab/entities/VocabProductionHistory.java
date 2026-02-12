@@ -32,7 +32,7 @@ public class VocabProductionHistory {
     @Indexed
     private Long userId;
 
-    private String userDraft;
+    private String userParagraph;
 
     private AIEvaluation aiEvaluation;
 
@@ -52,21 +52,57 @@ public class VocabProductionHistory {
     @AllArgsConstructor
     public static class AIEvaluation {
         private int score;
-        private List<String> grammarCheck;
-        private String logicConsistency;
-        private List<String> vocabularyIntegration;
-        
+        private String overallFeedback;
+        private List<VocabAnalysis> vocabAnalysis;
+        private List<String> grammarNotes;
+        private RefinedVersion refinedVersion;
+
         @Builder.Default
         private List<VocabMasterySession.LearningContent.AIUsageLog> aiUsageHistory = new ArrayList<>();
     }
 
     /**
-     * Optional AI-generated rewrite/correction of the user's draft.
+     * Detailed analysis for each target word.
      */
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
+    public static class VocabAnalysis {
+        private String word;
+
+        @com.fasterxml.jackson.annotation.JsonProperty("used")
+        private boolean used;
+
+        @com.fasterxml.jackson.annotation.JsonProperty("correctContext")
+        private boolean correctContext;
+
+        private String userSentence;
+        private String comment;
+        private String suggestion;
+    }
+
+    /**
+     * AI-generated refined version of the user's draft.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class RefinedVersion {
+        private String text;
+        private String improvements;
+    }
+
+    /**
+     * Optional AI-generated rewrite/correction of the user's draft.
+     * @deprecated Use RefinedVersion inside AIEvaluation instead.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Deprecated
     public static class AICorrection {
         private boolean isRequested;
         private String correctedContent;

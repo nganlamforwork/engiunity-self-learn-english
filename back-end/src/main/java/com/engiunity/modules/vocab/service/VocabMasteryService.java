@@ -302,7 +302,7 @@ public class VocabMasteryService {
     /**
      * Processes a user writing attempt, evaluates it via AI, and stores feedback in history.
      */
-    public VocabProductionHistory submitProduction(String sessionId, Long userId, String userDraft) {
+    public VocabProductionHistory submitProduction(String sessionId, Long userId, String userParagraph) {
         VocabMasterySession session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
 
@@ -317,7 +317,7 @@ public class VocabMasteryService {
         // 1. Evaluate via AI
         VocabProductionHistory.AIEvaluation evaluation = vocabAIService.evaluateWriting(
                 userId.toString(),
-                userDraft,
+                userParagraph,
                 words,
                 session.getConfig().getLevel());
 
@@ -328,7 +328,7 @@ public class VocabMasteryService {
         VocabProductionHistory history = VocabProductionHistory.builder()
                 .sessionId(sessionId)
                 .userId(userId)
-                .userDraft(userDraft)
+                .userParagraph(userParagraph)
                 .aiEvaluation(evaluation)
                 .attemptIndex(nextIndex)
                 .createdAt(System.currentTimeMillis())

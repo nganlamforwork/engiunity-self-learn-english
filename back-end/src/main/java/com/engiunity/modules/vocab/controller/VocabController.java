@@ -130,7 +130,7 @@ public class VocabController {
             @PathVariable String sessionId,
             @RequestBody SubmitWritingRequest request) {
         log.info("Submitting writing for session {} for user: {}", sessionId, user.getId());
-        VocabProductionHistory history = vocabMasteryService.submitProduction(sessionId, user.getId(), request.getUserDraft());
+        VocabProductionHistory history = vocabMasteryService.submitProduction(sessionId, user.getId(), request.getUserParagraph());
         return ResponseEntity.ok(history);
     }
 
@@ -206,11 +206,20 @@ public class VocabController {
 
     /**
      * Phase-specific GET: Production (Step 3).
+     * Returns config, journey, and vocabulary. Excludes narratives and history for performance.
      */
     @GetMapping("/{sessionId}/phases/production")
     public ResponseEntity<VocabSessionResponse> getProductionPhase(@CurrentUser User user, @PathVariable String sessionId) {
         VocabMasterySession session = vocabMasteryService.getProductionData(sessionId, user.getId());
+        return ResponseEntity.ok(vocabMapper.toResponse(session));
+    }
+
+    /**
+     * Get production history for a specific session.
+     */
+    @GetMapping("/{sessionId}/history")
+    public ResponseEntity<List<VocabProductionHistory>> getProductionHistory(@CurrentUser User user, @PathVariable String sessionId) {
         List<VocabProductionHistory> history = vocabMasteryService.getProductionHistory(sessionId, user.getId());
-        return ResponseEntity.ok(vocabMapper.toResponse(session, history));
+        return ResponseEntity.ok(history);
     }
 }
