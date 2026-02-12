@@ -12,7 +12,7 @@ const TabsContext = React.createContext<{ size?: "xs" | "sm" | "md" | "lg" | "xl
 const Tabs = TabsPrimitive.Root
 
 const tabsListVariants = cva(
-  "inline-flex items-center justify-center rounded-xl bg-zinc-100/80 p-1 text-muted-foreground",
+  "inline-flex items-center justify-center rounded-xl bg-muted p-1 text-muted-foreground transition-all",
   {
     variants: {
       size: {
@@ -20,7 +20,7 @@ const tabsListVariants = cva(
         sm: "h-10 rounded-xl",
         md: "h-12 rounded-2xl",
         lg: "h-14 rounded-3xl",
-        xl: "h-16 rounded-4xl",
+        xl: "h-16 rounded-[2rem]", // Using semi-standard relative value for extreme sizes
       },
     },
     defaultVariants: {
@@ -46,15 +46,15 @@ const TabsList = React.forwardRef<
 TabsList.displayName = TabsPrimitive.List.displayName
 
 const tabsTriggerVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-bold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-bold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
   {
     variants: {
       size: { 
-        xs: "px-2 py-1 text-xs rounded-lg",
+        xs: "px-2 py-1 text-xs rounded-md",
         sm: "px-3 py-1.5 text-sm rounded-lg",
         md: "px-4 py-2 text-base rounded-xl",
         lg: "px-6 py-2.5 text-base rounded-2xl",
-        xl: "px-8 py-3 text-lg rounded-[1.5rem]",
+        xl: "px-8 py-3 text-lg rounded-3xl",
       },
     },
     defaultVariants: {
@@ -87,7 +87,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      "mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 animate-in fade-in-0 zoom-in-95 duration-200",
       className
     )}
     {...props}

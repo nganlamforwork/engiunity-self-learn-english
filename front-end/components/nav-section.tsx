@@ -43,7 +43,7 @@ function NavItem({ item }: { item: ProjectItem }) {
           <CollapsibleTrigger asChild>
             <SidebarMenuButton 
                 tooltip={item.name}
-                className="group-data-[state=open]/collapsible:text-primary-600 group-data-[state=open]/collapsible:bg-primary-50/50 hover:bg-primary-50/50 hover:text-primary-600 font-medium transition-all"
+                className="group-data-[state=open]/collapsible:text-primary group-data-[state=open]/collapsible:bg-primary/10 hover:bg-primary/5 hover:text-primary font-medium transition-all"
             >
               {Icon && <Icon />}
               <span>{item.name}</span>
@@ -51,7 +51,7 @@ function NavItem({ item }: { item: ProjectItem }) {
             </SidebarMenuButton>
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <SidebarMenuSub className="border-l-2 border-primary-200">
+            <SidebarMenuSub className="border-l border-border/60">
               {item.items.map((subItem) => (
                 <NavSubItem key={subItem.name} item={subItem} />
               ))}
@@ -92,14 +92,14 @@ function NavSubItem({ item }: { item: ProjectItem }) {
             <div> {/* Wrapper needed because SidebarMenuSubItem expects a child */}
                 <CollapsibleTrigger asChild>
                 <SidebarMenuSubButton 
-                    className="justify-between cursor-pointer group-data-[state=open]/sub-collapsible:text-primary-600 hover:text-primary-600 font-medium transition-all"
+                    className="justify-between cursor-pointer group-data-[state=open]/sub-collapsible:text-primary hover:text-primary font-medium transition-all"
                 >
                     <span>{item.name}</span>
                     <ChevronRight className="h-4 w-4 transition-transform duration-200 group-data-[state=open]/sub-collapsible:rotate-90" />
                 </SidebarMenuSubButton>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                    <SidebarMenuSub className="mr-0 px-0 pl-3 border-l-2 border-primary-200/50"> 
+                    <SidebarMenuSub className="mr-0 px-0 pl-3 border-l border-border/40"> 
                         {/* Nested sub-menu styling */}
                         {item.items.map((subSubItem) => {
                             if (!subSubItem.url) return null;
@@ -112,14 +112,14 @@ function NavSubItem({ item }: { item: ProjectItem }) {
                                         className={cn(
                                             "h-9 relative transition-colors",
                                             isActive 
-                                                ? "text-primary-700 font-medium bg-primary-50" 
-                                                : "text-muted-foreground hover:text-primary-600 hover:bg-primary-50/50"
+                                                ? "text-primary font-bold bg-primary/10" 
+                                                : "text-muted-foreground hover:text-primary hover:bg-primary/5"
                                         )}
                                     >
                                         <Link href={subSubItem.url}>
                                             <div className={cn(
                                                 "absolute -left-[13px] top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full transition-colors",
-                                                isActive ? "bg-primary-600" : "bg-primary-200"
+                                                isActive ? "bg-primary" : "bg-border"
                                             )} />
                                             <span>{subSubItem.name}</span>
                                         </Link>

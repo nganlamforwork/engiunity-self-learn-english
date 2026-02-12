@@ -39,15 +39,16 @@ export const InteractiveNarrative: React.FC<InteractiveNarrativeProps> = ({
     <div className={cn("prose prose-slate dark:prose-invert max-w-none", className)}>
       <div className="whitespace-pre-wrap text-base leading-8 text-foreground/90 text-justify">
         {parts.map((part, i) => {
-          // Every odd index in the split array (with capturing group) is our match
           if (i % 2 === 1) {
             const wordData = wordMap.get(part.toLowerCase());
+            
+            const highlightClass = "inline-block px-1.5 py-0 mx-0.5 rounded-md bg-primary/10 text-primary font-bold transition-colors leading-normal";
             
             if (!wordData) {
               return (
                 <span 
                   key={i} 
-                  className="inline-block px-1.5 py-0 mx-0.5 rounded bg-primary/10 text-primary border-b-2 border-primary/30 font-bold dark:bg-primary/20 dark:text-primary-foreground leading-normal"
+                  className={highlightClass}
                 >
                   {part}
                 </span>
@@ -58,30 +59,30 @@ export const InteractiveNarrative: React.FC<InteractiveNarrativeProps> = ({
               <HoverCard key={i} openDelay={200} closeDelay={100}>
                 <HoverCardTrigger asChild>
                   <span 
-                    className="inline-block px-1.5 py-0 mx-0.5 rounded bg-primary/10 text-primary border-b-2 border-primary/30 font-bold dark:bg-primary/20 dark:text-primary-foreground leading-normal cursor-help transition-colors hover:bg-primary/20 dark:hover:bg-primary/30"
+                    className={cn(highlightClass, "cursor-help hover:bg-primary/20")}
                   >
                     {part}
                   </span>
                 </HoverCardTrigger>
-                <HoverCardContent className="w-80 p-4 border-border/50 bg-popover text-start text-popover-foreground dark:border-border/30 dark:bg-muted/95 dark:backdrop-blur-sm shadow-lg" side="top" align="start">
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <h4 className="text-base font-bold text-primary capitalize dark:text-primary-foreground shrink-0">{wordData.word}</h4>
+                <HoverCardContent className="w-80 p-4" side="top" align="start">
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-base font-bold text-primary capitalize">{wordData.word}</h4>
                         <WordPOSTag pos={wordData.pos} />
                         <WordTranscription transcription={wordData.transliteration} size="sm" />
-                        <TTSButton text={wordData.word} size={10} className="p-1 h-6 w-6" />
+                        <TTSButton text={wordData.word} size={14} />
                     </div>
 
-                    <div className="space-y-2 border-t pt-2 dark:border-border/40">
+                    <div className="space-y-2">
                       <div className="flex gap-2">
-                        <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-0.5 dark:bg-primary/20 dark:text-primary-foreground">V</span>
-                        <p className="text-sm font-bold text-foreground dark:text-foreground/90">
+                        <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-0.5 dark:bg-primary/50 dark:text-primary-foreground">V</span>
+                        <p className="text-xs font-bold text-foreground">
                           {wordData.definition.vi}
                         </p>
                       </div>
                       <div className="flex gap-2">
                         <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20 dark:text-muted-foreground/80">E</span>
-                        <p className="text-xs text-muted-foreground font-medium italic line-clamp-3 dark:text-muted-foreground/70">
+                        <p className="text-xs text-muted-foreground font-medium italic line-clamp-3 text-start">
                           {wordData.definition.en}
                         </p>
                       </div>

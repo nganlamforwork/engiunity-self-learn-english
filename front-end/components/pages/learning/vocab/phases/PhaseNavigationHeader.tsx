@@ -61,27 +61,28 @@ export const PhaseNavigationHeader: React.FC<PhaseNavigationHeaderProps> = ({
   };
 
   return (
-    <div className="flex items-center justify-between border-b pb-4 mb-6">
-      <div className="flex items-center gap-3">
-        <div className="bg-primary/5 p-2 rounded-lg text-primary/60 dark:bg-primary/20 dark:text-primary-foreground/80">
+    <div className="flex items-center justify-between border-b pb-4 mb-8">
+      <div className="flex items-center gap-4">
+        <div className="bg-primary/5 p-2.5 rounded-xl text-primary border border-primary/10">
           <Icon size={20} />
         </div>
-        <div>
-          <h2 className="text-lg font-bold tracking-tight">{metadata.label}</h2>
-          <p className="text-xs text-muted-foreground">{metadata.description}</p>
+        <div className="space-y-0.5">
+          <h2 className="text-base font-bold tracking-tight uppercase leading-none">{metadata.label}</h2>
+          <p className="text-xs text-muted-foreground font-medium">{metadata.title}</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         {currentIndex > 0 && (
           <Button
             variant="outline"
             size="sm"
-            startIcon={<ArrowLeft size={16} />}
+            className="font-bold"
+            startIcon={<ArrowLeft />}
             onClick={onPrev || defaultOnPrev}
             disabled={prevDisabled}
           >
-            {prevLabel || `Quay lại: ${SESSION_PHASE_METADATA[phases[currentIndex - 1]].title}`}
+            {prevLabel || SESSION_PHASE_METADATA[phases[currentIndex - 1]].title}
           </Button>
         )}
 
@@ -91,11 +92,11 @@ export const PhaseNavigationHeader: React.FC<PhaseNavigationHeaderProps> = ({
           <Button
             variant="brandPrimary"
             size="sm"
-            className="h-9 gap-2 shadow-sm font-bold"
+            className="font-bold"
             onClick={onNext || defaultOnNext}
             isLoading={nextLoading}
             disabled={nextDisabled}
-            endIcon={nextIcon || <ArrowRight size={16} />}
+            endIcon={nextIcon || <ArrowRight />}
           >
             {nextLabel || `Tiếp theo: ${SESSION_PHASE_METADATA[phases[currentIndex + 1]].title}`}
           </Button>
@@ -104,11 +105,11 @@ export const PhaseNavigationHeader: React.FC<PhaseNavigationHeaderProps> = ({
              <Button
                 variant="brandPrimary"
                 size="sm"
-                className="h-9 gap-2 shadow-sm font-bold"
+                className="font-bold"
                 onClick={onNext}
                 isLoading={nextLoading}
                 disabled={nextDisabled}
-                endIcon={nextIcon || <CheckCircle size={16} />}
+                endIcon={nextIcon || <CheckCircle />}
              >
                 {nextLabel || "Hoàn thành"}
              </Button>

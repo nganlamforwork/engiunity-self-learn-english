@@ -125,12 +125,12 @@ export const Stepper: React.FC<StepperProps> = ({
                 <motion.div 
                   initial={false}
                   className={cn(
-                    "rounded-full flex items-center justify-center font-black border transition-all duration-500 shadow-sm",
+                    "rounded-full flex items-center justify-center font-bold border transition-all duration-500",
                     config.dot,
                     isCompleted 
-                      ? "bg-emerald-500 border-emerald-500 text-white shadow-emerald-500/10" : 
+                      ? "bg-emerald-500 border-emerald-500 text-white" : 
                     (isActive || isViewing)
-                      ? "bg-primary border-primary text-white shadow-lg shadow-primary/20" : 
+                      ? "bg-primary border-primary text-white shadow-md shadow-primary/20" : 
                       "bg-background border-border text-muted-foreground/40",
                     isViewing ? "cursor-default" : isClickable ? "cursor-pointer" : "cursor-not-allowed opacity-50",
                     isViewing && (isCompleted ? "ring-4 ring-emerald-500/20" : "ring-4 ring-primary/20")
@@ -145,7 +145,7 @@ export const Stepper: React.FC<StepperProps> = ({
                         exit={{ scale: 0 }}
                         transition={{ type: "spring", stiffness: 300, damping: 20 }}
                       >
-                        <CheckCircle size={config.icon} strokeWidth={3} />
+                        <CheckCircle size={config.icon} strokeWidth={2.5} />
                       </motion.div>
                     ) : (
                       <motion.span key="number" className={config.number}>{i + 1}</motion.span>
@@ -160,7 +160,7 @@ export const Stepper: React.FC<StepperProps> = ({
                   <motion.div 
                     initial={false}
                     animate={{ width: isCompleted ? "100%" : "0%" }}
-                    className="h-full bg-emerald-500 shadow-md shadow-emerald-500/30 transition-all duration-700"
+                    className="h-full bg-emerald-500 transition-all duration-700"
                   />
                 </div>
               )}
@@ -168,21 +168,20 @@ export const Stepper: React.FC<StepperProps> = ({
               {/* Text Content */}
               <div className="text-center mt-3 space-y-0.5 px-1 max-w-full overflow-hidden">
                 <h3 className={cn(
-                  "font-black transition-all duration-500 truncate ",
+                  "font-bold transition-all duration-500 truncate",
                   config.title,
-                  isCompleted ? "text-emerald-600 dark:text-emerald-500" : 
-                  (isActive || isViewing) ? "text-primary dark:text-primary" : 
+                  isCompleted ? "text-emerald-600 dark:text-emerald-400" : 
+                  (isActive || isViewing) ? "text-primary" : 
                   "text-muted-foreground/40",
                   isViewing && "scale-105 origin-center"
                 )}>
                   {step.title}
                 </h3>
                 <span className={cn(
-                  "block opacity-70 font-medium truncate transition-colors duration-500",
+                  "block text-muted-foreground/60 font-medium truncate transition-colors duration-500",
                   config.label,
-                  isCompleted ? "text-emerald-500/80 dark:text-emerald-500/60" : 
-                  (isActive || isViewing) ? "text-primary/80 dark:text-primary-foreground/60" : 
-                  "text-muted-foreground/40"
+                  isCompleted && "text-emerald-500/60",
+                  (isActive || isViewing) && "text-primary/60"
                 )}>
                   {step.label}
                 </span>
@@ -192,8 +191,8 @@ export const Stepper: React.FC<StepperProps> = ({
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     className={cn(
-                      "text-xs font-medium italic max-w-[140px] mx-auto hidden lg:block mt-1.5",
-                      isCompleted ? "text-emerald-600/60" : "text-muted-foreground"
+                      "text-xs font-medium italic max-w-[140px] mx-auto hidden lg:block mt-1.5 text-muted-foreground",
+                      isCompleted && "text-emerald-600/60"
                     )}
                   >
                     {step.description}

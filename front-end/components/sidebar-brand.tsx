@@ -34,17 +34,14 @@ export function SidebarBrand() {
       isCollapsed ? "justify-center" : "justify-between"
     )}>
       {!isCollapsed && (
-        <Link href="/learning/overview" className="flex items-center gap-3 animate-in fade-in duration-300">
-          <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Image
-              src="/placeholder-logo.webp"
-              alt="Engiunity"
-              width={32}
-              height={32}
-              className="rounded-md object-contain"
-            />
+        <Link href="/learning/overview" className="flex items-center gap-3 animate-in fade-in duration-300 group">
+          <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground group-hover:scale-105 transition-transform">
+            <span className="font-bold text-lg">E</span>
           </div>
-          <span className="truncate font-semibold text-lg">Engiunity</span>
+          <div className="grid flex-1 text-left text-sm leading-tight">
+             <span className="truncate font-bold text-primary dark:text-foreground">Engiunity</span>
+             <span className="truncate text-xs text-muted-foreground font-medium">Self-learning Platform</span>
+          </div>
         </Link>
       )}
       <SidebarTrigger className={cn("transition-all", isCollapsed ? "" : "-ml-1")} />
