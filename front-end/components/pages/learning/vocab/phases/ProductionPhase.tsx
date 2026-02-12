@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { TTSButton } from '@/components/ui/tts-button';
+import { HighlightedText } from '@/components/ui/highlighted-text';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { 
   PenTool, 
@@ -19,7 +20,8 @@ import {
   ArrowLeft,
   MessageSquare,
   PanelRightClose,
-  PanelRightOpen
+  PanelRightOpen,
+  Clock
 } from 'lucide-react';
 import { 
   useSubmitWriting, 
@@ -33,40 +35,85 @@ import { Progress } from '@/components/ui/progress';
 import { SessionPhase } from '@/types/vocab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+import { InteractiveNarrative } from "@/components/ui/interactive-narrative";
+
 import { useRouter } from 'next/navigation';
 import { PhaseNavigationHeader } from './PhaseNavigationHeader';
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
 
 interface ProductionPhaseProps {
   session: VocabSessionResponse;
 }
 
+const wrapKeywords = (text: string, words: { word: string }[]) => {
+    let processedText = text;
+    // Sort words by length descending to avoid partial matching (e.g., "book" before "booking")
+    const sortedWords = [...words].sort((a, b) => b.word.length - a.word.length);
+    
+    sortedWords.forEach(({ word }) => {
+        // Only wrap if not already wrapped
+        // Use word boundary to avoid matching inside other words
+        // Case insensitive match
+        const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(?<!\\*\\*)\\b(${escapedWord})\\b(?!\\*\\*)`, 'gi');
+        processedText = processedText.replace(regex, '**$1**');
+    });
+    return processedText;
+};
+
+const formSchema = z.object({
+  userParagraph: z.string()
+    .min(20, "Tối thiểu 20 từ để AI có thể đánh giá chính xác.")
+    .max(3000, "Đoạn văn quá dài (giới hạn khoảng 500 từ).")
+    .refine((val) => val.split(/\s+/).filter(Boolean).length >= 20, {
+      message: "Tối thiểu 20 từ để AI có thể đánh giá cực kỳ chính xác.",
+    }),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
 export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => {
-  const { id, content, config } = session;
-  const { words, productionHistory = [] } = content;
-  const router = useRouter();
+  const { id, content } = session;
+  const { words } = content;
   
-  const [draft, setDraft] = useState('');
   const [activeTab, setActiveTab] = useState('writing');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   
+  const router = useRouter();
   const { data: history = [], isLoading: isHistoryLoading, refetch: refetchHistory } = useProductionHistory(id);
   
   const submitMutation = useSubmitWriting();
   const completeMutation = useCompleteSession();
 
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      userParagraph: "",
+    },
+  });
+
+  const { watch, setValue } = form;
+  const draft = watch("userParagraph");
+
   const lastAttempt = history.length > 0 
     ? history[history.length - 1] 
     : null;
 
-  const handleSubmit = () => {
-    if (!draft.trim()) return;
-
-    // Send draft as is to avoid interfering with AI detection
-    let processedDraft = draft;
-
-    submitMutation.mutate({ id, userParagraph: processedDraft }, {
+  const onSubmit = (values: FormValues) => {
+    const processedParagraph = wrapKeywords(values.userParagraph, words);
+    submitMutation.mutate({ id, userParagraph: processedParagraph }, {
         onSuccess: () => {
-            setDraft('');
+            form.reset();
             refetchHistory();
             setActiveTab('history');
         }
@@ -76,7 +123,7 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
   const handleComplete = () => {
     completeMutation.mutate(id, {
         onSuccess: () => {
-            router.push(`/learning/vocabulary/cam-method/sessions/${id}`);
+             router.push(`/learning/vocabulary/cam-method/sessions/${id}`);
         }
     });
   };
@@ -86,8 +133,6 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
     draft.toLowerCase().includes(word.word.toLowerCase())
   ).length;
   const usagePercentage = Math.round((usedWordsCount / words.length) * 100);
-
-  const currentPhaseIndex = Object.values(SessionPhase).indexOf(SessionPhase.PRODUCTION);
 
   return (
     <div className="space-y-6 mx-auto pb-20">
@@ -106,35 +151,35 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
         <div className="flex-1 min-w-0 space-y-6">
           {history.length > 0 ? (
             <Tabs defaultValue="writing" className="w-full" value={activeTab} onValueChange={setActiveTab}>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-4 px-1">
                 <TabsList className="bg-muted/50 p-1">
-                  <TabsTrigger value="writing" className="px-6 py-2 gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                  <TabsTrigger value="writing" className="px-6 py-2 gap-2">
                     <PenTool size={14} /> Thử thách mới
                   </TabsTrigger>
-                  <TabsTrigger value="history" className="px-6 py-2 gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                  <TabsTrigger value="history" className="px-6 py-2 gap-2">
                     <History size={14} /> Lịch sử đánh giá ({history.length})
                   </TabsTrigger>
                 </TabsList>
               </div>
 
               <TabsContent value="writing" className="mt-0 focus-visible:outline-none space-y-6 animate-in fade-in-50 duration-300">
-                <Card className="shadow-sm relative group/card">
-                    <CardHeader>
+                <Card className="relative group/card overflow-hidden">
+                    <CardHeader className="pb-4">
                         <div className="flex items-start justify-between">
-                            <div className="space-y-1.5">
+                            <div className="space-y-1.5 pt-1">
                                 <div className="flex items-center gap-2">
-                                    <PenTool size={18} className="text-primary"/>
-                                    <CardTitle className="text-lg">Nội dung bài viết</CardTitle>
+                                    <Sparkles size={18} className="text-primary animate-pulse"/>
+                                    <CardTitle className="text-lg font-bold">Thực hành Viết Sáng tạo</CardTitle>
                                 </div>
-                                <CardDescription>
-                                    Hãy vận dụng những từ vựng mới để viết thành một đoạn văn ngắn. Đây là cách tốt nhất để biến lý thuyết thành kỹ năng thực tế. Đừng ngại mắc lỗi, bởi giá trị nằm ở chính quá trình tư duy của bạn.
+                                <CardDescription className="max-w-2xl leading-relaxed">
+                                    Vận dụng linh hoạt các từ vựng đã học vào đoạn văn. Đừng lo lắng về lỗi sai, AI sẽ đồng hành và giúp bạn hoàn thiện từng câu chữ.
                                 </CardDescription>
                             </div>
                             {!isSidebarOpen && (
                                 <Button
                                     variant="ghost"
-                                    size="sm"
-                                    className="h-8 w-8 p-0 absolute right-4 top-4 text-muted-foreground hover:text-primary"
+                                    size="icon"
+                                    className="text-muted-foreground hover:text-primary transition-colors h-9 w-9"
                                     onClick={() => setIsSidebarOpen(true)}
                                     title="Hiện danh sách từ"
                                 >
@@ -143,70 +188,93 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
                             )}
                         </div>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="font-medium text-muted-foreground">Draft Content</span>
-                            <span className={cn(
-                                "font-medium",
-                                draft.split(/\s+/).filter(Boolean).length > 500 ? "text-warning" : draft.split(/\s+/).filter(Boolean).length < 20 ? "text-warning" : "text-muted-foreground"
-                            )}>
-                                {draft.split(/\s+/).filter(Boolean).length} từ {draft.split(/\s+/).filter(Boolean).length > 500 ? "(Quá dài)" : draft.split(/\s+/).filter(Boolean).length < 20 ? "(Tối thiểu 20 từ)" : ""}
-                            </span>
-                        </div>
-                        <Textarea
-                            placeholder="Start writing here..."
-                            className="min-h-[300px] text-base resize-none focus-visible:ring-primary/20 p-4 leading-relaxed bg-muted/20 border-border/60"
-                            value={draft}
-                            onChange={(e) => setDraft(e.target.value)}
-                            disabled={submitMutation.isPending}
-                        />
-                        
-                        <div className="flex flex-col gap-4 pt-2">
-                            <div className="space-y-2">
-                                <div className="flex justify-between text-xs font-medium text-muted-foreground">
-                                    <span>Độ phủ từ vựng</span>
-                                    <span>{usedWordsCount}/{words.length} từ</span>
+                    <CardContent className="space-y-6 pt-0">
+                        <Form {...form}>
+                          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between px-1">
+                                <label className="text-sm font-semibold text-foreground/80 flex items-center gap-2">
+                                  <PenTool size={14} className="text-primary/70" />
+                                  Nội dung bài viết
+                                </label>
+                                <div className={cn(
+                                    "text-xs font-medium px-2 py-1 rounded-md transition-colors",
+                                    draft.split(/\s+/).filter(Boolean).length > 500 ? "bg-warning/10 text-warning" : 
+                                    draft.split(/\s+/).filter(Boolean).length < 20 ? "bg-muted text-muted-foreground" : 
+                                    "bg-success/10 text-success"
+                                )}>
+                                    {draft.split(/\s+/).filter(Boolean).length} từ 
+                                    {draft.split(/\s+/).filter(Boolean).length < 20 && " (Tối thiểu 20)"}
                                 </div>
-                                <Progress value={usagePercentage} className="h-2" />
+                              </div>
+                              
+                              <FormField
+                                control={form.control}
+                                name="userParagraph"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormControl>
+                                      <Textarea
+                                          {...field}
+                                          placeholder="Nhập đoạn văn của bạn tại đây..."
+                                          className="min-h-[300px] text-base resize-none focus-visible:ring-primary/30 p-5 leading-relaxed bg-muted/30 dark:bg-muted/10 border-border/40 selection:bg-primary/20"
+                                          disabled={submitMutation.isPending}
+                                      />
+                                    </FormControl>
+                                    <FormMessage className="text-xs font-medium" />
+                                  </FormItem>
+                                )}
+                              />
                             </div>
                             
-                            <Button 
-                                size="md" 
-                                variant="brandPrimary"
-                                className="w-full font-bold"
-                                onClick={handleSubmit}
-                                disabled={submitMutation.isPending || !draft.trim() || draft.split(/\s+/).filter(Boolean).length < 20}
-                                startIcon={!submitMutation.isPending && <Sparkles />}
-                            >
-                                {submitMutation.isPending ? "Đang chấm điểm..." : "Đánh giá với AI"}
-                            </Button>
-                        </div>
+                            <div className="space-y-4">
+                                <div className="space-y-2 px-1">
+                                    <div className="flex justify-between text-xs font-bold text-muted-foreground/80 uppercase tracking-wider">
+                                        <span>Độ phủ từ vựng</span>
+                                        <span className="text-primary">{usedWordsCount}/{words.length} từ</span>
+                                    </div>
+                                    <Progress value={usagePercentage} className="h-2 bg-muted/50" />
+                                </div>
+                                
+                                <Button 
+                                    type="submit"
+                                    size="lg" 
+                                    variant="brandPrimary"
+                                    className="w-full font-black text-base py-7 shadow-xl shadow-brand-primary/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
+                                    isLoading={submitMutation.isPending}
+                                    startIcon={!submitMutation.isPending && <Sparkles size={18} />}
+                                >
+                                    {submitMutation.isPending ? "Đang đánh giá với AI..." : "Chấm điểm ngay"}
+                                </Button>
+                            </div>
+                          </form>
+                        </Form>
                     </CardContent>
                 </Card>
               </TabsContent>
 
               <TabsContent value="history" className="mt-0 focus-visible:outline-none space-y-6 animate-in fade-in-50 duration-300">
-                <HistorySection history={history} handleComplete={handleComplete} completeLoading={completeMutation.isPending} />
+                <HistorySection history={history} />
               </TabsContent>
             </Tabs>
           ) : (
-            <Card className="shadow-sm relative group/card">
-                <CardHeader>
+            <Card className="relative group/card overflow-hidden">
+                <CardHeader className="pb-4">
                     <div className="flex items-start justify-between">
-                        <div className="space-y-1.5">
+                        <div className="space-y-1.5 pt-1">
                             <div className="flex items-center gap-2">
-                                <PenTool size={18} className="text-primary"/>
-                                <CardTitle className="text-lg">Nội dung bài viết</CardTitle>
+                                <Sparkles size={18} className="text-primary animate-pulse"/>
+                                <CardTitle className="text-lg font-bold">Thực hành Viết Sáng tạo</CardTitle>
                             </div>
-                            <CardDescription>
-                                Hãy vận dụng những từ vựng mới để viết thành một đoạn văn ngắn. Đây là cách tốt nhất để biến lý thuyết thành kỹ năng thực tế. Đừng ngại mắc lỗi, bởi giá trị nằm ở chính quá trình tư duy của bạn.
+                            <CardDescription className="max-w-2xl leading-relaxed">
+                                Vận dụng linh hoạt các từ vựng đã học vào đoạn văn. Đừng lo lắng về lỗi sai, AI sẽ đồng hành và giúp bạn hoàn thiện từng câu chữ.
                             </CardDescription>
                         </div>
                         {!isSidebarOpen && (
                             <Button
                                 variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0 absolute right-4 top-4 text-muted-foreground hover:text-primary"
+                                size="icon"
+                                className="text-muted-foreground hover:text-primary transition-colors h-9 w-9"
                                 onClick={() => setIsSidebarOpen(true)}
                                 title="Hiện danh sách từ"
                             >
@@ -215,44 +283,66 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
                         )}
                     </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium text-muted-foreground">Draft Content</span>
-                        <span className={cn(
-                            "font-medium",
-                            draft.split(/\s+/).filter(Boolean).length > 500 ? "text-warning" : draft.split(/\s+/).filter(Boolean).length < 20 ? "text-warning" : "text-muted-foreground"
-                        )}>
-                            {draft.split(/\s+/).filter(Boolean).length} từ {draft.split(/\s+/).filter(Boolean).length > 500 ? "(Quá dài)" : draft.split(/\s+/).filter(Boolean).length < 20 ? "(Tối thiểu 20 từ)" : ""}
-                        </span>
-                    </div>
-                    <Textarea
-                        placeholder="Start writing here..."
-                        className="min-h-[300px] text-base resize-none focus-visible:ring-primary/20 p-4 leading-relaxed bg-muted/20 border-border/60"
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        disabled={submitMutation.isPending}
-                    />
-                    
-                    <div className="flex flex-col gap-4 pt-2">
-                        <div className="space-y-2">
-                            <div className="flex justify-between text-xs font-medium text-muted-foreground">
-                                <span>Độ phủ từ vựng</span>
-                                <span>{usedWordsCount}/{words.length} từ</span>
+                <CardContent className="space-y-6 pt-0">
+                    <Form {...form}>
+                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between px-1">
+                            <label className="text-sm font-semibold text-foreground/80 flex items-center gap-2">
+                              <PenTool size={14} className="text-primary/70" />
+                              Nội dung bài viết
+                            </label>
+                            <div className={cn(
+                                "text-xs font-medium px-2 py-1 rounded-md transition-colors",
+                                draft.split(/\s+/).filter(Boolean).length > 500 ? "bg-warning/10 text-warning" : 
+                                draft.split(/\s+/).filter(Boolean).length < 20 ? "bg-muted text-muted-foreground" : 
+                                "bg-success/10 text-success"
+                            )}>
+                                {draft.split(/\s+/).filter(Boolean).length} từ 
+                                {draft.split(/\s+/).filter(Boolean).length < 20 && " (Tối thiểu 20)"}
                             </div>
-                            <Progress value={usagePercentage} className="h-2" />
+                          </div>
+                          
+                          <FormField
+                            control={form.control}
+                            name="userParagraph"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormControl>
+                                  <Textarea
+                                      {...field}
+                                      placeholder="Nhập đoạn văn của bạn tại đây..."
+                                      className="min-h-[300px] text-base resize-none focus-visible:ring-primary/30 p-5 leading-relaxed bg-muted/30 dark:bg-muted/10 border-border/40 selection:bg-primary/20"
+                                      disabled={submitMutation.isPending}
+                                  />
+                                </FormControl>
+                                <FormMessage className="text-xs font-medium" />
+                              </FormItem>
+                            )}
+                          />
                         </div>
                         
-                        <Button 
-                            size="md" 
-                            variant="brandPrimary"
-                            className="w-full font-bold"
-                            onClick={handleSubmit}
-                            disabled={submitMutation.isPending || !draft.trim() || draft.split(/\s+/).filter(Boolean).length < 20}
-                            startIcon={!submitMutation.isPending && <Sparkles />}
-                        >
-                            {submitMutation.isPending ? "Đang chấm điểm..." : "Đánh giá với AI"}
-                        </Button>
-                    </div>
+                        <div className="space-y-4">
+                            <div className="space-y-2 px-1">
+                                <div className="flex justify-between text-xs font-bold text-muted-foreground/80 uppercase tracking-wider">
+                                    <span>Độ phủ từ vựng</span>
+                                    <span className="text-primary">{usedWordsCount}/{words.length} từ</span>
+                                </div>
+                                <Progress value={usagePercentage} className="h-2 bg-muted/50" />
+                            </div>
+                            
+                            <Button 
+                                type="submit"
+                                size="lg" 
+                                className="w-full font-black text-base py-7 shadow-xl shadow-brand-primary/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
+                                isLoading={submitMutation.isPending}
+                                startIcon={!submitMutation.isPending && <Sparkles size={18} />}
+                            >
+                                {submitMutation.isPending ? "Đang đánh giá với AI..." : "Chấm điểm ngay"}
+                            </Button>
+                        </div>
+                      </form>
+                    </Form>
                 </CardContent>
             </Card>
           )}
@@ -277,7 +367,7 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
                         <PanelRightClose size={16} />
                     </Button>
                     <span>Danh sách từ vựng</span>
-                    <Badge variant="secondary" className="bg-muted text-muted-foreground border-none px-2 py-0 h-5 text-[10px]">{words.length} từ</Badge>
+                    <Badge variant="secondary" className="bg-muted text-muted-foreground border-none px-2 py-0 h-5 text-xs font-medium">{words.length} từ</Badge>
                 </div>
               </CardTitle>
             </CardHeader>
@@ -307,12 +397,12 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
                                                 {word.word}
                                             </span>
                                             {word.pos && (
-                                                <WordPOSTag pos={word.pos} variant="solid" className="py-0.5 text-[10px] h-fit opacity-70" />
+                                                <WordPOSTag pos={word.pos} variant="solid" className="py-0.5 text-xs h-fit opacity-70" />
                                             )}
 
                                         <TTSButton text={word.word} size={14} className="opacity-50 hover:opacity-100" />
                                         </div>
-                                        <p className="text-[11px] text-muted-foreground line-clamp-1">{word.definition.vi}</p>
+                                        <p className="text-xs text-muted-foreground line-clamp-1">{word.definition.vi}</p>
                                     </div>
                                         {isUsed && <CheckCircle2 size={16} className="text-emerald-500 animate-in zoom-in-50 duration-300" />}
                                 </div>
@@ -329,29 +419,10 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
   );
 };
 
-const AICard: React.FC<any> = ({ lastAttempt, handleComplete, completeLoading }) => (
-    <Card className="animate-in fade-in zoom-in-95 duration-500 overflow-hidden border-emerald-500/20 bg-emerald-500/[0.02] dark:bg-emerald-500/[0.05]">
-        <CardHeader className="flex flex-row items-center justify-between py-5 px-6 border-b border-emerald-500/10">
-            <div className="flex items-center gap-3">
-                <div className="flex flex-col items-center justify-center bg-emerald-500 text-white rounded-lg w-12 h-12 shadow-md shadow-emerald-500/20">
-                    <span className="text-[9px] uppercase font-black leading-none opacity-80 mb-0.5">Lần</span>
-                    <span className="text-xl font-black leading-none">{lastAttempt.attemptIndex}</span>
-                </div>
-                <div>
-                    <CardTitle className="text-lg font-bold text-foreground">Phân tích chuyên sâu từ AI</CardTitle>
-                    <CardDescription className="text-xs">Dựa trên tiêu chí CAM Method</CardDescription>
-                </div>
-            </div>
-            <div className="text-right">
-                <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Điểm đánh giá</div>
-                <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400">
-                    {lastAttempt.aiEvaluation.score}
-                </div>
-            </div>
-        </CardHeader>
-        <CardContent className="space-y-8 p-6">
+const AICard: React.FC<any> = ({ lastAttempt }) => (
+        <div className="space-y-4 p-6">
             <div className="space-y-3">
-                <h4 className="flex items-center gap-2 text-[11px] font-black text-muted-foreground uppercase tracking-widest">
+                <h4 className="flex items-center gap-2 text-sm font-bold text-muted-foreground px-1">
                     <Sparkles size={14} className="text-emerald-500" /> Nhận xét tổng quan
                 </h4>
                 <div className="relative">
@@ -361,22 +432,19 @@ const AICard: React.FC<any> = ({ lastAttempt, handleComplete, completeLoading })
                     </p>
                 </div>
             </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className="space-y-4">
-                    <h4 className="flex items-center gap-2 text-[11px] font-black text-muted-foreground uppercase tracking-widest">
-                        <AlertCircle size={14} className="text-orange-500" /> Lưu ý ngữ pháp
+            <div className="space-y-3">
+                    <h4 className="text-sm font-bold text-primary"> Lưu ý ngữ pháp
                     </h4>
                     <div className="space-y-2">
                         {lastAttempt.aiEvaluation.grammarNotes.length > 0 ? (
-                            lastAttempt.aiEvaluation.grammarNotes.map((note: string, i: number) => (
-                                <div key={i} className="group flex gap-3 p-3 bg-background/50 border border-border/40 rounded-xl text-sm transition-colors hover:border-orange-500/30">
-                                    <div className="w-5 h-5 rounded-full bg-orange-500/10 flex items-center justify-center shrink-0">
-                                        <span className="text-orange-500 font-bold text-[10px]">!</span>
-                                    </div>
-                                    <span className="text-muted-foreground group-hover:text-foreground transition-colors">{note}</span>
-                                </div>
-                            ))
+                            <ul className="space-y-1.5">
+                                {lastAttempt.aiEvaluation.grammarNotes.map((note: string, i: number) => (
+                                    <li key={i} className="text-muted-foreground flex gap-2">
+                                        <span className="text-primary font-bold">•</span>
+                                        <span>{note}</span>
+                                    </li>
+                                ))}
+                            </ul>
                         ) : (
                             <div className="flex items-center gap-2 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-sm italic text-emerald-600 dark:text-emerald-400">
                                 <CheckCircle2 size={16} /> <span>Không phát hiện lỗi ngữ pháp nghiêm trọng.</span>
@@ -385,149 +453,212 @@ const AICard: React.FC<any> = ({ lastAttempt, handleComplete, completeLoading })
                     </div>
                 </div>
 
-                <div className="space-y-4">
-                    <h4 className="flex items-center gap-2 text-[11px] font-black text-muted-foreground uppercase tracking-widest">
-                        <Trophy size={14} className="text-amber-500" /> Phân tích từ vựng
+                <div className="space-y-3">
+                    <h4 className="text-sm font-bold text-primary"> Phân tích từ vựng
                     </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {lastAttempt.aiEvaluation.vocabAnalysis.map((item: any, i: number) => {
-                            // Support both field naming conventions (isUsed/used, isCorrectContext/correctContext)
-                            const used = item.used !== undefined ? item.used : item.isUsed;
-                            const correctContext = item.correctContext !== undefined ? item.correctContext : item.isCorrectContext;
-                            
-                            return (
-                                <div key={i} className={cn(
-                                    "p-3 rounded-xl border text-sm transition-all",
-                                    used 
-                                        ? correctContext ? "bg-emerald-500/10 border-emerald-500/20" : "bg-amber-500/10 border-amber-500/20"
-                                        : "bg-muted/30 border-transparent opacity-60"
-                                )}>
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span className="font-bold text-xs">{item.word}</span>
-                                        {used && (
-                                            correctContext 
-                                                ? <CheckCircle2 size={12} className="text-emerald-500" />
-                                                : <AlertCircle size={12} className="text-amber-500" />
-                                        )}
-                                    </div>
-                                    {used ? (
-                                        <p className="text-[10px] text-muted-foreground leading-tight line-clamp-2 italic">
-                                            {correctContext ? "Sử dụng rất tự nhiên." : item.comment}
-                                        </p>
-                                    ) : (
-                                        <p className="text-[10px] text-muted-foreground/60 italic">Chưa được sử dụng.</p>
-                                    )}
-                                </div>
-                            );
-                        })}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                        {lastAttempt.aiEvaluation.vocabAnalysis.map((item: VocabAnalysis, i: number) => (
+                            <VocabAnalysisItem key={i} item={item} />
+                        ))}
                     </div>
                 </div>
-            </div>
-
-            <div className="space-y-4 pt-6 border-t border-emerald-500/10">
-                <div className="flex items-center justify-between">
-                    <h4 className="flex items-center gap-2 text-[11px] font-black text-muted-foreground uppercase tracking-widest">
-                        <PenTool size={14} className="text-primary" /> Bản viết lại hoàn thiện (English Refined)
-                    </h4>
-                    <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="h-8 px-3 text-[10px] uppercase font-bold hover:bg-primary/10"
-                        onClick={() => {
-                            navigator.clipboard.writeText(lastAttempt.aiEvaluation.refinedVersion.text);
-                        }}
-                    >
-                        Sao chép bài mẫu
-                    </Button>
-                </div>
-                
-                <div className="group relative">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500/10 to-primary/10 rounded-2xl blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
-                    <div className="relative p-6 bg-background dark:bg-muted/20 border border-border/40 rounded-2xl shadow-sm">
-                        <p className="text-base leading-relaxed whitespace-pre-wrap select-text font-serif">
-                            {lastAttempt.aiEvaluation.refinedVersion.text.split(/(\*\*.*?\*\*)/).map((part: string, i: number) => {
-                                if (part.startsWith('**') && part.endsWith('**')) {
-                                    return <strong key={i} className="text-emerald-600 dark:text-emerald-400 font-bold underline decoration-emerald-500/30 decoration-2 underline-offset-4">{part.slice(2, -2)}</strong>;
-                                }
-                                return part;
-                            })}
-                        </p>
-                    </div>
-                </div>
-                
-                <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl relative overflow-hidden">
-                    <div className="absolute right-0 top-0 bottom-0 w-1 bg-primary/20" />
-                    <h5 className="text-[10px] font-black text-primary uppercase mb-1 tracking-wider">Ghi chú từ bài mẫu:</h5>
-                    <p className="text-xs text-muted-foreground leading-relaxed italic">
-                        "{lastAttempt.aiEvaluation.refinedVersion.improvements}"
-                    </p>
-                </div>
-            </div>
-
-            <div className="pt-4 flex justify-end">
-                <Button 
-                    variant="brandPrimary" 
-                    size="lg" 
-                    className="gap-2 font-black px-10 py-7 text-base shadow-xl shadow-primary/20"
-                    onClick={handleComplete}
-                    disabled={completeLoading}
-                    endIcon={<ChevronRight size={20} />}
-                >
-                    {completeLoading ? "Đang hoàn tất..." : "Hoàn thành và tiếp tục"} 
-                </Button>
-            </div>
-        </CardContent>
-    </Card>
-);
-
-const HistorySection: React.FC<any> = ({ history, handleComplete, completeLoading }) => (
-    <div className="space-y-4 animate-in slide-in-from-top-4 duration-500">
-        <div className="space-y-3">
-            {[...history].reverse().map((attempt: VocabProductionHistory, index: number) => (
-                <Card key={attempt.id || index} className="overflow-hidden border-border/40 hover:border-primary/20 transition-all bg-card dark:bg-muted/5 group">
-                    <details className="group/details" open={index === 0}>
-                        <summary className="flex items-center justify-between p-5 cursor-pointer list-none">
-                            <div className="flex items-center gap-5">
-                                <div className="flex flex-col items-center justify-center bg-muted dark:bg-background rounded-xl w-12 h-12 border border-border/40 shadow-sm group-hover:bg-primary/5 transition-colors">
-                                    <span className="text-[9px] uppercase font-black text-muted-foreground leading-none mb-0.5">Lần</span>
-                                    <span className="text-xl font-black leading-none">{attempt.attemptIndex}</span>
-                                </div>
-                                <div className="space-y-1">
-                                    <div className="flex items-center gap-3">
-                                        <div className={cn(
-                                            "flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-tight shadow-sm",
-                                            attempt.aiEvaluation.score >= 80 ? "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400" :
-                                            attempt.aiEvaluation.score >= 50 ? "bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400" :
-                                            "bg-red-500/10 text-red-600 dark:bg-red-500/20 dark:text-red-400"
-                                        )}>
-                                            <div className={cn(
-                                                "w-1.5 h-1.5 rounded-full animate-pulse",
-                                                attempt.aiEvaluation.score >= 80 ? "bg-emerald-500" :
-                                                attempt.aiEvaluation.score >= 50 ? "bg-amber-500" : "bg-red-500"
-                                            )} />
-                                            <span>{attempt.aiEvaluation.score} Điểm</span>
-                                        </div>
-                                        <span className="text-[10px] text-muted-foreground/60 font-medium">
-                                            {new Date(attempt.createdAt).toLocaleDateString('vi-VN', { 
-                                                day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-                                            })}
-                                        </span>
-                                    </div>
-                                    <p className="text-xs text-muted-foreground line-clamp-1 max-w-[300px] italic">
-                                        "{attempt.userParagraph.substring(0, 80)}..."
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="w-8 h-8 rounded-full border border-border/40 flex items-center justify-center group-hover:bg-primary/5 group-hover:text-primary group-open/details:rotate-90 transition-all duration-300">
-                                <ChevronRight size={16} />
-                            </div>
-                        </summary>
-                        <div className="p-0 border-t border-border/40 animate-in fade-in duration-300">
-                             <AICard lastAttempt={attempt} handleComplete={handleComplete} completeLoading={completeLoading} />
+            <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-6">
+                    {/* Original vs Refined Comparison */}
+                    <div className="space-y-3">
+                        <h4 className="text-sm font-bold text-primary"> Bản viết gốc của bạn
+                        </h4>
+                        <div className="p-4 rounded-xl border bg-muted/30">
+                             <InteractiveNarrative 
+                                text={lastAttempt.userParagraph} 
+                                variant="simple" 
+                             />
                         </div>
-                    </details>
-                </Card>
-            ))}
+                    </div>
+
+                    <div className="space-y-3">
+                        <h4 className="text-sm font-bold text-primary"> Bản viết đầy đủ (English Refined)
+                        </h4>
+                        <div className="p-4 rounded-xl border bg-muted/30">
+                            <InteractiveNarrative 
+                                text={lastAttempt.aiEvaluation.refinedVersion.text} 
+                                words={lastAttempt.wordsUsed || []}
+                                variant="simple" 
+                            />
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h5 className="text-xs font-bold text-primary mb-2">Điểm hay từ bài mẫu:</h5>
+                    <ul className="space-y-1.5">
+                        {lastAttempt.aiEvaluation.refinedVersion.improvements.map((improvement: string, i: number) => (
+                            <li key={i} className="text-xs text-muted-foreground flex gap-2">
+                                <span className="text-primary font-bold">•</span>
+                                <span>{improvement}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+
         </div>
-    </div>
 );
+
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/components/ui/accordion";
+
+const HistorySection: React.FC<any> = ({ history }) => {
+    const [expandedItem, setExpandedItem] = useState<string | undefined>(`item-0`);
+    
+    return (
+        <div className="space-y-4 animate-in slide-in-from-top-4 duration-500">
+            <Accordion 
+                type="single" 
+                collapsible 
+                value={expandedItem} 
+                onValueChange={setExpandedItem}
+                className="space-y-3"
+            >
+                {[...history].reverse().map((attempt: VocabProductionHistory, index: number) => {
+                    const itemId = `item-${index}`;
+                    const isExpanded = expandedItem === itemId;
+                    
+                    return (
+                        <AccordionItem 
+                            key={attempt.id || index} 
+                            value={itemId}
+                            className="rounded-xl border"
+                        >
+                            <AccordionTrigger className="hover:no-underline p-0 px-5 py-4">
+                                <div className="flex items-center justify-between w-full pr-4">
+                                    <div className="flex items-center gap-4">
+                                        {/* Horizontal Attempt Counter */}
+                                        <div className="flex items-center gap-2 text-md px-3 py-1.5 bg-muted rounded-lg border border-border/40 shadow-sm group-hover:bg-primary/5 transition-colors">
+                                            <span className="font-medium text-muted-foreground">Lần</span>
+                                            <span className="font-black text-foreground"> {attempt.attemptIndex} </span>
+                                        </div>
+
+                                        {/* Prominent Score */}
+                                        <div className={cn(
+                                            "text-lg font-black",
+                                            attempt.aiEvaluation.score >= 80 ? "text-emerald-600" :
+                                            attempt.aiEvaluation.score >= 50 ? "text-amber-600" :
+                                            "text-red-600"
+                                        )}>
+                                            {attempt.aiEvaluation.score} điểm
+                                        </div>
+
+                                        {/* Readable Time */}
+                                        <div className="flex items-center gap-1 text-sm">
+                                            <Clock size={14} className="opacity-50" />
+                                            <span className="font-bold opacity-50 mr-1">Nộp lúc:</span>
+                                            <span>
+                                                {new Date(attempt.createdAt).toLocaleTimeString('vi-VN', {  
+                                                    hour: '2-digit', minute: '2-digit'
+                                                })}
+                                            </span>
+                                            <span className="mx-1">-</span>
+                                            <span>
+                                                {new Date(attempt.createdAt).toLocaleDateString('vi-VN', { 
+                                                    day: '2-digit', month: '2-digit', year: 'numeric'
+                                                })}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="p-0 border-t border-border/40">
+                                <AICard lastAttempt={attempt} />
+                            </AccordionContent>
+                        </AccordionItem>
+                    );
+                })}
+            </Accordion>
+        </div>
+    );
+};
+
+const VocabAnalysisItem: React.FC<{ item: VocabAnalysis }> = ({ item }) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const used = item.used;
+    const correctContext = item.correctContext;
+
+    return (
+        <div 
+            className={cn(
+                "p-3 rounded-lg border transition-all duration-300 cursor-pointer overflow-hidden group",
+                used 
+                    ? correctContext 
+                        ? "bg-emerald-500/5 border-emerald-500/20 hover:border-emerald-500/40" 
+                        : "bg-amber-500/5 border-amber-500/20 hover:border-amber-500/40"
+                    : "bg-muted/30 border-dashed border-muted-foreground/20 opacity-60 hover:opacity-100"
+            )}
+            onClick={() => used && setIsExpanded(!isExpanded)}
+        >
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <span className="font-bold text-sm text-foreground">{item.word}</span>
+                </div>
+                {used ? (
+                    <div className="flex items-center gap-2">
+                        {correctContext ? (
+                            <CheckCircle2 size={14} className="text-emerald-500" />
+                        ) : (
+                            <AlertCircle size={14} className="text-amber-500" />
+                        )}
+                        <ChevronRight 
+                            size={12} 
+                            className={cn(
+                                "text-muted-foreground/50 transition-transform duration-300",
+                                isExpanded && "rotate-90"
+                            )} 
+                        />
+                    </div>
+                ) : (
+                    <Badge variant="secondary">Chưa dùng</Badge>
+                )}
+            </div>
+
+            {used && isExpanded && (
+                <div className="mt-3 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                    {item.userSentence && (
+                            <HighlightedText 
+                                text={`"${item.userSentence}"`}
+                                byAsterisks
+                                variant="ghost"
+                                className="text-xs italic"
+                            />
+                    )}
+                    
+                    <div className="space-y-2">
+                        <div className="space-y-1">
+                            <p className="text-xs font-bold">Phản hồi</p>
+                                <HighlightedText 
+                                    text={item.comment}
+                                    byAsterisks
+                                    variant="ghost"
+                                    className="text-xs text-muted-foreground"
+                                /> 
+                        </div>
+                        {item.suggestion && (
+                            <div className="space-y-1">
+                                <p className="text-xs font-bold">AI Gợi ý</p>
+                                    <HighlightedText 
+                                        text={item.suggestion}
+                                        byAsterisks
+                                        variant="ghost"
+                                        className="text-xs text-muted-foreground"
+                                    />
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};

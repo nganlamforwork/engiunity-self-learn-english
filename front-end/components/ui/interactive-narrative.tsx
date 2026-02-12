@@ -16,12 +16,14 @@ interface InteractiveNarrativeProps {
   text: string;
   words?: WordEntry[];
   className?: string;
+  variant?: 'interactive' | 'simple';
 }
 
 export const InteractiveNarrative: React.FC<InteractiveNarrativeProps> = ({ 
   text, 
   words = [], 
-  className 
+  className,
+  variant = 'interactive'
 }) => {
   if (!text) return null;
 
@@ -37,18 +39,21 @@ export const InteractiveNarrative: React.FC<InteractiveNarrativeProps> = ({
 
   return (
     <div className={cn("prose prose-slate dark:prose-invert max-w-none", className)}>
-      <div className="whitespace-pre-wrap text-base leading-8 text-foreground/90 text-justify">
+      <div className={cn(
+        "whitespace-pre-wrap text-foreground/90 text-justify",
+        variant === 'interactive' ? "text-base leading-8" : "text-sm leading-8"
+      )}>
         {parts.map((part, i) => {
           if (i % 2 === 1) {
-            const wordData = wordMap.get(part.toLowerCase());
+            const wordData = variant === 'interactive' ? wordMap.get(part.toLowerCase()) : null;
             
             const highlightClass = "inline-block px-1.5 py-0 mx-0.5 rounded-md bg-primary/10 text-primary font-bold transition-colors leading-normal";
             
-            if (!wordData) {
+            if (!wordData || variant === 'simple') {
               return (
                 <span 
                   key={i} 
-                  className={highlightClass}
+                  className={cn(highlightClass, "cursor-default")}
                 >
                   {part}
                 </span>

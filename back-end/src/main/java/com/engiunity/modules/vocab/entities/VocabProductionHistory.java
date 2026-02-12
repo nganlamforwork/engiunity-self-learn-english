@@ -91,7 +91,7 @@ public class VocabProductionHistory {
     @AllArgsConstructor
     public static class RefinedVersion {
         private String text;
-        private String improvements;
+        private List<String> improvements;
     }
 
     /**

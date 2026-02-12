@@ -102,7 +102,7 @@ export interface VocabAnalysis {
 
 export interface RefinedVersion {
   text: string;
-  improvements: string;
+  improvements: string[];
 }
 
 export interface AIEvaluation {
