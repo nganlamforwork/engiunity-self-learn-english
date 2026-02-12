@@ -264,8 +264,8 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
               "h-full transition-all duration-500 ease-in-out shrink-0",
               isSidebarOpen ? "w-full lg:w-[350px] xl:w-[400px] opacity-100 translate-x-0" : "w-0 opacity-0 overflow-hidden"
             )}>
-              <Card className="sticky top-20 border-border/40">
-                <CardHeader className="py-4 border-b border-border/40">
+              <Card className="sticky top-20">
+                <CardHeader className="py-4">
                   <CardTitle className="text-base flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Button
