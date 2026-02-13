@@ -1,15 +1,11 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from 'react';
-import { vocabService } from '@/lib/services/vocab-service';
-import { VocabSessionResponse, VocabSessionFilter, SessionStatus } from '@/types/vocab';
+import React, { useState } from 'react';
+import { VocabSessionFilter, SessionStatus } from '@/types/vocab';
 import { SessionCard } from './SessionCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Plus, Search, RefreshCw, Archive, PlayCircle } from 'lucide-react';
-import Link from 'next/link';
-import { toast } from 'sonner';
+import { RefreshCw, Archive, PlayCircle, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 import { PageHeader } from '@/components/ui/page-header';

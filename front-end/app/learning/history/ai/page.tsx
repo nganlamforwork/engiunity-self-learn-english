@@ -15,19 +15,16 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
-import { vi } from "date-fns/locale";
 import { 
   History, 
   AlertCircle, 
   CheckCircle2, 
   Brain, 
-  Filter, 
   X,
   Eye,
-  Info
+  RefreshCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { 
   useAIUsageHistory, 
   useAIConfig, 
@@ -53,6 +50,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { Pagination } from "@/components/ui/pagination";
 
 const statusMap: Record<string, { label: string; icon: React.ReactNode; variant: any }> = {
   'success': { 
@@ -107,7 +105,7 @@ const FEATURES = [
 
 const STATUSES = [
   { value: "SUCCESS", label: "Thành công" },
-  { value: "ERROR", label: "Lỗi hệ thống" },
+  { value: "ERROR", label: "Lỗi" },
   { value: "INVALID_KEY", label: "Key không hợp lệ" },
 ];
 
@@ -137,7 +135,7 @@ export default function AIUsageHistoryPage() {
   const size = 15;
   
   const { data: config } = useAIConfig();
-  const { data, isLoading, isError, refetch } = useAIUsageHistory(page, size, filters);
+  const { data, isLoading, isFetching, isError, refetch } = useAIUsageHistory(page, size, filters);
 
   const handleFilterChange = (key: keyof AIUsageFilters, value: string) => {
     setFilters(prev => ({ ...prev, [key]: value === "all" ? undefined : value }));
@@ -147,6 +145,11 @@ export default function AIUsageHistoryPage() {
   const clearFilters = () => {
     setFilters({});
     setPage(0);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   if (isLoading) {
@@ -178,8 +181,9 @@ export default function AIUsageHistoryPage() {
         icon={Brain}
       />
 
-      {/* Filters Section */}
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+      {/* Filters & Actions Section */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           <Select value={filters.feature || "all"} onValueChange={(v) => handleFilterChange("feature", v)}>
             <SelectTrigger className="w-full sm:w-[200px]">
               <SelectValue placeholder="Tính năng" />
@@ -209,17 +213,31 @@ export default function AIUsageHistoryPage() {
               {ERROR_CODES.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}
             </SelectContent>
           </Select>
+
           {Object.keys(filters).length > 0 && (
-          <Button 
+            <Button 
               variant="destructive" 
               mode="subtle" 
+              size="icon"
               onClick={clearFilters}
               title="Xóa bộ lọc"
+              className="h-10 w-10"
             >
               <X size={18} />
             </Button>
-        )}
+          )}
         </div>
+
+        <Button 
+          variant="outline" 
+          size="icon" 
+          className="h-10 w-10 rounded-xl bg-background hover:bg-secondary/50" 
+          onClick={() => refetch()} 
+          title="Làm mới"
+        >
+          <RefreshCw size={18} className={isFetching ? 'animate-spin' : ''} />
+        </Button>
+      </div>
 
       <Card className="border-none shadow-none bg-transparent">
         <CardContent className="p-0">
@@ -243,7 +261,6 @@ export default function AIUsageHistoryPage() {
                       <TableHead className="font-bold">Tính năng</TableHead>
                       <TableHead className="font-bold">Model</TableHead>
                       <TableHead className="font-bold text-right">Tokens</TableHead>
-                      {/* <TableHead className="font-bold text-right">Độ trễ</TableHead> */}
                       <TableHead className="font-bold text-center pr-6">Trạng thái</TableHead>
                       <TableHead className="font-bold text-center w-[100px] pr-6">Thao tác</TableHead>
                     </TableRow>
@@ -293,9 +310,6 @@ export default function AIUsageHistoryPage() {
                               </div>
                             </div>
                           </TableCell>
-                          {/* <TableCell className="text-right">
-                            {record.latency}ms
-                          </TableCell> */}
                           <TableCell className="text-center">
                             <div className="flex justify-center">
                               {record.errorCode ? (
@@ -361,31 +375,12 @@ export default function AIUsageHistoryPage() {
                 </Table>
               </div>
 
-              {totalPages > 1 && (
-                <div className="flex items-center justify-end space-x-2 py-4 pr-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 rounded-lg border-border/40 font-bold text-xs"
-                    onClick={() => setPage((p) => Math.max(0, p - 1))}
-                    disabled={page === 0}
-                  >
-                    Trước
-                  </Button>
-                  <div className="text-xs font-bold px-3 py-1.5 bg-secondary/30 rounded-lg border border-border/40">
-                    Trang {page + 1} / {totalPages}
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 rounded-lg border-border/40 font-bold text-xs"
-                    onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                    disabled={page === totalPages - 1}
-                  >
-                    Sau
-                  </Button>
-                </div>
-              )}
+              <Pagination 
+                currentPage={page} 
+                totalPages={totalPages} 
+                onPageChange={handlePageChange}
+                className="mt-4"
+              />
             </div>
           )}
         </CardContent>
