@@ -18,7 +18,6 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import { LoadingBlock } from "@/components/ui/loading-block";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import {
@@ -31,6 +30,7 @@ import {
   SelectValue
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -128,7 +128,23 @@ export default function AIUsageHistoryPage() {
   const size = 15;
   
   const { data: config } = useAIConfig();
-  const { data, isLoading, isFetching, isError, refetch } = useAIUsageHistory(page, size, filters);
+  
+  // Combine all filters including dateRange dynamically to ensure direct BE filtering
+  const allFilters = React.useMemo(() => {
+    const combined: AIUsageFilters = { ...filters };
+    if (dateRange?.from) {
+      combined.fromDate = dateRange.from.getTime();
+      combined.toDate = dateRange.to ? dateRange.to.getTime() : dateRange.from.getTime();
+    }
+    return combined;
+  }, [filters, dateRange]);
+
+  const { data, isLoading, isFetching, isError, refetch } = useAIUsageHistory(page, size, allFilters);
+
+  // Reset page to 0 when filters or dateRange change
+  React.useEffect(() => {
+    setPage(0);
+  }, [filters, dateRange]);
 
   const handleFilterChange = (key: keyof AIUsageFilters, value: string) => {
     setFilters(prev => ({ ...prev, [key]: value === "all" ? undefined : value }));
@@ -143,31 +159,11 @@ export default function AIUsageHistoryPage() {
 
   const hasActiveManualFilters = !!(filters.feature || filters.status || filters.errorCode || dateRange);
 
-  React.useEffect(() => {
-    if (dateRange?.from) {
-      setFilters(prev => ({
-        ...prev,
-        fromDate: dateRange.from?.getTime(),
-        toDate: dateRange.to?.getTime() || dateRange.from?.getTime()
-      }));
-    } else {
-      setFilters(prev => ({
-        ...prev,
-        fromDate: undefined,
-        toDate: undefined
-      }));
-    }
-    setPage(0);
-  }, [dateRange]);
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  if (isLoading) {
-    return <LoadingBlock title="Đang tải lịch sử dùng AI" description="Vui lòng chờ trong giây lát..." size="lg" />;
-  }
 
   const history = data?.content || [];
   const totalPages = data?.totalPages || 0;
@@ -181,8 +177,8 @@ export default function AIUsageHistoryPage() {
   return (
     <div className="p-6 space-y-6 animate-in fade-in duration-500">
       <PageHeader
-        title="Lịch sử dùng AI"
-        description="Theo dõi chi tiết các tương tác của bạn với các mô hình ngôn ngữ lớn."
+        title="Lịch sử dùng tính năng AI"
+        description="Theo dõi chi tiết các tương tác của bạn với các tính năng AI."
         showBack={false}
         icon={Brain}
       />
@@ -264,13 +260,13 @@ export default function AIUsageHistoryPage() {
 
       <Card className="border-none shadow-none bg-transparent">
         <CardContent className="p-0">
-          {history.length === 0 ? (
+          {!isLoading && history.length === 0 ? (
             <EmptyState
               icon={History}
-              title={Object.keys(filters).length > 0 ? "Không tìm thấy dữ liệu phù hợp" : "Chưa có dữ liệu"}
-              description={Object.keys(filters).length > 0 ? "Hãy thử điều chỉnh bộ lọc để tìm kiếm kết quả khác." : "Bạn chưa thực hiện bất kỳ hoạt động AI nào."}
-              actionLabel={Object.keys(filters).length > 0 ? "Xóa bộ lọc" : "Bắt đầu học ngay"}
-              onAction={Object.keys(filters).length > 0 ? clearFilters : () => window.location.href = "/learning/overview"}
+              title={hasActiveManualFilters ? "Không tìm thấy dữ liệu phù hợp" : "Chưa có dữ liệu"}
+              description={hasActiveManualFilters ? "Hãy thử điều chỉnh bộ lọc để tìm kiếm kết quả khác." : "Bạn chưa thực hiện bất kỳ hoạt động AI nào."}
+              actionLabel={hasActiveManualFilters ? "Xóa bộ lọc" : "Bắt đầu học ngay"}
+              onAction={hasActiveManualFilters ? clearFilters : () => window.location.href = "/learning/overview"}
               className="border-dashed"
             />
           ) : (
@@ -290,7 +286,35 @@ export default function AIUsageHistoryPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {history.map((record) => {
+                    {isLoading ? (
+                      Array.from({ length: 8 }).map((_, i) => (
+                        <TableRow key={i}>
+                          <TableCell className="py-4 pl-6">
+                            <div className="space-y-2">
+                              <Skeleton className="h-4 w-20" />
+                              <Skeleton className="h-3 w-24" />
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-2">
+                              <Skeleton className="h-4 w-32" />
+                              <Skeleton className="h-3 w-40" />
+                            </div>
+                          </TableCell>
+                          <TableCell><Skeleton className="h-6 w-24" /></TableCell>
+                          <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex flex-col items-end gap-1">
+                              <Skeleton className="h-4 w-16" />
+                              <Skeleton className="h-3 w-32" />
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right"><Skeleton className="h-4 w-12 ml-auto" /></TableCell>
+                          <TableCell className="text-center"><Skeleton className="h-6 w-20 mx-auto rounded-full" /></TableCell>
+                          <TableCell className="text-center"><Skeleton className="h-8 w-8 mx-auto" /></TableCell>
+                        </TableRow>
+                      ))
+                    ) : history.map((record) => {
                       const status = STATUS_MAP[record.status] || STATUS_MAP['error'];
                       const featureInfo = getFeatureInfo(record.feature);
 
