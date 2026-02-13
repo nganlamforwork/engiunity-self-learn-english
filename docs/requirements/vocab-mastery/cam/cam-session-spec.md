@@ -203,16 +203,36 @@ Các công ty cạnh tranh để release các thiết bị với cutting-edge fe
 ```json
 {
   "score": 85,
-  "grammarCheck": [
+  "overallFeedback": "Good narrative flow. Consider adding transition between paragraphs 2 and 3.",
+  "grammarNotes": [
     "Line 2: 'is' should be 'are' (subject-verb agreement)",
     "Line 5: Missing article 'the' before 'smartphone'"
   ],
-  "logicConsistency": "Good narrative flow. Consider adding transition between paragraphs 2 and 3.",
-  "vocabularyIntegration": [
-    "✓ 'innovative' used correctly in context",
-    "✗ 'cutting-edge' used as noun, should be adjective",
-    "✓ 'features' properly integrated"
-  ]
+  "vocabAnalysis": [
+    {
+      "word": "innovative",
+      "used": true,
+      "correctContext": true,
+      "userSentence": "...",
+      "comment": "Correct usage in context",
+      "suggestion": "No changes needed"
+    },
+    {
+      "word": "cutting-edge",
+      "used": true,
+      "correctContext": false,
+      "userSentence": "...",
+      "comment": "Used as noun, should be adjective",
+      "suggestion": "Use it to describe a noun, e.g., 'cutting-edge technology'"
+    }
+  ],
+  "refinedVersion": {
+    "text": "The smartphone industry...",
+    "improvements": [
+      "Fixed subject-verb agreement in the second sentence",
+      "Optimized vocabulary placement for better flow"
+    ]
+  }
 }
 ```
 

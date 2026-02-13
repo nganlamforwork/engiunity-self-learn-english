@@ -37,7 +37,7 @@ This documentation package specifies the **Vocab Mastery CAM Session** feature, 
 
 ---
 
-### 2. [User Stories & Acceptance Criteria](./04-vocab-mastery-user-stories.md)
+### 2. [User Stories & Acceptance Criteria](./cam/user-stories.md)
 **27 user stories organized into 8 epics**
 
 **Epics**:
@@ -58,7 +58,7 @@ This documentation package specifies the **Vocab Mastery CAM Session** feature, 
 
 ---
 
-### 3. [Task Breakdown](./04-vocab-mastery-task-breakdown.md)
+### 3. [Task Breakdown](./cam/task-breakdown.md)
 **108 detailed implementation tasks**
 
 **Task Categories**:
@@ -333,9 +333,9 @@ This documentation package specifies the **Vocab Mastery CAM Session** feature, 
 
 ## 🔗 Quick Links
 
-- [Requirements Specification](./04-vocab-mastery.md)
-- [User Stories & Acceptance Criteria](./04-vocab-mastery-user-stories.md)
-- [Task Breakdown](./04-vocab-mastery-task-breakdown.md)
+- [Requirements Specification](./cam/cam-session-spec.md)
+- [User Stories & Acceptance Criteria](./cam/user-stories.md)
+- [Task Breakdown](./cam/task-breakdown.md)
 - [Project Documentation](../PROJECT_DOCUMENTATION.md)
 
 ---

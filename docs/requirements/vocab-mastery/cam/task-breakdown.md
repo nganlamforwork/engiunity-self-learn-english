@@ -40,10 +40,10 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **P3-002** | Submit for Evaluation | POST /api/v1/vocab/sessions/{sessionId}/production/submit | Completed | P0 | High | Yes | Yes | INFRA-002, AI-003 | 12 |
 | **P3-003** | Get Evaluation | GET /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/evaluation | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
 | **P3-004** | Request AI Rewrite | POST /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/rewrite | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-004 | 10 |
-| **P3-005** | List Production Attempts | GET /api/v1/vocab/sessions/{sessionId}/production/attempts | Not Started | P0 | Low | Yes | No | INFRA-001 | 4 |
-| **P3-006** | Start New Attempt | POST /api/v1/vocab/sessions/{sessionId}/production/new-attempt | Not Started | P0 | Medium | Yes | No | INFRA-001 | 5 |
+| **P3-005** | List Production Attempts | GET /api/v1/vocab/sessions/{sessionId}/production/attempts | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **P3-006** | Start New Attempt | POST /api/v1/vocab/sessions/{sessionId}/production/new-attempt | Completed | P0 | Medium | Yes | No | INFRA-001 | 5 |
 | **P3-007** | Auto-save Draft Logic | Implement 30-second auto-save functionality | Not Started | P1 | Medium | No | No | P3-001 | 6 |
-| **P3-008** | Vocabulary Usage Checker | Highlight used/unused words in real-time | Not Started | P1 | Medium | No | No | P3-001 | 8 |
+| **P3-008** | Vocabulary Usage Checker | Highlight used/unused words in real-time | Completed | P1 | Medium | No | No | P3-001 | 8 |
 | **WB-001** | Sync Session to Wordbook | Business logic for syncing completed session words | Completed | P0 | High | No | No | INFRA-001 | 10 |
 | **WB-002** | List Wordbook Words | GET /api/v1/vocab/wordbook - Pagination, filtering, sorting | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **WB-003** | Get Word Details | GET /api/v1/vocab/wordbook/{wordId} | Completed | P0 | Low | Yes | No | INFRA-001 | 3 |
@@ -105,18 +105,18 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **FE-004** | Phase 1 UI - Rule of 3 Indicator | Show remaining edits, disable after 3 | Not Started | P0 | Medium | No | No | P1-006 | 8 |
 | **FE-005** | Phase 2 UI - Narrative Display | Show English and mixed Vietnamese versions | Not Started | P0 | Medium | No | No | P2-002 | 12 |
 | **FE-006** | Phase 2 UI - Version Switcher | Toggle between narrative versions | Not Started | P0 | Medium | No | No | P2-004 | 10 |
-| **FE-007** | Phase 3 UI - Text Editor | Rich text editor with word count, auto-save | Not Started | P0 | High | No | No | P3-001, P3-007 | 16 |
-| **FE-008** | Phase 3 UI - Vocabulary Checklist | Show used/unused words in real-time | Not Started | P0 | Medium | No | No | P3-008 | 12 |
-| **FE-009** | Phase 3 UI - Evaluation Display | Show score, grammar errors, feedback | Not Started | P0 | High | No | No | P3-003 | 14 |
-| **FE-010** | Phase 3 UI - Comparison View | Side-by-side original vs. rewrite | Not Started | P0 | Medium | No | No | P3-004 | 12 |
+| **FE-007** | Phase 3 UI - Text Editor | Rich text editor with word count, auto-save | Completed | P0 | High | No | No | P3-001, P3-007 | 16 |
+| **FE-008** | Phase 3 UI - Vocabulary Checklist | Show used/unused words in real-time | Completed | P0 | Medium | No | No | P3-008 | 12 |
+| **FE-009** | Phase 3 UI - Evaluation Display | Show score, grammar errors, feedback | Completed | P0 | High | No | No | P3-003 | 14 |
+| **FE-010** | Phase 3 UI - Comparison View | Side-by-side original vs. rewrite | Completed | P0 | Medium | No | No | P3-004 | 12 |
 | **FE-011** | Wordbook UI - Word List | Display wordbook with filters/search | Not Started | P0 | Medium | No | No | WB-002 | 12 |
 | **FE-012** | Wordbook UI - Review Session | Spaced repetition review interface | Not Started | P1 | High | No | No | WB-007, WB-008 | 16 |
 | **FE-013** | Analytics Dashboard UI | Charts and statistics display | Not Started | P1 | High | No | No | ANAL-001 | 16 |
 | **FE-014** | Batch Operations UI | Upload/export interface | Not Started | P2 | Medium | No | No | BATCH-001, BATCH-003 | 12 |
 | **FE-015** | AI Usage Dashboard UI | Display usage history and limits | Not Started | P1 | Medium | No | No | AIUSG-001, AIUSG-002 | 10 |
-| **FE-016** | Loading States & Animations | Implement loading indicators for AI operations | Not Started | P0 | Low | No | No | All FE tasks | 8 |
-| **FE-017** | Error Handling & Toasts | User-friendly error messages | Not Started | P0 | Low | No | No | All FE tasks | 6 |
-| **FE-018** | Responsive Design | Mobile/tablet optimization | Not Started | P1 | Medium | No | No | All FE tasks | 16 |
+| **FE-016** | Loading States & Animations | Implement loading indicators for AI operations | Completed | P0 | Low | No | No | All FE tasks | 8 |
+| **FE-017** | Error Handling & Toasts | User-friendly error messages | Completed | P0 | Low | No | No | All FE tasks | 6 |
+| **FE-018** | Responsive Design | Mobile/tablet optimization | Completed | P1 | Medium | No | No | All FE tasks | 16 |
 | **AUDIO-001** | TTS Provider Interface | Create abstract TTS provider interface | Not Started | P0 | Medium | No | No | None | 6 |
 | **AUDIO-002** | Web Speech API Provider | Implement Web Speech API provider | Not Started | P0 | Medium | No | No | AUDIO-001 | 8 |
 | **AUDIO-003** | Azure TTS Provider | Implement Azure TTS provider with proxy | Not Started | P1 | High | Yes | No | AUDIO-001 | 12 |
@@ -184,9 +184,9 @@ This document provides a comprehensive task breakdown for implementing the Smart
 
 | Status | Task Count |
 |--------|------------|
-| **Not Started** | 127 |
+| **Not Started** | 93 |
 | **In Progress** | 0 |
-| **Completed** | 0 |
+| **Completed** | 34 |
 | **Blocked** | 0 |
 
 ---

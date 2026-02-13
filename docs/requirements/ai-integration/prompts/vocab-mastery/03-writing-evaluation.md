@@ -47,33 +47,22 @@ Provide a comprehensive evaluation with:
 Return as JSON with this exact structure:
 {
   "score": number (0-100),
-  "breakdown": {
-    "grammar": number (0-100),
-    "logic": number (0-100),
-    "vocabulary": number (0-100)
-  },
-  "grammarCheck": [
-    {
-      "line": number,
-      "error": "string",
-      "correction": "string",
-      "reason": "string"
-    }
-  ],
-  "logicConsistency": {
-    "rating": "Excellent|Good|Fair|Poor",
-    "feedback": "string",
-    "suggestions": ["string"]
-  },
-  "vocabularyIntegration": [
+  "overallFeedback": "string (encouraging, constructive summary)",
+  "grammarNotes": ["string (Line X: error → correction)"],
+  "vocabAnalysis": [
     {
       "word": "string",
       "used": boolean,
-      "correct": boolean,
-      "feedback": "string"
+      "correctContext": boolean,
+      "userSentence": "string",
+      "comment": "string",
+      "suggestion": "string"
     }
   ],
-  "overallFeedback": "string (encouraging, constructive summary)"
+  "refinedVersion": {
+    "text": "string (improved paragraph)",
+    "improvements": ["string"]
+  }
 }
 ```
 
@@ -118,109 +107,30 @@ Target vocabulary that should be used: innovative, feature, cutting-edge, device
 ```json
 {
   "score": 68,
-  "breakdown": {
-    "grammar": 60,
-    "logic": 75,
-    "vocabulary": 70
-  },
-  "grammarCheck": [
-    {
-      "line": 1,
-      "error": "have many feature",
-      "correction": "has many features",
-      "reason": "Subject-verb agreement: 'smartphone' is singular, needs 'has'. 'Feature' should be plural 'features'"
-    },
-    {
-      "line": 2,
-      "error": "cutting-edge device",
-      "correction": "a cutting-edge device",
-      "reason": "Missing article 'a' before singular countable noun"
-    },
-    {
-      "line": 2,
-      "error": "enhance our life",
-      "correction": "enhances our lives",
-      "reason": "Subject-verb agreement: 'device' is singular. 'Life' should be plural 'lives' when referring to multiple people"
-    },
-    {
-      "line": 3,
-      "error": "The performance are good",
-      "correction": "The performance is good",
-      "reason": "Subject-verb agreement: 'performance' is singular, needs 'is'"
-    },
-    {
-      "line": 4,
-      "error": "for integrate different application",
-      "correction": "to integrate different applications",
-      "reason": "Use infinitive 'to integrate' after 'for' purpose. 'Application' should be plural"
-    }
+  "overallFeedback": "Good effort! You've successfully incorporated all the target vocabulary words and your ideas are clear. The main areas to focus on are subject-verb agreement and article usage.",
+  "grammarNotes": [
+    "Line 1: 'have many feature' → 'has many features' (Subject-verb agreement: 'smartphone' is singular; 'feature' should be plural)",
+    "Line 2: 'cutting-edge device' → 'a cutting-edge device' (Missing article 'a')",
+    "Line 3: 'performance are' → 'performance is' (Subject-verb agreement: 'performance' is singular)"
   ],
-  "logicConsistency": {
-    "rating": "Good",
-    "feedback": "The paragraph has a clear focus on smartphones and their benefits. Ideas flow logically from innovation to features to daily usage.",
-    "suggestions": [
-      "Consider adding a transition between sentences 2 and 3 (e.g., 'Moreover,' or 'Additionally,')",
-      "The conclusion could be stronger - consider summarizing the main benefits",
-      "Try to vary sentence structure more (all sentences follow similar pattern)"
-    ]
-  },
-  "vocabularyIntegration": [
+  "vocabAnalysis": [
     {
       "word": "innovative",
       "used": true,
-      "correct": true,
-      "feedback": "✓ Used correctly as an adjective to describe the smartphone"
-    },
-    {
-      "word": "feature",
-      "used": true,
-      "correct": false,
-      "feedback": "✗ Used as singular 'feature' but should be plural 'features' in this context"
-    },
-    {
-      "word": "cutting-edge",
-      "used": true,
-      "correct": true,
-      "feedback": "✓ Correctly used as an adjective, though missing article 'a' before 'device'"
-    },
-    {
-      "word": "device",
-      "used": true,
-      "correct": true,
-      "feedback": "✓ Properly used as a noun"
-    },
-    {
-      "word": "performance",
-      "used": true,
-      "correct": true,
-      "feedback": "✓ Correctly used, though verb agreement error ('are' → 'is')"
-    },
-    {
-      "word": "interface",
-      "used": true,
-      "correct": true,
-      "feedback": "✓ Appropriately used in context"
-    },
-    {
-      "word": "seamless",
-      "used": true,
-      "correct": true,
-      "feedback": "✓ Excellent use as an adjective describing the interface"
-    },
-    {
-      "word": "enhance",
-      "used": true,
-      "correct": false,
-      "feedback": "✗ Verb form error: should be 'enhances' (third person singular)"
-    },
-    {
-      "word": "integrate",
-      "used": true,
-      "correct": false,
-      "feedback": "✗ Should use infinitive 'to integrate' instead of 'for integrate'"
+      "correctContext": true,
+      "userSentence": "The smartphone is very innovative...",
+      "comment": "Used correctly as an adjective",
+      "suggestion": ""
     }
   ],
-  "overallFeedback": "Good effort! You've successfully incorporated all the target vocabulary words and your ideas are clear. The main areas to focus on are subject-verb agreement and article usage. Your vocabulary choices show good understanding of the words' meanings. With attention to these grammar points, your writing will improve significantly. Keep practicing!"
+  "refinedVersion": {
+    "text": "The smartphone is a highly innovative device with many features...",
+    "improvements": [
+      "Fixed subject-verb agreement and pluralization",
+      "Added missing articles",
+      "Enhanced flow between sentences"
+    ]
+  }
 }
 ```
 

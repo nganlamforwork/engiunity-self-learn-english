@@ -270,13 +270,13 @@
 **So that** I can practice active recall and production
 
 **Acceptance Criteria**:
-- [ ] User sees text editor with word count
-- [ ] Minimum 100 words required
-- [ ] Target vocabulary list is displayed as reference
+- [x] User sees text editor with word count
+- [x] Minimum 100 words required
+- [x] Target vocabulary list is displayed as reference
 - [ ] User can save draft without submitting
-- [ ] User can see which words they've used (checklist)
-- [ ] Warning if less than 70% of vocabulary is used
-- [ ] User can submit for AI evaluation
+- [x] User can see which words they've used (checklist)
+- [x] Warning if less than 70% of vocabulary is used
+- [x] User can submit for AI evaluation
 - [ ] Draft is auto-saved every 30 seconds
 
 **API Requirements**:
@@ -348,13 +348,13 @@
 **So that** I can improve my skills through iteration
 
 **Acceptance Criteria**:
-- [ ] User can start new attempt after receiving evaluation
-- [ ] Each attempt is saved with attemptIndex
-- [ ] User can view history of all attempts
-- [ ] Comparison view shows improvement over attempts
-- [ ] Scores are tracked over time
-- [ ] No limit on number of attempts
-- [ ] Session remains "learning" status until user marks complete
+- [x] User can start new attempt after receiving evaluation
+- [x] Each attempt is saved with attemptIndex
+- [x] User can view history of all attempts
+- [x] Comparison view shows improvement over attempts
+- [x] Scores are tracked over time
+- [x] No limit on number of attempts
+- [x] Session remains "learning" status until user marks complete
 
 **API Requirements**:
 - `GET /api/v1/vocab/sessions/{sessionId}/production/attempts` - List attempts
