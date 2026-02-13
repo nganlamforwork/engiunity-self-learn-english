@@ -1,20 +1,20 @@
 "use client";
 
-import { 
-  SessionStatus, 
-  SessionPhase, 
-  VocabSourceTag, 
-  VocabSessionFilter,
-  SESSION_PHASE_METADATA
-} from '@/types/vocab';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, Filter, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
+import {
+  SESSION_PHASE_METADATA,
+  SessionPhase,
+  SessionStatus,
+  VocabSessionFilter,
+  VocabSourceTag
+} from '@/types/vocab';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Filter, Search, X } from 'lucide-react';
+import { useState } from 'react';
 
 interface SessionFiltersProps {
   filters: VocabSessionFilter;

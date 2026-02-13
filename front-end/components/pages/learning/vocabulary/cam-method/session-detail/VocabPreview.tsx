@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
-import { WordEntry } from '@/types/vocab';
-import { ChevronDown, Volume2 } from 'lucide-react';
-import { TTSButton } from '@/components/ui/tts-button';
 import { HighlightedText } from '@/components/ui/highlighted-text';
+import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
+import { cn } from '@/lib/utils';
+import { WordEntry } from '@/types/vocab';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
+import React, { useState } from 'react';
 
 interface VocabPreviewProps {
   words: WordEntry[];

@@ -1,39 +1,5 @@
 "use client";
 
-import React, { useState } from 'react';
-import { VocabSessionResponse, WordEntry, SessionPhase, SessionStatus } from '@/types/vocab';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { 
-  RotateCw, 
-  CheckCircle, 
-  Edit3, 
-  Lock, 
-  AlertTriangle,
-  LayoutGrid,
-  List as ListIcon,
-  Brain,
-  PenTool,
-  BookOpen,
-  Save,
-  XCircle,
-  History,
-  Sparkles,
-  ArrowRight
-} from 'lucide-react';
-import { 
-  useRegenerateVocabulary, 
-  useUpdateVocabulary, 
-  useConfirmVocabulary, 
-  useStartContextualization
-} from '@/hooks/features/use-vocab-sessions';
-import { cn, toSentenceCase } from '@/lib/utils';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,15 +10,43 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { EditWordDialog } from './EditWordDialog';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { TTSButton } from '@/components/ui/tts-button';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { HighlightedText } from '@/components/ui/highlighted-text';
+import { LoadingBlock } from '@/components/ui/loading-block';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
-import { LoadingBlock } from '@/components/ui/loading-block';
+import {
+  useRegenerateVocabulary,
+  useStartContextualization,
+  useUpdateVocabulary
+} from '@/hooks/features/use-vocab-sessions';
+import { cn, toSentenceCase } from '@/lib/utils';
+import { SessionPhase, VocabSessionResponse, WordEntry } from '@/types/vocab';
+import {
+  AlertTriangle,
+  CheckCircle,
+  Edit3,
+  History,
+  Home,
+  LayoutGrid,
+  List as ListIcon,
+  Lock,
+  Save,
+  Sparkles,
+  XCircle
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Home } from 'lucide-react';
+import React, { useState } from 'react';
+import { EditWordDialog } from './EditWordDialog';
 import { PhaseNavigationHeader } from './PhaseNavigationHeader';
 interface DiscoveryPhaseProps {
   session: VocabSessionResponse;

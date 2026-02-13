@@ -1,21 +1,21 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage
+} from "@/components/ui/form";
+import { Progress } from '@/components/ui/progress';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
+import { PanelRightOpen, PenTool, Save, Sparkles } from 'lucide-react';
 import React from 'react';
 import { UseFormReturn } from "react-hook-form";
 import { FormValues } from './schema';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Textarea } from '@/components/ui/textarea';
-import { 
-  Form, 
-  FormControl, 
-  FormField, 
-  FormItem, 
-  FormMessage 
-} from "@/components/ui/form";
-import { Progress } from '@/components/ui/progress';
-import { Sparkles, PenTool, PanelRightOpen, Save } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 interface WritingAreaProps {
   form: UseFormReturn<FormValues>;

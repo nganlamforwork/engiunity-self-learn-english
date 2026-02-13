@@ -1,13 +1,9 @@
 "use client";
 
-import React from "react";
-import { motion } from 'framer-motion';
-import { Sparkles, Brain, Zap, ListChecks, Play } from 'lucide-react';
-import Image from "next/image";
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { PageBanner } from "@/components/ui/page-banner";
 import BannerBook from "@/public/practice-banner-book.svg";
+import { Brain, Sparkles } from 'lucide-react';
+import Image from "next/image";
 
 export const CAMHero = () => {
   const chips = [

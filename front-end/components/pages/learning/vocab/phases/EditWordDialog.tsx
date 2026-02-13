@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -17,13 +16,14 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { formatIPA, toSentenceCase } from '@/lib/utils';
 import { WordEntry } from '@/types/vocab';
-import { Languages, Sparkles } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toSentenceCase, formatIPA, cn } from '@/lib/utils';
+import { Languages, Sparkles } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 
 const editWordSchema = z.object({

@@ -1,26 +1,26 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { VocabSessionResponse, SessionPhase, VocabProductionHistory } from '@/types/vocab';
-import { PenTool, History } from 'lucide-react';
-import { 
-  useSubmitWriting, 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
   useCompleteSession,
   useProductionHistory,
-  useSaveDraft
+  useSaveDraft,
+  useSubmitWriting
 } from '@/hooks/features/use-vocab-sessions';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useRouter } from 'next/navigation';
-import { PhaseNavigationHeader } from '../PhaseNavigationHeader';
+import { SessionPhase, VocabSessionResponse } from '@/types/vocab';
 import { zodResolver } from "@hookform/resolvers/zod";
+import { History, PenTool } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from "react-hook-form";
 import { toast } from 'sonner';
+import { PhaseNavigationHeader } from '../PhaseNavigationHeader';
 
+import { HistorySection } from './HistorySection';
 import { formSchema, FormValues } from './schema';
 import { wrapKeywords } from './utils';
-import { HistorySection } from './HistorySection';
-import { WritingArea } from './WritingArea';
 import { VocabularyList } from './VocabularyList';
+import { WritingArea } from './WritingArea';
 
 interface ProductionPhaseProps {
   session: VocabSessionResponse;

@@ -1,10 +1,10 @@
 "use client";
 
-import React from 'react';
+import { cn } from '@/lib/utils';
+import { CAMJourney, SESSION_PHASE_METADATA, SessionPhase } from '@/types/vocab';
 import { motion } from 'framer-motion';
 import { CheckCircle2, ChevronRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { SessionPhase, CAMJourney, SESSION_PHASE_METADATA } from '@/types/vocab';
+import React from 'react';
 
 import { useRouter } from 'next/navigation';
 

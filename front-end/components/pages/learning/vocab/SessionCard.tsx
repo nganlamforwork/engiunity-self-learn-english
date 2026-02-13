@@ -1,21 +1,20 @@
-import React from 'react';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { VocabSessionResponse, SessionStatus, SessionPhase, SESSION_PHASE_METADATA } from '@/types/vocab';
-import { format } from 'date-fns';
-import { ArrowRight, Clock, LayoutDashboard, CalendarDays, MoreVertical, Archive, Trash2 } from 'lucide-react';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { CEFRBadge } from '@/components/ui/cefr-badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { useArchiveSession, useDeleteSession, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
-import Link from 'next/link';
-import { CEFRBadge } from '@/components/ui/cefr-badge';
 import { cn } from '@/lib/utils';
-import { RotateCw } from 'lucide-react';
+import { SESSION_PHASE_METADATA, SessionPhase, SessionStatus, VocabSessionResponse } from '@/types/vocab';
+import { format } from 'date-fns';
+import { Archive, ArrowRight, Clock, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import React from 'react';
 
 interface SessionCardProps {
   session: VocabSessionResponse;

@@ -1,15 +1,11 @@
 "use client";
 
-import React from "react";
-import { Brain, Mic2, PenTool, Headphones, BookOpen, History, ArrowRight } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { routes } from "@/utils/routes";
-import { cn } from "@/lib/utils";
-import { getPaletteStyles, PaletteColorType } from "@/lib/palette-colors";
-import { motion } from "framer-motion";
 import { PremiumFeatureCard } from "@/components/ui/premium-feature-card";
+import { routes } from "@/utils/routes";
+import { motion } from "framer-motion";
+import { BookOpen, Brain, Headphones, History, Mic2, PenTool } from "lucide-react";
+import React from "react";
 
 interface Feature {
   title: string;

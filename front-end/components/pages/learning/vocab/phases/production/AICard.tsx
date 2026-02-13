@@ -1,9 +1,9 @@
 "use client";
 
-import React from 'react';
-import { VocabProductionHistory, VocabAnalysis } from '@/types/vocab';
-import { Sparkles, CheckCircle2 } from 'lucide-react';
 import { InteractiveNarrative } from "@/components/ui/interactive-narrative";
+import { VocabAnalysis, VocabProductionHistory } from '@/types/vocab';
+import { CheckCircle2, Sparkles } from 'lucide-react';
+import React from 'react';
 import { VocabAnalysisItem } from './VocabAnalysisItem';
 
 interface AICardProps {
@@ -19,16 +19,16 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
             <div className="relative">
                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500/30 rounded-full" />
                 <p className="text-sm leading-relaxed text-foreground/80 pl-5 py-1">
-                    {lastAttempt.aiEvaluation.overallFeedback}
+                    {lastAttempt.aiEvaluation?.overallFeedback}
                 </p>
             </div>
         </div>
         <div className="space-y-3">
                 <h4 className="text-sm font-bold text-primary"> Lưu ý ngữ pháp</h4>
                 <div className="space-y-2">
-                    {lastAttempt.aiEvaluation.grammarNotes.length > 0 ? (
+                    {lastAttempt.aiEvaluation?.grammarNotes?.length! > 0 ? (
                         <ul className="space-y-1.5">
-                            {lastAttempt.aiEvaluation.grammarNotes.map((note: string, i: number) => (
+                            {lastAttempt.aiEvaluation?.grammarNotes?.map((note: string, i: number) => (
                                 <li key={i} className="text-muted-foreground flex gap-2">
                                     <span className="text-primary font-bold">•</span>
                                     <span>{note}</span>
@@ -46,7 +46,7 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
             <div className="space-y-3">
                 <h4 className="text-sm font-bold text-primary"> Phân tích từ vựng</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                    {lastAttempt.aiEvaluation.vocabAnalysis.map((item: VocabAnalysis, i: number) => (
+                    {lastAttempt.aiEvaluation?.vocabAnalysis?.map((item: VocabAnalysis, i: number) => (
                         <VocabAnalysisItem key={i} item={item} />
                     ))}
                 </div>
@@ -64,7 +64,7 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                     </div>
                 </div>
 
-                {lastAttempt.aiEvaluation.refinedVersion && (
+                {lastAttempt.aiEvaluation?.refinedVersion && (
                     <>
                         <div className="space-y-3">
                             <h4 className="text-sm font-bold text-primary"> Bản viết đầy đủ (English Refined)</h4>
@@ -79,7 +79,7 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                         <div>
                             <h5 className="text-xs font-bold text-primary mb-2">Điểm hay từ bài mẫu:</h5>
                             <ul className="space-y-1.5">
-                                {lastAttempt.aiEvaluation.refinedVersion.improvements.map((improvement: string, i: number) => (
+                                {lastAttempt.aiEvaluation?.refinedVersion?.improvements.map((improvement: string, i: number) => (
                                     <li key={i} className="text-xs text-muted-foreground flex gap-2">
                                         <span className="text-primary font-bold">•</span>
                                         <span>{improvement}</span>

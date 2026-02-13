@@ -1,8 +1,5 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Card, CardContent } from '@/components/ui/card';
-import { TrendingUp, Award, Zap, History } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Card } from '@/components/ui/card';
+import { Award, History, TrendingUp, Zap } from 'lucide-react';
 
 const stats = [
   { label: "Tổng session", value: "0", sub: "Hoàn thành", icon: History, color: "text-blue-500", bg: "bg-blue-50" },

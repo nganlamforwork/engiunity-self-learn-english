@@ -1,12 +1,11 @@
 "use client";
 
-import React from 'react';
-import { BookOpen, Clock, Calendar } from 'lucide-react';
-import { format } from 'date-fns';
+import { Badge } from '@/components/ui/badge';
+import { CEFRBadge } from '@/components/ui/cefr-badge';
 import { cn } from '@/lib/utils';
 import { CAMSession, SessionStatus } from '@/types/vocab';
-import { CEFRBadge } from '@/components/ui/cefr-badge';
-import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
+import React from 'react';
 
 interface SessionStatsProps {
   session: CAMSession;

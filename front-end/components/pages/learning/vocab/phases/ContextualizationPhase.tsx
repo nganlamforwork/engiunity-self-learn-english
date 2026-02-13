@@ -1,37 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
-import { VocabSessionResponse, ContextualNarrative } from '@/types/vocab';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { InteractiveNarrative } from '@/components/ui/interactive-narrative';
-import { 
-  Play, 
-  RotateCw, 
-  ArrowRight,
-  ArrowLeft,
-  FileText, 
-  Languages, 
-  Volume2,
-  Sparkles, 
-  Brain,
-  LayoutTemplate,
-  Columns2,
-  Rows2
-} from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { 
-  useSessionDetail, 
-  useStartContextualization, 
-  useRegenerateNarrative, 
-  useTransitionToProduction 
-} from '@/hooks/features/use-vocab-sessions';
-import { LoadingBlock } from '@/components/ui/loading-block';
-import { useRouter } from 'next/navigation';
-import { Home } from 'lucide-react';
+import { Alert, AlertTitle } from '@/components/ui/alert';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,20 +11,43 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { InteractiveNarrative } from '@/components/ui/interactive-narrative';
+import { LoadingBlock } from '@/components/ui/loading-block';
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  useRegenerateNarrative,
+  useStartContextualization,
+  useTransitionToProduction
+} from '@/hooks/features/use-vocab-sessions';
+import { cn } from '@/lib/utils';
+import { SESSION_PHASE_METADATA, SessionPhase, VocabSessionResponse } from '@/types/vocab';
 import { format } from 'date-fns';
 import { formatDistanceToNow } from 'date-fns/formatDistanceToNow';
 import { vi } from 'date-fns/locale';
-import { Clock, ChevronDown, Check } from 'lucide-react';
-import { SessionPhase, SESSION_PHASE_METADATA } from '@/types/vocab';
+import {
+  Brain,
+  Check,
+  ChevronDown,
+  Clock,
+  Columns2,
+  Languages,
+  LayoutTemplate,
+  Rows2,
+  Sparkles,
+  Volume2
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
 import { PhaseNavigationHeader } from './PhaseNavigationHeader';
 
 interface ContextualizationPhaseProps {

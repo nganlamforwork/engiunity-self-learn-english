@@ -1,13 +1,13 @@
 "use client";
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { 
-  VocabSessionResponse, 
-  SessionPhase, 
-  SESSION_PHASE_METADATA 
-} from '@/types/vocab';
 import { Stepper, StepStatus } from '@/components/ui/stepper';
+import {
+  SESSION_PHASE_METADATA,
+  SessionPhase,
+  VocabSessionResponse
+} from '@/types/vocab';
+import { useRouter } from 'next/navigation';
+import React from 'react';
 
 interface SessionStepperProps {
   session: VocabSessionResponse;

@@ -1,30 +1,28 @@
 "use client";
 
-import React from 'react';
-import { VocabSessionResponse, SessionPhase, SESSION_PHASE_METADATA, SessionStatus } from '@/types/vocab';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, LayoutDashboard, Clock, MoreVertical, Archive, Trash2 } from 'lucide-react';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
-} from '@/components/ui/dropdown-menu';
-import { useArchiveSession, useDeleteSession, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
-import { format } from 'date-fns';
-import { cn } from '@/lib/utils';
-import { RotateCw } from 'lucide-react';
-import Link from 'next/link';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table';
+import { useArchiveSession, useDeleteSession, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
+import { cn } from '@/lib/utils';
+import { SESSION_PHASE_METADATA, SessionPhase, SessionStatus, VocabSessionResponse } from '@/types/vocab';
+import { format } from 'date-fns';
+import { Archive, ArrowRight, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 
 interface SessionTableViewProps {
   sessions: VocabSessionResponse[];

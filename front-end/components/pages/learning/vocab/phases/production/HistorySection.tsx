@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState } from 'react';
-import { VocabProductionHistory } from '@/types/vocab';
-import { Clock } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import {
     Accordion,
     AccordionContent,
     AccordionItem,
     AccordionTrigger,
 } from "@/components/ui/accordion";
+import { cn } from '@/lib/utils';
+import { VocabProductionHistory } from '@/types/vocab';
+import { Clock } from 'lucide-react';
+import React, { useState } from 'react';
 import { AICard } from './AICard';
 
 interface HistorySectionProps {
@@ -49,11 +49,11 @@ export const HistorySection: React.FC<HistorySectionProps> = ({ history }) => {
                                         {/* Prominent Score */}
                                         <div className={cn(
                                             "text-lg font-black",
-                                            attempt.aiEvaluation.score >= 80 ? "text-emerald-600" :
-                                            attempt.aiEvaluation.score >= 50 ? "text-amber-600" :
+                                            attempt.aiEvaluation?.score! >= 80 ? "text-emerald-600" :
+                                            attempt.aiEvaluation?.score! >= 50 ? "text-amber-600" :
                                             "text-red-600"
                                         )}>
-                                            {attempt.aiEvaluation.score} điểm
+                                            {attempt.aiEvaluation?.score} điểm
                                         </div>
 
                                         {/* Readable Time */}

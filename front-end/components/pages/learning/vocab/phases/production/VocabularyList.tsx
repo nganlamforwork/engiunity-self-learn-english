@@ -1,14 +1,14 @@
 "use client";
 
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { PanelRightClose, CheckCircle2 } from 'lucide-react';
-import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { TTSButton } from '@/components/ui/tts-button';
+import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { cn } from '@/lib/utils';
+import { CheckCircle2, PanelRightClose } from 'lucide-react';
+import React from 'react';
 
 interface VocabularyListProps {
   words: any[];

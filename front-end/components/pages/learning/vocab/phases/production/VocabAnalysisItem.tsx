@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from 'react';
-import { VocabAnalysis } from '@/types/vocab';
 import { Badge } from '@/components/ui/badge';
 import { HighlightedText } from '@/components/ui/highlighted-text';
-import { CheckCircle2, AlertCircle, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { VocabAnalysis } from '@/types/vocab';
+import { AlertCircle, CheckCircle2, ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
 
 interface VocabAnalysisItemProps {
   item: VocabAnalysis;

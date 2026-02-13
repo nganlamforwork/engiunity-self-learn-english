@@ -1,8 +1,8 @@
-import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowRight, Sparkles, FileText, Trophy, LucideIcon, CheckCircle } from 'lucide-react';
-import { SessionPhase, SESSION_PHASE_METADATA } from '@/types/vocab';
+import { SESSION_PHASE_METADATA, SessionPhase } from '@/types/vocab';
+import { ArrowLeft, ArrowRight, CheckCircle, FileText, LucideIcon, Sparkles, Trophy } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import React from 'react';
 
 interface PhaseNavigationHeaderProps {
   phase: SessionPhase;
