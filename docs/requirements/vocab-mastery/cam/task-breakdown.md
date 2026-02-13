@@ -21,8 +21,8 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **SESS-004** | List Sessions with Filters | POST /api/v1/vocab/sessions/search - Pagination, filtering | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **SESS-005** | Advance Session Phase | POST /api/v1/vocab/sessions/{sessionId}/{phase}/transition | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **SESS-006** | Complete Session | POST /api/v1/vocab/sessions/{sessionId}/complete | Completed | P1 | Medium | Yes | No | INFRA-001, WB-001 | 8 |
-| **SESS-007** | Archive/Abandon Session | POST /api/v1/vocab/sessions/{sessionId}/archive (TBD) | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
-| **SESS-008** | Delete Session (Soft) | DELETE /api/v1/vocab/sessions/{sessionId} (TBD) | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
+| **SESS-007** | Archive/Abandon Session | POST /api/v1/vocab/sessions/{sessionId}/archive | Completed | P2 | Low | Yes | No | INFRA-001 | 4 |
+| **SESS-008** | Delete Session (Soft) | DELETE /api/v1/vocab/sessions/{sessionId} | Completed | P2 | Low | Yes | No | INFRA-001 | 4 |
 | **SESS-009** | Get Topics List | GET /api/v1/vocab/topics | Not Started | P0 | Low | Yes | No | None | 4 |
 | **SESS-010** | Get Subtopics List | GET /api/v1/vocab/topics/{topicId}/subtopics | Not Started | P0 | Low | Yes | No | None | 4 |
 | **P1-001** | Get Vocabulary List | GET /api/v1/vocab/sessions/{sessionId}/discovery | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |

@@ -413,6 +413,30 @@ public class VocabMasteryService {
     }
 
     /**
+     * Archives a session. Moves it to ARCHIVED status.
+     */
+    public VocabMasterySession archiveSession(String sessionId, Long userId) {
+        VocabMasterySession session = getSessionById(sessionId, userId);
+        session.getJourney().setOverallStatus(SessionStatus.ARCHIVED);
+        session.setUpdatedAt(System.currentTimeMillis());
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Soft deletes an archived session. Moves it to DELETED status.
+     * Only allowed if the session is already ARCHIVED.
+     */
+    public VocabMasterySession deleteSession(String sessionId, Long userId) {
+        VocabMasterySession session = getSessionById(sessionId, userId);
+        if (session.getJourney().getOverallStatus() != SessionStatus.ARCHIVED) {
+            throw new RuntimeException("Only archived sessions can be deleted");
+        }
+        session.getJourney().setOverallStatus(SessionStatus.DELETED);
+        session.setUpdatedAt(System.currentTimeMillis());
+        return sessionRepository.save(session);
+    }
+
+    /**
      * Retrieves sessions for a specific user with support for pagination and complex filtering.
      * Uses dynamic Query building with Criteria.
      * 
@@ -427,6 +451,11 @@ public class VocabMasteryService {
 
         // Mandatory ownership check
         criteriaList.add(Criteria.where("userId").is(userId));
+
+        // Filter out DELETED sessions by default unless explicitly requested
+        if (filter == null || filter.getStatus() != SessionStatus.DELETED) {
+            criteriaList.add(Criteria.where("journey.overallStatus").ne(SessionStatus.DELETED));
+        }
 
         if (filter != null) {
             if (filter.getStatus() != null) {

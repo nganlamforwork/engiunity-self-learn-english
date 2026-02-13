@@ -12,7 +12,14 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, LayoutDashboard, Clock } from 'lucide-react';
+import { ArrowRight, LayoutDashboard, Clock, MoreVertical, Archive, Trash2 } from 'lucide-react';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { useArchiveSession, useDeleteSession } from '@/hooks/features/use-vocab-sessions';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -46,6 +53,9 @@ const statusMap = {
 };
 
 export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
+  const { mutate: archiveSession, isPending: isArchiving } = useArchiveSession();
+  const { mutate: deleteSession, isPending: isDeleting } = useDeleteSession();
+
   return (
     <div className="rounded-2xl border border-border/40 bg-white/30 dark:bg-zinc-900/40 overflow-hidden">
       <Table>
@@ -74,8 +84,11 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
              const continueUrl = `/learning/vocabulary/cam-method/sessions/${id}/${phaseRouteMap[journey.currentPhase]}`;
              const overviewUrl = `/learning/vocabulary/cam-method/sessions/${id}`;
 
+             const isArchived = journey.overallStatus === SessionStatus.ARCHIVED;
+             const isDeleted = journey.overallStatus === SessionStatus.DELETED;
+
              return (
-              <TableRow key={id} className="group hover:bg-white/50 dark:hover:bg-white/5 border-border/40 transition-colors">
+              <TableRow key={id} className={cn("group hover:bg-white/50 dark:hover:bg-white/5 border-border/40 transition-colors", (isArchived || isDeleted) && "opacity-75 grayscale-[0.0]")}>
                 <TableCell className="py-4 font-medium">
                   <div className="flex flex-col">
                     <span className="font-bold text-base">{config.topic}</span>
@@ -106,17 +119,49 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                   {format(new Date(updatedAt || createdAt), 'HH:mm dd/MM/yyyy')}
                 </TableCell>
                 <TableCell className="text-right pr-6">
-                  <div className="flex items-center justify-end gap-2">
+                  <div className="flex items-center justify-end gap-1">
                     <Link href={overviewUrl} title="Xem tổng quan">
-                      <Button variant="ghost" size="icon">
-                        <LayoutDashboard />
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <LayoutDashboard size={16} />
                       </Button>
                     </Link>
-                    <Link href={continueUrl} title="Tiếp tục">
-                      <Button variant="ghost" size="icon" className="text-primary hover:bg-primary/10">
-                        <ArrowRight />
-                      </Button>
-                    </Link>
+                    {!isArchived && !isDeleted && (
+                      <Link href={continueUrl} title="Tiếp tục">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/10">
+                          <ArrowRight size={16} />
+                        </Button>
+                      </Link>
+                    )}
+                    
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                          <MoreVertical size={16} />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-40 font-bold">
+                        {!isArchived && !isDeleted && (
+                          <DropdownMenuItem 
+                            className="gap-2 cursor-pointer" 
+                            onClick={() => archiveSession(id)}
+                            disabled={isArchiving}
+                          >
+                            <Archive size={14} className="text-slate-500" />
+                            Lưu trữ
+                          </DropdownMenuItem>
+                        )}
+                        {isArchived && (
+                          <DropdownMenuItem 
+                            className="gap-2 cursor-pointer text-destructive focus:text-destructive" 
+                            onClick={() => deleteSession(id)}
+                            disabled={isDeleting}
+                          >
+                            <Trash2 size={14} />
+                            Xoá vĩnh viễn
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </TableCell>
               </TableRow>

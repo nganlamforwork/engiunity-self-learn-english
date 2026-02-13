@@ -153,5 +153,20 @@ export const vocabService = {
   saveDraft: async (id: string, userDraft: string): Promise<VocabProductionHistory> => {
     const response = await apiClient.post<VocabProductionHistory>(`/api/v1/vocab/sessions/${id}/production/draft`, { userDraft });
     return response.data;
+  },
+
+  /**
+   * Archive a session.
+   */
+  archiveSession: async (id: string): Promise<VocabSessionResponse> => {
+    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/archive`);
+    return response.data;
+  },
+
+  /**
+   * Soft delete a session (must be archived first).
+   */
+  deleteSession: async (id: string): Promise<void> => {
+    await apiClient.delete(`/api/v1/vocab/sessions/${id}`);
   }
 };

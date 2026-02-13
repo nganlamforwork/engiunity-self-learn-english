@@ -168,6 +168,24 @@ public class VocabController {
         return ResponseEntity.ok(vocabMapper.toResponse(session));
     }
 
+    @PostMapping("/{sessionId}/archive")
+    public ResponseEntity<VocabSessionResponse> archiveSession(
+            @CurrentUser User user,
+            @PathVariable String sessionId) {
+        log.info("Archiving session {} for user: {}", sessionId, user.getId());
+        VocabMasterySession session = vocabMasteryService.archiveSession(sessionId, user.getId());
+        return ResponseEntity.ok(vocabMapper.toResponse(session));
+    }
+
+    @DeleteMapping("/{sessionId}")
+    public ResponseEntity<Void> deleteSession(
+            @CurrentUser User user,
+            @PathVariable String sessionId) {
+        log.info("Deleting session {} for user: {}", sessionId, user.getId());
+        vocabMasteryService.deleteSession(sessionId, user.getId());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/search")
     public ResponseEntity<Page<VocabSessionResponse>> searchSessions(
             @CurrentUser User user,

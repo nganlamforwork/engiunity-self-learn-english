@@ -4,12 +4,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { VocabSessionResponse, SessionStatus, SessionPhase, SESSION_PHASE_METADATA } from '@/types/vocab';
 import { format } from 'date-fns';
+import { ArrowRight, Clock, LayoutDashboard, CalendarDays, MoreVertical, Archive, Trash2 } from 'lucide-react';
 import { 
-  ArrowRight,
-  Clock,
-  LayoutDashboard,
-  CalendarDays
-} from 'lucide-react';
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { useArchiveSession, useDeleteSession } from '@/hooks/features/use-vocab-sessions';
 import Link from 'next/link';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import { cn } from '@/lib/utils';
@@ -45,6 +47,9 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
   const { config, journey, updatedAt, id } = session;
   const phaseMetadata = SESSION_PHASE_METADATA[journey.currentPhase];
   const status = statusMap[journey.overallStatus];
+  
+  const { mutate: archiveSession, isPending: isArchiving } = useArchiveSession();
+  const { mutate: deleteSession, isPending: isDeleting } = useDeleteSession();
 
   // Map phase to its sub-route
   const phaseRouteMap = {
@@ -56,10 +61,13 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
   const continueUrl = `/learning/vocabulary/cam-method/sessions/${id}/${phaseRouteMap[journey.currentPhase]}`;
   const overviewUrl = `/learning/vocabulary/cam-method/sessions/${id}`;
 
+  const isArchived = journey.overallStatus === SessionStatus.ARCHIVED;
+  const isDeleted = journey.overallStatus === SessionStatus.DELETED;
+
   return (
-    <Card className="group overflow-hidden transition-all hover:shadow-xl">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-        <div className="space-y-1">
+    <Card className={cn("group overflow-hidden transition-all hover:shadow-xl", (isArchived || isDeleted) && "opacity-75 grayscale-[0.5]")}>
+      <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-4">
+        <div className="space-y-1 pr-8">
           <CardTitle className="text-xl font-bold capitalize line-clamp-1">
             {config.topic}
           </CardTitle>
@@ -70,9 +78,41 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
           )}
         </div>
         
-        <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold  shadow-none border", status.className)}>
-          {status.label}
-        </Badge>
+        <div className="flex flex-col items-end gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 -mt-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                <MoreVertical size={16} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40">
+              {!isArchived && !isDeleted && (
+                <DropdownMenuItem 
+                  className="gap-2 cursor-pointer" 
+                  onClick={() => archiveSession(id)}
+                  disabled={isArchiving}
+                >
+                  <Archive size={14} />
+                  Lưu trữ
+                </DropdownMenuItem>
+              )}
+              {isArchived && (
+                <DropdownMenuItem 
+                  className="gap-2 cursor-pointer text-destructive focus:text-destructive" 
+                  onClick={() => deleteSession(id)}
+                  disabled={isDeleting}
+                >
+                  <Trash2 size={14} />
+                  Xoá vĩnh viễn
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold  shadow-none border", status.className)}>
+            {status.label}
+          </Badge>
+        </div>
       </CardHeader>
       
       <CardContent className="space-y-5">

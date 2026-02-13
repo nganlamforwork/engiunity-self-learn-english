@@ -308,3 +308,37 @@ export const useSaveDraft = () => {
     },
   });
 };
+
+/**
+ * Archive a session.
+ */
+export const useArchiveSession = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.archiveSession(id),
+    onSuccess: () => {
+      toast.success('Đã lưu trữ phiên học');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.all });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi lưu trữ phiên học');
+    },
+  });
+};
+
+/**
+ * Soft delete a session.
+ */
+export const useDeleteSession = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.deleteSession(id),
+    onSuccess: () => {
+      toast.success('Đã xoá phiên học');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.all });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi xoá phiên học');
+    },
+  });
+};
