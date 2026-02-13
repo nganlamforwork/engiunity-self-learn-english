@@ -161,25 +161,52 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
       </CardContent>
 
       <CardFooter className="p-4 pt-0 flex gap-2">
-        <Link href={overviewUrl} className="flex-1">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            className="w-full font-bold"
-            startIcon={<LayoutDashboard />}
-          >
-            Tổng quan
-          </Button>
-        </Link>
-        <Link href={continueUrl} className="flex-1">
-          <Button 
-            size="sm" 
-            className="w-full font-bold"
-            endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}
-          >
-            {journey.overallStatus === SessionStatus.COMPLETED ? 'Xem lại' : 'Tiếp tục'}
-          </Button>
-        </Link>
+        {isArchived ? (
+          <>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="flex-1 font-bold border-emerald-200 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+              onClick={() => unarchiveSession(id)}
+              disabled={isUnarchiving}
+              startIcon={<RotateCw className={cn(isUnarchiving && "animate-spin")} />}
+            >
+              Phục hồi
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="flex-1 font-bold text-destructive hover:bg-destructive/10"
+              onClick={() => deleteSession(id)}
+              disabled={isDeleting}
+              startIcon={<Trash2 />}
+            >
+              Xoá vĩnh viễn
+            </Button>
+          </>
+        ) : (
+          <>
+            <Link href={overviewUrl} className="flex-1">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="w-full font-bold"
+                startIcon={<LayoutDashboard />}
+              >
+                Tổng quan
+              </Button>
+            </Link>
+            <Link href={continueUrl} className="flex-1">
+              <Button 
+                size="sm" 
+                className="w-full font-bold"
+                endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}
+              >
+                {journey.overallStatus === SessionStatus.COMPLETED ? 'Xem lại' : 'Tiếp tục'}
+              </Button>
+            </Link>
+          </>
+        )}
       </CardFooter>
     </Card>
   );

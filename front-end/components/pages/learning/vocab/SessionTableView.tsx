@@ -122,17 +122,32 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                 </TableCell>
                 <TableCell className="text-right pr-6">
                   <div className="flex items-center justify-end gap-1">
-                    <Link href={overviewUrl} title="Xem tổng quan">
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <LayoutDashboard size={16} />
+                    {isArchived ? (
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                        onClick={() => unarchiveSession(id)}
+                        disabled={isUnarchiving}
+                        title="Phục hồi"
+                      >
+                        <RotateCw size={16} className={cn(isUnarchiving && "animate-spin")} />
                       </Button>
-                    </Link>
-                    {!isArchived && !isDeleted && (
-                      <Link href={continueUrl} title="Tiếp tục">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/10">
-                          <ArrowRight size={16} />
-                        </Button>
-                      </Link>
+                    ) : (
+                      <>
+                        <Link href={overviewUrl} title="Xem tổng quan">
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <LayoutDashboard size={16} />
+                          </Button>
+                        </Link>
+                        {!isArchived && !isDeleted && (
+                          <Link href={continueUrl} title="Tiếp tục">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/10">
+                              <ArrowRight size={16} />
+                            </Button>
+                          </Link>
+                        )}
+                      </>
                     )}
                     
                     <DropdownMenu>

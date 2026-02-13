@@ -504,9 +504,9 @@ public class VocabMasteryService {
         // Mandatory ownership check
         criteriaList.add(Criteria.where("userId").is(userId));
 
-        // Filter out DELETED sessions by default unless explicitly requested
-        if (filter == null || filter.getStatus() != SessionStatus.DELETED) {
-            criteriaList.add(Criteria.where("journey.overallStatus").ne(SessionStatus.DELETED));
+        // Filter out DELETED and ARCHIVED sessions by default unless explicitly requested
+        if (filter == null || (filter.getStatus() != SessionStatus.DELETED && filter.getStatus() != SessionStatus.ARCHIVED)) {
+            criteriaList.add(Criteria.where("journey.overallStatus").nin(SessionStatus.DELETED, SessionStatus.ARCHIVED));
         }
 
         if (filter != null) {
