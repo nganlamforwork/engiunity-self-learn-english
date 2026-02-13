@@ -1,5 +1,6 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -50,6 +51,7 @@ import {
   RefreshCw,
   X
 } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 
 const statusMap: Record<string, { label: string; icon: React.ReactNode; variant: any }> = {
@@ -392,14 +394,17 @@ export default function AIUsageHistoryPage() {
 
       {/* Detail Dialog */}
       <Dialog open={!!selectedRecord} onOpenChange={(open) => !open && setSelectedRecord(null)}>
-        <DialogContent variant="info" className="max-w-2xl">
+        <DialogContent variant="info" className="max-w-4xl">
           <DialogHeader>
-            <DialogTitle >Chi tiết tương tác AI</DialogTitle>
+            <div className="flex items-center justify-between">
+              <DialogTitle>Chi tiết tương tác AI</DialogTitle>
+            </div>
           </DialogHeader>
           
-          {selectedRecord && (
-            <div className="py-4 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+          <div className="max-h-[70vh] overflow-y-auto custom-scrollbar">
+            {selectedRecord && (
+              <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-4">
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Thời gian</p>
                   <p className="text-sm font-semibold">{format(new Date(selectedRecord.timestamp), "HH:mm:ss - dd/MM/yyyy")}</p>
@@ -412,7 +417,12 @@ export default function AIUsageHistoryPage() {
                   </Badge>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">Model</p>
+                  <p className="text-sm font-semibold">{selectedRecord.model}</p>
+                </div>
+
+                <div className="space-y-2 sm:col-span-3">
                   <p className="text-sm text-muted-foreground">Tính năng</p>
                   <div className="space-y-1.5">
                     <Badge variant="info" mode="subtle" className="uppercase">
@@ -423,28 +433,22 @@ export default function AIUsageHistoryPage() {
                     </p>
                   </div>
                 </div>
-
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Model</p>
-                  <p className="text-sm font-semibold">{selectedRecord.model}</p>
-                </div>
-
-                <div className="sm:col-span-2">
+                <div className="sm:col-span-3">
                   <Separator />
                 </div>
 
-                <div className="space-y-3 sm:col-span-2">
+                <div className="space-y-3 sm:col-span-3">
                   <p className="text-sm text-muted-foreground">Thống kê Token</p>
                   <div className="grid grid-cols-3 gap-4">
-                    <div className="p-3 bg-secondary rounded-lg border text-center">
+                    <div className="p-2 bg-secondary rounded-lg border text-center">
                       <p className="text-xs text-muted-foreground mb-1">Input</p>
                       <p className="text-lg font-bold">{selectedRecord.inputTokens.toLocaleString()}</p>
                     </div>
-                    <div className="p-3 bg-secondary rounded-lg border text-center">
+                    <div className="p-2 bg-secondary rounded-lg border text-center">
                       <p className="text-xs text-muted-foreground mb-1">Output</p>
                       <p className="text-lg font-bold">{selectedRecord.outputTokens.toLocaleString()}</p>
                     </div>
-                    <div className="p-3 bg-secondary rounded-lg border text-center">
+                    <div className="p-2 bg-secondary rounded-lg border text-center">
                       <p className="text-xs text-muted-foreground mb-1">Tổng</p>
                       <p className="text-lg font-bold text-primary">{selectedRecord.totalTokens.toLocaleString()}</p>
                     </div>
@@ -469,50 +473,59 @@ export default function AIUsageHistoryPage() {
                   </div>
                 )}
 
-                <div className="sm:col-span-2 space-y-3">
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground tracking-tight font-medium">API Key Label sử dụng</p>
+                  <p className="text-sm font-bold">
+                    {getKeyLabel(selectedRecord.keyId)}
+                  </p>
+                </div>
+
+                <div className="sm:col-span-3 space-y-3">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <History size={14} />
                     <span>Thông tin ngữ cảnh (CAM Method)</span>
                   </div>
-                  <div className="bg-secondary/30 rounded-xl border border-border/40 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="bg-muted rounded-lg border p-4 grid grid-cols-2 sm:grid-cols-5 gap-4">
                     {selectedRecord.metadata?.sessionId && (
-                      <div className="space-y-1">
-                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Mã phiên học</p>
-                        <p className="text-sm font-mono truncate bg-background/50 px-2 py-1 rounded border border-border/40" title={selectedRecord.metadata.sessionId}>
-                          {selectedRecord.metadata.sessionId}
-                        </p>
+                      <div className="space-y-1 col-span-2">
+                        <p className="text-xs font-semibold text-muted-foreground">Mã phiên học</p>
+                        <Link 
+                          href={`/learning/vocabulary/cam-method/sessions/${selectedRecord.metadata.sessionId}`}
+                          title="Đi tới chi tiết phiên học"
+                          className="text-sm font-semibold text-primary hover:underline"
+                        >{selectedRecord.metadata.sessionId}</Link>
                       </div>
                     )}
                     {selectedRecord.metadata?.topic && (
                       <div className="space-y-1">
-                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Chủ đề</p>
-                        <p className="text-sm font-bold text-primary">{selectedRecord.metadata.topic}</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Chủ đề</p>
+                        <p className="text-sm font-semibold">{selectedRecord.metadata.topic}</p>
                       </div>
                     )}
                     {selectedRecord.metadata?.subTopic && (
                       <div className="space-y-1">
-                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Chủ đề phụ</p>
-                        <p className="text-sm font-medium">{selectedRecord.metadata.subTopic}</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Chủ đề phụ</p>
+                        <p className="text-sm font-semibold">{selectedRecord.metadata.subTopic}</p>
                       </div>
                     )}
                     {selectedRecord.metadata?.level && (
                       <div className="space-y-1">
-                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Trình độ</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Trình độ</p>
                         <Badge variant="brandPrimary" mode="subtle" size="sm">{selectedRecord.metadata.level}</Badge>
                       </div>
                     )}
                     {selectedRecord.metadata?.vocabCount && (
                       <div className="space-y-1">
-                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Số lượng từ</p>
-                        <p className="text-sm font-bold">{selectedRecord.metadata.vocabCount} mục tiêu</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Số lượng từ</p>
+                        <p className="text-sm font-semibold">{selectedRecord.metadata.vocabCount} mục tiêu</p>
                       </div>
                     )}
                     {selectedRecord.metadata?.vocabList && (
-                      <div className="sm:col-span-2 space-y-1.5">
-                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Danh sách từ vựng</p>
+                      <div className="sm:col-span-5 space-y-1.5">
+                        <p className="text-xs font-semibold text-muted-foreground">Danh sách từ vựng</p>
                         <div className="flex flex-wrap gap-1.5">
                           {selectedRecord.metadata.vocabList.split(',').map((word: string, i: number) => (
-                            <Badge key={i} variant="outline" mode="subtle" className="text-[11px] font-medium bg-background/50 border-border/60">
+                            <Badge key={i} variant="info" mode="subtle" size="sm">
                               {word.trim()}
                             </Badge>
                           ))}
@@ -521,28 +534,30 @@ export default function AIUsageHistoryPage() {
                     )}
                   </div>
                 </div>
-
-                <div className="sm:col-span-2 space-y-1">
-                  <p className="text-xs text-muted-foreground tracking-tight font-medium">API Key Label (Dùng cho routing)</p>
-                  <p className="text-sm bg-secondary p-2.5 rounded-xl border border-border/40 break-all font-mono text-muted-foreground/80">
-                    {getKeyLabel(selectedRecord.keyId)}
-                  </p>
-                </div>
               </div>
+
+              {/* Disclaimer Notice */}
+              <Alert variant="warning">
+                <AlertDescription>
+                  <span className="font-bold">Lưu ý:</span> Các thông tin về token và chi phí được tính toán dựa trên phản hồi từ Provider. 
+                  Trong một số trường hợp hiếm hoi (như lỗi mạng hoặc streaming), các số liệu này có thể có sai lệch nhỏ so với thực tế sử dụng.
+                </AlertDescription>
+              </Alert>
 
               {selectedRecord.status !== 'success' && selectedRecord.errorCode && (
                 <div className="p-4 bg-destructive/5 rounded-lg border border-destructive/20 space-y-2">
-                  <div className="flex items-center gap-2 text-destructive font-bold text-xs uppercase tracking-wider">
+                  <div className="flex items-center gap-2 text-destructive font-bold text-xs">
                     <AlertCircle size={14} />
                     Thông tin lỗi
                   </div>
-                  <p className="text-sm font-bold text-destructive/90">
+                  <p className="text-sm text-destructive/90">
                     [{selectedRecord.errorCode}] - {ERROR_CODES.find(e => e.value === selectedRecord.errorCode)?.label || "Lỗi không xác định từ hệ thống AI."}
                   </p>
                 </div>
               )}
             </div>
           )}
+          </div>
           
           <DialogFooter>
             <Button 
