@@ -59,7 +59,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSession();
 
   return (
-    <div className="rounded-xl border border-border/40 bg-white/30 dark:bg-zinc-900/40 overflow-hidden">
+    <div className="rounded-xl border overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary">

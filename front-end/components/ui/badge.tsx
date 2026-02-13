@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
@@ -22,20 +22,59 @@ const badgeVariants = cva(
         info:
           "border-transparent bg-info text-info-foreground shadow hover:bg-info/80",
       },
+      rounded: {
+        default: "rounded-md",
+        full: "rounded-full",
+      },
+      mode: {
+        solid: "",
+        subtle: "shadow-none",
+      },
     },
+    compoundVariants: [
+      {
+        variant: "success",
+        mode: "subtle",
+        className: "bg-success/10 text-success border-success/20 hover:bg-success/20",
+      },
+      {
+        variant: "warning",
+        mode: "subtle",
+        className: "bg-warning/10 text-warning border-warning/20 hover:bg-warning/20",
+      },
+      {
+        variant: "info",
+        mode: "subtle",
+        className: "bg-info/10 text-info border-info/20 hover:bg-info/20",
+      },
+      {
+        variant: "destructive",
+        mode: "subtle",
+        className: "bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20",
+      },
+    ],
     defaultVariants: {
       variant: "default",
+      rounded: "default",
+      mode: "solid",
     },
   }
 )
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+    VariantProps<typeof badgeVariants> {
+  startIcon?: React.ReactNode;
+  endIcon?: React.ReactNode;
+}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+function Badge({ className, variant, rounded, mode, startIcon, endIcon, children, ...props }: BadgeProps) {
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+    <div className={cn(badgeVariants({ variant, rounded, mode }), className)} {...props}>
+      {startIcon && <span className="mr-1.5 flex items-center">{startIcon}</span>}
+      {children}
+      {endIcon && <span className="ml-1.5 flex items-center">{endIcon}</span>}
+    </div>
   )
 }
 

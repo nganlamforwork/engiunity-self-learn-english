@@ -79,7 +79,7 @@ export interface AIUsageHistory {
   outputTokens: number;
   totalTokens: number;
   cost: number;
-  status: 'SUCCESS' | 'ERROR' | 'INVALID_KEY';
+  status: 'success' | 'error' | 'invalid_key';
   errorCode: string | null;
   latency: number;
   timestamp: string;

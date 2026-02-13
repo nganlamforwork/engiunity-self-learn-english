@@ -38,16 +38,13 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
     <div className="flex flex-col gap-4">
       {/* Basic Filters Row */}
       <div className="flex flex-col sm:flex-row gap-3 items-center">
-        {/* Topic Search - Flex Grow */}
-        <div className="relative flex-1 w-full">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Tìm theo chủ đề..."
-            className="pl-10 h-10 rounded-lg bg-background"
-            value={filters.topic || ''}
-            onChange={(e) => handleInputChange('topic', e.target.value)}
-          />
-        </div>
+        <Input
+          placeholder="Tìm theo chủ đề..."
+          startIcon={<Search size={18} />}
+          value={filters.topic || ''}
+          onChange={(e) => handleInputChange('topic', e.target.value)}
+          className="flex-1 w-full"
+        />
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
           {/* Status Filter */}
@@ -55,7 +52,7 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
             value={filters.status || 'all'} 
             onValueChange={(val) => handleInputChange('status', val)}
           >
-            <SelectTrigger className="h-10 w-full sm:w-[160px] rounded-lg bg-background">
+            <SelectTrigger className="w-full sm:w-[160px]">
               <SelectValue placeholder="Trạng thái" />
             </SelectTrigger>
             <SelectContent>
@@ -86,10 +83,10 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
 
           {Object.keys(filters).length > 0 && (
             <Button 
-              variant="ghost" 
+              variant="destructive" 
+              mode="subtle"
               size="icon"
               onClick={clearFilters}
-              className="h-10 w-10 rounded-lg text-muted-foreground hover:text-destructive transition-colors"
               title="Xóa bộ lọc"
             >
               <X size={18} />
@@ -116,7 +113,7 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
                   value={filters.level || 'all'} 
                   onValueChange={(val) => handleInputChange('level', val)}
                 >
-                  <SelectTrigger className="h-9 rounded-lg bg-background border-border/50">
+                  <SelectTrigger>
                     <SelectValue placeholder="Chọn trình độ" />
                   </SelectTrigger>
                   <SelectContent>
@@ -138,7 +135,7 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
                   value={filters.phase || 'all'} 
                   onValueChange={(val) => handleInputChange('phase', val)}
                 >
-                  <SelectTrigger className="h-9 rounded-lg bg-background border-border/50">
+                  <SelectTrigger>
                     <SelectValue placeholder="Chọn giai đoạn" />
                   </SelectTrigger>
                   <SelectContent>
@@ -159,7 +156,7 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
                   value={filters.sourceTag || 'all'} 
                   onValueChange={(val) => handleInputChange('sourceTag', val)}
                 >
-                  <SelectTrigger className="h-9 rounded-lg bg-background border-border/50">
+                  <SelectTrigger>
                     <SelectValue placeholder="Chọn nguồn" />
                   </SelectTrigger>
                   <SelectContent>

@@ -35,7 +35,7 @@ export const EmptyState = ({
         {description}
       </p>
       {actionLabel && onAction && (
-        <Button onClick={onAction} className="gap-2 px-8 rounded-xl shadow-lg shadow-primary/20">
+        <Button onClick={onAction}>
           {actionLabel}
         </Button>
       )}

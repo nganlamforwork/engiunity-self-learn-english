@@ -43,10 +43,47 @@ const buttonVariants = cva(
         lg: "h-14 rounded-xl px-8 text-lg font-bold",
         icon: "h-9 w-9",
       },
+      mode: {
+        solid: "",
+        subtle: "shadow-none",
+      },
     },
+    compoundVariants: [
+      {
+        variant: "default",
+        mode: "subtle",
+        className: "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20",
+      },
+      {
+        variant: "success",
+        mode: "subtle",
+        className: "bg-success/10 text-success border border-success/20 hover:bg-success/20",
+      },
+      {
+        variant: "warning",
+        mode: "subtle",
+        className: "bg-warning/10 text-warning border border-warning/20 hover:bg-warning/20",
+      },
+      {
+        variant: "info",
+        mode: "subtle",
+        className: "bg-info/10 text-info border border-info/20 hover:bg-info/20",
+      },
+      {
+        variant: "destructive",
+        mode: "subtle",
+        className: "bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20",
+      },
+      {
+        variant: "secondary",
+        mode: "subtle",
+        className: "bg-secondary/50 text-secondary-foreground border border-secondary/20 hover:bg-secondary/80",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
+      mode: "solid",
     },
   }
 );
@@ -66,6 +103,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       className,
       variant,
       size,
+      mode,
       asChild = false,
       isLoading = false,
       startIcon,
@@ -81,7 +119,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     if (asChild) {
       return (
         <Comp
-          className={cn(buttonVariants({ variant, size, className }))}
+          className={cn(buttonVariants({ variant, size, mode, className }))}
           ref={ref}
           disabled={isLoading || disabled}
           {...props}
@@ -93,7 +131,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(buttonVariants({ variant, size, mode, className }))}
         ref={ref}
         disabled={isLoading || disabled}
         {...props}

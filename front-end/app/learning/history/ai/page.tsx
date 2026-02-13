@@ -16,7 +16,16 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
-import { History, AlertCircle, CheckCircle2, Brain, Filter, X } from "lucide-react";
+import { 
+  History, 
+  AlertCircle, 
+  CheckCircle2, 
+  Brain, 
+  Filter, 
+  X,
+  Eye,
+  Info
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { 
@@ -31,32 +40,69 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
 
-const statusMap = {
-  'SUCCESS': { 
+const statusMap: Record<string, { label: string; icon: React.ReactNode; variant: any }> = {
+  'success': { 
     label: 'Thành công', 
-    icon: CheckCircle2,
-    className: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
+    icon: <CheckCircle2 size={12} strokeWidth={3} />,
+    variant: 'success' 
   },
-  'ERROR': { 
-    label: 'Lỗi hệ thống', 
-    icon: AlertCircle,
-    className: 'bg-destructive/10 text-destructive border-destructive/20' 
+  'error': { 
+    label: 'Lỗi', 
+    icon: <AlertCircle size={12} strokeWidth={3} />,
+    variant: 'destructive' 
   },
-  'INVALID_KEY': { 
+  'invalid_key': { 
     label: 'Key không hợp lệ', 
-    icon: AlertCircle,
-    className: 'bg-orange-500/10 text-orange-500 border-orange-500/20' 
+    icon: <AlertCircle size={12} strokeWidth={3} />,
+    variant: 'warning' 
   },
 };
 
 const FEATURES = [
-  { value: "VOCAB_GENERATION", label: "Phát hiện từ vựng" },
-  { value: "NARRATIVE_GENERATION", label: "Tạo ngữ cảnh" },
-  { value: "WRITING_EVALUATION", label: "Đánh giá bài viết" },
-  { value: "CONTENT_REWRITE", label: "Viết lại nội dung" },
-  { value: "CODE_SWITCHING", label: "Code-switching" },
-  { value: "SPEAKING_EVALUATION", label: "Đánh giá phát âm" },
+  { 
+    value: "VOCAB_GENERATION", 
+    label: "Tạo danh sách từ vựng", 
+    description: "Giai đoạn Discovery: Tự động đề xuất các từ vựng mục tiêu dựa trên chủ đề và trình độ CEFR để bắt đầu lộ trình ghi nhớ." 
+  },
+  { 
+    value: "NARRATIVE_GENERATION", 
+    label: "Tạo ngữ cảnh", 
+    description: "Giai đoạn Contextualization: Xâu chuỗi toàn bộ từ vựng mục tiêu vào một câu chuyện chủ đề giúp ghi nhớ qua ngữ cảnh (Dual Coding)." 
+  },
+  { 
+    value: "WRITING_EVALUATION", 
+    label: "Đánh giá bài viết", 
+    description: "Giai đoạn Production (Step 3.1): Đánh giá chi tiết khả năng vận dụng từ vựng, ngữ pháp và tính mạch lạc trong bài viết của bạn." 
+  },
+  { 
+    value: "CONTENT_REWRITE", 
+    label: "Viết lại nội dung", 
+    description: "Giai đoạn Production (Step 3.2): AI tinh chỉnh bài viết của bạn để trở nên tự nhiên và chuyên nghiệp hơn mà vẫn giữ nguyên ý tưởng gốc." 
+  },
+  { 
+    value: "CODE_SWITCHING", 
+    label: "Code-switching", 
+    description: "Kỹ thuật trộn ngôn ngữ: Kết hợp tiếng Anh và tiếng Việt trong câu chuyện giúp người học tiếp nhận kiến thức mới một cách dễ dàng hơn." 
+  },
+  { 
+    value: "SPEAKING_EVALUATION", 
+    label: "Đánh giá phát âm", 
+    description: "Phân tích và phản hồi về độ chính xác khi phát âm các từ vựng mục tiêu từ dữ liệu ghi âm của bạn." 
+  },
 ];
 
 const STATUSES = [
@@ -66,16 +112,28 @@ const STATUSES = [
 ];
 
 const ERROR_CODES = [
+  { value: "INVALID_API_KEY", label: "API Key không hợp lệ" },
   { value: "RATE_LIMIT_EXCEEDED", label: "Quá tải (Rate Limit)" },
   { value: "QUOTA_EXCEEDED", label: "Hết hạn mức (Quota)" },
-  { value: "INVALID_API_KEY", label: "Key sai/hết hạn" },
-  { value: "NETWORK_ERROR", label: "Lỗi mạng" },
-  { value: "PROVIDER_ERROR", label: "Lỗi từ Provider" },
+  { value: "NETWORK_ERROR", label: "Lỗi kết nối mạng" },
+  { value: "INVALID_REQUEST", label: "Yêu cầu không hợp lệ" },
+  { value: "MODEL_NOT_FOUND", label: "Không tìm thấy model" },
+  { value: "CONTENT_POLICY_VIOLATION", label: "Vi phạm chính sách nội dung" },
+  { value: "NO_AVAILABLE_KEYS", label: "Không có API key khả dụng" },
+  { value: "LIMIT_EXCEEDED", label: "Vượt quá giới hạn sử dụng" },
+  { value: "KEY_NOT_FOUND", label: "Không tìm thấy API Key" },
+  { value: "MAX_KEYS_REACHED", label: "Đã đạt giới hạn số lượng key" },
+  { value: "KEY_SETUP_ALREADY_COMPLETED", label: "Thiết lập key đã hoàn tất" },
+  { value: "PROVIDER_ERROR", label: "Lỗi từ nhà cung cấp" },
+  { value: "UNKNOWN_ERROR", label: "Lỗi không xác định" },
+  { value: "INVALID_MODEL_CONFIGURATION", label: "Cấu hình model sai" },
+  { value: "DUPLICATE_API_KEY", label: "API Key đã tồn tại" },
 ];
 
 export default function AIUsageHistoryPage() {
   const [page, setPage] = React.useState(0);
   const [filters, setFilters] = React.useState<AIUsageFilters>({});
+  const [selectedRecord, setSelectedRecord] = React.useState<any>(null);
   const size = 15;
   
   const { data: config } = useAIConfig();
@@ -104,6 +162,13 @@ export default function AIUsageHistoryPage() {
     return key?.label || `...${keyId.substring(Math.max(0, keyId.length - 8))}`;
   };
 
+  const getFeatureInfo = (featureValue: string) => {
+    return FEATURES.find(f => f.value === featureValue) || { 
+      label: featureValue.replace(/_/g, " "), 
+      description: "" 
+    };
+  };
+
   return (
     <div className="p-6 space-y-6 animate-in fade-in duration-500">
       <PageHeader
@@ -114,54 +179,47 @@ export default function AIUsageHistoryPage() {
       />
 
       {/* Filters Section */}
-      <div className="flex flex-wrap items-center gap-4 bg-secondary/20 p-4 rounded-xl border border-border/40 backdrop-blur-sm">
-        <div className="flex items-center gap-2 text-primary font-bold text-sm">
-          <Filter size={16} />
-          Bộ lọc:
-        </div>
-        
-        <Select value={filters.feature || "all"} onValueChange={(v) => handleFilterChange("feature", v)}>
-          <SelectTrigger className="w-[180px] h-9 bg-background/50 border-border/40 font-semibold text-xs rounded-lg">
-            <SelectValue placeholder="Tính năng" />
-          </SelectTrigger>
-          <SelectContent className="rounded-xl border-border/40 shadow-xl">
-            <SelectItem value="all">Tất cả tính năng</SelectItem>
-            {FEATURES.map(f => <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <Select value={filters.feature || "all"} onValueChange={(v) => handleFilterChange("feature", v)}>
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <SelectValue placeholder="Tính năng" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tất cả tính năng</SelectItem>
+              {FEATURES.map(f => <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
 
-        <Select value={filters.status || "all"} onValueChange={(v) => handleFilterChange("status", v)}>
-          <SelectTrigger className="w-[160px] h-9 bg-background/50 border-border/40 font-semibold text-xs rounded-lg">
-            <SelectValue placeholder="Trạng thái" />
-          </SelectTrigger>
-          <SelectContent className="rounded-xl border-border/40 shadow-xl">
-            <SelectItem value="all">Tất cả trạng thái</SelectItem>
-            {STATUSES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
+          <Select value={filters.status || "all"} onValueChange={(v) => handleFilterChange("status", v)}>
+            <SelectTrigger className="w-full sm:w-[160px]">
+              <SelectValue placeholder="Trạng thái" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tất cả trạng thái</SelectItem>
+              {STATUSES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
 
-        <Select value={filters.errorCode || "all"} onValueChange={(v) => handleFilterChange("errorCode", v)}>
-          <SelectTrigger className="w-[180px] h-9 bg-background/50 border-border/40 font-semibold text-xs rounded-lg">
-            <SelectValue placeholder="Mã lỗi" />
-          </SelectTrigger>
-          <SelectContent className="rounded-xl border-border/40 shadow-xl">
-            <SelectItem value="all">Tất cả mã lỗi</SelectItem>
-            {ERROR_CODES.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-
-        {Object.keys(filters).length > 0 && (
+          <Select value={filters.errorCode || "all"} onValueChange={(v) => handleFilterChange("errorCode", v)}>
+            <SelectTrigger className="w-full sm:w-[180px]">
+              <SelectValue placeholder="Mã lỗi" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tất cả mã lỗi</SelectItem>
+              {ERROR_CODES.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {Object.keys(filters).length > 0 && (
           <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={clearFilters}
-            className="h-9 px-3 text-xs font-bold text-muted-foreground hover:text-primary transition-colors hover:bg-primary/5 rounded-lg"
-          >
-            <X size={14} className="mr-1.5" />
-            Xóa lọc
-          </Button>
+              variant="destructive" 
+              mode="subtle" 
+              onClick={clearFilters}
+              title="Xóa bộ lọc"
+            >
+              <X size={18} />
+            </Button>
         )}
-      </div>
+        </div>
 
       <Card className="border-none shadow-none bg-transparent">
         <CardContent className="p-0">
@@ -176,87 +234,125 @@ export default function AIUsageHistoryPage() {
             />
           ) : (
             <div className="space-y-4">
-              <div className="rounded-xl border border-border/40 bg-white/30 dark:bg-zinc-900/40 overflow-hidden">
+              <div className="rounded-xl border border-border/40 overflow-hidden">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-secondary/50">
-                      <TableHead className="font-bold py-4 pl-6 w-[200px]">Thời gian</TableHead>
+                    <TableRow className="bg-secondary">
+                      <TableHead className="font-bold py-4 pl-6 w-[150px]">Thời gian</TableHead>
                       <TableHead className="font-bold">Provider & Key</TableHead>
-                      <TableHead className="font-bold">Tính năng & Model</TableHead>
-                      <TableHead className="font-bold text-right">Tokens / Cost</TableHead>
-                      <TableHead className="font-bold text-right">Độ trễ</TableHead>
+                      <TableHead className="font-bold">Tính năng</TableHead>
+                      <TableHead className="font-bold">Model</TableHead>
+                      <TableHead className="font-bold text-right">Tokens</TableHead>
+                      {/* <TableHead className="font-bold text-right">Độ trễ</TableHead> */}
                       <TableHead className="font-bold text-center pr-6">Trạng thái</TableHead>
+                      <TableHead className="font-bold text-center w-[100px] pr-6">Thao tác</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {history.map((record) => {
-                      const status = statusMap[record.status] || statusMap['ERROR'];
-                      const StatusIcon = status.icon;
+                      const status = statusMap[record.status] || statusMap['error'];
+                      const featureInfo = getFeatureInfo(record.feature);
 
                       return (
-                        <TableRow key={record.id} className="group transition-colors border-border/40">
+                        <TableRow key={record.id}>
                           <TableCell className="py-4 font-medium pl-6">
                             <div className="flex flex-col">
                               <span className="font-bold text-sm">
                                 {format(new Date(record.timestamp), "HH:mm:ss")}
                               </span>
-                              <span className="text-[10px] text-muted-foreground font-normal">
+                              <span className="text-xs text-muted-foreground font-normal">
                                 {format(new Date(record.timestamp), "dd/MM/yyyy")}
                               </span>
                             </div>
                           </TableCell>
                           <TableCell>
-                            <div className="flex flex-col">
-                              <span className="text-xs font-bold flex items-center gap-1.5 text-primary">
-                                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                            <div className="flex flex-col text-sm">
+                              <span className="text-sm font-bold flex items-center gap-1.5 text-primary">
                                 {record.provider.replace(/_/g, " ")}
                               </span>
-                              <span className="text-[10px] font-bold text-muted-foreground truncate max-w-[150px]" title={record.keyId}>
-                                Key: {getKeyLabel(record.keyId)}
+                              <span className="text-muted-foreground truncate max-w-[300px]" title={record.keyId}>
+                                {getKeyLabel(record.keyId)}
                               </span>
                             </div>
                           </TableCell>
                           <TableCell>
-                            <div className="flex flex-col gap-1">
-                              <Badge variant="outline" className="w-fit text-[9px] px-1.5 py-0 h-4 font-black border-primary/20 bg-primary/5 text-primary uppercase tracking-tighter shadow-sm">
-                                {record.feature.replace(/_/g, " ")}
-                              </Badge>
-                              <span className="text-xs font-bold text-muted-foreground/80 line-clamp-1">
-                                {record.model}
-                              </span>
-                            </div>
+                            <Badge variant="info" mode="subtle">
+                              {featureInfo.label}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {record.model}
                           </TableCell>
                           <TableCell className="text-right">
-                            <div className="flex flex-col items-end">
-                              <div className="flex flex-col items-end gap-0.5">
-                                <span className="font-bold text-sm tracking-tight">{record.totalTokens.toLocaleString()} <span className="text-[10px] font-normal text-muted-foreground">total</span></span>
-                                <div className="flex gap-2 text-[9px] font-medium text-muted-foreground/60 bg-secondary/30 px-1.5 rounded border border-border/20">
-                                  <span>In: {record.inputTokens.toLocaleString()}</span>
-                                  <span>Out: {record.outputTokens.toLocaleString()}</span>
-                                </div>
+                            <div className="flex flex-col items-end gap-0.5">
+                              <span><b>{record.totalTokens.toLocaleString()}</b> total</span>
+                              <div className="flex gap-2 text-xs font-medium text-muted-foreground">
+                                <span>In: <b>{record.inputTokens.toLocaleString()}</b></span>
+                                <span>|</span>
+                                <span>Out: <b>{record.outputTokens.toLocaleString()}</b></span>
                               </div>
-                              <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-black mt-1">
-                                ${record.cost.toFixed(6)}
-                              </span>
                             </div>
                           </TableCell>
-                          <TableCell className="text-right">
-                            <span className="font-mono text-xs font-black text-muted-foreground/70">
-                              {record.latency}ms
-                            </span>
+                          {/* <TableCell className="text-right">
+                            {record.latency}ms
+                          </TableCell> */}
+                          <TableCell className="text-center">
+                            <div className="flex justify-center">
+                              {record.errorCode ? (
+                                <HoverCard openDelay={0} closeDelay={0}>
+                                  <HoverCardTrigger asChild>
+                                    <div className="cursor-help">
+                                      <Badge 
+                                        variant={status.variant} 
+                                        rounded="full"
+                                        mode="subtle"
+                                        startIcon={status.icon}
+                                      >
+                                        {status.label}
+                                      </Badge>
+                                    </div>
+                                  </HoverCardTrigger>
+                                  <HoverCardContent className="w-80 p-4 rounded-xl border-border shadow-md">
+                                    <div className="space-y-3">
+                                      <div className="flex items-center gap-2 text-destructive font-bold text-sm">
+                                        <AlertCircle size={14} />
+                                        Chi tiết lỗi AI
+                                      </div>
+                                      <div className="p-3 bg-destructive/5 border border-destructive rounded-lg">
+                                        <div className="font-mono text-xs font-bold text-destructive mb-1">
+                                          {record.errorCode}
+                                        </div>
+                                        <p className="text-xs font-semibold text-foreground leading-relaxed">
+                                          {ERROR_CODES.find(e => e.value === record.errorCode)?.label || "Đã xảy ra lỗi không xác định từ Provider AI."}
+                                        </p>
+                                      </div>
+                                      <div className="text-xs text-muted-foreground italic font-medium">
+                                        Mẹo: Hãy kiểm tra lại cấu hình API key hoặc hạn mức sử dụng của bạn.
+                                      </div>
+                                    </div>
+                                  </HoverCardContent>
+                                </HoverCard>
+                              ) : (
+                                <Badge 
+                                  variant={status.variant} 
+                                  rounded="full"
+                                  mode="subtle"
+                                  startIcon={status.icon}
+                                >
+                                  {status.label}
+                                </Badge>
+                              )}
+                            </div>
                           </TableCell>
                           <TableCell className="text-center pr-6">
-                            <div className="flex justify-center">
-                              <Badge variant="outline" className={cn("rounded-full px-2.5 py-0.5 text-[10px] font-bold shadow-none border gap-1.5 whitespace-nowrap", status.className)}>
-                                <StatusIcon size={12} strokeWidth={3} />
-                                {status.label}
-                                {record.errorCode && (
-                                  <span className="ml-1 border-l border-current pl-1.5 font-mono text-[9px] font-black tracking-tight">
-                                    {record.errorCode}
-                                  </span>
-                                )}
-                              </Badge>
-                            </div>
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              onClick={() => setSelectedRecord(record)}
+                              title="Xem chi tiết"
+                            >
+                              <Eye size={16}  />
+                            </Button>
                           </TableCell>
                         </TableRow>
                       );
@@ -294,6 +390,117 @@ export default function AIUsageHistoryPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Detail Dialog */}
+      <Dialog open={!!selectedRecord} onOpenChange={(open) => !open && setSelectedRecord(null)}>
+        <DialogContent variant="info" className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle >Chi tiết tương tác AI</DialogTitle>
+          </DialogHeader>
+          
+          {selectedRecord && (
+            <div className="py-4 space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Thời gian</p>
+                  <p className="text-sm font-semibold">{format(new Date(selectedRecord.timestamp), "HH:mm:ss - dd/MM/yyyy")}</p>
+                </div>
+                
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">Provider</p>
+                  <Badge variant="info" mode="subtle" className="uppercase">
+                    {selectedRecord.provider.replace(/_/g, " ")}
+                  </Badge>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">Tính năng</p>
+                  <div className="space-y-1.5">
+                    <Badge variant="info" mode="subtle" className="uppercase">
+                      {getFeatureInfo(selectedRecord.feature).label}
+                    </Badge>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {getFeatureInfo(selectedRecord.feature).description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">Model</p>
+                  <p className="text-sm font-semibold">{selectedRecord.model}</p>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <Separator />
+                </div>
+
+                <div className="space-y-3 sm:col-span-2">
+                  <p className="text-sm text-muted-foreground">Thống kê Token</p>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="p-3 bg-secondary rounded-lg border text-center">
+                      <p className="text-xs text-muted-foreground mb-1">Input</p>
+                      <p className="text-lg font-bold">{selectedRecord.inputTokens.toLocaleString()}</p>
+                    </div>
+                    <div className="p-3 bg-secondary rounded-lg border text-center">
+                      <p className="text-xs text-muted-foreground mb-1">Output</p>
+                      <p className="text-lg font-bold">{selectedRecord.outputTokens.toLocaleString()}</p>
+                    </div>
+                    <div className="p-3 bg-secondary rounded-lg border text-center">
+                      <p className="text-xs text-muted-foreground mb-1">Tổng</p>
+                      <p className="text-lg font-bold text-primary">{selectedRecord.totalTokens.toLocaleString()}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {selectedRecord.cost > 0 && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground">Chi phí ước tính</p>
+                    <p className="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      ${selectedRecord.cost.toFixed(6)}
+                    </p>
+                  </div>
+                )}
+
+                {selectedRecord.latency > 0 && (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground">Độ trễ</p>
+                    <p className="text-sm font-mono font-bold text-muted-foreground">
+                      {selectedRecord.latency}ms
+                    </p>
+                  </div>
+                )}
+
+                <div className="sm:col-span-2 space-y-1">
+                  <p className="text-sm text-muted-foreground">API Key Label</p>
+                  <p className="text-sm bg-secondary p-2 rounded-md border break-all">
+                    {getKeyLabel(selectedRecord.keyId)}
+                  </p>
+                </div>
+              </div>
+
+              {selectedRecord.status !== 'success' && selectedRecord.errorCode && (
+                <div className="p-4 bg-destructive/5 rounded-lg border border-destructive/20 space-y-2">
+                  <div className="flex items-center gap-2 text-destructive font-bold text-xs uppercase tracking-wider">
+                    <AlertCircle size={14} />
+                    Thông tin lỗi
+                  </div>
+                  <p className="text-sm font-bold text-destructive/90">
+                    [{selectedRecord.errorCode}] - {ERROR_CODES.find(e => e.value === selectedRecord.errorCode)?.label || "Lỗi không xác định từ hệ thống AI."}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+          
+          <DialogFooter>
+            <Button 
+              onClick={() => setSelectedRecord(null)}
+            >
+              Đóng
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
