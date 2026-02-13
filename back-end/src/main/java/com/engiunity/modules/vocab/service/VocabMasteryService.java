@@ -107,6 +107,10 @@ public class VocabMasteryService {
                 }
             }
 
+            // Generate a temporary ID if we're creating a new session to track AI usage
+            String preGeneratedId = UUID.randomUUID().toString();
+            session.setId(preGeneratedId);
+
             // Generate words via AI
             List<VocabMasterySession.LearningContent.WordEntry> words = vocabAIService.generateVocabulary(
                     userId.toString(), 
@@ -115,7 +119,7 @@ public class VocabMasteryService {
                     request.getLevel(), 
                     request.getWordCount(), 
                     excludedWords,
-                    null); 
+                    preGeneratedId); 
             
             words.forEach(this::normalizeWordEntry);
             session.getContent().getVocabularyList().setWords(words);

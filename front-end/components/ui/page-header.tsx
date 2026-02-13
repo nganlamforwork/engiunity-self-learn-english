@@ -1,11 +1,11 @@
 "use client";
 
-import React from "react";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { LucideIcon, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
+import { ArrowLeft, LucideIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import React from "react";
 
 interface PageHeaderProps {
   title: React.ReactNode;
@@ -62,7 +62,7 @@ export const PageHeader = ({
         
         <div className="space-y-1 relative">
           
-          <h2 className="text-2xl md:text-3xl font-black font-raleway tracking-tight italic leading-tight">
+          <h2 className="text-2xl md:text-3xl font-black italic">
             <span className="bg-clip-text text-transparent bg-gradient-to-br from-brand-primary to-brand-primary/50 dark:from-white dark:to-zinc-500 capitalize">
               {title}
             </span>

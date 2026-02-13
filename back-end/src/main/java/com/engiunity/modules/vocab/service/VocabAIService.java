@@ -51,6 +51,10 @@ public class VocabAIService {
 
         Map<String, String> metadata = new HashMap<>();
         if (sessionId != null) metadata.put("sessionId", sessionId);
+        metadata.put("topic", topic);
+        if (subTopic != null) metadata.put("subTopic", subTopic);
+        metadata.put("level", level);
+        metadata.put("vocabCount", String.valueOf(count));
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.VOCAB_GENERATION)
@@ -88,6 +92,10 @@ public class VocabAIService {
 
         Map<String, String> metadata = new HashMap<>();
         if (sessionId != null) metadata.put("sessionId", sessionId);
+        metadata.put("topic", topic);
+        if (subTopic != null) metadata.put("subTopic", subTopic);
+        metadata.put("level", level);
+        metadata.put("vocabList", String.join(", ", words));
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.NARRATIVE_GENERATION)
@@ -128,6 +136,8 @@ public class VocabAIService {
 
         Map<String, String> metadata = new HashMap<>();
         if (sessionId != null) metadata.put("sessionId", sessionId);
+        metadata.put("level", level);
+        metadata.put("vocabList", String.join(", ", wordList));
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.WRITING_EVALUATION)
@@ -164,6 +174,7 @@ public class VocabAIService {
 
         Map<String, String> metadata = new HashMap<>();
         if (sessionId != null) metadata.put("sessionId", sessionId);
+        metadata.put("vocabList", String.join(", ", wordList));
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.CONTENT_REWRITE)

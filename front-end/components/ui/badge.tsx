@@ -1,7 +1,7 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva, type VariantProps } from "class-variance-authority";
+import * as React from "react";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
   "inline-flex items-center border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
@@ -21,10 +21,19 @@ const badgeVariants = cva(
           "border-transparent bg-warning text-warning-foreground shadow hover:bg-warning/80",
         info:
           "border-transparent bg-info text-info-foreground shadow hover:bg-info/80",
+        brandPrimary:
+          "border-transparent bg-brand-primary text-brand-primary-foreground shadow hover:bg-brand-primary/80",
+        brandSecondary:
+          "border-transparent bg-brand-secondary text-brand-secondary-foreground shadow hover:bg-brand-secondary/80",
       },
       rounded: {
         default: "rounded-md",
         full: "rounded-full",
+      },
+      size: {
+        default: "px-2.5 py-0.5 text-xs",
+        sm: "px-1.5 py-0 text-[10px]",
+        lg: "px-3 py-1 text-sm",
       },
       mode: {
         solid: "",
@@ -46,6 +55,16 @@ const badgeVariants = cva(
         variant: "info",
         mode: "subtle",
         className: "bg-info/10 text-info border-info/20 hover:bg-info/20",
+      },
+      {
+        variant: "brandPrimary",
+        mode: "subtle",
+        className: "bg-brand-primary/10 text-brand-primary border-brand-primary/20 hover:bg-brand-primary/20",
+      },
+      {
+        variant: "brandSecondary",
+        mode: "subtle",
+        className: "bg-brand-secondary/10 text-brand-secondary border-brand-secondary/20 hover:bg-brand-secondary/20",
       },
       {
         variant: "destructive",
@@ -78,4 +97,5 @@ function Badge({ className, variant, rounded, mode, startIcon, endIcon, children
   )
 }
 
-export { Badge, badgeVariants }
+export { Badge, badgeVariants };
+

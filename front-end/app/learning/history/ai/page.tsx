@@ -469,9 +469,62 @@ export default function AIUsageHistoryPage() {
                   </div>
                 )}
 
+                <div className="sm:col-span-2 space-y-3">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <History size={14} />
+                    <span>Thông tin ngữ cảnh (CAM Method)</span>
+                  </div>
+                  <div className="bg-secondary/30 rounded-xl border border-border/40 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {selectedRecord.metadata?.sessionId && (
+                      <div className="space-y-1">
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Mã phiên học</p>
+                        <p className="text-sm font-mono truncate bg-background/50 px-2 py-1 rounded border border-border/40" title={selectedRecord.metadata.sessionId}>
+                          {selectedRecord.metadata.sessionId}
+                        </p>
+                      </div>
+                    )}
+                    {selectedRecord.metadata?.topic && (
+                      <div className="space-y-1">
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Chủ đề</p>
+                        <p className="text-sm font-bold text-primary">{selectedRecord.metadata.topic}</p>
+                      </div>
+                    )}
+                    {selectedRecord.metadata?.subTopic && (
+                      <div className="space-y-1">
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Chủ đề phụ</p>
+                        <p className="text-sm font-medium">{selectedRecord.metadata.subTopic}</p>
+                      </div>
+                    )}
+                    {selectedRecord.metadata?.level && (
+                      <div className="space-y-1">
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Trình độ</p>
+                        <Badge variant="brandPrimary" mode="subtle" size="sm">{selectedRecord.metadata.level}</Badge>
+                      </div>
+                    )}
+                    {selectedRecord.metadata?.vocabCount && (
+                      <div className="space-y-1">
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Số lượng từ</p>
+                        <p className="text-sm font-bold">{selectedRecord.metadata.vocabCount} mục tiêu</p>
+                      </div>
+                    )}
+                    {selectedRecord.metadata?.vocabList && (
+                      <div className="sm:col-span-2 space-y-1.5">
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Danh sách từ vựng</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {selectedRecord.metadata.vocabList.split(',').map((word: string, i: number) => (
+                            <Badge key={i} variant="outline" mode="subtle" className="text-[11px] font-medium bg-background/50 border-border/60">
+                              {word.trim()}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 <div className="sm:col-span-2 space-y-1">
-                  <p className="text-sm text-muted-foreground">API Key Label</p>
-                  <p className="text-sm bg-secondary p-2 rounded-md border break-all">
+                  <p className="text-xs text-muted-foreground tracking-tight font-medium">API Key Label (Dùng cho routing)</p>
+                  <p className="text-sm bg-secondary p-2.5 rounded-xl border border-border/40 break-all font-mono text-muted-foreground/80">
                     {getKeyLabel(selectedRecord.keyId)}
                   </p>
                 </div>
