@@ -42,6 +42,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
+import { format } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns/formatDistanceToNow';
+import { vi } from 'date-fns/locale';
+import { Clock, ChevronDown, Check } from 'lucide-react';
 import { SessionPhase, SESSION_PHASE_METADATA } from '@/types/vocab';
 import { PhaseNavigationHeader } from './PhaseNavigationHeader';
 
@@ -52,7 +65,17 @@ interface ContextualizationPhaseProps {
 export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ session }) => {
   const { id, content, journey } = session;
   const narratives = content.narratives || [];
-  const activeNarrative = narratives.length > 0 ? narratives[narratives.length - 1] : null;
+  
+  const [selectedVersionIndex, setSelectedVersionIndex] = useState(narratives.length > 0 ? narratives.length - 1 : 0);
+  
+  // Sync selected index when narratives change (e.g., after regeneration)
+  React.useEffect(() => {
+    if (narratives.length > 0) {
+      setSelectedVersionIndex(narratives.length - 1);
+    }
+  }, [narratives.length]);
+
+  const activeNarrative = narratives.length > 0 ? narratives[selectedVersionIndex] : null;
 
   const { mutate: startContextualization, isPending: isStarting } = useStartContextualization();
   const regenerateNarrativeMutation = useRegenerateNarrative();
@@ -219,6 +242,71 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
           </div>
 
           <div className="flex items-center gap-2 w-full md:w-auto">
+            {/* Version Switcher Enhancement */}
+            {narratives.length > 1 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-9 px-3 rounded-full bg-muted hover:bg-muted/60 flex items-center gap-2 group transition-all"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-muted-foreground whitespace-nowrap">Phiên bản: {selectedVersionIndex + 1}</span>
+                      <Separator orientation="vertical" className="h-3 bg-border" />
+                      <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                        <Clock size={12} className="text-muted-foreground/40" />
+                        {activeNarrative && formatDistanceToNow(activeNarrative.createdAt, { addSuffix: true, locale: vi })}
+                      </span>
+                    </div>
+                    <ChevronDown size={14} className="text-muted-foreground group-data-[state=open]:rotate-180 transition-transform" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[280px] p-2">
+                  <DropdownMenuLabel className="text-sm font-bold text-muted-foreground p-2">
+                    Lịch sử tạo
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="mb-2" />
+                  <div className="space-y-1">
+                    {narratives.map((nar, idx) => {
+                      const isActive = selectedVersionIndex === idx;
+                      return (
+                        <DropdownMenuItem
+                          key={nar.versionId || idx}
+                          onClick={() => setSelectedVersionIndex(idx)}
+                          className={cn(
+                            "flex flex-col items-start gap-1 p-3 cursor-pointer rounded-lg transition-colors border border-transparent",
+                            isActive 
+                              ? "bg-primary/5 border-primary/20 text-primary" 
+                              : "hover:bg-muted focus:bg-muted"
+                          )}
+                        >
+                          <div className="flex items-center justify-between w-full">
+                            <span className={cn(
+                              "text-sm font-bold",
+                              isActive ? "text-primary" : "text-foreground"
+                            )}>
+                              Phiên bản {idx + 1}
+                            </span>
+                            {isActive && <Check size={16} className="text-primary" />}
+                          </div>
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                              <Clock size={10} />
+                              {formatDistanceToNow(nar.createdAt, { addSuffix: true, locale: vi })}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              {format(nar.createdAt, 'HH:mm, dd/MM/yyyy')}
+                            </span>
+                          </div>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+
             <Button
               variant={isPlaying ? "active" : "outline"}
               size="sm"
@@ -231,12 +319,21 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
             <Button
               variant="secondary"
               size="sm"
-              className="flex-1 md:flex-none"
+              className="flex-1 md:flex-none gap-2"
               onClick={() => setShowRegenerateAlert(true)}
               isLoading={regenerateNarrativeMutation.isPending}
-              startIcon={!regenerateNarrativeMutation.isPending && <Sparkles size={16} />}
+              disabled={narratives.length >= 5}
             >
-              Tạo mới
+              {!regenerateNarrativeMutation.isPending && <Sparkles size={16} />}
+              <span>Tạo mới</span>
+              <span className={cn(
+                "text-xs px-1.5 py-0.5 rounded-md font-bold transition-colors",
+                narratives.length >= 5 
+                  ? "bg-destructive text-destructive-foreground" 
+                  : "bg-muted-foreground/10 text-muted-foreground"
+              )}>
+                {narratives.length}/5
+              </span>
             </Button>
           </div>
         </div>

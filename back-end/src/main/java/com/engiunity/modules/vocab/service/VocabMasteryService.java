@@ -21,7 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -239,7 +241,8 @@ public class VocabMasteryService {
         session.getJourney().setOverallStatus(SessionStatus.LEARNING);
         session.setUpdatedAt(System.currentTimeMillis());
 
-        return sessionRepository.save(session);
+        // Generate initial narrative V1
+        return regenerateNarrative(sessionId, userId);
     }
 
     /**
@@ -253,6 +256,11 @@ public class VocabMasteryService {
             throw new RuntimeException("Unauthorized");
         }
 
+        List<VocabMasterySession.LearningContent.ContextualNarrative> narratives = session.getContent().getContextualNarratives();
+        if (narratives.size() >= 5) {
+            throw new RuntimeException("Maximum 5 narratives allowed per session");
+        }
+
         List<String> words = session.getContent().getVocabularyList().getWords().stream()
                 .map(VocabMasterySession.LearningContent.WordEntry::getWord)
                 .collect(Collectors.toList());
@@ -264,7 +272,24 @@ public class VocabMasteryService {
                 session.getConfig().getLevel(),
                 words);
 
-        session.getContent().getContextualNarratives().add(narrative);
+        // Fallback: Ensure all keywords are wrapped in ** for FE highlighting
+        narrative.setTextEn(ensureKeywordsFormatted(narrative.getTextEn(), words));
+        narrative.setTextMixedVi(ensureKeywordsFormatted(narrative.getTextMixedVi(), words));
+
+        narrative.setVersionId(UUID.randomUUID().toString());
+        narrative.setCreatedAt(System.currentTimeMillis());
+
+        narratives.add(narrative);
+
+        // Sort by creation time to ensure chronological order
+        narratives.sort(Comparator.comparing(VocabMasterySession.LearningContent.ContextualNarrative::getCreatedAt));
+
+        // Enforce limit of 5 latest versions
+        if (narratives.size() > 5) {
+            List<VocabMasterySession.LearningContent.ContextualNarrative> latestVersions = narratives.subList(narratives.size() - 5, narratives.size());
+            session.getContent().setContextualNarratives(new ArrayList<>(latestVersions));
+        }
+
         session.getJourney().getPhaseStates().getContextualization().setUpdatedAt(System.currentTimeMillis());
         session.setUpdatedAt(System.currentTimeMillis());
 
@@ -423,6 +448,33 @@ public class VocabMasteryService {
     }
 
     /**
+     * Unarchives a session. Restores it to an active status (NEW, LEARNING, or COMPLETED)
+     * based on its current progress.
+     */
+    public VocabMasterySession unarchiveSession(String sessionId, Long userId) {
+        VocabMasterySession session = getSessionById(sessionId, userId);
+        
+        if (session.getJourney().getOverallStatus() != SessionStatus.ARCHIVED) {
+            throw new RuntimeException("Only archived sessions can be unarchived");
+        }
+
+        // Deduce new status
+        SessionStatus newStatus = SessionStatus.NEW;
+        VocabMasterySession.LearningJourney.PhaseStates states = session.getJourney().getPhaseStates();
+        
+        if (states.getProduction().getStatus() == PhaseStatus.COMPLETED) {
+            newStatus = SessionStatus.COMPLETED;
+        } else if (states.getDiscovery().getStatus() == PhaseStatus.COMPLETED) {
+            newStatus = SessionStatus.LEARNING;
+        }
+        
+        session.getJourney().setOverallStatus(newStatus);
+        session.setUpdatedAt(System.currentTimeMillis());
+        
+        return sessionRepository.save(session);
+    }
+
+    /**
      * Soft deletes an archived session. Moves it to DELETED status.
      * Only allowed if the session is already ARCHIVED.
      */
@@ -569,6 +621,37 @@ public class VocabMasteryService {
         return productionHistoryRepository.findBySessionIdOrderByAttemptIndexAsc(sessionId);
     }
 
+
+    /**
+     * Ensures that all target keywords in the given text are enclosed in double asterisks (**word**).
+     * Uses case-insensitive regex matching with word boundaries.
+     * Only applies formatting if the word is not already properly wrapped.
+     */
+    private String ensureKeywordsFormatted(String text, List<String> keywords) {
+        if (text == null || text.isBlank() || keywords == null || keywords.isEmpty()) {
+            return text;
+        }
+
+        String result = text;
+        for (String keyword : keywords) {
+            if (keyword == null || keyword.isBlank()) continue;
+            
+            // Escape keyword for regex safe usage
+            String escapedKeyword = java.util.regex.Pattern.quote(keyword);
+            
+            // Regex logic:
+            // (?i) - Case-insensitive
+            // (?<!\*\*) - Negative lookbehind: Not preceded by **
+            // \b - Word boundary
+            // (keyword) - The escaped keyword
+            // \b - Word boundary
+            // (?!\*\*) - Negative lookahead: Not followed by **
+            String regex = "(?i)(?<!\\*\\*)\\b(" + escapedKeyword + ")\\b(?!\\*\\*)";
+            
+            result = result.replaceAll(regex, "**$1**");
+        }
+        return result;
+    }
 
     /**
      * Normalizes a word entry by lowercasing word and part of speech.

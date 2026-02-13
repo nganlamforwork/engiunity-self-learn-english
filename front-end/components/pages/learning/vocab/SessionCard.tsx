@@ -11,10 +11,11 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
-import { useArchiveSession, useDeleteSession } from '@/hooks/features/use-vocab-sessions';
+import { useArchiveSession, useDeleteSession, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
 import Link from 'next/link';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import { cn } from '@/lib/utils';
+import { RotateCw } from 'lucide-react';
 
 interface SessionCardProps {
   session: VocabSessionResponse;
@@ -49,6 +50,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
   const status = statusMap[journey.overallStatus];
   
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSession();
+  const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSession();
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSession();
 
   // Map phase to its sub-route
@@ -97,14 +99,24 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
                 </DropdownMenuItem>
               )}
               {isArchived && (
-                <DropdownMenuItem 
-                  className="gap-2 cursor-pointer text-destructive focus:text-destructive" 
-                  onClick={() => deleteSession(id)}
-                  disabled={isDeleting}
-                >
-                  <Trash2 size={14} />
-                  Xoá vĩnh viễn
-                </DropdownMenuItem>
+                <>
+                  <DropdownMenuItem 
+                    className="gap-2 cursor-pointer" 
+                    onClick={() => unarchiveSession(id)}
+                    disabled={isUnarchiving}
+                  >
+                    <RotateCw size={14} />
+                    Bỏ lưu trữ
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    className="gap-2 cursor-pointer text-destructive focus:text-destructive" 
+                    onClick={() => deleteSession(id)}
+                    disabled={isDeleting}
+                  >
+                    <Trash2 size={14} />
+                    Xoá vĩnh viễn
+                  </DropdownMenuItem>
+                </>
               )}
             </DropdownMenuContent>
           </DropdownMenu>

@@ -327,6 +327,23 @@ export const useArchiveSession = () => {
 };
 
 /**
+ * Unarchive a session.
+ */
+export const useUnarchiveSession = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.unarchiveSession(id),
+    onSuccess: () => {
+      toast.success('Đã bỏ lưu trữ phiên học');
+      queryClient.invalidateQueries({ queryKey: vocabKeys.all });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Lỗi khi bỏ lưu trữ phiên học');
+    },
+  });
+};
+
+/**
  * Soft delete a session.
  */
 export const useDeleteSession = () => {

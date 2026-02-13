@@ -168,7 +168,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
           }
         })}
         nextLoading={transitionMutation.isPending}
-        nextLabel={isWordsLocked ? undefined : "Xác nhận & Sang GĐ 2"}
+        nextLabel={isWordsLocked ? undefined : "Xác nhận & Chuyển sang Giai đoạn 2"}
         nextIcon={isWordsLocked ? undefined : <CheckCircle size={16} />}
       />
 

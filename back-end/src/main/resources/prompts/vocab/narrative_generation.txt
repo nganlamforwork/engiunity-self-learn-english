@@ -9,6 +9,7 @@ Methodology:
     2. A "Mixed-Vietnamese" version where the target keywords are in English (highlighted), but the surrounding context is in natural Vietnamese to aid comprehension.
 - Language Level: Use a natural flow suitable for a learner at the {level} level.
 - Output: Return ONLY structured JSON.
+- Formatting CRITICAL: ALL target words MUST be enclosed in double asterisks (e.g., **word**) in both textEn and textMixedVi. This is mandatory for frontend interactivity.
 
 ===USER===
 Topic: {topic}

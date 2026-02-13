@@ -33,9 +33,9 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **P1-006** | Implement Rule of 3 Logic | Business logic for 3-action limit enforcement | Completed | P0 | Medium | No | No | P1-002, P1-004 | 6 |
 | **P2-001** | Generate Narrative | POST /api/v1/vocab/sessions/{sessionId}/contextualization/regenerate | Completed | P0 | High | Yes | Yes | INFRA-002, AI-002 | 12 |
 | **P2-002** | Get Current Narrative | GET /api/v1/vocab/sessions/{sessionId}/contextualization | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
-| **P2-003** | Create Narrative Version | POST /api/v1/vocab/sessions/{sessionId}/narrative/versions | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-002 | 10 |
-| **P2-004** | List Narrative Versions | GET /api/v1/vocab/sessions/{sessionId}/narrative/versions | Not Started | P0 | Low | Yes | No | INFRA-001 | 4 |
-| **P2-005** | Implement Version Limit | Business logic for max 5 versions per session | Not Started | P1 | Low | No | No | P2-003 | 3 |
+| **P2-003** | Create Narrative Version | POST /api/v1/vocab/sessions/{sessionId}/contextualization/regenerate | Completed | P0 | High | Yes | Yes | INFRA-002, AI-002 | 10 |
+| **P2-004** | List Narrative Versions | GET /api/v1/vocab/sessions/{sessionId}/narrative/versions | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **P2-005** | Implement Version Limit | Business logic for max 5 versions per session | Completed | P1 | Low | No | No | P2-003 | 3 |
 | **P3-001** | Save Production Draft | POST /api/v1/vocab/sessions/{sessionId}/production/draft | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **P3-002** | Submit for Evaluation | POST /api/v1/vocab/sessions/{sessionId}/production/submit | Completed | P0 | High | Yes | Yes | INFRA-002, AI-003 | 12 |
 | **P3-003** | Get Evaluation | GET /api/v1/vocab/sessions/{sessionId}/production/history | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |

@@ -19,9 +19,10 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
-import { useArchiveSession, useDeleteSession } from '@/hooks/features/use-vocab-sessions';
+import { useArchiveSession, useDeleteSession, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 
@@ -54,6 +55,7 @@ const statusMap = {
 
 export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSession();
+  const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSession();
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSession();
 
   return (
@@ -139,7 +141,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                           <MoreVertical size={16} />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-40 font-bold">
+                      <DropdownMenuContent align="end" className="w-44 font-bold">
                         {!isArchived && !isDeleted && (
                           <DropdownMenuItem 
                             className="gap-2 cursor-pointer" 
@@ -151,14 +153,24 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                           </DropdownMenuItem>
                         )}
                         {isArchived && (
-                          <DropdownMenuItem 
-                            className="gap-2 cursor-pointer text-destructive focus:text-destructive" 
-                            onClick={() => deleteSession(id)}
-                            disabled={isDeleting}
-                          >
-                            <Trash2 size={14} />
-                            Xoá vĩnh viễn
-                          </DropdownMenuItem>
+                          <>
+                            <DropdownMenuItem 
+                              className="gap-2 cursor-pointer" 
+                              onClick={() => unarchiveSession(id)}
+                              disabled={isUnarchiving}
+                            >
+                              <RotateCw size={14} className="text-foreground" />
+                              Bỏ lưu trữ
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              className="gap-2 cursor-pointer text-destructive focus:text-destructive" 
+                              onClick={() => deleteSession(id)}
+                              disabled={isDeleting}
+                            >
+                              <Trash2 size={14} />
+                              Xoá vĩnh viễn
+                            </DropdownMenuItem>
+                          </>
                         )}
                       </DropdownMenuContent>
                     </DropdownMenu>

@@ -4,7 +4,8 @@ import {
   VocabSessionResponse, 
   PageResponse,
   CreateSessionRequest,
-  VocabProductionHistory 
+  VocabProductionHistory,
+  ContextualNarrative 
 } from '@/types/vocab';
 
 export const vocabService = {
@@ -115,6 +116,11 @@ export const vocabService = {
      return response.data;
   },
 
+  getNarrativeVersions: async (id: string): Promise<ContextualNarrative[]> => {
+    const response = await apiClient.get<ContextualNarrative[]>(`/api/v1/vocab/sessions/${id}/narrative/versions`);
+    return response.data;
+  },
+
   /**
    * Transition to Production Phase (Step 2 -> Step 3).
    */
@@ -155,11 +161,13 @@ export const vocabService = {
     return response.data;
   },
 
-  /**
-   * Archive a session.
-   */
   archiveSession: async (id: string): Promise<VocabSessionResponse> => {
     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/archive`);
+    return response.data;
+  },
+
+  unarchiveSession: async (id: string): Promise<VocabSessionResponse> => {
+    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/unarchive`);
     return response.data;
   },
 

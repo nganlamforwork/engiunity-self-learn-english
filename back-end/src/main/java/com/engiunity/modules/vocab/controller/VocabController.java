@@ -112,6 +112,15 @@ public class VocabController {
         return ResponseEntity.ok(vocabMapper.toResponse(session));
     }
 
+    @GetMapping("/{sessionId}/narrative/versions")
+    public ResponseEntity<List<VocabMasterySession.LearningContent.ContextualNarrative>> getNarrativeVersions(
+            @CurrentUser User user,
+            @PathVariable String sessionId) {
+        log.info("Fetching narrative versions for session {} for user: {}", sessionId, user.getId());
+        VocabMasterySession session = vocabMasteryService.getContextualizationData(sessionId, user.getId());
+        return ResponseEntity.ok(session.getContent().getContextualNarratives());
+    }
+
     @PostMapping("/{sessionId}/contextualization/transition")
     public ResponseEntity<VocabSessionResponse> transitionToProduction(
             @CurrentUser User user,
@@ -174,6 +183,15 @@ public class VocabController {
             @PathVariable String sessionId) {
         log.info("Archiving session {} for user: {}", sessionId, user.getId());
         VocabMasterySession session = vocabMasteryService.archiveSession(sessionId, user.getId());
+        return ResponseEntity.ok(vocabMapper.toResponse(session));
+    }
+
+    @PostMapping("/{sessionId}/unarchive")
+    public ResponseEntity<VocabSessionResponse> unarchiveSession(
+            @CurrentUser User user,
+            @PathVariable String sessionId) {
+        log.info("Unarchiving session {} for user: {}", sessionId, user.getId());
+        VocabMasterySession session = vocabMasteryService.unarchiveSession(sessionId, user.getId());
         return ResponseEntity.ok(vocabMapper.toResponse(session));
     }
 
