@@ -23,7 +23,9 @@ import { Pagination } from "@/components/ui/pagination";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select";
@@ -51,59 +53,32 @@ import {
   RefreshCw,
   X
 } from "lucide-react";
-import Link from "next/link";
 import * as React from "react";
 
-const statusMap: Record<string, { label: string; icon: React.ReactNode; variant: any }> = {
+import { MetadataRenderer } from "@/components/pages/learning/history/ai/MetadataRenderer";
+import {
+  AI_FEATURE_GROUPS,
+  FEATURES,
+  getFeatureInfo,
+} from "@/constants/ai-usage";
+
+const STATUS_MAP: Record<string, { label: string; icon: typeof AlertCircle; variant: "success" | "destructive" | "warning" }> = {
   'success': { 
     label: 'Thành công', 
-    icon: <CheckCircle2 size={12} strokeWidth={3} />,
+    icon: CheckCircle2,
     variant: 'success' 
   },
   'error': { 
     label: 'Lỗi', 
-    icon: <AlertCircle size={12} strokeWidth={3} />,
+    icon: AlertCircle,
     variant: 'destructive' 
   },
   'invalid_key': { 
     label: 'Key không hợp lệ', 
-    icon: <AlertCircle size={12} strokeWidth={3} />,
+    icon: AlertCircle,
     variant: 'warning' 
   },
 };
-
-const FEATURES = [
-  { 
-    value: "VOCAB_GENERATION", 
-    label: "Tạo danh sách từ vựng", 
-    description: "Giai đoạn Discovery: Tự động đề xuất các từ vựng mục tiêu dựa trên chủ đề và trình độ CEFR để bắt đầu lộ trình ghi nhớ." 
-  },
-  { 
-    value: "NARRATIVE_GENERATION", 
-    label: "Tạo ngữ cảnh", 
-    description: "Giai đoạn Contextualization: Xâu chuỗi toàn bộ từ vựng mục tiêu vào một câu chuyện chủ đề giúp ghi nhớ qua ngữ cảnh (Dual Coding)." 
-  },
-  { 
-    value: "WRITING_EVALUATION", 
-    label: "Đánh giá bài viết", 
-    description: "Giai đoạn Production (Step 3.1): Đánh giá chi tiết khả năng vận dụng từ vựng, ngữ pháp và tính mạch lạc trong bài viết của bạn." 
-  },
-  { 
-    value: "CONTENT_REWRITE", 
-    label: "Viết lại nội dung", 
-    description: "Giai đoạn Production (Step 3.2): AI tinh chỉnh bài viết của bạn để trở nên tự nhiên và chuyên nghiệp hơn mà vẫn giữ nguyên ý tưởng gốc." 
-  },
-  { 
-    value: "CODE_SWITCHING", 
-    label: "Code-switching", 
-    description: "Kỹ thuật trộn ngôn ngữ: Kết hợp tiếng Anh và tiếng Việt trong câu chuyện giúp người học tiếp nhận kiến thức mới một cách dễ dàng hơn." 
-  },
-  { 
-    value: "SPEAKING_EVALUATION", 
-    label: "Đánh giá phát âm", 
-    description: "Phân tích và phản hồi về độ chính xác khi phát âm các từ vựng mục tiêu từ dữ liệu ghi âm của bạn." 
-  },
-];
 
 const STATUSES = [
   { value: "SUCCESS", label: "Thành công" },
@@ -129,6 +104,13 @@ const ERROR_CODES = [
   { value: "INVALID_MODEL_CONFIGURATION", label: "Cấu hình model sai" },
   { value: "DUPLICATE_API_KEY", label: "API Key đã tồn tại" },
 ];
+
+const formatLatency = (ms: number) => {
+  if (ms < 1000) return `${ms}ms`;
+  const seconds = Math.floor(ms / 1000);
+  const remainingMs = ms % 1000;
+  return remainingMs > 0 ? `${seconds}s ${remainingMs}ms` : `${seconds}s`;
+};
 
 export default function AIUsageHistoryPage() {
   const [page, setPage] = React.useState(0);
@@ -167,13 +149,6 @@ export default function AIUsageHistoryPage() {
     return key?.label || `...${keyId.substring(Math.max(0, keyId.length - 8))}`;
   };
 
-  const getFeatureInfo = (featureValue: string) => {
-    return FEATURES.find(f => f.value === featureValue) || { 
-      label: featureValue.replace(/_/g, " "), 
-      description: "" 
-    };
-  };
-
   return (
     <div className="p-6 space-y-6 animate-in fade-in duration-500">
       <PageHeader
@@ -187,12 +162,23 @@ export default function AIUsageHistoryPage() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           <Select value={filters.feature || "all"} onValueChange={(v) => handleFilterChange("feature", v)}>
-            <SelectTrigger className="w-full sm:w-[200px]">
+            <SelectTrigger className="w-full sm:w-[220px]">
               <SelectValue placeholder="Tính năng" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Tất cả tính năng</SelectItem>
-              {FEATURES.map(f => <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>)}
+              {Object.entries(AI_FEATURE_GROUPS).map(([groupId, group]) => (
+                <SelectGroup key={groupId}>
+                  <SelectLabel className="px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wider bg-muted/50">
+                    {group.label}
+                  </SelectLabel>
+                  {FEATURES.filter(f => f.group === groupId).map(f => (
+                    <SelectItem key={f.value} value={f.value} className="pl-4">
+                      {f.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ))}
             </SelectContent>
           </Select>
 
@@ -270,7 +256,7 @@ export default function AIUsageHistoryPage() {
                   </TableHeader>
                   <TableBody>
                     {history.map((record) => {
-                      const status = statusMap[record.status] || statusMap['error'];
+                      const status = STATUS_MAP[record.status] || STATUS_MAP['error'];
                       const featureInfo = getFeatureInfo(record.feature);
 
                       return (
@@ -313,8 +299,8 @@ export default function AIUsageHistoryPage() {
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="text-right">
-                            {record.latency}ms
+                          <TableCell className="text-right text-xs">
+                            {formatLatency(record.latency)}
                           </TableCell>
                           <TableCell className="text-center">
                             <div className="flex justify-center">
@@ -322,12 +308,12 @@ export default function AIUsageHistoryPage() {
                                 <HoverCard openDelay={0} closeDelay={0}>
                                   <HoverCardTrigger asChild>
                                     <div className="cursor-help">
-                                      <Badge 
-                                        variant={status.variant} 
-                                        rounded="full"
-                                        mode="subtle"
-                                        startIcon={status.icon}
-                                      >
+                                        <Badge 
+                                          variant={status.variant} 
+                                          rounded="full"
+                                          mode="subtle"
+                                          startIcon={<status.icon size={12} strokeWidth={3} />}
+                                        >
                                         {status.label}
                                       </Badge>
                                     </div>
@@ -353,14 +339,14 @@ export default function AIUsageHistoryPage() {
                                   </HoverCardContent>
                                 </HoverCard>
                               ) : (
-                                <Badge 
-                                  variant={status.variant} 
-                                  rounded="full"
-                                  mode="subtle"
-                                  startIcon={status.icon}
-                                >
-                                  {status.label}
-                                </Badge>
+                                 <Badge 
+                                   variant={status.variant} 
+                                   rounded="full"
+                                   mode="subtle"
+                                   startIcon={<status.icon size={12} strokeWidth={3} />}
+                                 >
+                                   {status.label}
+                                 </Badge>
                               )}
                             </div>
                           </TableCell>
@@ -467,8 +453,8 @@ export default function AIUsageHistoryPage() {
                 {selectedRecord.latency > 0 && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Độ trễ</p>
-                    <p className="text-sm font-bold">
-                      {selectedRecord.latency}ms
+                    <p className="text-sm font-bold font-mono">
+                      {formatLatency(selectedRecord.latency)}
                     </p>
                   </div>
                 )}
@@ -480,60 +466,8 @@ export default function AIUsageHistoryPage() {
                   </p>
                 </div>
 
-                <div className="sm:col-span-3 space-y-3">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <History size={14} />
-                    <span>Thông tin ngữ cảnh (CAM Method)</span>
-                  </div>
-                  <div className="bg-muted rounded-lg border p-4 grid grid-cols-2 sm:grid-cols-5 gap-4">
-                    {selectedRecord.metadata?.sessionId && (
-                      <div className="space-y-1 col-span-2">
-                        <p className="text-xs font-semibold text-muted-foreground">Mã phiên học</p>
-                        <Link 
-                          href={`/learning/vocabulary/cam-method/sessions/${selectedRecord.metadata.sessionId}`}
-                          title="Đi tới chi tiết phiên học"
-                          className="text-sm font-semibold text-primary hover:underline"
-                        >{selectedRecord.metadata.sessionId}</Link>
-                      </div>
-                    )}
-                    {selectedRecord.metadata?.topic && (
-                      <div className="space-y-1">
-                        <p className="text-xs font-semibold text-muted-foreground">Chủ đề</p>
-                        <p className="text-sm font-semibold">{selectedRecord.metadata.topic}</p>
-                      </div>
-                    )}
-                    {selectedRecord.metadata?.subTopic && (
-                      <div className="space-y-1">
-                        <p className="text-xs font-semibold text-muted-foreground">Chủ đề phụ</p>
-                        <p className="text-sm font-semibold">{selectedRecord.metadata.subTopic}</p>
-                      </div>
-                    )}
-                    {selectedRecord.metadata?.level && (
-                      <div className="space-y-1">
-                        <p className="text-xs font-semibold text-muted-foreground">Trình độ</p>
-                        <Badge variant="brandPrimary" mode="subtle" size="sm">{selectedRecord.metadata.level}</Badge>
-                      </div>
-                    )}
-                    {selectedRecord.metadata?.vocabCount && (
-                      <div className="space-y-1">
-                        <p className="text-xs font-semibold text-muted-foreground">Số lượng từ</p>
-                        <p className="text-sm font-semibold">{selectedRecord.metadata.vocabCount} mục tiêu</p>
-                      </div>
-                    )}
-                    {selectedRecord.metadata?.vocabList && (
-                      <div className="sm:col-span-5 space-y-1.5">
-                        <p className="text-xs font-semibold text-muted-foreground">Danh sách từ vựng</p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {selectedRecord.metadata.vocabList.split(',').map((word: string, i: number) => (
-                            <Badge key={i} variant="info" mode="subtle" size="sm">
-                              {word.trim()}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                {/* Modular Metadata Section */}
+                <MetadataRenderer record={selectedRecord} />
               </div>
 
               {/* Disclaimer Notice */}
