@@ -44,7 +44,7 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **P3-006** | Start New Attempt | Always available in Production Phase | Completed | P0 | Medium | Yes | No | INFRA-001 | 5 |
 | **P3-007** | Auto-save Draft Logic | Implement 30-second auto-save functionality | Completed | P1 | Medium | No | No | P3-001 | 6 |
 | **P3-008** | Vocabulary Usage Checker | Highlight used/unused words in real-time | Completed | P1 | Medium | No | No | P3-001 | 8 |
-| **WB-001** | Sync Session to Wordbook | Business logic for syncing completed session words | Completed | P0 | High | No | No | INFRA-001 | 10 |
+| **WB-001** | Sync Session to Wordbook | Business logic for syncing completed session words | Not Started | P0 | High | No | No | INFRA-001 | 10 |
 | **WB-002** | List Wordbook Words | GET /api/v1/vocab/wordbook - Pagination, filtering, sorting | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **WB-003** | Get Word Details | GET /api/v1/vocab/wordbook/{wordId} | Completed | P0 | Low | Yes | No | INFRA-001 | 3 |
 | **WB-004** | Add Word Manually | POST /api/v1/vocab/wordbook | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
@@ -75,8 +75,8 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **AI-006** | AI Response Validator | Validate AI responses match expected schema | Completed | P0 | Medium | No | No | AI-001, AI-002, AI-003, AI-004 | 8 |
 | **AI-007** | AI Error Handler | Retry logic, fallback, error logging | Completed | P0 | Medium | No | No | INFRA-002 | 8 |
 | **AI-008** | AI Usage Logger | Log all AI requests to tracking system | Completed | P0 | Medium | No | No | INFRA-003 | 6 |
-| **AIUSG-001** | Get AI Usage History | GET /api/v1/vocab/ai-usage | Not Started | P1 | Low | Yes | No | INFRA-003 | 4 |
-| **AIUSG-002** | Get AI Usage Summary | GET /api/v1/vocab/ai-usage/summary | Not Started | P1 | Medium | Yes | No | INFRA-003 | 6 |
+| **AIUSG-001** | Get AI Usage History | GET /api/v1/users/ai/history | Completed | P1 | Low | Yes | No | INFRA-003 | 4 |
+| **AIUSG-002** | Get AI Usage Summary | GET /api/v1/users/ai/summary | Completed | P1 | Medium | Yes | No | INFRA-003 | 6 |
 | **AIUSG-003** | Set AI Usage Limits | PUT /api/v1/vocab/ai-usage/limits | Not Started | P1 | Medium | Yes | No | INFRA-001 | 6 |
 | **AIUSG-004** | Get AI Usage Limits | GET /api/v1/vocab/ai-usage/limits | Not Started | P1 | Low | Yes | No | INFRA-001 | 3 |
 | **AIUSG-005** | Implement Limit Enforcement | Block AI requests when limit exceeded | Not Started | P1 | Medium | No | No | AIUSG-003, AI-008 | 6 |
@@ -113,7 +113,7 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **FE-012** | Wordbook UI - Review Session | Spaced repetition review interface | Not Started | P1 | High | No | No | WB-007, WB-008 | 16 |
 | **FE-013** | Analytics Dashboard UI | Charts and statistics display | Not Started | P1 | High | No | No | ANAL-001 | 16 |
 | **FE-014** | Batch Operations UI | Upload/export interface | Not Started | P2 | Medium | No | No | BATCH-001, BATCH-003 | 12 |
-| **FE-015** | AI Usage Dashboard UI | Display usage history and limits | Not Started | P1 | Medium | No | No | AIUSG-001, AIUSG-002 | 10 |
+| **FE-015** | AI Usage Dashboard UI | Display usage history and limits | Completed | P1 | Medium | No | No | AIUSG-001, AIUSG-002 | 10 |
 | **FE-016** | Loading States & Animations | Implement loading indicators for AI operations | Completed | P0 | Low | No | No | All FE tasks | 8 |
 | **FE-017** | Error Handling & Toasts | User-friendly error messages | Completed | P0 | Low | No | No | All FE tasks | 6 |
 | **FE-018** | Responsive Design | Mobile/tablet optimization | Completed | P1 | Medium | No | No | All FE tasks | 16 |
@@ -184,9 +184,9 @@ This document provides a comprehensive task breakdown for implementing the Smart
 
 | Status | Task Count |
 |--------|------------|
-| **Not Started** | 93 |
+| **Not Started** | 90 |
 | **In Progress** | 0 |
-| **Completed** | 34 |
+| **Completed** | 37 |
 | **Blocked** | 0 |
 
 ---
