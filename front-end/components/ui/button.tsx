@@ -1,7 +1,7 @@
-import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
+import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -38,6 +38,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-10 rounded-lg px-4 text-sm",
+        xs: "h-7 rounded-md px-2 text-xs",
         sm: "h-10 rounded-lg px-4 text-sm",
         md: "h-12 rounded-lg px-8 text-base",
         lg: "h-14 rounded-xl px-8 text-lg font-bold",

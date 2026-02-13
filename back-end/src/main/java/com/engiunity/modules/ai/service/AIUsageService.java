@@ -50,8 +50,8 @@ public class AIUsageService {
             AIFeature feature,
             AICallStatus status,
             AIErrorCode errorCode,
-            Instant fromDate,
-            Instant toDate,
+            Long fromDate,
+            Long toDate,
             Pageable pageable) {
 
         Query query = new Query().with(pageable);
@@ -107,8 +107,8 @@ public class AIUsageService {
     }
 
     private void checkLimit(String userId, AIConfig.UsageLimits.LimitConfig limitConfig, LimitPeriod period) {
-        Instant start = getStartOfPeriod(period);
-        Instant end = Instant.now();
+        long start = getStartOfPeriod(period).toEpochMilli();
+        long end = System.currentTimeMillis();
 
         List<AIUsageHistory> usage = aiUsageHistoryRepository.findByUserIdAndTimestampBetween(userId, start, end);
         int totalTokens = usage.stream().mapToInt(AIUsageHistory::getTotalTokens).sum();
@@ -140,9 +140,8 @@ public class AIUsageService {
         history.setStatus(status);
         history.setErrorCode(errorCode);
         history.setLatency(latencyMs);
-        history.setTimestamp(Instant.now());
+        history.setTimestamp(System.currentTimeMillis());
         history.setMetadata(metadata);
-        history.setCreatedAt(Instant.now());
 
         // Calculate Cost based on Gemini pricing (Approximate)
         history.setCost(calculateCost(model, inputTokens, outputTokens));
@@ -170,20 +169,25 @@ public class AIUsageService {
     }
 
     public AIUsageSummaryDto getUsageSummary(String userId, AggregationPeriod period) {
-        Instant now = Instant.now();
-        Instant start = switch (period) {
-            case CURRENT_MONTH -> getStartOfPeriod(LimitPeriod.MONTHLY);
-            case LAST_MONTH -> getStartOfPeriod(LimitPeriod.MONTHLY).minus(1, ChronoUnit.MONTHS); // Simplified
-            case LAST_3_MONTHS -> now.minus(90, ChronoUnit.DAYS);
-            case ALL_TIME -> Instant.EPOCH;
-        };
+        ZonedDateTime utcNow = ZonedDateTime.now(ZoneId.of("UTC"));
+        long now = System.currentTimeMillis();
+        
+        ZonedDateTime startZdt;
+        switch (period) {
+            case CURRENT_MONTH -> startZdt = utcNow.withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS);
+            case LAST_MONTH -> startZdt = utcNow.withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS).minus(1, ChronoUnit.MONTHS);
+            case LAST_3_MONTHS -> startZdt = utcNow.minus(90, ChronoUnit.DAYS);
+            case ALL_TIME -> startZdt = ZonedDateTime.of(1970, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
+            default -> startZdt = utcNow;
+        }
+        long start = startZdt.toInstant().toEpochMilli();
 
         List<AIUsageHistory> history = aiUsageHistoryRepository.findByUserIdAndTimestampBetween(userId, start, now);
 
         AIUsageSummaryDto summary = new AIUsageSummaryDto();
         summary.setUserId(userId);
-        summary.setPeriodStart(start);
-        summary.setPeriodEnd(now);
+        summary.setPeriodStart(Instant.ofEpochMilli(start));
+        summary.setPeriodEnd(Instant.ofEpochMilli(now));
         summary.setTotalRequests(history.size());
         summary.setTotalTokens(history.stream().mapToInt(AIUsageHistory::getTotalTokens).sum());
         summary.setTotalCost(history.stream().mapToDouble(AIUsageHistory::getCost).sum());
@@ -209,9 +213,10 @@ public class AIUsageService {
 
     private AIUsageSummaryDto.LimitStatus calculateLimitStatus(String userId,
             AIConfig.UsageLimits.LimitConfig limitConfig, LimitPeriod period) {
-        Instant start = getStartOfPeriod(period);
+        long start = getStartOfPeriod(period).toEpochMilli();
+        long now = System.currentTimeMillis();
         List<AIUsageHistory> currentUsage = aiUsageHistoryRepository.findByUserIdAndTimestampBetween(userId, start,
-                Instant.now());
+                now);
         int usedTokens = currentUsage.stream().mapToInt(AIUsageHistory::getTotalTokens).sum();
 
         AIUsageSummaryDto.LimitStatus status = new AIUsageSummaryDto.LimitStatus();
@@ -227,8 +232,8 @@ public class AIUsageService {
     private Instant getStartOfPeriod(LimitPeriod period) {
         ZonedDateTime now = ZonedDateTime.now(ZoneId.of("UTC"));
         return switch (period) {
-            case DAILY -> now.toLocalDate().atStartOfDay(ZoneId.of("UTC")).toInstant();
-            case MONTHLY -> now.withDayOfMonth(1).toLocalDate().atStartOfDay(ZoneId.of("UTC")).toInstant();
+            case DAILY -> now.truncatedTo(ChronoUnit.DAYS).toInstant();
+            case MONTHLY -> now.withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS).toInstant();
         };
     }
 

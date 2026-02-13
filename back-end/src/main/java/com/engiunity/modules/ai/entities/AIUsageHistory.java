@@ -48,10 +48,7 @@ public class AIUsageHistory {
     private long latency; // In milliseconds
 
     @Indexed
-    private Instant timestamp;
+    private long timestamp;
 
     private java.util.Map<String, String> metadata;
-
-    @CreatedDate
-    private Instant createdAt;
 }

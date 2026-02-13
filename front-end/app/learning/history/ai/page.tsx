@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import {
   Dialog,
   DialogContent,
@@ -54,6 +55,7 @@ import {
   X
 } from "lucide-react";
 import * as React from "react";
+import { DateRange } from "react-day-picker";
 
 import { MetadataRenderer } from "@/components/pages/learning/history/ai/MetadataRenderer";
 import {
@@ -115,6 +117,13 @@ const formatLatency = (ms: number) => {
 export default function AIUsageHistoryPage() {
   const [page, setPage] = React.useState(0);
   const [filters, setFilters] = React.useState<AIUsageFilters>({});
+  const [dateRange, setDateRange] = React.useState<DateRange | undefined>(() => {
+    const from = new Date();
+    from.setHours(0, 0, 0, 0);
+    const to = new Date();
+    to.setHours(23, 59, 59, 999);
+    return { from, to };
+  });
   const [selectedRecord, setSelectedRecord] = React.useState<any>(null);
   const size = 15;
   
@@ -128,8 +137,28 @@ export default function AIUsageHistoryPage() {
 
   const clearFilters = () => {
     setFilters({});
+    setDateRange(undefined);
     setPage(0);
   };
+
+  const hasActiveManualFilters = !!(filters.feature || filters.status || filters.errorCode || dateRange);
+
+  React.useEffect(() => {
+    if (dateRange?.from) {
+      setFilters(prev => ({
+        ...prev,
+        fromDate: dateRange.from?.getTime(),
+        toDate: dateRange.to?.getTime() || dateRange.from?.getTime()
+      }));
+    } else {
+      setFilters(prev => ({
+        ...prev,
+        fromDate: undefined,
+        toDate: undefined
+      }));
+    }
+    setPage(0);
+  }, [dateRange]);
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
@@ -202,14 +231,20 @@ export default function AIUsageHistoryPage() {
             </SelectContent>
           </Select>
 
-          {Object.keys(filters).length > 0 && (
+          <DatePickerWithRange 
+            date={dateRange} 
+            setDate={setDateRange} 
+            placeholder="Khoảng thời gian"
+          />
+
+          {hasActiveManualFilters && (
             <Button 
               variant="destructive" 
               mode="subtle" 
               size="icon"
               onClick={clearFilters}
-              title="Xóa bộ lọc"
-              className="h-10 w-10"
+              title="Xóa tất cả bộ lọc"
+              className="h-10 w-10 shrink-0"
             >
               <X size={18} />
             </Button>

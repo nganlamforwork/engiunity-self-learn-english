@@ -42,8 +42,8 @@ public class AIUserManagementController {
             @RequestParam(required = false) com.engiunity.common.ai.AIFeature feature,
             @RequestParam(required = false) com.engiunity.common.ai.AICallStatus status,
             @RequestParam(required = false) com.engiunity.common.ai.AIErrorCode errorCode,
-            @RequestParam(required = false) java.time.Instant fromDate,
-            @RequestParam(required = false) java.time.Instant toDate,
+            @RequestParam(required = false) Long fromDate,
+            @RequestParam(required = false) Long toDate,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         log.info("[AIUserManagementController][getUsageHistory] Received getUsageHistory request for user: {}, page: {}, size: {}, filters: [feature={}, status={}, errorCode={}, from={}, to={}]",

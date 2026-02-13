@@ -15,5 +15,5 @@ public interface AIUsageHistoryRepository extends MongoRepository<AIUsageHistory
 
     Page<AIUsageHistory> findByUserId(String userId, Pageable pageable);
 
-    List<AIUsageHistory> findByUserIdAndTimestampBetween(String userId, Instant start, Instant end);
+    List<AIUsageHistory> findByUserIdAndTimestampBetween(String userId, long start, long end);
 }

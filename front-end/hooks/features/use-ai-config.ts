@@ -1,5 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 // Types
@@ -82,7 +82,7 @@ export interface AIUsageHistory {
   status: 'success' | 'error' | 'invalid_key';
   errorCode: string | null;
   latency: number;
-  timestamp: string;
+  timestamp: number;
   metadata: Record<string, string>;
 }
 
@@ -119,8 +119,8 @@ export interface AIUsageFilters {
   feature?: string;
   status?: string;
   errorCode?: string;
-  fromDate?: string;
-  toDate?: string;
+  fromDate?: number;
+  toDate?: number;
 }
 
 export const useAIUsageHistory = (page = 0, size = 20, filters: AIUsageFilters = {}) => {
