@@ -113,7 +113,8 @@ public class AIOrchestratorService {
                     request.getFeature(),
                     0, 0,
                     AICallStatus.ERROR,
-                    lastError);
+                    lastError,
+                    request.getMetadata());
             
             throw new AIException(
                 lastError != null ? lastError : AIErrorCode.UNKNOWN_ERROR,
@@ -130,7 +131,8 @@ public class AIOrchestratorService {
                 response.getInputTokens(),
                 response.getOutputTokens(),
                 AICallStatus.SUCCESS,
-                null);
+                null,
+                request.getMetadata());
 
         return response;
     }
@@ -161,19 +163,22 @@ public class AIOrchestratorService {
                         "Strict mode is enabled but no model is configured.");
             }
 
-            if (provider.isModelSupported(request.getFeature(), preferred)) {
-                return preferred;
+            // Normalize: Google API often returns "models/gemini-..." but we use "gemini-..."
+            String normalizedPreferred = preferred.startsWith("models/") ? preferred.substring(7) : preferred;
+
+            if (provider.isModelSupported(request.getFeature(), normalizedPreferred)) {
+                return normalizedPreferred;
             } else {
-                log.warn("[AIOrchestratorService][resolveModel] Preferred model {} not supported for feature: {}. Falling back to recommendation.",
-                        preferred, request.getFeature());
+                log.warn("[AIOrchestratorService][resolveModel] Preferred model {} (normalized: {}) not supported for feature: {}. Falling back to recommendation.",
+                        preferred, normalizedPreferred, request.getFeature());
                 // Fallthrough to recommendation logic below
             }
         }
 
         // 2. Flexible Mode / Manual:
-        // If request has a model, use it (and it will be validated by the provider during execution if needed)
         if (request.getModel() != null) {
-            return request.getModel();
+            String model = request.getModel();
+            return model.startsWith("models/") ? model.substring(7) : model;
         }
 
         // 3. Fallback to Recommended Model for the feature

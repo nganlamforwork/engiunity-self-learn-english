@@ -75,7 +75,8 @@ public class AIUsageService {
      * Records a completed AI interaction.
      */
     public void trackUsage(String userId, String keyId, String model, AIFeature feature,
-            int inputTokens, int outputTokens, AICallStatus status, AIErrorCode errorCode) {
+            int inputTokens, int outputTokens, AICallStatus status, AIErrorCode errorCode,
+            java.util.Map<String, String> metadata) {
 
         AIUsageHistory history = new AIUsageHistory();
         history.setUserId(userId);
@@ -89,6 +90,7 @@ public class AIUsageService {
         history.setStatus(status);
         history.setErrorCode(errorCode);
         history.setTimestamp(Instant.now());
+        history.setMetadata(metadata);
         history.setCreatedAt(Instant.now());
 
         // Calculate Cost: Mock data now

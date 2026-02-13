@@ -50,6 +50,8 @@ public class AIUsageHistory {
     @Indexed
     private Instant timestamp;
 
+    private java.util.Map<String, String> metadata;
+
     @CreatedDate
     private Instant createdAt;
 }

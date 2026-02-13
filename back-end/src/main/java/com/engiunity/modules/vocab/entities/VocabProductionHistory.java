@@ -60,9 +60,6 @@ public class VocabProductionHistory {
         private List<VocabAnalysis> vocabAnalysis;
         private List<String> grammarNotes;
         private RefinedVersion refinedVersion;
-
-        @Builder.Default
-        private List<VocabMasterySession.LearningContent.AIUsageLog> aiUsageHistory = new ArrayList<>();
     }
 
     /**
@@ -110,8 +107,5 @@ public class VocabProductionHistory {
     public static class AICorrection {
         private boolean isRequested;
         private String correctedContent;
-        
-        @Builder.Default
-        private List<VocabMasterySession.LearningContent.AIUsageLog> aiUsageHistory = new ArrayList<>();
     }
 }

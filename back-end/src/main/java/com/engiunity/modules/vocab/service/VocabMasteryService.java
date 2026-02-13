@@ -114,7 +114,8 @@ public class VocabMasteryService {
                     request.getSubTopic(), 
                     request.getLevel(), 
                     request.getWordCount(), 
-                    excludedWords); 
+                    excludedWords,
+                    null); 
             
             words.forEach(this::normalizeWordEntry);
             session.getContent().getVocabularyList().setWords(words);
@@ -152,7 +153,8 @@ public class VocabMasteryService {
                 session.getConfig().getSubTopic(), 
                 session.getConfig().getLevel(), 
                 session.getConfig().getWordCount(), 
-                new ArrayList<>()); // Potentially pass previous words here to avoid repeats
+                new ArrayList<>(), // Potentially pass previous words here to avoid repeats
+                sessionId);
 
         words.forEach(this::normalizeWordEntry);
         session.getContent().getVocabularyList().setWords(words);
@@ -270,7 +272,8 @@ public class VocabMasteryService {
                 session.getConfig().getTopic(),
                 session.getConfig().getSubTopic(),
                 session.getConfig().getLevel(),
-                words);
+                words,
+                sessionId);
 
         // Fallback: Ensure all keywords are wrapped in ** for FE highlighting
         narrative.setTextEn(ensureKeywordsFormatted(narrative.getTextEn(), words));
@@ -342,7 +345,8 @@ public class VocabMasteryService {
                 userId.toString(),
                 userParagraph,
                 words,
-                session.getConfig().getLevel());
+                session.getConfig().getLevel(),
+                sessionId);
 
         // 2. Find existing DRAFT or create new
         Query draftQuery = new Query(Criteria.where("sessionId").is(sessionId)
@@ -406,7 +410,7 @@ public class VocabMasteryService {
     }
 
     /**
-     * Finalizes the session, marks it as completed, and synchronizes vocabulary to the user's wordbook.
+     * Finalizes the session and marks it as completed.
      */
     @Transactional
     public VocabMasterySession completeSession(String sessionId, Long userId) {

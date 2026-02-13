@@ -144,9 +144,6 @@ public class VocabMasterySession {
             @Builder.Default
             private List<WordEntry> words = new ArrayList<>();
             private boolean isLocked;
-            
-            @Builder.Default
-            private List<AIUsageLog> aiUsageHistory = new ArrayList<>();
         }
 
         @Data
@@ -179,20 +176,6 @@ public class VocabMasterySession {
             private String textEn;
             private String textMixedVi;
             private Long createdAt;
-            
-            @Builder.Default
-            private List<AIUsageLog> aiUsageHistory = new ArrayList<>();
-        }
-
-        @Data
-        @Builder
-        @NoArgsConstructor
-        @AllArgsConstructor
-        public static class AIUsageLog {
-            private String aiRequestId;
-            private int usage; // Tokens consumed
-            private Long timestamp;
-            private String actionType; // e.g., "INITIAL_GEN", "REGEN"
         }
     }
 

@@ -15,7 +15,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -35,14 +37,6 @@ public class VocabAIService {
 
     /**
      * Generates a curated list of vocabulary words for a specific topic and level.
-     * 
-     * @param userId context for AI configuration.
-     * @param topic the general category (e.g., "Work").
-     * @param subTopic the specific context (e.g., "Remote Meetings").
-     * @param level desired CEFR level (A1-C2).
-     * @param count number of words to generate.
-     * @param excludedWords list of words to avoid (already learned).
-     * @return List of WordEntry objects.
      */
     public List<VocabMasterySession.LearningContent.WordEntry> generateVocabulary(
             String userId, 
@@ -50,15 +44,20 @@ public class VocabAIService {
             String subTopic, 
             String level, 
             int count,
-            List<String> excludedWords) {
+            List<String> excludedWords,
+            String sessionId) {
 
         VocabPrompts.PromptBundle bundle = vocabPrompts.getVocabGenerationPrompt(count, topic, subTopic, level, excludedWords);
+
+        Map<String, String> metadata = new HashMap<>();
+        if (sessionId != null) metadata.put("sessionId", sessionId);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.VOCAB_GENERATION)
                 .systemInstruction(bundle.system())
                 .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.JSON)
+                .metadata(metadata)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);
@@ -76,29 +75,26 @@ public class VocabAIService {
 
     /**
      * Generates a contextual narrative incorporating specific vocabulary.
-     * Uses a "Code-Switching" approach (English text + Mixed Vietnamese translation).
-     * 
-     * @param userId context for AI configuration.
-     * @param topic session topic.
-     * @param subTopic session sub-topic.
-     * @param level session CEFR level.
-     * @param words target vocabulary to include.
-     * @return ContextualNarrative containing English and Mixed-Vi versions.
      */
     public VocabMasterySession.LearningContent.ContextualNarrative generateNarrative(
             String userId, 
             String topic, 
             String subTopic, 
             String level, 
-            List<String> words) {
+            List<String> words,
+            String sessionId) {
 
         VocabPrompts.PromptBundle bundle = vocabPrompts.getNarrativeGenerationPrompt(topic, subTopic, level, words);
+
+        Map<String, String> metadata = new HashMap<>();
+        if (sessionId != null) metadata.put("sessionId", sessionId);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.NARRATIVE_GENERATION)
                 .systemInstruction(bundle.system())
                 .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.JSON)
+                .metadata(metadata)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);
@@ -120,26 +116,25 @@ public class VocabAIService {
 
     /**
      * Evaluates a user's writing attempt for grammar, logic, and vocabulary usage.
-     * 
-     * @param userId context for AI configuration.
-     * @param userDraft the user's written paragraph.
-     * @param wordList target vocabulary words.
-     * @param level the user's proficiency level.
-     * @return AIEvaluation containing scores and insights.
      */
     public VocabProductionHistory.AIEvaluation evaluateWriting(
             String userId, 
             String userParagraph, 
             List<String> wordList, 
-            String level) {
+            String level,
+            String sessionId) {
 
         VocabPrompts.PromptBundle bundle = vocabPrompts.getWritingEvaluationPrompt(level, userParagraph, wordList);
+
+        Map<String, String> metadata = new HashMap<>();
+        if (sessionId != null) metadata.put("sessionId", sessionId);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.WRITING_EVALUATION)
                 .systemInstruction(bundle.system())
                 .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.JSON)
+                .metadata(metadata)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);
@@ -150,7 +145,6 @@ public class VocabAIService {
                     cleanedContent, 
                     VocabProductionHistory.AIEvaluation.class);
 
-            // If score is good enough (>= 80), we can skip showing the refined version to focus on their achievement
             if (evaluation.getScore() >= 80) {
                 evaluation.setRefinedVersion(null);
             }
@@ -164,20 +158,19 @@ public class VocabAIService {
 
     /**
      * Rewrites/Corrects a user's writing draft while maintaining original ideas.
-     * 
-     * @param userId context for AI configuration.
-     * @param userDraft the user's text.
-     * @param wordList target words to focus on.
-     * @return Corrected text as a string.
      */
-    public String rewriteWriting(String userId, String userParagraph, List<String> wordList) {
+    public String rewriteWriting(String userId, String userParagraph, List<String> wordList, String sessionId) {
         VocabPrompts.PromptBundle bundle = vocabPrompts.getContentRewritePrompt(userParagraph, wordList);
+
+        Map<String, String> metadata = new HashMap<>();
+        if (sessionId != null) metadata.put("sessionId", sessionId);
 
         AIRequest aiRequest = AIRequest.builder()
                 .feature(AIFeature.CONTENT_REWRITE)
                 .systemInstruction(bundle.system())
                 .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.TEXT)
+                .metadata(metadata)
                 .build();
 
         AIResponse aiResponse = aiOrchestratorService.generateContent(userId, aiRequest);

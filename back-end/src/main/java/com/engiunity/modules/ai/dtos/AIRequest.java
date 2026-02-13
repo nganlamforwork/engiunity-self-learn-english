@@ -15,4 +15,6 @@ public class AIRequest {
     private double temperature;
     private int maxOutputTokens;
     private AIResponseFormat responseFormat;
+    @Builder.Default
+    private java.util.Map<String, String> metadata = new java.util.HashMap<>();
 }
