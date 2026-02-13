@@ -98,22 +98,22 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
 
   if (!activeNarrative) {
     return (
-      <div className="space-y-12 max-w-2xl mx-auto py-16 text-center">
+      <div className="max-w-2xl mx-auto text-center">
         <div className="space-y-6">
             <div className="mx-auto w-20 h-20 bg-primary/5 rounded-full flex items-center justify-center text-primary border border-primary/10 dark:bg-primary/10 dark:border-primary/20">
                 <Brain size={40} />
             </div>
             
-            <div className="space-y-4">
-              <h2 className="text-2xl font-bold tracking-tight text-foreground/90 dark:text-foreground uppercase ">
-                {SESSION_PHASE_METADATA[SessionPhase.CONTEXTUALIZATION].title}
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold tracking-tight text-primary ">
+                {SESSION_PHASE_METADATA[SessionPhase.CONTEXTUALIZATION].title} ({SESSION_PHASE_METADATA[SessionPhase.CONTEXTUALIZATION].label})
               </h2>
               <p className="text-muted-foreground text-md max-w-md mx-auto leading-relaxed">
                 {SESSION_PHASE_METADATA[SessionPhase.CONTEXTUALIZATION].description}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
                 {[
                     { title: "Đọc & Hiểu", desc: "Tiếp cận từ vựng logic" },
                     { title: "Song ngữ", desc: "Mixed-English độc đáo" },
@@ -126,17 +126,16 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
                 ))}
             </div>
 
-            <div className="pt-8 text-center">
+            <div className="text-center">
                 <Button 
                     size="lg" 
-                    variant="brandPrimary"
                     onClick={() => regenerateNarrativeMutation.mutate(id)} 
                     isLoading={regenerateNarrativeMutation.isPending}
                     startIcon={!regenerateNarrativeMutation.isPending && <Sparkles size={20} />}
                 >
                   {regenerateNarrativeMutation.isPending ? "Đang chuẩn bị..." : "Bắt đầu bài học"}
                 </Button>
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground/60 mt-4 italic opacity-60">
+                <p className="text-sm text-muted-foreground mt-4 italic">
                     * AI cần khoảng 15 giây để hoàn tất nội dung.
                 </p>
             </div>

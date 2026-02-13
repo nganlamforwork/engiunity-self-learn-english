@@ -132,7 +132,7 @@ public class VocabMasterySession {
     public static class LearningContent {
         @Builder.Default
         private VocabularyList vocabularyList = new VocabularyList();
-        
+
         @Builder.Default
         private List<ContextualNarrative> contextualNarratives = new ArrayList<>();
 

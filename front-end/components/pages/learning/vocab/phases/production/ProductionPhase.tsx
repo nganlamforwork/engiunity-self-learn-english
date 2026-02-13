@@ -1,18 +1,20 @@
 "use client";
 
-import React, { useState } from 'react';
-import { VocabSessionResponse, SessionPhase } from '@/types/vocab';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { VocabSessionResponse, SessionPhase, VocabProductionHistory } from '@/types/vocab';
 import { PenTool, History } from 'lucide-react';
 import { 
   useSubmitWriting, 
   useCompleteSession,
-  useProductionHistory
+  useProductionHistory,
+  useSaveDraft
 } from '@/hooks/features/use-vocab-sessions';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRouter } from 'next/navigation';
 import { PhaseNavigationHeader } from '../PhaseNavigationHeader';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from 'sonner';
 
 import { formSchema, FormValues } from './schema';
 import { wrapKeywords } from './utils';
@@ -30,32 +32,112 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
   
   const [activeTab, setActiveTab] = useState('writing');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+  const lastManualSaveRef = useRef<number>(0);
+  const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
   
   const router = useRouter();
   const { data: history = [], refetch: refetchHistory } = useProductionHistory(id);
   
+  // Find initial draft from history
+  const draftFromHistory = history.find(h => h.status === 'DRAFT')?.userParagraph || '';
+  
   const submitMutation = useSubmitWriting();
   const completeMutation = useCompleteSession();
+  const saveMutation = useSaveDraft();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      userParagraph: "",
+      userParagraph: draftFromHistory,
     },
   });
 
-  const { watch } = form;
+  const { watch, reset } = form;
   const draft = watch("userParagraph");
 
-  const lastAttempt = history.length > 0 
-    ? history[history.length - 1] 
-    : null;
+  // Sync form when history loads (for first load persistence)
+  useEffect(() => {
+    if (draftFromHistory && !draft) {
+      reset({ userParagraph: draftFromHistory });
+    }
+  }, [draftFromHistory, reset, draft]);
+
+  const isDirty = draft !== draftFromHistory;
+
+  const performSave = useCallback(() => {
+    if (!isDirty || saveStatus === 'saving') return;
+    
+    setSaveStatus('saving');
+    saveMutation.mutate({ id, userDraft: draft }, {
+      onSuccess: () => {
+        setSaveStatus('saved');
+        setLastSavedAt(new Date());
+      },
+      onError: () => {
+        setSaveStatus('error');
+      }
+    });
+
+    // Reset auto-save timer whenever we perform a manual or auto save
+    if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+    }
+  }, [id, draft, isDirty, saveStatus, saveMutation]);
+
+  const handleManualSave = useCallback(() => {
+    const now = Date.now();
+    const timeSinceLastSave = now - lastManualSaveRef.current;
+    
+    if (timeSinceLastSave < 5000) {
+        const remaining = Math.ceil((5000 - timeSinceLastSave) / 1000);
+        toast.info(`Vui lòng đợi ${remaining} giây trước khi lưu tiếp`);
+        return;
+    }
+
+    lastManualSaveRef.current = now;
+    performSave();
+  }, [performSave]);
+
+  // Keyboard shortcut for saving (Ctrl+S / Cmd+S)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        handleManualSave();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleManualSave]);
+
+  // Auto-save logic (30 seconds)
+  useEffect(() => {
+    if (!isDirty) {
+      if (saveStatus !== 'idle' && draft === draftFromHistory) setSaveStatus('idle');
+      return;
+    }
+
+    autoSaveTimerRef.current = setTimeout(() => {
+        performSave();
+    }, 30000);
+
+    return () => {
+        if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    };
+  }, [isDirty, performSave, saveStatus, draft, draftFromHistory]);
+
+  // Calculate last completed attempt for navigation
+  const lastCompletedAttempt = [...history].reverse().find(h => h.status === 'COMPLETED');
+  const completedHistory = history.filter(h => h.status === 'COMPLETED');
 
   const onSubmit = (values: FormValues) => {
     const processedParagraph = wrapKeywords(values.userParagraph, words);
     submitMutation.mutate({ id, userParagraph: processedParagraph }, {
         onSuccess: () => {
-            form.reset();
+            form.reset({ userParagraph: "" });
             refetchHistory();
             setActiveTab('history');
         }
@@ -86,7 +168,7 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
         sessionId={id}
         onNext={!isCompleted ? handleComplete : undefined}
         nextLoading={completeMutation.isPending}
-        nextDisabled={!lastAttempt || lastAttempt.aiEvaluation.score < 50 || isCompleted}
+        nextDisabled={!lastCompletedAttempt || (lastCompletedAttempt.aiEvaluation?.score || 0) < 50 || isCompleted}
         nextLabel={isCompleted ? "Đã hoàn thành phiên" : "Hoàn thành phiên học"}
       />
 
@@ -96,14 +178,14 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
         value={activeTab} 
         onValueChange={setActiveTab}
       >
-        {history.length > 0 && (
+        {completedHistory.length > 0 && (
           <div className="flex items-center justify-between mb-4 px-1">
             <TabsList className="bg-muted/50 p-1">
               <TabsTrigger value="writing" className="gap-2">
                 <PenTool size={14} /> Thử thách mới
               </TabsTrigger>
               <TabsTrigger value="history" className="gap-2">
-                <History size={14} /> Lịch sử đánh giá ({history.length})
+                <History size={14} /> Lịch sử đánh giá ({completedHistory.length})
               </TabsTrigger>
             </TabsList>
           </div>
@@ -122,6 +204,10 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
               usagePercentage={usagePercentage}
               isSidebarOpen={isSidebarOpen}
               setIsSidebarOpen={setIsSidebarOpen}
+              saveStatus={saveStatus}
+              lastSavedAt={lastSavedAt}
+              onSave={handleManualSave}
+              isDirty={isDirty}
             />
 
             <VocabularyList 
@@ -133,9 +219,9 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
           </div>
         </TabsContent>
 
-        {history.length > 0 && (
+        {completedHistory.length > 0 && (
           <TabsContent value="history" className="mt-0 focus-visible:outline-none space-y-6 animate-in fade-in-50 duration-300">
-            <HistorySection history={history} />
+            <HistorySection history={completedHistory} />
           </TabsContent>
         )}
       </Tabs>

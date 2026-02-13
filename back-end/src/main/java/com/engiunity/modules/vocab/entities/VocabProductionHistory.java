@@ -12,6 +12,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.engiunity.modules.vocab.enums.ProductionStatus;
+
 /**
  * Tracks individual writing attempts and their corresponding AI evaluations.
  * This entity supports the "Production" phase by storing history and feedback.
@@ -33,6 +35,8 @@ public class VocabProductionHistory {
     private Long userId;
 
     private String userParagraph;
+
+    private ProductionStatus status;
 
     private AIEvaluation aiEvaluation;
 

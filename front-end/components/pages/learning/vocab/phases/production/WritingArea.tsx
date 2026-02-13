@@ -14,7 +14,7 @@ import {
   FormMessage 
 } from "@/components/ui/form";
 import { Progress } from '@/components/ui/progress';
-import { Sparkles, PenTool, PanelRightOpen } from 'lucide-react';
+import { Sparkles, PenTool, PanelRightOpen, Save } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface WritingAreaProps {
@@ -27,6 +27,10 @@ interface WritingAreaProps {
   usagePercentage: number;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (value: boolean) => void;
+  saveStatus?: 'idle' | 'saving' | 'saved' | 'error';
+  lastSavedAt?: Date | null;
+  onSave?: () => void;
+  isDirty?: boolean;
 }
 
 export const WritingArea: React.FC<WritingAreaProps> = ({
@@ -39,6 +43,10 @@ export const WritingArea: React.FC<WritingAreaProps> = ({
   usagePercentage,
   isSidebarOpen,
   setIsSidebarOpen,
+  saveStatus = 'idle',
+  lastSavedAt,
+  onSave,
+  isDirty = false,
 }) => {
   const wordCount = draft.split(/\s+/).filter(Boolean).length;
 
@@ -78,14 +86,41 @@ export const WritingArea: React.FC<WritingAreaProps> = ({
                     <PenTool size={14} className="text-primary/70" />
                     Nội dung bài viết
                   </label>
-                  <div className={cn(
-                    "text-xs font-medium px-2 py-1 rounded-md transition-colors",
-                    wordCount > 500 ? "bg-warning/10 text-warning" : 
-                    wordCount < 20 ? "bg-muted text-muted-foreground" : 
-                    "bg-success/10 text-success"
-                  )}>
-                    {wordCount} từ 
-                    {wordCount < 20 && " (Tối thiểu 20)"}
+                  <div className="flex items-center gap-3">
+                    {saveStatus !== 'idle' && (
+                      <div className={cn(
+                        "text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded flex items-center gap-1.5 transition-all duration-300",
+                        saveStatus === 'saving' && "text-primary animate-pulse",
+                        saveStatus === 'saved' && "text-success",
+                        saveStatus === 'error' && "text-destructive"
+                      )}>
+                        {saveStatus === 'saving' && <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />}
+                        {saveStatus === 'saving' ? "Đang lưu..." : 
+                         saveStatus === 'saved' ? `Đã lưu ${lastSavedAt ? lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}` : 
+                         "Lỗi lưu!"}
+                      </div>
+                    )}
+                    <div className={cn(
+                      "text-xs font-medium px-2 py-1 rounded-md transition-colors",
+                      wordCount > 500 ? "bg-warning/10 text-warning" : 
+                      wordCount < 20 ? "bg-muted text-muted-foreground" : 
+                      "bg-success/10 text-success"
+                    )}>
+                      {wordCount} từ 
+                      {wordCount < 20 && " (Tối thiểu 20)"}
+                    </div>
+                    
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 gap-2 font-bold text-xs"
+                      onClick={onSave}
+                      disabled={saveStatus === 'saving' || !isDirty}
+                    >
+                      <Save size={14} className={saveStatus === 'saving' ? "animate-spin" : ""} />
+                      Lưu nháp
+                    </Button>
                   </div>
                 </div>
                 

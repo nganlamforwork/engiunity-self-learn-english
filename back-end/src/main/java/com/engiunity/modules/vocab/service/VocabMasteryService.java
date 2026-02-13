@@ -5,10 +5,7 @@ import com.engiunity.modules.vocab.dtos.VocabSessionFilter;
 import com.engiunity.modules.vocab.entities.VocabMasterySession;
 import com.engiunity.modules.vocab.entities.VocabProductionHistory;
 import com.engiunity.modules.vocab.entities.VocabWordbook;
-import com.engiunity.modules.vocab.enums.PhaseStatus;
-import com.engiunity.modules.vocab.enums.SessionPhase;
-import com.engiunity.modules.vocab.enums.SessionStatus;
-import com.engiunity.modules.vocab.enums.VocabSourceTag;
+import com.engiunity.modules.vocab.enums.*;
 import com.engiunity.modules.vocab.repositories.VocabMasterySessionRepository;
 import com.engiunity.modules.vocab.repositories.VocabProductionHistoryRepository;
 import com.engiunity.modules.vocab.repositories.VocabWordbookRepository;
@@ -301,6 +298,7 @@ public class VocabMasteryService {
 
     /**
      * Processes a user writing attempt, evaluates it via AI, and stores feedback in history.
+     * Transitions an existing DRAFT to COMPLETED if it exists, otherwise creates a new COMPLETED record.
      */
     public VocabProductionHistory submitProduction(String sessionId, Long userId, String userParagraph) {
         VocabMasterySession session = sessionRepository.findById(sessionId)
@@ -321,19 +319,64 @@ public class VocabMasteryService {
                 words,
                 session.getConfig().getLevel());
 
-        // 2. Save history
+        // 2. Find existing DRAFT or create new
+        Query draftQuery = new Query(Criteria.where("sessionId").is(sessionId)
+                .and("userId").is(userId)
+                .and("status").is(ProductionStatus.DRAFT));
+        VocabProductionHistory history = mongoTemplate.findOne(draftQuery, VocabProductionHistory.class);
+
+        if (history == null) {
+            history = VocabProductionHistory.builder()
+                    .sessionId(sessionId)
+                    .userId(userId)
+                    .createdAt(System.currentTimeMillis())
+                    .build();
+        }
+
         List<VocabProductionHistory> previousAttempts = productionHistoryRepository.findBySessionIdOrderByAttemptIndexAsc(sessionId);
-        int nextIndex = previousAttempts.size() + 1;
+        // Only increment index if it's not already set (e.g. if we somehow had an index on draft, but usually drafts don't have one)
+        if (history.getAttemptIndex() == 0) {
+            // Find max index instead of list size to be safe
+            int maxIndex = previousAttempts.stream()
+                    .mapToInt(VocabProductionHistory::getAttemptIndex)
+                    .max()
+                    .orElse(0);
+            history.setAttemptIndex(maxIndex + 1);
+        }
 
-        VocabProductionHistory history = VocabProductionHistory.builder()
-                .sessionId(sessionId)
-                .userId(userId)
-                .userParagraph(userParagraph)
-                .aiEvaluation(evaluation)
-                .attemptIndex(nextIndex)
-                .createdAt(System.currentTimeMillis())
-                .build();
+        history.setUserParagraph(userParagraph);
+        history.setAiEvaluation(evaluation);
+        history.setStatus(ProductionStatus.COMPLETED);
 
+        return productionHistoryRepository.save(history);
+    }
+
+    /**
+     * Saves a draft of the user's paragraph during the Production phase.
+     * Upserts a history record with status DRAFT.
+     */
+    public VocabProductionHistory saveProductionDraft(String sessionId, Long userId, String draft) {
+        VocabMasterySession session = getSessionById(sessionId, userId);
+
+        if (session.getJourney().getCurrentPhase() != SessionPhase.PRODUCTION) {
+            throw new RuntimeException("Draft can only be saved during the Production phase");
+        }
+
+        Query draftQuery = new Query(Criteria.where("sessionId").is(sessionId)
+                .and("userId").is(userId)
+                .and("status").is(ProductionStatus.DRAFT));
+        VocabProductionHistory history = mongoTemplate.findOne(draftQuery, VocabProductionHistory.class);
+
+        if (history == null) {
+            history = VocabProductionHistory.builder()
+                    .sessionId(sessionId)
+                    .userId(userId)
+                    .status(ProductionStatus.DRAFT)
+                    .createdAt(System.currentTimeMillis())
+                    .build();
+        }
+
+        history.setUserParagraph(draft);
         return productionHistoryRepository.save(history);
     }
 
@@ -353,13 +396,7 @@ public class VocabMasteryService {
         session.getJourney().getPhaseStates().getProduction().setUpdatedAt(System.currentTimeMillis());
         session.getJourney().setOverallStatus(SessionStatus.COMPLETED);
 
-        // Sync words to wordbook
-        for (VocabMasterySession.LearningContent.WordEntry entry : session.getContent().getVocabularyList().getWords()) {
-            upsertWord(userId, session.getId(), entry);
-        }
 
-        session.getSyncStatus().setSyncedToWordbook(true);
-        session.getSyncStatus().setSyncedAt(System.currentTimeMillis());
         session.setUpdatedAt(System.currentTimeMillis());
 
         return sessionRepository.save(session);
@@ -503,34 +540,6 @@ public class VocabMasteryService {
         return productionHistoryRepository.findBySessionIdOrderByAttemptIndexAsc(sessionId);
     }
 
-    /**
-     * Helper to insert or update a word in the wordbook.
-     */
-    private void upsertWord(Long userId, String sessionId, VocabMasterySession.LearningContent.WordEntry entry) {
-        String normalized = entry.getWord().toLowerCase().trim();
-        VocabWordbook word = wordbookRepository.findByUserIdAndNormalized(userId, normalized)
-                .orElse(VocabWordbook.builder()
-                        .userId(userId)
-                        .word(entry.getWord())
-                        .normalized(normalized)
-                        .lexicalData(VocabWordbook.LexicalData.builder()
-                                .pos(entry.getPos())
-                                .transliteration(entry.getTransliteration())
-                                .defEn(entry.getDefinition().getEn())
-                                .defVi(entry.getDefinition().getVi())
-                                .build())
-                        .createdAt(System.currentTimeMillis())
-                        .build());
-
-        word.getSources().add(VocabWordbook.WordSource.builder()
-                .type("SESSION")
-                .referenceId(sessionId)
-                .addedAt(System.currentTimeMillis())
-                .build());
-
-        word.setUpdatedAt(System.currentTimeMillis());
-        wordbookRepository.save(word);
-    }
 
     /**
      * Normalizes a word entry by lowercasing word and part of speech.

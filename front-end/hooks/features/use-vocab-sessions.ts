@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { vocabService } from '@/lib/services/vocab-service';
-import { VocabSessionFilter, VocabSessionResponse } from '@/types/vocab';
+import { VocabSessionFilter, VocabSessionResponse, VocabProductionHistory } from '@/types/vocab';
 import { toast } from 'sonner';
 
 // Query Keys
@@ -140,6 +140,7 @@ export const useRegenerateVocabulary = () => {
     mutationFn: (id: string) => vocabService.regenerateVocabulary(id),
     onSuccess: (data: any, id: string) => {
       toast.success('Đã tạo lại danh sách từ vựng!');
+      queryClient.setQueryData(vocabKeys.phaseDiscovery(id), data);
       queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
     },
     onError: (error: any) => {
@@ -158,6 +159,7 @@ export const useUpdateVocabulary = () => {
       vocabService.updateVocabularyList(id, words),
     onSuccess: (data, { id }) => {
       toast.success('Đã cập nhật danh sách!');
+      queryClient.setQueryData(vocabKeys.phaseDiscovery(id), data);
       queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
     },
     onError: (error: any) => {
@@ -175,6 +177,7 @@ export const useConfirmVocabulary = () => {
     mutationFn: (id: string) => vocabService.confirmVocabularyList(id),
     onSuccess: (data: any, id: string) => {
       toast.success('Đã xác nhận danh sách từ vựng!');
+      queryClient.setQueryData(vocabKeys.phaseDiscovery(id), data);
       queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
     },
     onError: (error: any) => {
@@ -192,7 +195,9 @@ export const useStartContextualization = () => {
     mutationFn: (id: string) => vocabService.startContextualization(id),
     onSuccess: (data: any, id: string) => {
       toast.success('Đã bắt đầu giai đoạn Ngữ cảnh hoá!');
+      queryClient.setQueryData(vocabKeys.phaseContextualization(id), data);
       queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: vocabKeys.phaseDiscovery(id) });
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Lỗi khi bắt đầu Ngữ cảnh hoá');
@@ -209,6 +214,7 @@ export const useRegenerateNarrative = () => {
     mutationFn: (id: string) => vocabService.regenerateNarrative(id),
     onSuccess: (data: any, id: string) => {
       toast.success('Đã tạo lại bài đọc!');
+      queryClient.setQueryData(vocabKeys.phaseContextualization(id), data);
       queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
     },
     onError: (error: any) => {
@@ -226,7 +232,9 @@ export const useTransitionToProduction = () => {
     mutationFn: (id: string) => vocabService.transitionToProduction(id),
     onSuccess: (data: any, id: string) => {
       toast.success('Giai đoạn Production đã bắt đầu!');
+      queryClient.setQueryData(vocabKeys.phaseProduction(id), data);
       queryClient.invalidateQueries({ queryKey: vocabKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: vocabKeys.phaseContextualization(id) });
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Lỗi khi chuyển sang giai đoạn Production');
@@ -268,6 +276,35 @@ export const useCompleteSession = () => {
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Lỗi khi kết thúc phiên học');
+    },
+  });
+};
+
+/**
+ * Save draft.
+ */
+export const useSaveDraft = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, userDraft }: { id: string; userDraft: string }) => 
+      vocabService.saveDraft(id, userDraft),
+    onSuccess: (data: VocabProductionHistory, { id }) => {
+      // Update history list in cache to include the new/updated draft
+      queryClient.setQueryData<VocabProductionHistory[]>(
+        vocabKeys.productionHistory(id),
+        (old = []) => {
+          const exists = old.find(h => h.id === data.id);
+          if (exists) {
+            return old.map(h => h.id === data.id ? data : h);
+          }
+          // Ensure we don't have another DRAFT if we just created one (backend handles it, but client-side sync)
+          const filtered = old.filter(h => h.status !== 'DRAFT');
+          return [...filtered, data];
+        }
+      );
+    },
+    onError: (error: any) => {
+      console.error('Failed to save draft:', error);
     },
   });
 };

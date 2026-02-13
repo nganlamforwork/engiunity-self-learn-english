@@ -131,8 +131,6 @@ export const SessionList: React.FC = () => {
             description={Object.keys(filters).length > 0 
               ? "Hãy thử điều chỉnh bộ lọc để tìm thấy nội dung mong muốn." 
               : "Bạn chưa có phiên học nào. Hãy bắt đầu hành trình học tập bằng cách tạo mới."}
-            actionLabel={Object.keys(filters).length === 0 ? "Bắt đầu ngay" : undefined}
-            onAction={() => {}}
           />
         )}
       </div>

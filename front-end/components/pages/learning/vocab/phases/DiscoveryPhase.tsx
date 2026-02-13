@@ -273,16 +273,14 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                     )}
 
                     <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => updateMutation.mutate({ id, words: localWords })}
-                    isLoading={updateMutation.isPending}
-                    startIcon={!updateMutation.isPending && <Save size={14} />}
-                    disabled={dirtyIndexes.size === 0}
-                    className="gap-2"
-                >
-                    Lưu tất cả ({dirtyIndexes.size})
-                </Button>
+                        variant="secondary" 
+                        size="sm" 
+                        onClick={() => setShowRegenerateAlert(true)}
+                        disabled={remainingEdits <= 0 || isAnyLoading}
+                        startIcon={<Sparkles size={14}/>}
+                    >
+                        Tạo lại danh sách từ
+                    </Button>
                 </div>
             )}
             

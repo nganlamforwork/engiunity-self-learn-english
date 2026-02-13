@@ -113,11 +113,18 @@ export interface AIEvaluation {
   refinedVersion?: RefinedVersion;
 }
 
+export enum ProductionStatus {
+  DRAFT = 'DRAFT',
+  EVALUATING = 'EVALUATING',
+  COMPLETED = 'COMPLETED'
+}
+
 export interface VocabProductionHistory {
   id?: string;
   sessionId: string;
   userParagraph: string;
-  aiEvaluation: AIEvaluation;
+  status: ProductionStatus;
+  aiEvaluation?: AIEvaluation;
   attemptIndex: number;
   createdAt: number;
 }

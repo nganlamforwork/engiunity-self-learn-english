@@ -18,31 +18,31 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **SESS-001** | Create Session (Auto AI) | POST /api/v1/vocab/sessions - Auto generation mode | Completed | P0 | High | Yes | Yes | INFRA-001, INFRA-002, AI-001 | 12 |
 | **SESS-002** | Create Session (Manual) | POST /api/v1/vocab/sessions/manual - Manual entry mode | Not Started | P0 | Medium | Yes | No | INFRA-001 | 8 |
 | **SESS-003** | Get Session Details | GET /api/v1/vocab/sessions/{sessionId} | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
-| **SESS-004** | List Sessions with Filters | GET /api/v1/vocab/sessions - Pagination, filtering, sorting | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
-| **SESS-005** | Advance Session Phase | POST /api/v1/vocab/sessions/{sessionId}/advance-phase | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
+| **SESS-004** | List Sessions with Filters | POST /api/v1/vocab/sessions/search - Pagination, filtering | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
+| **SESS-005** | Advance Session Phase | POST /api/v1/vocab/sessions/{sessionId}/{phase}/transition | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **SESS-006** | Complete Session | POST /api/v1/vocab/sessions/{sessionId}/complete | Completed | P1 | Medium | Yes | No | INFRA-001, WB-001 | 8 |
-| **SESS-007** | Archive Session | POST /api/v1/vocab/sessions/{sessionId}/archive | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
-| **SESS-008** | Delete Session (Soft) | DELETE /api/v1/vocab/sessions/{sessionId} | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
+| **SESS-007** | Archive/Abandon Session | POST /api/v1/vocab/sessions/{sessionId}/archive (TBD) | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
+| **SESS-008** | Delete Session (Soft) | DELETE /api/v1/vocab/sessions/{sessionId} (TBD) | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
 | **SESS-009** | Get Topics List | GET /api/v1/vocab/topics | Not Started | P0 | Low | Yes | No | None | 4 |
 | **SESS-010** | Get Subtopics List | GET /api/v1/vocab/topics/{topicId}/subtopics | Not Started | P0 | Low | Yes | No | None | 4 |
-| **P1-001** | Get Vocabulary List | GET /api/v1/vocab/sessions/{sessionId}/vocabulary | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **P1-001** | Get Vocabulary List | GET /api/v1/vocab/sessions/{sessionId}/discovery | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
 | **P1-002** | Edit Vocabulary Word | PATCH /api/v1/vocab/sessions/{sessionId}/vocabulary/{wordId} | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **P1-003** | Get Edit Status | GET /api/v1/vocab/sessions/{sessionId}/edit-status | Not Started | P0 | Low | Yes | No | INFRA-001 | 3 |
-| **P1-004** | Regenerate Vocabulary List | POST /api/v1/vocab/sessions/{sessionId}/vocabulary/regenerate | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-001 | 10 |
-| **P1-005** | Lock Vocabulary List | POST /api/v1/vocab/sessions/{sessionId}/vocabulary/lock | Completed | P0 | Medium | Yes | No | INFRA-001 | 5 |
-| **P1-006** | Implement Rule of 3 Logic | Business logic for 3-action limit enforcement | Not Started | P0 | Medium | No | No | P1-002, P1-004 | 6 |
-| **P2-001** | Generate Narrative | POST /api/v1/vocab/sessions/{sessionId}/narrative/generate | Completed | P0 | High | Yes | Yes | INFRA-002, AI-002 | 12 |
-| **P2-002** | Get Current Narrative | GET /api/v1/vocab/sessions/{sessionId}/narrative | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **P1-004** | Regenerate Vocabulary List | POST /api/v1/vocab/sessions/{sessionId}/discovery/regenerate | Completed | P0 | High | Yes | Yes | INFRA-002, AI-001 | 10 |
+| **P1-005** | Lock Vocabulary List | POST /api/v1/vocab/sessions/{sessionId}/discovery/confirm | Completed | P0 | Medium | Yes | No | INFRA-001 | 5 |
+| **P1-006** | Implement Rule of 3 Logic | Business logic for 3-action limit enforcement | Completed | P0 | Medium | No | No | P1-002, P1-004 | 6 |
+| **P2-001** | Generate Narrative | POST /api/v1/vocab/sessions/{sessionId}/contextualization/regenerate | Completed | P0 | High | Yes | Yes | INFRA-002, AI-002 | 12 |
+| **P2-002** | Get Current Narrative | GET /api/v1/vocab/sessions/{sessionId}/contextualization | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
 | **P2-003** | Create Narrative Version | POST /api/v1/vocab/sessions/{sessionId}/narrative/versions | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-002 | 10 |
 | **P2-004** | List Narrative Versions | GET /api/v1/vocab/sessions/{sessionId}/narrative/versions | Not Started | P0 | Low | Yes | No | INFRA-001 | 4 |
 | **P2-005** | Implement Version Limit | Business logic for max 5 versions per session | Not Started | P1 | Low | No | No | P2-003 | 3 |
-| **P3-001** | Save Production Draft | POST /api/v1/vocab/sessions/{sessionId}/production/draft | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
+| **P3-001** | Save Production Draft | POST /api/v1/vocab/sessions/{sessionId}/production/draft | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **P3-002** | Submit for Evaluation | POST /api/v1/vocab/sessions/{sessionId}/production/submit | Completed | P0 | High | Yes | Yes | INFRA-002, AI-003 | 12 |
-| **P3-003** | Get Evaluation | GET /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/evaluation | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
-| **P3-004** | Request AI Rewrite | POST /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/rewrite | Not Started | P0 | High | Yes | Yes | INFRA-002, AI-004 | 10 |
-| **P3-005** | List Production Attempts | GET /api/v1/vocab/sessions/{sessionId}/production/attempts | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
-| **P3-006** | Start New Attempt | POST /api/v1/vocab/sessions/{sessionId}/production/new-attempt | Completed | P0 | Medium | Yes | No | INFRA-001 | 5 |
-| **P3-007** | Auto-save Draft Logic | Implement 30-second auto-save functionality | Not Started | P1 | Medium | No | No | P3-001 | 6 |
+| **P3-003** | Get Evaluation | GET /api/v1/vocab/sessions/{sessionId}/production/history | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **P3-004** | Request AI Rewrite | POST /api/v1/vocab/sessions/{sessionId}/production/{attemptId}/rewrite | Abandoned | P0 | High | Yes | Yes | INFRA-002, AI-004 | 10 |
+| **P3-005** | List Production Attempts | GET /api/v1/vocab/sessions/{sessionId}/production/history | Completed | P0 | Low | Yes | No | INFRA-001 | 4 |
+| **P3-006** | Start New Attempt | Always available in Production Phase | Completed | P0 | Medium | Yes | No | INFRA-001 | 5 |
+| **P3-007** | Auto-save Draft Logic | Implement 30-second auto-save functionality | Completed | P1 | Medium | No | No | P3-001 | 6 |
 | **P3-008** | Vocabulary Usage Checker | Highlight used/unused words in real-time | Completed | P1 | Medium | No | No | P3-001 | 8 |
 | **WB-001** | Sync Session to Wordbook | Business logic for syncing completed session words | Completed | P0 | High | No | No | INFRA-001 | 10 |
 | **WB-002** | List Wordbook Words | GET /api/v1/vocab/wordbook - Pagination, filtering, sorting | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
@@ -343,3 +343,17 @@ The following tasks are on the critical path and must be completed sequentially:
 - **File Upload**: Validate CSV format and size limits
 - **API Keys**: Secure storage of AI service API keys
 - **Data Privacy**: Ensure user data isolation in multi-tenant setup
+### Session Status Mappings
+
+The system uses the following lifecycle statuses for sessions:
+- **Not Started**: Maps to `SessionStatus.NEW`. Initial state before any learning actions.
+- **Partial / In Progress**: Maps to `SessionStatus.LEARNING`. Set once user completes Discovery.
+- **Completed**: Maps to `SessionStatus.COMPLETED`. Set via `/complete` endpoint.
+- **Abandoned**: Maps to `SessionStatus.ARCHIVED` or `SessionStatus.DELETED`. Sessions that were never finished but are no longer active.
+
+### API Endpoint Notes
+- Filter/Search: `POST /api/v1/vocab/sessions/search` (supports complex criteria).
+- Discovery Data: `GET /api/v1/vocab/sessions/{id}/discovery`.
+- Contextualization Data: `GET /api/v1/vocab/sessions/{id}/contextualization`.
+- Production Data: `GET /api/v1/vocab/sessions/{id}/production`.
+- Evaluation History: `GET /api/v1/vocab/sessions/{id}/production/history`.

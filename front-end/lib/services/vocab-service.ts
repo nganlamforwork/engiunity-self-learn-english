@@ -3,7 +3,8 @@ import {
   VocabSessionFilter, 
   VocabSessionResponse, 
   PageResponse,
-  CreateSessionRequest 
+  CreateSessionRequest,
+  VocabProductionHistory 
 } from '@/types/vocab';
 
 export const vocabService = {
@@ -54,7 +55,7 @@ export const vocabService = {
    * Retrieves Discovery Phase data.
    */
   getDiscoveryPhase: async (id: string): Promise<VocabSessionResponse> => {
-    const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/phases/discovery`);
+    const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/discovery`);
     return response.data;
   },
 
@@ -62,7 +63,7 @@ export const vocabService = {
    * Retrieves Contextualization Phase data.
    */
   getContextualizationPhase: async (id: string): Promise<VocabSessionResponse> => {
-    const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/phases/contextualization`);
+    const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/contextualization`);
     return response.data;
   },
 
@@ -70,7 +71,7 @@ export const vocabService = {
    * Retrieves Production Phase data.
    */
   getProductionPhase: async (id: string): Promise<VocabSessionResponse> => {
-    const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/phases/production`);
+    const response = await apiClient.get<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/production`);
     return response.data;
   },
 
@@ -78,7 +79,7 @@ export const vocabService = {
    * Regenerate vocabulary list (Phase 1).
    */
   regenerateVocabulary: async (id: string): Promise<VocabSessionResponse> => {
-    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/regenerate`);
+    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/discovery/regenerate`);
     return response.data;
   },
 
@@ -86,7 +87,7 @@ export const vocabService = {
    * Update the vocabulary list.
    */
   updateVocabularyList: async (id: string, words: any[]): Promise<VocabSessionResponse> => {
-    const response = await apiClient.put<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/vocabulary`, { words });
+    const response = await apiClient.put<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/discovery/vocabulary`, { words });
     return response.data;
   },
 
@@ -94,7 +95,7 @@ export const vocabService = {
    * Lock the vocabulary list and proceed.
    */
   confirmVocabularyList: async (id: string): Promise<VocabSessionResponse> => {
-    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/confirm-vocabulary`);
+    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/discovery/confirm`);
     return response.data;
   },
 
@@ -102,7 +103,7 @@ export const vocabService = {
    * Start Contextualization Phase (Step 1 -> Step 2).
    */
   startContextualization: async (id: string): Promise<VocabSessionResponse> => {
-     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/transition/contextualization`);
+     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/discovery/transition`);
      return response.data;
   },
 
@@ -110,7 +111,7 @@ export const vocabService = {
    * Regenerate Narrative (Phase 2).
    */
   regenerateNarrative: async (id: string): Promise<VocabSessionResponse> => {
-     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/regenerate-narrative`);
+     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/contextualization/regenerate`);
      return response.data;
   },
 
@@ -118,7 +119,7 @@ export const vocabService = {
    * Transition to Production Phase (Step 2 -> Step 3).
    */
   transitionToProduction: async (id: string): Promise<VocabSessionResponse> => {
-    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/transition/production`);
+    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/contextualization/transition`);
     return response.data;
   },
 
@@ -126,7 +127,7 @@ export const vocabService = {
    * Submit writing for AI evaluation (Phase 3).
    */
   submitWriting: async (id: string, userParagraph: string): Promise<any> => {
-    const response = await apiClient.post<any>(`/api/v1/vocab/sessions/${id}/submit`, { userParagraph });
+    const response = await apiClient.post<any>(`/api/v1/vocab/sessions/${id}/production/submit`, { userParagraph });
     return response.data;
   },
 
@@ -134,7 +135,7 @@ export const vocabService = {
    * Get production history.
    */
   getProductionHistory: async (id: string): Promise<any[]> => {
-    const response = await apiClient.get<any[]>(`/api/v1/vocab/sessions/${id}/history`);
+    const response = await apiClient.get<any[]>(`/api/v1/vocab/sessions/${id}/production/history`);
     return response.data;
   },
 
@@ -143,6 +144,14 @@ export const vocabService = {
    */
   completeSession: async (id: string): Promise<VocabSessionResponse> => {
     const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/complete`);
+    return response.data;
+  },
+
+  /**
+   * Save a draft of the user's paragraph (Phase 3).
+   */
+  saveDraft: async (id: string, userDraft: string): Promise<VocabProductionHistory> => {
+    const response = await apiClient.post<VocabProductionHistory>(`/api/v1/vocab/sessions/${id}/production/draft`, { userDraft });
     return response.data;
   }
 };
