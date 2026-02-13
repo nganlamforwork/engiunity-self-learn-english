@@ -9,6 +9,13 @@ import com.engiunity.modules.ai.dtos.AIUsageSummaryDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.support.PageableExecutionUtils;
+
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
@@ -33,6 +40,49 @@ public class AIUsageService {
 
     private final AIUsageHistoryRepository aiUsageHistoryRepository;
     private final AIUserManagementService aiUserManagementService;
+    private final MongoTemplate mongoTemplate;
+
+    /**
+     * Retrieves paged usage history for a specific user with filtering.
+     */
+    public Page<AIUsageHistory> getUsageHistory(
+            String userId,
+            AIFeature feature,
+            AICallStatus status,
+            AIErrorCode errorCode,
+            Instant fromDate,
+            Instant toDate,
+            Pageable pageable) {
+
+        Query query = new Query().with(pageable);
+        Criteria criteria = Criteria.where("userId").is(userId);
+
+        if (feature != null) {
+            criteria.and("feature").is(feature);
+        }
+        if (status != null) {
+            criteria.and("status").is(status);
+        }
+        if (errorCode != null) {
+            criteria.and("errorCode").is(errorCode);
+        }
+        if (fromDate != null && toDate != null) {
+            criteria.and("timestamp").gte(fromDate).lte(toDate);
+        } else if (fromDate != null) {
+            criteria.and("timestamp").gte(fromDate);
+        } else if (toDate != null) {
+            criteria.and("timestamp").lte(toDate);
+        }
+
+        query.addCriteria(criteria);
+
+        List<AIUsageHistory> list = mongoTemplate.find(query, AIUsageHistory.class);
+
+        return PageableExecutionUtils.getPage(
+                list,
+                pageable,
+                () -> mongoTemplate.count(Query.of(query).skip(-1).limit(-1), AIUsageHistory.class));
+    }
 
     /**
      * Checks if a user has exceeded their usage limits.
@@ -75,7 +125,7 @@ public class AIUsageService {
      * Records a completed AI interaction.
      */
     public void trackUsage(String userId, String keyId, String model, AIFeature feature,
-            int inputTokens, int outputTokens, AICallStatus status, AIErrorCode errorCode,
+            int inputTokens, int outputTokens, long latencyMs, AICallStatus status, AIErrorCode errorCode,
             java.util.Map<String, String> metadata) {
 
         AIUsageHistory history = new AIUsageHistory();
@@ -89,15 +139,34 @@ public class AIUsageService {
         history.setTotalTokens(inputTokens + outputTokens);
         history.setStatus(status);
         history.setErrorCode(errorCode);
+        history.setLatency(latencyMs);
         history.setTimestamp(Instant.now());
         history.setMetadata(metadata);
         history.setCreatedAt(Instant.now());
 
-        // Calculate Cost: Mock data now
-        double cost = -1000;
-        history.setCost(cost);
+        // Calculate Cost based on Gemini pricing (Approximate)
+        history.setCost(calculateCost(model, inputTokens, outputTokens));
 
         aiUsageHistoryRepository.save(history);
+    }
+
+    private double calculateCost(String model, int inputTokens, int outputTokens) {
+        if (model == null) return 0.0;
+        
+        // Approximate Gemini pricing per 1M tokens
+        double inputRate;
+        double outputRate;
+        
+        if (model.contains("pro")) {
+            inputRate = 1.25 / 1_000_000.0;
+            outputRate = 3.75 / 1_000_000.0;
+        } else {
+            // Flash or default
+            inputRate = 0.1 / 1_000_000.0;
+            outputRate = 0.4 / 1_000_000.0;
+        }
+        
+        return (inputTokens * inputRate) + (outputTokens * outputRate);
     }
 
     public AIUsageSummaryDto getUsageSummary(String userId, AggregationPeriod period) {

@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { LucideIcon, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,9 @@ interface PageHeaderProps {
   title: React.ReactNode;
   description?: React.ReactNode;
   backHref?: string;
+  backIcon?: LucideIcon;
+  showBack?: boolean;
+  icon?: LucideIcon;
   className?: string;
   children?: React.ReactNode;
 }
@@ -19,6 +22,9 @@ export const PageHeader = ({
   title,
   description,
   backHref,
+  backIcon: BackIcon = ArrowLeft,
+  showBack = true,
+  icon: Icon,
   className,
   children
 }: PageHeaderProps) => {
@@ -39,14 +45,20 @@ export const PageHeader = ({
       className={cn("relative flex items-start justify-between gap-6 py-2", className)}
     >
       <div className="flex items-start gap-4">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={handleBack}
-          className="mt-0.5 h-10 w-10 rounded-xl bg-secondary/30 hover:bg-secondary/50 text-muted-foreground hover:text-primary transition-all duration-300 border border-border/50"
-        >
-          <ArrowLeft size={20} />
-        </Button>
+        {showBack ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleBack}
+            className="mt-0.5 h-10 w-10 rounded-xl bg-secondary/30 hover:bg-secondary/50 text-muted-foreground hover:text-primary transition-all duration-300 border border-border/50"
+          >
+            <BackIcon size={20} />
+          </Button>
+        ) : Icon ? (
+          <div className="mt-0.5 flex h-16 w-16 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+            <Icon size={36} />
+          </div>
+        ) : null}
         
         <div className="space-y-1 relative">
           

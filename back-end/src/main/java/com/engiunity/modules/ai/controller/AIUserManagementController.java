@@ -3,12 +3,17 @@ package com.engiunity.modules.ai.controller;
 import com.engiunity.common.ai.AggregationPeriod;
 import com.engiunity.modules.ai.dtos.*;
 import com.engiunity.modules.ai.entities.AIConfig;
+import com.engiunity.modules.ai.entities.AIUsageHistory;
 import com.engiunity.modules.ai.service.AIUsageService;
 import com.engiunity.modules.ai.service.AIUserManagementService;
 import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.modules.user.entities.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +35,23 @@ public class AIUserManagementController {
 
         private final AIUserManagementService aiUserManagementService;
         private final AIUsageService aiUsageService;
+
+    @GetMapping("/history")
+    public ResponseEntity<Page<AIUsageHistory>> getUsageHistory(
+            @CurrentUser User user,
+            @RequestParam(required = false) com.engiunity.common.ai.AIFeature feature,
+            @RequestParam(required = false) com.engiunity.common.ai.AICallStatus status,
+            @RequestParam(required = false) com.engiunity.common.ai.AIErrorCode errorCode,
+            @RequestParam(required = false) java.time.Instant fromDate,
+            @RequestParam(required = false) java.time.Instant toDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        log.info("[AIUserManagementController][getUsageHistory] Received getUsageHistory request for user: {}, page: {}, size: {}, filters: [feature={}, status={}, errorCode={}, from={}, to={}]",
+                user.getId(), page, size, feature, status, errorCode, fromDate, toDate);
+        String userIdStr = String.valueOf(user.getId());
+        Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size, org.springframework.data.domain.Sort.by("timestamp").descending());
+        return ResponseEntity.ok(aiUsageService.getUsageHistory(userIdStr, feature, status, errorCode, fromDate, toDate, pageable));
+    }
 
         @GetMapping("/usage")
         public ResponseEntity<AIUsageSummaryDto> getUsageSummary(

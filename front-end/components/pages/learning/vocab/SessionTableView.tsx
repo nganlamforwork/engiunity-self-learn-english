@@ -59,10 +59,10 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSession();
 
   return (
-    <div className="rounded-2xl border border-border/40 bg-white/30 dark:bg-zinc-900/40 overflow-hidden">
+    <div className="rounded-xl border border-border/40 bg-white/30 dark:bg-zinc-900/40 overflow-hidden">
       <Table>
         <TableHeader>
-          <TableRow className="hover:bg-transparent border-border/40 bg-secondary/10">
+          <TableRow className="bg-secondary">
             <TableHead className="font-bold py-4">Chủ đề</TableHead>
             <TableHead className="font-bold">Trình độ</TableHead>
             <TableHead className="font-bold">Giai đoạn</TableHead>
@@ -90,7 +90,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
              const isDeleted = journey.overallStatus === SessionStatus.DELETED;
 
              return (
-              <TableRow key={id} className={cn("group hover:bg-white/50 dark:hover:bg-white/5 border-border/40 transition-colors", (isArchived || isDeleted) && "opacity-75 grayscale-[0.0]")}>
+              <TableRow key={id} className={cn((isArchived || isDeleted) && "opacity-75 grayscale-[0.0]")}>
                 <TableCell className="py-4 font-medium">
                   <div className="flex flex-col">
                     <span className="font-bold text-base">{config.topic}</span>

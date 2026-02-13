@@ -151,7 +151,7 @@ function NavSubItem({ item }: { item: ProjectItem }) {
 
 export function NavSection({
   projects,
-  label = "Kỹ năng",
+  label,
 }: {
   projects: ProjectItem[];
   label?: string;

@@ -68,73 +68,89 @@ public class AIOrchestratorService {
             throw new AIException(AIErrorCode.NO_AVAILABLE_KEYS);
         }
 
-        // 4. Resolve Model (Strict overrides request, otherwise request model/feature resolution)
+        // 4. Resolve Model
         String modelToUse = resolveModel(config, request);
-        request.setModel(modelToUse); // Ensure request has the resolved model
+        request.setModel(modelToUse);
 
         // 5. Execute with Retry Logic
         AIResponse response = null;
-        AIConfig.ApiKey usedKey = null;
         AIErrorCode lastError = null;
+        
         if (config.getRetryMode() == RetryMode.FIRST_ONLY) {
-            usedKey = availableKeys.get(0);
+            AIConfig.ApiKey key = availableKeys.get(0);
+            long startTime = System.currentTimeMillis();
             try {
-                response = executeRequest(usedKey, config.getProvider(), request);
+                response = executeRequest(key, config.getProvider(), request);
+                trackSuccess(userId, key.getId(), modelToUse, request, response);
             } catch (AIException e) {
                 lastError = e.getErrorCode();
-                log.error("AI Request failed with FIRST_ONLY mode: {}", e.getMessage());
+                trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
             } catch (Exception e) {
                 lastError = AIErrorCode.NETWORK_ERROR;
-                log.error("Unexpected error in AI FIRST_ONLY mode", e);
+                trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
             }
         } else {
             // RETRY_IN_ORDER
             for (AIConfig.ApiKey key : availableKeys) {
-                usedKey = key;
+                long startTime = System.currentTimeMillis();
                 try {
                     response = executeRequest(key, config.getProvider(), request);
+                    trackSuccess(userId, key.getId(), modelToUse, request, response);
                     break; // Success!
                 } catch (AIException e) {
                     lastError = e.getErrorCode();
+                    trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
                     log.warn("AI Request failed for key: {}. Error: {}. Retrying next key...", key.getLabel(), e.getErrorCode());
                 } catch (Exception e) {
                     lastError = AIErrorCode.NETWORK_ERROR;
+                    trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
                     log.warn("Unexpected error for key: {}. Retrying next key...", key.getLabel(), e);
                 }
             }
         }
 
         if (response == null) {
-            // All attempts failed
-            aiUsageService.trackUsage(
-                    userId,
-                    usedKey != null ? usedKey.getId() : "unknown",
-                    modelToUse,
-                    request.getFeature(),
-                    0, 0,
-                    AICallStatus.ERROR,
-                    lastError,
-                    request.getMetadata());
-            
             throw new AIException(
                 lastError != null ? lastError : AIErrorCode.UNKNOWN_ERROR,
                 "AI Request failed after attempts. Last error: " + (lastError != null ? lastError.name() : "UNKNOWN")
             );
         }
 
-        // 6. Record Usage (Success)
+        return response;
+    }
+
+    private void trackSuccess(String userId, String keyId, String model, AIRequest request, AIResponse response) {
         aiUsageService.trackUsage(
                 userId,
-                usedKey.getId(),
-                modelToUse,
+                keyId,
+                model,
                 request.getFeature(),
                 response.getInputTokens(),
                 response.getOutputTokens(),
+                response.getLatencyMs(),
                 AICallStatus.SUCCESS,
                 null,
                 request.getMetadata());
+    }
 
-        return response;
+    private void trackFailure(String userId, String keyId, String model, AIRequest request, AIErrorCode errorCode, long latencyMs) {
+        aiUsageService.trackUsage(
+                userId,
+                keyId,
+                model,
+                request.getFeature(),
+                0, 0,
+                latencyMs,
+                getCallStatus(errorCode),
+                errorCode,
+                request.getMetadata());
+    }
+
+    private AICallStatus getCallStatus(AIErrorCode errorCode) {
+        if (errorCode == AIErrorCode.INVALID_API_KEY) {
+            return AICallStatus.INVALID_KEY;
+        }
+        return AICallStatus.ERROR;
     }
 
     /**
