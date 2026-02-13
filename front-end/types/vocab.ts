@@ -156,8 +156,8 @@ export interface VocabSessionResponse {
     words: WordEntry[];
     isWordsLocked: boolean;
     narratives: ContextualNarrative[];
-    productionHistory: VocabProductionHistory[];
   };
+  productionHistory: VocabProductionHistory[];
   createdAt: number;
   updatedAt: number;
 }

@@ -243,8 +243,7 @@ public class VocabMasteryService {
         session.getJourney().setOverallStatus(SessionStatus.LEARNING);
         session.setUpdatedAt(System.currentTimeMillis());
 
-        // Generate initial narrative V1
-        return regenerateNarrative(sessionId, userId);
+        return sessionRepository.save(session);
     }
 
     /**
@@ -293,6 +292,7 @@ public class VocabMasteryService {
             session.getContent().setContextualNarratives(new ArrayList<>(latestVersions));
         }
 
+        session.getJourney().getPhaseStates().getContextualization().setStatus(PhaseStatus.IN_PROGRESS);
         session.getJourney().getPhaseStates().getContextualization().setUpdatedAt(System.currentTimeMillis());
         session.setUpdatedAt(System.currentTimeMillis());
 

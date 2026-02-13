@@ -1,56 +1,56 @@
 "use client";
 
-import * as React from "react";
-import { PageHeader } from "@/components/ui/page-header";
-import { LoadingBlock } from "@/components/ui/loading-block";
-import { EmptyState } from "@/components/ui/empty-state";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { format } from "date-fns";
-import { 
-  History, 
-  AlertCircle, 
-  CheckCircle2, 
-  Brain, 
-  X,
-  Eye,
-  RefreshCw
-} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { 
-  useAIUsageHistory, 
-  useAIConfig, 
-  AIUsageFilters 
-} from "@/hooks/features/use-ai-config";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
+import { LoadingBlock } from "@/components/ui/loading-block";
+import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from "@/components/ui/table";
+import {
+  AIUsageFilters,
+  useAIConfig,
+  useAIUsageHistory
+} from "@/hooks/features/use-ai-config";
+import { format } from "date-fns";
+import {
+  AlertCircle,
+  Brain,
+  CheckCircle2,
+  Eye,
+  History,
+  RefreshCw,
+  X
+} from "lucide-react";
+import * as React from "react";
 
 const statusMap: Record<string, { label: string; icon: React.ReactNode; variant: any }> = {
   'success': { 
@@ -261,6 +261,7 @@ export default function AIUsageHistoryPage() {
                       <TableHead className="font-bold">Tính năng</TableHead>
                       <TableHead className="font-bold">Model</TableHead>
                       <TableHead className="font-bold text-right">Tokens</TableHead>
+                      <TableHead className="font-bold text-right">Độ trễ</TableHead>
                       <TableHead className="font-bold text-center pr-6">Trạng thái</TableHead>
                       <TableHead className="font-bold text-center w-[100px] pr-6">Thao tác</TableHead>
                     </TableRow>
@@ -309,6 +310,9 @@ export default function AIUsageHistoryPage() {
                                 <span>Out: <b>{record.outputTokens.toLocaleString()}</b></span>
                               </div>
                             </div>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {record.latency}ms
                           </TableCell>
                           <TableCell className="text-center">
                             <div className="flex justify-center">
@@ -394,8 +398,8 @@ export default function AIUsageHistoryPage() {
           </DialogHeader>
           
           {selectedRecord && (
-            <div className="py-4 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+            <div className="py-4 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Thời gian</p>
                   <p className="text-sm font-semibold">{format(new Date(selectedRecord.timestamp), "HH:mm:ss - dd/MM/yyyy")}</p>
@@ -450,7 +454,7 @@ export default function AIUsageHistoryPage() {
                 {selectedRecord.cost > 0 && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Chi phí ước tính</p>
-                    <p className="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                       ${selectedRecord.cost.toFixed(6)}
                     </p>
                   </div>
@@ -459,7 +463,7 @@ export default function AIUsageHistoryPage() {
                 {selectedRecord.latency > 0 && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Độ trễ</p>
-                    <p className="text-sm font-mono font-bold text-muted-foreground">
+                    <p className="text-sm font-bold">
                       {selectedRecord.latency}ms
                     </p>
                   </div>
