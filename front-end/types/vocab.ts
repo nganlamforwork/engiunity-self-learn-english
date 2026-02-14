@@ -82,6 +82,9 @@ export interface WordEntry {
   pos?: string;
   definition: Translation;
   example: Translation;
+  topic?: string;
+  subTopic?: string;
+  level?: string;
 }
 
 export interface ContextualNarrative {
@@ -202,12 +205,12 @@ export interface VocabWordbook {
     exampleEn?: string;
     exampleVi?: string;
   };
+  topic?: string;
+  subTopic?: string;
+  level?: string;
   sources: {
     type: 'SESSION' | 'MANUAL' | 'UPLOAD';
     referenceId?: string;
-    topic?: string;
-    subTopic?: string;
-    level?: string;
     addedAt: number;
   }[];
   masteryStats: MasteryStats;

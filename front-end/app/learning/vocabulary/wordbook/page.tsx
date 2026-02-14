@@ -41,7 +41,7 @@ import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
 import { useWordbook, useWordbookStats } from '@/hooks/features/use-wordbook';
-import { CEFR_LEVEL_LIST, getCEFRCode } from '@/lib/constants/vocab';
+import { CEFR_LEVEL_LIST } from '@/lib/constants/vocab';
 import { toSentenceCase } from '@/lib/utils';
 import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
@@ -115,7 +115,10 @@ export default function WordbookPage() {
           defVi: updatedWordEntry.definition.vi,
           exampleEn: updatedWordEntry.example.en,
           exampleVi: updatedWordEntry.example.vi,
-        }
+        },
+        topic: updatedWordEntry.topic,
+        subTopic: updatedWordEntry.subTopic,
+        level: updatedWordEntry.level
       };
       updateWord(editingWord.id, updatedData);
       setEditingWord(null);
@@ -133,7 +136,10 @@ export default function WordbookPage() {
     example: {
       en: word.lexicalData.exampleEn || '',
       vi: word.lexicalData.exampleVi || '',
-    }
+    },
+    topic: word.topic || '',
+    subTopic: word.subTopic || '',
+    level: word.level || ''
   });
 
   const clearFilters = () => {
@@ -417,18 +423,18 @@ export default function WordbookPage() {
                         words.map((word: VocabWordbook) => (
                           <TableRow key={word.id} className="group hover:bg-muted/30 transition-colors">
                             <TableCell>
-                              <span className="text-sm font-medium text-foreground/80 line-clamp-1" title={word.sources?.[0]?.topic}>
-                                {word.sources?.[0]?.topic || '---'}
+                              <span className="text-sm font-medium text-foreground/80 line-clamp-1" title={word.topic}>
+                                {word.topic || '---'}
                               </span>
                             </TableCell>
                             <TableCell>
-                              <span className="text-sm text-muted-foreground line-clamp-1" title={word.sources?.[0]?.subTopic}>
-                                {word.sources?.[0]?.subTopic || '---'}
+                              <span className="text-sm text-muted-foreground line-clamp-1" title={word.subTopic}>
+                                {word.subTopic || '---'}
                               </span>
                             </TableCell>
                             <TableCell>
-                              {word.sources?.[0]?.level ? (
-                                <CEFRBadge level={getCEFRCode(word.sources[0].level)} size="sm" />
+                              {word.level ? (
+                                <CEFRBadge level={word.level} size="sm" />
                               ) : <span className="text-muted-foreground text-xs">---</span>}
                             </TableCell>
                             <TableCell className="py-4 pl-6">
@@ -550,12 +556,45 @@ export default function WordbookPage() {
 
       {/* Detail Dialog */}
       <Dialog open={!!detailWord} onOpenChange={(open) => !open && setDetailWord(null)}>
-        <DialogContent className="max-w-xl">
+        <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle>Chi tiết từ vựng</DialogTitle>
           </DialogHeader>
           {detailWord && (
             <div className="space-y-4">
+
+              {/* Metadata Grid */}
+              <div className="grid grid-cols-3 gap-2">
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">
+                    Chủ đề
+                  </span>
+                  <p className="text-sm font-bold text-foreground line-clamp-1 truncate" title={detailWord.topic}>
+                    {detailWord.topic || '---'}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">
+                    Chủ đề phụ
+                  </span>
+                  <p className="text-sm font-semibold text-muted-foreground line-clamp-1 truncate" title={detailWord.subTopic}>
+                    {detailWord.subTopic || '---'}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">
+                    Trình độ
+                  </span>
+                  <div className="flex items-center pt-0.5">
+                    {detailWord.level ? (
+                      <CEFRBadge level={detailWord.level} mode="full" size="sm" />
+                    ) : (
+                      <span className="text-sm font-semibold text-muted-foreground">---</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <div className="flex flex-col items-start gap-2">
                 <h2 className="text-2xl font-bold text-primary">{toSentenceCase(detailWord.word)}</h2>
                 <div className="flex items-center gap-2"><WordPOSTag pos={detailWord.lexicalData.pos} variant="solid" />

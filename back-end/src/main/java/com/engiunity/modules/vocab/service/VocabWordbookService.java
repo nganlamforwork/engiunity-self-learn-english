@@ -46,6 +46,11 @@ public class VocabWordbookService {
             VocabWordbook wordbook;
             if (existing.isPresent()) {
                 wordbook = existing.get();
+                // Update top-level fields (latest sync wins)
+                wordbook.setTopic(session.getConfig() != null ? session.getConfig().getTopic() : null);
+                wordbook.setSubTopic(session.getConfig() != null ? session.getConfig().getSubTopic() : null);
+                wordbook.setLevel(session.getConfig() != null ? session.getConfig().getLevel() : null);
+
                 // Add this session as a source if not already present
                 boolean sourceExists = wordbook.getSources().stream()
                         .anyMatch(s -> session.getId().equals(s.getReferenceId()));
@@ -53,9 +58,6 @@ public class VocabWordbookService {
                     wordbook.getSources().add(VocabWordbook.WordSource.builder()
                             .type("SESSION")
                             .referenceId(session.getId())
-                            .topic(session.getConfig() != null ? session.getConfig().getTopic() : null)
-                            .subTopic(session.getConfig() != null ? session.getConfig().getSubTopic() : null)
-                            .level(session.getConfig() != null ? session.getConfig().getLevel() : null)
                             .addedAt(System.currentTimeMillis())
                             .build());
                 }
@@ -64,6 +66,9 @@ public class VocabWordbookService {
                         .userId(userId)
                         .word(entry.getWord())
                         .normalized(normalized)
+                        .topic(session.getConfig() != null ? session.getConfig().getTopic() : null)
+                        .subTopic(session.getConfig() != null ? session.getConfig().getSubTopic() : null)
+                        .level(session.getConfig() != null ? session.getConfig().getLevel() : null)
                         .lexicalData(VocabWordbook.LexicalData.builder()
                                 .pos(entry.getPos())
                                 .transliteration(entry.getTransliteration())
@@ -75,9 +80,6 @@ public class VocabWordbookService {
                         .sources(new ArrayList<>(List.of(VocabWordbook.WordSource.builder()
                                 .type("SESSION")
                                 .referenceId(session.getId())
-                                .topic(session.getConfig() != null ? session.getConfig().getTopic() : null)
-                                .subTopic(session.getConfig() != null ? session.getConfig().getSubTopic() : null)
-                                .level(session.getConfig() != null ? session.getConfig().getLevel() : null)
                                 .addedAt(System.currentTimeMillis())
                                 .build())))
                         .masteryStats(new VocabWordbook.MasteryStats())
@@ -216,6 +218,10 @@ public class VocabWordbookService {
             if (updatedLex.getExampleVi() != null) existingLex.setExampleVi(updatedLex.getExampleVi());
         }
 
+        if (updatedWord.getTopic() != null) existing.setTopic(updatedWord.getTopic());
+        if (updatedWord.getSubTopic() != null) existing.setSubTopic(updatedWord.getSubTopic());
+        if (updatedWord.getLevel() != null) existing.setLevel(updatedWord.getLevel());
+
         existing.setUpdatedAt(System.currentTimeMillis());
         return wordbookRepository.save(existing);
     }
@@ -241,16 +247,15 @@ public class VocabWordbookService {
             criteriaList.add(Criteria.where("lexicalData.pos").is(request.getPos()));
         }
 
-        // Source metadata filters (Topic, Level)
-        // Since sources is a list, we check if any source matches
+        // Source metadata filters (Topic, Level) - Now root fields
         if (request.getTopic() != null && !request.getTopic().isBlank()) {
-            criteriaList.add(Criteria.where("sources.topic").is(request.getTopic()));
+            criteriaList.add(Criteria.where("topic").is(request.getTopic()));
         }
         if (request.getSubTopic() != null && !request.getSubTopic().isBlank()) {
-            criteriaList.add(Criteria.where("sources.subTopic").is(request.getSubTopic()));
+            criteriaList.add(Criteria.where("subTopic").is(request.getSubTopic()));
         }
         if (request.getLevel() != null && !request.getLevel().isBlank()) {
-            criteriaList.add(Criteria.where("sources.level").is(request.getLevel()));
+            criteriaList.add(Criteria.where("level").is(request.getLevel()));
         }
 
         // Mastery stats filters

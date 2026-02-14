@@ -1,8 +1,7 @@
 "use client";
 
-import { ThemeProvider } from "@/context/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { useAuthStore } from "@/store/auth-store";
+import { ThemeProvider } from "@/context/theme-provider";
 import { useEffect, useState } from "react";
 import QueryProvider from "./providers/query-provider";
 

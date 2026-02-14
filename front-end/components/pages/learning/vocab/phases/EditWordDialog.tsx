@@ -17,7 +17,9 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { CEFR_LEVEL_LIST } from '@/lib/constants/vocab';
 import { formatIPA, toSentenceCase } from '@/lib/utils';
 import { WordEntry } from '@/types/vocab';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,6 +32,9 @@ const editWordSchema = z.object({
   word: z.string().min(1, "Từ vựng không được để trống"),
   pos: z.string().optional(),
   transliteration: z.string().optional(),
+  topic: z.string().optional(),
+  subTopic: z.string().optional(),
+  level: z.string().optional(),
   definition: z.object({
     en: z.string().min(1, "Định nghĩa tiếng Anh bắt buộc"),
     vi: z.string().min(1, "Định nghĩa tiếng Việt bắt buộc"),
@@ -87,6 +92,58 @@ export const EditWordDialog: React.FC<EditWordDialogProps> = ({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <FormField
+                control={form.control}
+                name="topic"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Chủ đề</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Chủ đề chính..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="subTopic"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Chủ đề phụ</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Chủ đề phụ..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="level"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Trình độ</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || "all"}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Trình độ" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="all">Mọi trình độ</SelectItem>
+                        {CEFR_LEVEL_LIST.map((level) => (
+                          <SelectItem key={level.code} value={level.code}>{level.full}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}

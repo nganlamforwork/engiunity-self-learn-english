@@ -41,6 +41,10 @@ public class VocabWordbook {
 
     private LexicalData lexicalData;
 
+    private String topic;
+    private String subTopic;
+    private String level;
+
     /**
      * Track where this word was learned from (Session, Manual entry, etc.)
      */
@@ -89,9 +93,6 @@ public class VocabWordbook {
     public static class WordSource {
         private String type; // "SESSION" | "MANUAL" | "UPLOAD"
         private String referenceId; // Session ID if from session
-        private String topic;
-        private String subTopic;
-        private String level;
         private Long addedAt;
     }
 

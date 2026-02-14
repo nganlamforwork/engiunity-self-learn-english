@@ -1,7 +1,7 @@
-import "./globals.css";
+import { Providers } from "@/components/providers";
 import type { Metadata } from "next";
 import { Raleway } from "next/font/google";
-import { Providers } from "@/components/providers";
+import "./globals.css";
 
 const raleway = Raleway({
   variable: "--font-raleway",
@@ -11,6 +11,9 @@ const raleway = Raleway({
 export const metadata: Metadata = {
   title: "Engiunity - Tự học tiếng Anh với AI",
   description: "Nền tảng tự học tiếng Anh thông minh tích hợp công nghệ AI",
+  icons: {
+    icon: "/Engiunity.svg",
+  },
 };
 
 export default function RootLayout({

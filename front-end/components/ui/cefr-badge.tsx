@@ -1,12 +1,14 @@
 "use client";
 
-import React from 'react';
+import { getCEFRCode, getCEFRFullLabel, getCEFRLabel } from '@/lib/constants/vocab';
 import { cn } from '@/lib/utils';
+import React from 'react';
 
 interface CEFRBadgeProps {
   level: string;
   className?: string;
   size?: 'sm' | 'md' | 'lg';
+  mode?: 'code' | 'label' | 'full';
 }
 
 const levelColors: Record<string, string> = {
@@ -21,21 +23,26 @@ const levelColors: Record<string, string> = {
 export const CEFRBadge: React.FC<CEFRBadgeProps> = ({ 
   level, 
   className,
-  size = 'md' 
+  size = 'md',
+  mode = 'code'
 }) => {
-  const upperLevel = level.toUpperCase();
-  const colorClass = levelColors[upperLevel] || 'bg-secondary text-secondary-foreground border-border';
+  const code = getCEFRCode(level);
+  const colorClass = levelColors[code] || 'bg-secondary text-secondary-foreground border-border';
+
+  const displayText = mode === 'full' 
+    ? getCEFRFullLabel(level) 
+    : (mode === 'label' ? getCEFRLabel(level) : code);
 
   return (
     <span className={cn(
-      "inline-flex items-center justify-center font-bold border rounded-lg transition-colors",
+      "inline-flex items-center justify-center font-bold border rounded-lg transition-colors whitespace-nowrap",
       size === 'sm' && "text-xs px-1.5 py-0",
       size === 'md' && "text-xs px-2 py-0.5",
       size === 'lg' && "text-sm px-3 py-1",
       colorClass,
       className
     )}>
-      {upperLevel}
+      {displayText}
     </span>
   );
 };
