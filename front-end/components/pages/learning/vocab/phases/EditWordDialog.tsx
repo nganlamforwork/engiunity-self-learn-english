@@ -39,6 +39,10 @@ const editWordSchema = z.object({
     en: z.string().min(1, "Định nghĩa tiếng Anh bắt buộc"),
     vi: z.string().min(1, "Định nghĩa tiếng Việt bắt buộc"),
   }),
+  example: z.object({
+    en: z.string().optional(),
+    vi: z.string().optional(),
+  }),
 });
 
 interface EditWordDialogProps {
