@@ -248,3 +248,9 @@ export interface VocabWordbookStats {
   mastered: number;
   unmastered: number;
 }
+
+export interface BatchImportResult {
+  successCount: number;
+  skippedCount: number;
+  totalAttempted: number;
+}

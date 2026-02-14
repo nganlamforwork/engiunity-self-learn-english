@@ -1,9 +1,9 @@
 "use client"
 
-import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { cva, type VariantProps } from "class-variance-authority"
-import { X, Info, CheckCircle2, AlertTriangle, AlertCircle } from "lucide-react"
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -17,7 +17,13 @@ const DialogClose = DialogPrimitive.Close
 
 type DialogVariant = "default" | "info" | "success" | "warning" | "error";
 
-const DialogVariantContext = React.createContext<DialogVariant>("default");
+const DialogContext = React.createContext<{ 
+  variant: DialogVariant; 
+  separator: boolean 
+}>({ 
+  variant: "default", 
+  separator: true 
+});
 
 const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,
@@ -55,8 +61,10 @@ const dialogVariants = cva(
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & 
-  VariantProps<typeof dialogVariants>
->(({ className, children, variant = "default", ...props }, ref) => {
+  VariantProps<typeof dialogVariants> & {
+    separator?: boolean
+  }
+>(({ className, children, variant = "default", separator = true, ...props }, ref) => {
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -72,9 +80,9 @@ const DialogContent = React.forwardRef<
             variant === 'warning' ? "bg-warning/5 dark:bg-warning/10" : "bg-destructive/5 dark:bg-destructive/10"
           )} />
         )}
-        <DialogVariantContext.Provider value={variant as DialogVariant}>
+        <DialogContext.Provider value={{ variant: variant as DialogVariant, separator }}>
           {children}
-        </DialogVariantContext.Provider>
+        </DialogContext.Provider>
         <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
@@ -88,36 +96,44 @@ DialogContent.displayName = DialogPrimitive.Content.displayName
 const DialogHeader = ({
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left border-b pb-4",
-      className
-    )}
-    {...props}
-  />
-)
+}: React.HTMLAttributes<HTMLDivElement>) => {
+  const { separator } = React.useContext(DialogContext);
+  return (
+    <div
+      className={cn(
+        "flex flex-col space-y-1.5 text-center sm:text-left",
+        separator && "border-b pb-4",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 DialogHeader.displayName = "DialogHeader"
 
 const DialogFooter = ({
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 border-t pt-4",
-      className
-    )}
-    {...props}
-  />
-)
+}: React.HTMLAttributes<HTMLDivElement>) => {
+  const { separator } = React.useContext(DialogContext);
+  return (
+    <div
+      className={cn(
+        "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+        separator && "border-t pt-4",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 DialogFooter.displayName = "DialogFooter"
 
  const DialogTitle = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, children, ...props }, ref) => {
-  const variant = React.useContext(DialogVariantContext);
+  const { variant } = React.useContext(DialogContext);
 
   const VariantIcon = {
     info: Info,
@@ -164,14 +180,7 @@ const DialogDescription = React.forwardRef<
 DialogDescription.displayName = DialogPrimitive.Description.displayName
 
 export {
-  Dialog,
-  DialogPortal,
-  DialogOverlay,
-  DialogTrigger,
-  DialogClose,
-  DialogContent,
-  DialogHeader,
-  DialogFooter,
-  DialogTitle,
-  DialogDescription,
+  Dialog, DialogClose,
+  DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger
 }
+

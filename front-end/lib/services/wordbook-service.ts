@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/api-client';
-import { PageResponse, VocabWordbook, VocabWordbookFilters, VocabWordbookStats } from '@/types/vocab';
+import { BatchImportResult, PageResponse, VocabWordbook, VocabWordbookFilters, VocabWordbookStats } from '@/types/vocab';
 
 export const wordbookService = {
   /**
@@ -25,6 +25,14 @@ export const wordbookService = {
    */
   addWord: async (word: Partial<VocabWordbook>): Promise<VocabWordbook> => {
     const response = await apiClient.post<VocabWordbook>('/api/v1/vocab/wordbook', word);
+    return response.data;
+  },
+
+  /**
+   * Manually adds a batch of words to the wordbook.
+   */
+  addWordsBatch: async (words: Partial<VocabWordbook>[]): Promise<BatchImportResult> => {
+    const response = await apiClient.post<BatchImportResult>('/api/v1/vocab/wordbook/batch', words);
     return response.data;
   },
 

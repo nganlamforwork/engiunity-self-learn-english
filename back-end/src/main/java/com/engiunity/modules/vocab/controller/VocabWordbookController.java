@@ -6,6 +6,7 @@ import com.engiunity.common.annotations.RequireRole;
 import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.vocab.dtos.VocabWordbookSearchRequest;
 import com.engiunity.modules.vocab.dtos.VocabWordbookStatsResponse;
+import com.engiunity.modules.vocab.dtos.BatchImportResult;
 import com.engiunity.modules.vocab.entities.VocabWordbook;
 import com.engiunity.modules.vocab.service.VocabWordbookService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/vocab/wordbook")
@@ -62,6 +65,18 @@ public class VocabWordbookController {
         log.info("Manually adding word to wordbook for user: {}", user.getId());
         VocabWordbook savedWord = wordbookService.addWordManually(user.getId(), word);
         return ResponseEntity.ok(savedWord);
+    }
+
+    /**
+     * Manually adds a batch of words to the wordbook.
+     */
+    @PostMapping("/batch")
+    public ResponseEntity<BatchImportResult> addWordsBatch(
+            @CurrentUser User user,
+            @RequestBody List<VocabWordbook> words) {
+        log.info("Batch adding {} words to wordbook for user: {}", words.size(), user.getId());
+        BatchImportResult result = wordbookService.addWordsBatch(user.getId(), words);
+        return ResponseEntity.ok(result);
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.engiunity.modules.vocab.service;
 
+import com.engiunity.modules.vocab.dtos.BatchImportResult;
 import com.engiunity.modules.vocab.dtos.VocabWordbookSearchRequest;
 import com.engiunity.modules.vocab.dtos.VocabWordbookStatsResponse;
 import com.engiunity.modules.vocab.entities.VocabMasterySession;
@@ -114,25 +115,14 @@ public class VocabWordbookService {
      * Adds a word manually to the wordbook.
      */
     public VocabWordbook addWordManually(Long userId, VocabWordbook word) {
-        if (word.getWord() == null || word.getWord().isBlank()) {
-            throw new RuntimeException("Word content is required");
-        }
+        validateWordEntry(word);
         
         String wordStr = word.getWord().toLowerCase().trim();
         Optional<VocabWordbook> existing = wordbookRepository.findByUserIdAndWord(userId, wordStr);
 
         if (existing.isPresent()) {
-            throw new RuntimeException("Word already exists in your wordbook");
+            throw new RuntimeException("Word '" + wordStr + "' already exists in your wordbook");
         }
-
-        if (word.getLexicalData() == null) {
-            throw new RuntimeException("Lexical data is required for manual entry");
-        }
-
-        VocabWordbook.LexicalData lex = word.getLexicalData();
-        if (lex.getPos() == null || lex.getPos().isBlank()) throw new RuntimeException("Part of speech is required");
-        if (lex.getDefEn() == null || lex.getDefEn().isBlank()) throw new RuntimeException("English definition is required");
-        if (lex.getDefVi() == null || lex.getDefVi().isBlank()) throw new RuntimeException("Vietnamese definition is required");
 
         word.setUserId(userId);
         word.setWord(wordStr);
@@ -143,6 +133,70 @@ public class VocabWordbookService {
         word.setMasteryStats(new VocabWordbook.MasteryStats());
         
         return wordbookRepository.save(word);
+    }
+
+    /**
+     * Adds multiple words manually to the wordbook.
+     */
+    @Transactional
+    public BatchImportResult addWordsBatch(Long userId, List<VocabWordbook> words) {
+        if (words == null || words.isEmpty()) {
+            return BatchImportResult.builder().totalAttempted(0).successCount(0).skippedCount(0).build();
+        }
+        if (words.size() > 100) {
+            throw new RuntimeException("Batch size exceeds limit of 100 words");
+        }
+
+        int skippedCount = 0;
+        List<VocabWordbook> toSave = new ArrayList<>();
+        for (VocabWordbook word : words) {
+            validateWordEntry(word);
+            String wordStr = word.getWord().toLowerCase().trim();
+            
+            // Skip if exists in DB
+            Optional<VocabWordbook> existing = wordbookRepository.findByUserIdAndWord(userId, wordStr);
+            if (existing.isPresent()) {
+                log.warn("Skipping duplicate word: {}", wordStr);
+                skippedCount++;
+                continue;
+            }
+
+            word.setUserId(userId);
+            word.setWord(wordStr);
+            word.setSources(new ArrayList<>(List.of(VocabWordbook.WordSource.builder()
+                    .type("MANUAL")
+                    .addedAt(System.currentTimeMillis())
+                    .build())));
+            word.setMasteryStats(new VocabWordbook.MasteryStats());
+            toSave.add(word);
+        }
+
+        if (!toSave.isEmpty()) {
+            wordbookRepository.saveAll(toSave);
+        }
+
+        return BatchImportResult.builder()
+                .totalAttempted(words.size())
+                .successCount(toSave.size())
+                .skippedCount(skippedCount)
+                .build();
+    }
+
+    private void validateWordEntry(VocabWordbook word) {
+        if (word.getWord() == null || word.getWord().isBlank()) {
+            throw new RuntimeException("Word content is required");
+        }
+        if (word.getLexicalData() == null) {
+            throw new RuntimeException("Lexical data is required for '" + word.getWord() + "'");
+        }
+
+        VocabWordbook.LexicalData lex = word.getLexicalData();
+        if (lex.getPos() == null || lex.getPos().isBlank()) 
+            throw new RuntimeException("Part of speech is required for '" + word.getWord() + "'");
+        if (lex.getDefEn() == null || lex.getDefEn().isBlank()) 
+            throw new RuntimeException("English definition is required for '" + word.getWord() + "'");
+        if (lex.getDefVi() == null || lex.getDefVi().isBlank()) 
+            throw new RuntimeException("Vietnamese definition is required for '" + word.getWord() + "'");
     }
 
     /**

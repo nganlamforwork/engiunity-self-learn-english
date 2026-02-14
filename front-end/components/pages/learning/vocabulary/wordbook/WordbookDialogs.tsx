@@ -2,12 +2,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { HighlightedText } from '@/components/ui/highlighted-text';
 import { TTSButton } from '@/components/ui/tts-button';
@@ -50,7 +50,7 @@ export function WordbookDialogs({
     <>
       {/* Delete Confirmation Dialog */}
       <Dialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
-        <DialogContent variant="error">
+        <DialogContent variant="error" separator={false}>
           <DialogHeader>
             <DialogTitle>Xác nhận xóa từ vựng</DialogTitle>
             <DialogDescription>
@@ -58,7 +58,7 @@ export function WordbookDialogs({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteId(null)}>Hủy</Button>
+            <Button variant="ghost" onClick={() => setDeleteId(null)}>Hủy</Button>
             <Button variant="destructive" onClick={handleDelete} isLoading={isDeleting}>
               Xóa ngay
             </Button>

@@ -3,6 +3,7 @@
 import { ExportWordbookDialog } from '@/components/pages/learning/vocab/ExportWordbookDialog';
 import { EditWordDialog } from '@/components/pages/learning/vocab/phases/EditWordDialog';
 import { AddWordDialog } from '@/components/pages/learning/vocabulary/wordbook/AddWordDialog';
+import { ImportWordbookDialog } from '@/components/pages/learning/vocabulary/wordbook/ImportWordbookDialog';
 import { WordbookDialogs } from '@/components/pages/learning/vocabulary/wordbook/WordbookDialogs';
 import { WordbookFilters } from '@/components/pages/learning/vocabulary/wordbook/WordbookFilters';
 import { WordbookStats } from '@/components/pages/learning/vocabulary/wordbook/WordbookStats';
@@ -18,11 +19,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { useWordbook, useWordbookStats } from '@/hooks/features/use-wordbook';
+import { wordbookService } from '@/lib/services/wordbook-service';
 import { cn } from '@/lib/utils';
 import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
-import { BookOpenText, CheckCircle2, Download, Edit3, Eye, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { BookOpenText, CheckCircle2, Download, Edit3, Eye, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 import {
   DropdownMenu,
@@ -81,6 +84,7 @@ export default function WordbookPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
 
   const setPage = (page: number) => setFilters((prev: VocabWordbookFilters) => ({ ...prev, page }));
 
@@ -107,6 +111,10 @@ export default function WordbookPage() {
       level: newWordEntry.level
     };
     addWord(wordData);
+  };
+
+  const handleBatchImport = async (words: Partial<VocabWordbook>[]) => {
+    return await wordbookService.addWordsBatch(words);
   };
 
   const handleSaveEdit = (updatedWordEntry: WordEntry) => {
@@ -194,6 +202,15 @@ export default function WordbookPage() {
           startIcon={<Download size={16} />}
         >
           Xuất CSV
+        </Button>
+        <Button 
+          variant="ghost" 
+          size="sm"
+          onClick={() => setShowImportDialog(true)}
+          title="Nhập từ CSV"
+          startIcon={<Upload size={16} />}
+        >
+          Nhập CSV
         </Button>
         <Button 
           variant="outline" 
@@ -423,6 +440,20 @@ export default function WordbookPage() {
         open={showAddDialog}
         onOpenChange={setShowAddDialog}
         onSave={handleAddWord}
+      />
+      {/* Import Word Dialog */}
+      <ImportWordbookDialog
+        open={showImportDialog}
+        onOpenChange={setShowImportDialog}
+        onBatchSubmit={handleBatchImport}
+        onSuccess={(result) => {
+          refetch();
+          if (result.skippedCount > 0) {
+            toast.success(`Đã nhập ${result.successCount} từ. Đã bỏ qua ${result.skippedCount} từ đã tồn tại.`);
+          } else {
+            toast.success(`Đã nhập thành công ${result.successCount} từ!`);
+          }
+        }}
       />
     </div>
   );
