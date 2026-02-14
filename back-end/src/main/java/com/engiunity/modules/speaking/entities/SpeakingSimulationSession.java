@@ -32,7 +32,7 @@ public class SpeakingSimulationSession {
     private String id;
 
     @Indexed
-    private Long userId; // Reference to MySQL User ID
+    private Long userId; // Reference to Postgres User ID
 
     /**
      * Immutable configuration set during session creation
