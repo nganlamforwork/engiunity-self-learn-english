@@ -1,0 +1,78 @@
+package com.engiunity.modules.speaking.prompt;
+
+import com.engiunity.modules.ai.service.AIPromptLoader;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * Component that provides formatted AI prompts for the Speaking Simulation module.
+ * Prompts are loaded from external resource files via the shared AIPromptLoader.
+ */
+@Component
+@RequiredArgsConstructor
+public class SpeakingPrompts {
+
+    private final AIPromptLoader promptLoader;
+
+    private static final String PATH_QUESTION_GEN = "prompts/speaking/question_generation.txt";
+
+    /**
+     * Data class to hold a split AI prompt (System + User).
+     */
+    public record PromptBundle(String system, String user) {}
+
+    private PromptBundle loadAndSplit(String path) {
+        String content = promptLoader.load(path);
+        String system = "";
+        String user = content;
+
+        if (content.contains("===SYSTEM===") && content.contains("===USER===")) {
+            int systemStart = content.indexOf("===SYSTEM===") + "===SYSTEM===".length();
+            int systemEnd = content.indexOf("===USER===");
+            int userStart = systemEnd + "===USER===".length();
+
+            system = content.substring(systemStart, systemEnd).trim();
+            user = content.substring(userStart).trim();
+        }
+
+        return new PromptBundle(system, user);
+    }
+
+    /**
+     * Prompt for generating IELTS Speaking questions for multiple parts.
+     */
+    public PromptBundle getQuestionGenerationPrompt(
+            Map<Integer, Boolean> selectedParts,
+            String part1Topic,
+            String part1Subtopic,
+            String part2And3Topic,
+            String part2And3Subtopic) {
+
+        PromptBundle bundle = loadAndSplit(PATH_QUESTION_GEN);
+        
+        List<String> partsList = selectedParts.entrySet().stream()
+                .filter(Map.Entry::getValue)
+                .map(e -> String.valueOf(e.getKey()))
+                .collect(Collectors.toList());
+
+        String partsRequested = String.join(", ", partsList);
+        
+        String p1TopicStr = (part1Topic != null && !part1Topic.isEmpty()) ? part1Topic : "General everyday topics";
+        String p1SubtopicStr = (part1Subtopic != null && !part1Subtopic.isEmpty()) ? " (Specific focus: " + part1Subtopic + ")" : "";
+        
+        String p23TopicStr = (part2And3Topic != null && !part2And3Topic.isEmpty()) ? part2And3Topic : "Common IELTS topics";
+        String p23SubtopicStr = (part2And3Subtopic != null && !part2And3Subtopic.isEmpty()) ? " (Specific focus: " + part2And3Subtopic + ")" : "";
+
+        return new PromptBundle(
+                bundle.system(),
+                bundle.user()
+                        .replace("{parts}", partsRequested)
+                        .replace("{part1Topic}", p1TopicStr + p1SubtopicStr)
+                        .replace("{part2And3Topic}", p23TopicStr + p23SubtopicStr)
+        );
+    }
+}

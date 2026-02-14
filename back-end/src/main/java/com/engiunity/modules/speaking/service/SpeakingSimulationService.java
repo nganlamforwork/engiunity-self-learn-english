@@ -1,7 +1,9 @@
 package com.engiunity.modules.speaking.service;
 
 import com.engiunity.modules.speaking.dtos.CreateSimulationSessionRequest;
+import com.engiunity.modules.speaking.dtos.QuestionGenerationRequest;
 import com.engiunity.modules.speaking.dtos.SimulationSessionFilter;
+import com.engiunity.modules.speaking.enums.QuestionsSource;
 import com.engiunity.modules.speaking.entities.SpeakingSimulationSession;
 import com.engiunity.modules.speaking.enums.GradingMode;
 import com.engiunity.modules.speaking.enums.PartStatus;
@@ -32,6 +34,7 @@ import java.util.Map;
 public class SpeakingSimulationService {
 
     private final SpeakingSimulationSessionRepository sessionRepository;
+    private final SpeakingAIService speakingAIService;
     private final MongoTemplate mongoTemplate;
 
     /**
@@ -49,12 +52,40 @@ public class SpeakingSimulationService {
         // Determine current part (first non-bypassed part)
         Integer currentPart = determineCurrentPart(request.getSelectedParts());
 
+        // Initialize content container
+        SpeakingSimulationSession.SimulationContent content = request.getContent();
+
+        // Handle content generation based on source
+        QuestionsSource source = request.getQuestionsSource() != null 
+                ? request.getQuestionsSource() 
+                : QuestionsSource.AI_GENERATED;
+
+        if (source == QuestionsSource.AI_GENERATED && (content == null || isContentEmpty(content))) {
+            log.info("Generating questions via AI for session");
+            var aiRequest = QuestionGenerationRequest.builder()
+                    .selectedParts(request.getSelectedParts())
+                    .part1Topic(request.getPart1Topic())
+                    .part1Subtopic(request.getPart1Subtopic())
+                    .part2And3Topic(request.getPart2And3Topic())
+                    .part2And3Subtopic(request.getPart2And3Subtopic())
+                    .build();
+            
+            var aiResponse = speakingAIService.generateQuestions(userId.toString(), aiRequest);
+            content = convertToEntityContent(aiResponse.getContent());
+        } else if (content == null) {
+            content = SpeakingSimulationSession.SimulationContent.builder()
+                    .part1(new SpeakingSimulationSession.SimulationContent.Part1Content())
+                    .part2(new SpeakingSimulationSession.SimulationContent.Part2Content())
+                    .part3(new SpeakingSimulationSession.SimulationContent.Part3Content())
+                    .build();
+        }
+
         SpeakingSimulationSession session = SpeakingSimulationSession.builder()
                 .userId(userId)
                 .config(SpeakingSimulationSession.SessionConfig.builder()
                         .gradingMode(request.getGradingMode() != null ? request.getGradingMode() : GradingMode.PER_PART)
                         .selectedParts(request.getSelectedParts())
-                        .questionsSource(request.getQuestionsSource() != null ? request.getQuestionsSource() : com.engiunity.modules.speaking.enums.QuestionsSource.AI_GENERATED)
+                        .questionsSource(source)
                         .part1Topic(request.getPart1Topic())
                         .part1Subtopic(request.getPart1Subtopic())
                         .part2And3Topic(request.getPart2And3Topic())
@@ -66,19 +97,32 @@ public class SpeakingSimulationService {
                         .overallStatus(SessionStatus.IN_PROGRESS)
                         .partStates(partStates)
                         .build())
-                .content(request.getContent() != null ? request.getContent() : SpeakingSimulationSession.SimulationContent.builder()
-                        .part1(new SpeakingSimulationSession.SimulationContent.Part1Content())
-                        .part2(new SpeakingSimulationSession.SimulationContent.Part2Content())
-                        .part3(new SpeakingSimulationSession.SimulationContent.Part3Content())
-                        .build())
+                .content(content)
                 .createdAt(System.currentTimeMillis())
                 .updatedAt(System.currentTimeMillis())
                 .build();
 
-        // TODO Phase 2: If questionsSource is "ai-generated", generate questions via AI service
-        // TODO Phase 2: If questionsSource is "manual", populate from request.getManualQuestions()
-
         return sessionRepository.save(session);
+    }
+
+    private boolean isContentEmpty(SpeakingSimulationSession.SimulationContent content) {
+        boolean part1Empty = content.getPart1() == null || content.getPart1().getQuestions() == null || content.getPart1().getQuestions().isEmpty();
+        boolean part2Empty = content.getPart2() == null || content.getPart2().getCueCard() == null || 
+                (content.getPart2().getCueCard().getInstructions() == null && content.getPart2().getCueCard().getBulletPoints().isEmpty());
+        boolean part3Empty = content.getPart3() == null || content.getPart3().getQuestions() == null || content.getPart3().getQuestions().isEmpty();
+        
+        return part1Empty && part2Empty && part3Empty;
+    }
+
+    /**
+     * Helper to map from DTO content to Entity content (they share the same structure mostly but mapped to inner classes)
+     */
+    private SpeakingSimulationSession.SimulationContent convertToEntityContent(SpeakingSimulationSession.SimulationContent source) {
+        // Since they are defined as public static class inside the entity and the DTO just references them, 
+        // we can actually just return it directly if they are the same classes.
+        // Looking at CreateSimulationSessionRequest.java: import com.engiunity.modules.speaking.entities.SpeakingSimulationSession.SimulationContent;
+        // They ARE the same classes.
+        return source;
     }
 
     /**

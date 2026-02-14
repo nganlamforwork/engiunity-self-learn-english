@@ -5,5 +5,6 @@ package com.engiunity.modules.speaking.enums;
  */
 public enum QuestionsSource {
     AI_GENERATED,
-    MANUAL
+    MANUAL,
+    CSV_IMPORT
 }

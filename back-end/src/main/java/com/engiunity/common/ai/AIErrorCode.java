@@ -20,6 +20,7 @@ public enum AIErrorCode {
     MAX_KEYS_REACHED("Maximum number of API keys reached", HttpStatus.CONFLICT),
     KEY_SETUP_ALREADY_COMPLETED("Initial key setup already completed", HttpStatus.CONFLICT),
     PROVIDER_ERROR("Error from AI Provider", HttpStatus.BAD_GATEWAY),
+    INVALID_RESPONSE_FORMAT("AI response format is invalid or malformed", HttpStatus.BAD_GATEWAY),
     UNKNOWN_ERROR("Unknown internal error", HttpStatus.INTERNAL_SERVER_ERROR),
     INVALID_MODEL_CONFIGURATION("Invalid model configuration or selection", HttpStatus.BAD_REQUEST),
     DUPLICATE_API_KEY("API Key already exists", HttpStatus.CONFLICT);

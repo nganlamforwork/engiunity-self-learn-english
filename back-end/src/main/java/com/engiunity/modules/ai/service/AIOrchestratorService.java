@@ -8,12 +8,15 @@ import com.engiunity.modules.ai.dtos.AIRequest;
 import com.engiunity.modules.ai.dtos.AIResponse;
 import com.engiunity.modules.ai.provider.AIProviderFactory;
 import com.engiunity.modules.ai.provider.AIProviderService;
+import lombok.Builder;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Service orchestrator for all AI operations.
@@ -37,6 +40,18 @@ public class AIOrchestratorService {
     private final AIProviderFactory aiProviderFactory;
 
     /**
+     * Wrapper for parsed AI response including token usage.
+     */
+    @Data
+    @Builder
+    public static class ParsedAIResponse<T> {
+        private T data;
+        private int inputTokens;
+        private int outputTokens;
+        private long latencyMs;
+    }
+
+    /**
      * Orchestrates the generation of content using AI.
      *
      * This method follows a robust execution sequence:
@@ -52,6 +67,23 @@ public class AIOrchestratorService {
      * @throws AIException if limits are exceeded or no valid API keys are available.
      */
     public AIResponse generateContent(String userId, AIRequest request) {
+        ParsedAIResponse<String> result = generateWithParser(userId, request, content -> content);
+        return AIResponse.builder()
+                .content(result.getData())
+                .inputTokens(result.getInputTokens())
+                .outputTokens(result.getOutputTokens())
+                .latencyMs(result.getLatencyMs())
+                .build();
+    }
+
+    /**
+     * Orchestrates content generation and parsing.
+     * 
+     * This ensures that:
+     * 1. Usage is tracked as FAILURE if parsing fails.
+     * 2. Retries are attempted if the response is malformed.
+     */
+    public <T> ParsedAIResponse<T> generateWithParser(String userId, AIRequest request, Function<String, T> parser) {
         // 1. Check Limits
         aiUsageService.checkLimits(userId);
 
@@ -73,50 +105,57 @@ public class AIOrchestratorService {
         request.setModel(modelToUse);
 
         // 5. Execute with Retry Logic
-        AIResponse response = null;
+        T parsedResult = null;
         AIErrorCode lastError = null;
         
-        if (config.getRetryMode() == RetryMode.FIRST_ONLY) {
-            AIConfig.ApiKey key = availableKeys.get(0);
+        // Handle FIRST_ONLY and RETRY_IN_ORDER via the same unified loop logic but limiting to 1 attempt for FIRST_ONLY
+        int maxAttempts = config.getRetryMode() == RetryMode.FIRST_ONLY ? 1 : availableKeys.size();
+
+        for (int i = 0; i < maxAttempts; i++) {
+            AIConfig.ApiKey key = availableKeys.get(i);
             long startTime = System.currentTimeMillis();
+            AIResponse response = null;
+            
             try {
+                // Execute raw request
                 response = executeRequest(key, config.getProvider(), request);
-                trackSuccess(userId, key.getId(), modelToUse, request, response);
+                
+                // Try to parse BEFORE marking success
+                try {
+                    parsedResult = parser.apply(response.getContent());
+                    
+                    // Special case: if parser return value is the same string, it means identity
+                    // IF we reach here, both execution and parsing succeeded
+                    trackSuccess(userId, key.getId(), modelToUse, request, response);
+                    
+                    return ParsedAIResponse.<T>builder()
+                            .data(parsedResult)
+                            .inputTokens(response.getInputTokens())
+                            .outputTokens(response.getOutputTokens())
+                            .latencyMs(response.getLatencyMs())
+                            .build();
+                } catch (Exception e) {
+                    log.error("AI Response parsing failed for key: {}. Error: {}", key.getLabel(), e.getMessage());
+                    lastError = AIErrorCode.INVALID_RESPONSE_FORMAT;
+                    // Track as FAILURE because the app couldn't use the result
+                    trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime, response);
+                    // Continue to next key if available
+                }
             } catch (AIException e) {
                 lastError = e.getErrorCode();
-                trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
+                trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime, null);
+                log.warn("AI Request failed for key: {}. Error: {}. Retrying next key...", key.getLabel(), e.getErrorCode());
             } catch (Exception e) {
                 lastError = AIErrorCode.NETWORK_ERROR;
-                trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
-            }
-        } else {
-            // RETRY_IN_ORDER
-            for (AIConfig.ApiKey key : availableKeys) {
-                long startTime = System.currentTimeMillis();
-                try {
-                    response = executeRequest(key, config.getProvider(), request);
-                    trackSuccess(userId, key.getId(), modelToUse, request, response);
-                    break; // Success!
-                } catch (AIException e) {
-                    lastError = e.getErrorCode();
-                    trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
-                    log.warn("AI Request failed for key: {}. Error: {}. Retrying next key...", key.getLabel(), e.getErrorCode());
-                } catch (Exception e) {
-                    lastError = AIErrorCode.NETWORK_ERROR;
-                    trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
-                    log.warn("Unexpected error for key: {}. Retrying next key...", key.getLabel(), e);
-                }
+                trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime, null);
+                log.warn("Unexpected error for key: {}. Retrying next key...", key.getLabel(), e);
             }
         }
 
-        if (response == null) {
-            throw new AIException(
-                lastError != null ? lastError : AIErrorCode.UNKNOWN_ERROR,
-                "AI Request failed after attempts. Last error: " + (lastError != null ? lastError.name() : "UNKNOWN")
-            );
-        }
-
-        return response;
+        throw new AIException(
+            lastError != null ? lastError : AIErrorCode.UNKNOWN_ERROR,
+            "AI Request/Parsing failed after attempts. Last error: " + (lastError != null ? lastError.name() : "UNKNOWN")
+        );
     }
 
     private void trackSuccess(String userId, String keyId, String model, AIRequest request, AIResponse response) {
@@ -133,13 +172,17 @@ public class AIOrchestratorService {
                 request.getMetadata());
     }
 
-    private void trackFailure(String userId, String keyId, String model, AIRequest request, AIErrorCode errorCode, long latencyMs) {
+    private void trackFailure(String userId, String keyId, String model, AIRequest request, AIErrorCode errorCode, long latencyMs, AIResponse partialResponse) {
+        int inputTokens = partialResponse != null ? partialResponse.getInputTokens() : 0;
+        int outputTokens = partialResponse != null ? partialResponse.getOutputTokens() : 0;
+
         aiUsageService.trackUsage(
                 userId,
                 keyId,
                 model,
                 request.getFeature(),
-                0, 0,
+                inputTokens,
+                outputTokens,
                 latencyMs,
                 getCallStatus(errorCode),
                 errorCode,

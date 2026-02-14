@@ -109,4 +109,23 @@ public class SpeakingSimulationController {
         simulationService.deleteSession(sessionId, user.getId());
         return ResponseEntity.noContent().build();
     }
+
+    /**
+     * Download CSV template for manual question import
+     */
+    @GetMapping("/templates/csv")
+    public ResponseEntity<String> downloadCsvTemplate() {
+        String template = "part,type,question_text,topic,source,notes\n" +
+                "1,question,\"Do you work or study?\",Work/Studies,Cambridge 17,\n" +
+                "1,question,\"What do you like about your job?\",Work/Studies,Cambridge 17,\n" +
+                "2,cuecard,\"Describe a person who inspired you\",People,Forecast Jan 2024,\n" +
+                "2,bullet,\"Who this person is\",People,,\n" +
+                "2,bullet,\"How you met them\",People,,\n" +
+                "3,question,\"Why do people need role models?\",People,Cambridge 17,Related to Part 2";
+        
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=speaking_simulation_template.csv")
+                .header("Content-Type", "text/csv")
+                .body(template);
+    }
 }

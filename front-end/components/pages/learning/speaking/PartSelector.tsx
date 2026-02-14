@@ -1,6 +1,6 @@
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 import { AlertTriangle } from 'lucide-react';
 import React from 'react';
 
@@ -23,58 +23,76 @@ export const PartSelector: React.FC<PartSelectorProps> = ({ selectedParts, onCha
   return (
     <div className="space-y-4">
       <div className="space-y-3">
-        <div className="flex items-center space-x-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+        <label
+          htmlFor="part-1"
+          className={cn(
+            "flex items-center space-x-2 p-2 rounded-lg border border-border hover:bg-accent transition-colors cursor-pointer",
+            selectedParts[1] && "bg-accent border-primary/20"
+          )}
+        >
           <Checkbox
             id="part-1"
             checked={selectedParts[1] || false}
             onCheckedChange={(checked) => handlePartToggle(1, checked as boolean)}
           />
           <div className="flex-1">
-            <Label htmlFor="part-1" className="font-medium cursor-pointer">
+            <span className="text-sm font-medium">
               Part 1: Introduction & Interview
-            </Label>
+            </span>
             <p className="text-xs text-muted-foreground mt-0.5">
               4-12 short questions about familiar topics (4-5 minutes)
             </p>
           </div>
-        </div>
+        </label>
 
-        <div className="flex items-center space-x-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+        <label
+          htmlFor="part-2"
+          className={cn(
+            "flex items-center space-x-2 p-2 rounded-lg border border-border hover:bg-accent transition-colors cursor-pointer",
+            selectedParts[2] && "bg-accent border-primary/20"
+          )}
+        >
           <Checkbox
             id="part-2"
             checked={selectedParts[2] || false}
             onCheckedChange={(checked) => handlePartToggle(2, checked as boolean)}
           />
           <div className="flex-1">
-            <Label htmlFor="part-2" className="font-medium cursor-pointer">
+            <span className="text-sm font-medium">
               Part 2: Long Turn (Cue Card)
-            </Label>
+            </span>
             <p className="text-xs text-muted-foreground mt-0.5">
               1 minute preparation + 2 minute monologue on a topic
             </p>
           </div>
-        </div>
+        </label>
 
-        <div className="flex items-center space-x-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+        <label
+          htmlFor="part-3"
+          className={cn(
+            "flex items-center space-x-2 p-2 rounded-lg border border-border hover:bg-accent transition-colors cursor-pointer",
+            selectedParts[3] && "bg-accent border-primary/20"
+          )}
+        >
           <Checkbox
             id="part-3"
             checked={selectedParts[3] || false}
             onCheckedChange={(checked) => handlePartToggle(3, checked as boolean)}
           />
           <div className="flex-1">
-            <Label htmlFor="part-3" className="font-medium cursor-pointer">
+            <span className="text-sm font-medium">
               Part 3: Discussion
-            </Label>
+            </span>
             <p className="text-xs text-muted-foreground mt-0.5">
               4-8 analytical questions related to Part 2 topic (4-5 minutes)
             </p>
           </div>
-        </div>
+        </label>
       </div>
 
       {(showPart2Warning || showPart3Warning) && (
-        <Alert variant="warning" className="border-warning/50 bg-warning/10">
-          <AlertTriangle className="h-4 w-4 text-warning" />
+        <Alert variant="warning">
+          <AlertTriangle />
           <AlertDescription className="text-sm">
             {showPart2Warning && (
               <span>

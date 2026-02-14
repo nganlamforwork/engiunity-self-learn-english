@@ -23,6 +23,7 @@ export enum GradingMode {
 export enum QuestionsSource {
   AI_GENERATED = 'AI_GENERATED',
   MANUAL = 'MANUAL',
+  CSV_IMPORT = 'CSV_IMPORT',
 }
 
 export interface SessionMetadata {
