@@ -1,8 +1,5 @@
 "use client";
 
-import { ChevronRight, type LucideIcon } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   Collapsible,
   CollapsibleContent,
@@ -12,13 +9,16 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuItem,
   SidebarMenuSub,
-  SidebarMenuSubItem,
   SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import { ChevronRight, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export type ProjectItem = {
   name: string;
@@ -92,7 +92,7 @@ function NavSubItem({ item }: { item: ProjectItem }) {
             <div> {/* Wrapper needed because SidebarMenuSubItem expects a child */}
                 <CollapsibleTrigger asChild>
                 <SidebarMenuSubButton 
-                    className="justify-between cursor-pointer group-data-[state=open]/sub-collapsible:text-primary hover:text-primary font-medium transition-all"
+                    className="h-9 justify-between cursor-pointer group-data-[state=open]/sub-collapsible:text-primary hover:text-primary font-medium transition-all"
                 >
                     <span>{item.name}</span>
                     <ChevronRight className="h-4 w-4 transition-transform duration-200 group-data-[state=open]/sub-collapsible:rotate-90" />
@@ -140,7 +140,7 @@ function NavSubItem({ item }: { item: ProjectItem }) {
 
   return (
     <SidebarMenuSubItem>
-      <SidebarMenuSubButton asChild isActive={pathname === item.url}>
+      <SidebarMenuSubButton asChild isActive={pathname === item.url} className="h-9">
         <Link href={item.url}>
           <span>{item.name}</span>
         </Link>
