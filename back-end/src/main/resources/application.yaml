@@ -18,11 +18,10 @@ spring:
     show-sql: true
   jwt:
     secret: ${JWT_SECRET}
-    accessTokenExpiration: 108000
-    refreshTokenExpiration: 300000
+    accessTokenExpiration: 1800000
+    refreshTokenExpiration: 604800000
     # Set to false for local dev over HTTP so refresh cookie is sent
     cookie-secure: false
-#    refreshTokenExpiration: 604800000
 
 # AI Service Configuration
 AI_KEY_ENCRYPTION_KEY: ${AI_ENCRYPTION_SECRET}
