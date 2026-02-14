@@ -44,23 +44,23 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **P3-006** | Start New Attempt | Always available in Production Phase | Completed | P0 | Medium | Yes | No | INFRA-001 | 5 |
 | **P3-007** | Auto-save Draft Logic | Implement 30-second auto-save functionality | Completed | P1 | Medium | No | No | P3-001 | 6 |
 | **P3-008** | Vocabulary Usage Checker | Highlight used/unused words in real-time | Completed | P1 | Medium | No | No | P3-001 | 8 |
-| **WB-001** | Sync Session to Wordbook | Business logic for syncing completed session words | Not Started | P0 | High | No | No | INFRA-001 | 10 |
-| **WB-002** | List Wordbook Words | GET /api/v1/vocab/wordbook - Pagination, filtering, sorting | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
+| **WB-001** | Sync Session to Wordbook | Business logic for syncing completed session words | Completed | P0 | High | No | No | INFRA-001 | 10 |
+| **WB-002** | List Wordbook Words | GET /api/v1/vocab/wordbook - Pagination, filtering, sorting | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **WB-003** | Get Word Details | GET /api/v1/vocab/wordbook/{wordId} | Completed | P0 | Low | Yes | No | INFRA-001 | 3 |
 | **WB-004** | Add Word Manually | POST /api/v1/vocab/wordbook | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
-| **WB-005** | Delete Word (Soft) | DELETE /api/v1/vocab/wordbook/{wordId} | Not Started | P1 | Low | Yes | No | INFRA-001 | 4 |
+| **WB-005** | Delete Word (Soft) | DELETE /api/v1/vocab/wordbook/{wordId} | Completed | P1 | Low | Yes | No | INFRA-001 | 4 |
 | **WB-006** | Restore Deleted Word | POST /api/v1/vocab/wordbook/{wordId}/restore | Only for Admin | P2 | Low | Yes | No | INFRA-001 | 4 |
 | **WB-007** | Get Words Due for Review | GET /api/v1/vocab/wordbook/due-review | Not Started | P1 | Medium | Yes | No | INFRA-001 | 6 |
 | **WB-008** | Submit Review Rating | POST /api/v1/vocab/wordbook/{wordId}/review | Not Started | P1 | High | Yes | No | INFRA-001, SR-001 | 10 |
-| **WB-009** | Implement Deduplication | Check normalized field for duplicate prevention | Not Started | P0 | Medium | No | No | WB-001, WB-004 | 6 |
-| **BATCH-001** | Upload CSV | POST /api/v1/vocab/wordbook/import/csv | Not Started | P2 | High | Yes | No | INFRA-001, INFRA-004 | 12 |
-| **BATCH-002** | Get Import Status | GET /api/v1/vocab/wordbook/import/{jobId}/status | Not Started | P2 | Low | Yes | No | INFRA-004 | 4 |
+| **WB-009** | Implement Deduplication | Check normalized field for duplicate prevention | Completed | P0 | Medium | No | No | WB-001, WB-004 | 6 |
+| **BATCH-001** | Upload CSV | POST /api/v1/vocab/wordbook/import/csv | Completed | P2 | High | Yes | No | INFRA-001, INFRA-004 | 12 |
+| **BATCH-002** | Get Import Status | GET /api/v1/vocab/wordbook/import/{jobId}/status | Completed | P2 | Low | Yes | No | INFRA-004 | 4 |
 | **BATCH-003** | Export to CSV | POST /api/v1/vocab/wordbook/export (CSV format) | Completed | P2 | Medium | Yes | No | INFRA-004, INFRA-005 | 10 |
 | **BATCH-004** | Export to Anki | POST /api/v1/vocab/wordbook/export (Anki format) | Not Started | P2 | High | Yes | No | INFRA-004, INFRA-005 | 14 |
-| **BATCH-005** | Get Export Download Link | GET /api/v1/vocab/wordbook/export/{jobId}/download | Not Started | P2 | Low | Yes | No | INFRA-004 | 4 |
+| **BATCH-005** | Get Export Download Link | GET /api/v1/vocab/wordbook/export/{jobId}/download | Abandoned (already have export csv) | P2 | Low | Yes | No | INFRA-004 | 4 |
 | **BATCH-006** | Batch Sync Sessions | POST /api/v1/vocab/sessions/batch-sync | Not Started | P1 | High | Yes | No | INFRA-004, WB-001 | 12 |
 | **BATCH-007** | Get Batch Sync Status | GET /api/v1/vocab/sessions/batch-sync/{jobId}/status | Not Started | P1 | Low | Yes | No | INFRA-004 | 4 |
-| **BATCH-008** | CSV Parser & Validator | Implement CSV parsing with validation | Not Started | P2 | Medium | No | No | BATCH-001 | 8 |
+| **BATCH-008** | CSV Parser & Validator | Implement CSV parsing with validation | Completed | P2 | Medium | No | No | BATCH-001 | 8 |
 | **BATCH-009** | Anki Package Generator | Implement .apkg file generation | Not Started | P2 | High | No | No | BATCH-004 | 12 |
 | **ANAL-001** | Get Dashboard Data | GET /api/v1/vocab/analytics/dashboard | Not Started | P1 | Medium | Yes | No | INFRA-001 | 8 |
 | **ANAL-002** | Get Session Analytics | GET /api/v1/vocab/analytics/sessions/{sessionId} | Not Started | P1 | Medium | Yes | No | INFRA-001 | 8 |
