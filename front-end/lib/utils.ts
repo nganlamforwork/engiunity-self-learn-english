@@ -23,3 +23,15 @@ export function formatIPA(str: string): string {
   const clean = str.replace(/^\/+|\/+$/g, "");
   return `/${clean}/`;
 }
+/**
+ * Formats a value for a CSV cell, wrapping in quotes and escaping if necessary.
+ */
+export function formatCSVCell(value: any): string {
+  if (value === null || value === undefined) return "";
+  const str = value.toString();
+  // If the string contains comma, double-quote, or newline, wrap in quotes and escape quotes
+  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}

@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api-client';
+import { formatCSVCell } from '@/lib/utils';
 import { BatchImportResult, PageResponse, VocabWordbook, VocabWordbookFilters, VocabWordbookStats } from '@/types/vocab';
 
 export const wordbookService = {
@@ -78,13 +79,14 @@ export const wordbookService = {
 
     // Define CSV Headers
     const headers = [
-      'Topic', 
-      'Subtopic', 
       'Word', 
       'POS', 
       'Transliteration', 
-      'Definition (Vi)', 
+      'Topic', 
+      'Subtopic', 
+      'Level',
       'Definition (En)', 
+      'Definition (Vi)', 
       'Example (En)', 
       'Example (Vi)', 
       'Review Count', 
@@ -101,17 +103,18 @@ export const wordbookService = {
         : '';
 
       return [
-        `"${(word.topic || '').replace(/"/g, '""')}"`,
-        `"${(word.subTopic || '').replace(/"/g, '""')}"`,
-        `"${word.word.replace(/"/g, '""')}"`,
-        `"${word.lexicalData.pos || ''}"`,
-        `"${(word.lexicalData.transliteration || '').replace(/"/g, '""')}"`,
-        `"${(word.lexicalData.defVi || '').replace(/"/g, '""')}"`,
-        `"${(word.lexicalData.defEn || '').replace(/"/g, '""')}"`,
-        `"${(word.lexicalData.exampleEn || '').replace(/"/g, '""')}"`,
-        `"${(word.lexicalData.exampleVi || '').replace(/"/g, '""')}"`,
-        word.masteryStats.reviewCount,
-        `"${reviewHistoryList}"`
+        formatCSVCell(word.word),
+        formatCSVCell(word.lexicalData.pos || ''),
+        formatCSVCell(word.lexicalData.transliteration || ''),
+        formatCSVCell(word.topic || ''),
+        formatCSVCell(word.subTopic || ''),
+        formatCSVCell(word.level || ''),
+        formatCSVCell(word.lexicalData.defEn || ''),
+        formatCSVCell(word.lexicalData.defVi || ''),
+        formatCSVCell(word.lexicalData.exampleEn || ''),
+        formatCSVCell(word.lexicalData.exampleVi || ''),
+        formatCSVCell(word.masteryStats.reviewCount),
+        formatCSVCell(reviewHistoryList)
       ].join(',');
     });
 
