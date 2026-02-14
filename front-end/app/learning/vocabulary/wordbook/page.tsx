@@ -91,6 +91,8 @@ export default function WordbookPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
   const [batchProgress, setBatchProgress] = useState(0);
+  const [batchDeleteCount, setBatchDeleteCount] = useState(0);
+
 
   const setPage = (page: number) => setFilters((prev: VocabWordbookFilters) => ({ ...prev, page }));
 
@@ -123,11 +125,17 @@ export default function WordbookPage() {
     }
   };
 
-  const handleBatchDelete = async () => {
-    const idsToDelete = Array.from(selectedIds);
-    if (idsToDelete.length === 0) return;
+  const initiateBatchDelete = () => {
+    if (selectedIds.size === 0) return;
+    setBatchDeleteCount(selectedIds.size);
+  }
 
-    if (!confirm(`Bạn có chắc muốn xóa ${idsToDelete.length} từ vựng đã chọn?`)) return;
+  const performBatchDelete = async () => {
+    const idsToDelete = Array.from(selectedIds);
+    // Remove window.confirm - already confirmed via Dialog
+    
+    // Close dialog immediately to show progress overlay
+    setBatchDeleteCount(0);
 
     setIsBatchProcessing(true);
     setBatchProgress(0);
@@ -402,7 +410,7 @@ export default function WordbookPage() {
                           <Button 
                             variant="destructive" 
                             size="sm" 
-                            onClick={handleBatchDelete}
+                            onClick={initiateBatchDelete}
                             startIcon={<Trash2 size={14} />}
                           >
                             Xóa vĩnh viễn {selectedIds.size} từ
@@ -614,6 +622,9 @@ export default function WordbookPage() {
         setDiscoveryWord={setDiscoveryWord}
         reviewHistoryWord={reviewHistoryWord}
         setReviewHistoryWord={setReviewHistoryWord}
+        batchDeleteCount={batchDeleteCount}
+        setBatchDeleteCount={setBatchDeleteCount}
+        onBatchDeleteConfirm={performBatchDelete}
       />
 
       {/* Edit Dialog */}

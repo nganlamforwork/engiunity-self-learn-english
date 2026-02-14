@@ -32,6 +32,10 @@ interface WordbookDialogsProps {
 
   reviewHistoryWord: VocabWordbook | null;
   setReviewHistoryWord: (word: VocabWordbook | null) => void;
+
+  batchDeleteCount?: number;
+  onBatchDeleteConfirm?: () => void;
+  setBatchDeleteCount?: (count: number) => void;
 }
 
 export function WordbookDialogs({
@@ -44,23 +48,54 @@ export function WordbookDialogs({
   discoveryWord,
   setDiscoveryWord,
   reviewHistoryWord,
-  setReviewHistoryWord
+  setReviewHistoryWord,
+  batchDeleteCount = 0,
+  onBatchDeleteConfirm,
+  setBatchDeleteCount
 }: WordbookDialogsProps) {
   return (
     <>
       {/* Delete Confirmation Dialog */}
-      <Dialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
+      {/* Delete Confirmation Dialog */}
+      <Dialog 
+        open={!!deleteId || batchDeleteCount > 0} 
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteId(null);
+            setBatchDeleteCount?.(0);
+          }
+        }}
+      >
         <DialogContent variant="error" separator={false}>
           <DialogHeader>
-            <DialogTitle>Xác nhận xóa từ vựng</DialogTitle>
+            <DialogTitle>
+              {batchDeleteCount > 0 
+                ? `Xác nhận xóa ${batchDeleteCount} từ vựng` 
+                : 'Xác nhận xóa từ vựng'}
+            </DialogTitle>
             <DialogDescription>
-              Bạn có chắc chắn muốn xóa từ vựng này khỏi Wordbook không? Hành động này sẽ không xóa lịch sử trong các Session cũ.
+              {batchDeleteCount > 0 
+                ? `Bạn có chắc chắn muốn xóa vĩnh viễn ${batchDeleteCount} từ vựng đã chọn khỏi Wordbook không? Hành động này không thể hoàn tác.`
+                : 'Bạn có chắc chắn muốn xóa từ vựng này khỏi Wordbook không? Hành động này sẽ không xóa lịch sử trong các Session cũ.'}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDeleteId(null)}>Hủy</Button>
-            <Button variant="destructive" onClick={handleDelete} isLoading={isDeleting}>
-              Xóa ngay
+            <Button 
+              variant="ghost" 
+              onClick={() => {
+                setDeleteId(null);
+                setBatchDeleteCount?.(0);
+              }}
+              disabled={isDeleting}
+            >
+              Hủy
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={batchDeleteCount > 0 ? onBatchDeleteConfirm : handleDelete} 
+              isLoading={isDeleting}
+            >
+              {batchDeleteCount > 0 ? `Xóa ${batchDeleteCount} từ` : 'Xóa ngay'}
             </Button>
           </DialogFooter>
         </DialogContent>
