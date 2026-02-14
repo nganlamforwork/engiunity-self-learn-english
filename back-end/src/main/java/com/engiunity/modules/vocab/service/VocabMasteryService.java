@@ -560,7 +560,11 @@ public class VocabMasteryService {
                 criteriaList.add(Criteria.where("journey.currentPhase").is(filter.getPhase()));
             }
             if (filter.getTopic() != null && !filter.getTopic().isBlank()) {
-                criteriaList.add(Criteria.where("config.topic").is(filter.getTopic()));
+                String searchRegex = ".*" + java.util.regex.Pattern.quote(filter.getTopic()) + ".*";
+                criteriaList.add(new Criteria().orOperator(
+                    Criteria.where("config.topic").regex(searchRegex, "i"),
+                    Criteria.where("config.subTopic").regex(searchRegex, "i")
+                ));
             }
             if (filter.getLevel() != null && !filter.getLevel().isBlank()) {
                 criteriaList.add(Criteria.where("config.level").is(filter.getLevel()));

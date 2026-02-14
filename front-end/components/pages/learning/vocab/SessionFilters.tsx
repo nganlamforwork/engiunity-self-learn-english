@@ -24,15 +24,34 @@ interface SessionFiltersProps {
 
 export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [localFilters, setLocalFilters] = useState<VocabSessionFilter>(filters);
+
+  // Sync localFilters when external filters change (e.g. from parent clear)
+  useState(() => {
+    setLocalFilters(filters);
+  });
 
   const handleInputChange = (field: keyof VocabSessionFilter, value: any) => {
-    onFilterChange({ ...filters, [field]: value === 'all' ? undefined : value });
+    setLocalFilters(prev => ({ ...prev, [field]: value === 'all' ? undefined : value }));
   };
 
-  const clearFilters = () => {
+  const handleSearch = () => {
+    onFilterChange(localFilters);
+  };
+
+  const handleClear = () => {
+    setLocalFilters({});
     onFilterChange({});
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
+
+  const hasSearchActive = JSON.stringify(localFilters) !== JSON.stringify(filters);
+  const hasClearActive = Object.keys(filters).length > 0;
   const activeFilterCount = Object.keys(filters).filter(k => k !== 'topic' && k !== 'status').length;
 
   return (
@@ -42,15 +61,16 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
         <Input
           placeholder="Tìm theo chủ đề..."
           startIcon={<Search size={18} />}
-          value={filters.topic || ''}
+          value={localFilters.topic || ''}
           onChange={(e) => handleInputChange('topic', e.target.value)}
+          onKeyDown={handleKeyDown}
           className="flex-1 w-full"
         />
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
           {/* Status Filter */}
           <Select 
-            value={filters.status || 'all'} 
+            value={localFilters.status || 'all'} 
             onValueChange={(val) => handleInputChange('status', val)}
           >
             <SelectTrigger className="w-full sm:w-[160px]">
@@ -82,17 +102,49 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
             )}
           </Button>
 
-          {Object.keys(filters).length > 0 && (
-            <Button 
-              variant="destructive" 
-              mode="subtle"
-              size="icon"
-              onClick={clearFilters}
-              title="Xóa bộ lọc"
-            >
-              <X size={18} />
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            <AnimatePresence>
+              {hasSearchActive && (
+                <motion.div
+                  key="search-btn"
+                  initial={{ opacity: 0, scale: 0.8, x: 20 }}
+                  animate={{ opacity: 1, scale: 1, x: 0 }}
+                  exit={{ opacity: 0, scale: 0.8, x: 20 }}
+                >
+                  <Button 
+                    variant="success"
+                    size="icon"
+                    mode="subtle"
+                    onClick={handleSearch}
+                    title="Gửi bộ lọc"
+                    className="h-10 w-10 shrink-0 shadow-sm"
+                  >
+                    <Search size={18} />
+                  </Button>
+                </motion.div>
+              )}
+
+              {hasClearActive && (
+                <motion.div
+                  key="clear-btn"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                >
+                  <Button 
+                    variant="destructive" 
+                    mode="subtle" 
+                    size="icon"
+                    onClick={handleClear}
+                    title="Xóa tất cả bộ lọc"
+                    className="h-10 w-10 shrink-0"
+                  >
+                    <X size={18} />
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
 
@@ -107,11 +159,11 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
             className="overflow-hidden"
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-secondary/20 border border-border/50">
-              {/* Level Filter */}
+               {/* Level Filter */}
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground ml-1">Trình độ</label>
                 <Select 
-                  value={filters.level || 'all'} 
+                  value={localFilters.level || 'all'} 
                   onValueChange={(val) => handleInputChange('level', val)}
                 >
                   <SelectTrigger>
@@ -130,7 +182,7 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground ml-1">Giai đoạn</label>
                 <Select 
-                  value={filters.phase || 'all'} 
+                  value={localFilters.phase || 'all'} 
                   onValueChange={(val) => handleInputChange('phase', val)}
                 >
                   <SelectTrigger>
@@ -151,7 +203,7 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground ml-1">Nguồn</label>
                 <Select 
-                  value={filters.sourceTag || 'all'} 
+                  value={localFilters.sourceTag || 'all'} 
                   onValueChange={(val) => handleInputChange('sourceTag', val)}
                 >
                   <SelectTrigger>

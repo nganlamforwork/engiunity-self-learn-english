@@ -64,7 +64,7 @@ export const SessionList: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         title="CAM Method Sessions"
         description="Danh sách các phiên học"
@@ -130,9 +130,7 @@ export const SessionList: React.FC = () => {
         </div>
 
         {/* Filters Row */}
-        <div className="py-2">
-          <SessionFilters filters={filters} onFilterChange={handleFilterChange} />
-        </div>
+        <SessionFilters filters={filters} onFilterChange={handleFilterChange} />
 
         {isLoading ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

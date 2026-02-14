@@ -45,6 +45,7 @@ import {
   useAIUsageHistory
 } from "@/hooks/features/use-ai-config";
 import { format } from "date-fns";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   Brain,
@@ -52,6 +53,7 @@ import {
   Eye,
   History,
   RefreshCw,
+  Search,
   X
 } from "lucide-react";
 import * as React from "react";
@@ -127,9 +129,17 @@ export default function AIUsageHistoryPage() {
   const [selectedRecord, setSelectedRecord] = React.useState<any>(null);
   const size = 15;
   
+  const [tempFilters, setTempFilters] = React.useState<AIUsageFilters>(filters);
+  const [tempDateRange, setTempDateRange] = React.useState<DateRange | undefined>(dateRange);
+
+  // Sync temp states when applied filters or date range change
+  React.useEffect(() => {
+    setTempFilters(filters);
+    setTempDateRange(dateRange);
+  }, [filters, dateRange]);
+
   const { data: config } = useAIConfig();
   
-  // Combine all filters including dateRange dynamically to ensure direct BE filtering
   const allFilters = React.useMemo(() => {
     const combined: AIUsageFilters = { ...filters };
     if (dateRange?.from) {
@@ -147,17 +157,28 @@ export default function AIUsageHistoryPage() {
   }, [filters, dateRange]);
 
   const handleFilterChange = (key: keyof AIUsageFilters, value: string) => {
-    setFilters(prev => ({ ...prev, [key]: value === "all" ? undefined : value }));
+    setTempFilters(prev => ({ ...prev, [key]: value === "all" ? undefined : value }));
+  };
+
+  const handleApplyFilters = () => {
+    setFilters(tempFilters);
+    setDateRange(tempDateRange);
     setPage(0);
   };
 
   const clearFilters = () => {
     setFilters({});
     setDateRange(undefined);
+    setTempFilters({});
+    setTempDateRange(undefined);
     setPage(0);
   };
 
   const hasActiveManualFilters = !!(filters.feature || filters.status || filters.errorCode || dateRange);
+  
+  const hasChanges = JSON.stringify(tempFilters) !== JSON.stringify(filters) || 
+                     tempDateRange?.from?.getTime() !== dateRange?.from?.getTime() || 
+                     tempDateRange?.to?.getTime() !== dateRange?.to?.getTime();
 
 
   const handlePageChange = (newPage: number) => {
@@ -186,7 +207,7 @@ export default function AIUsageHistoryPage() {
       {/* Filters & Actions Section */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-          <Select value={filters.feature || "all"} onValueChange={(v) => handleFilterChange("feature", v)}>
+          <Select value={tempFilters.feature || "all"} onValueChange={(v) => handleFilterChange("feature", v)}>
             <SelectTrigger className="w-full sm:w-[220px]">
               <SelectValue placeholder="Tính năng" />
             </SelectTrigger>
@@ -206,8 +227,8 @@ export default function AIUsageHistoryPage() {
               ))}
             </SelectContent>
           </Select>
-
-          <Select value={filters.status || "all"} onValueChange={(v) => handleFilterChange("status", v)}>
+ 
+          <Select value={tempFilters.status || "all"} onValueChange={(v) => handleFilterChange("status", v)}>
             <SelectTrigger className="w-full sm:w-[160px]">
               <SelectValue placeholder="Trạng thái" />
             </SelectTrigger>
@@ -216,8 +237,8 @@ export default function AIUsageHistoryPage() {
               {STATUSES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
             </SelectContent>
           </Select>
-
-          <Select value={filters.errorCode || "all"} onValueChange={(v) => handleFilterChange("errorCode", v)}>
+ 
+          <Select value={tempFilters.errorCode || "all"} onValueChange={(v) => handleFilterChange("errorCode", v)}>
             <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Mã lỗi" />
             </SelectTrigger>
@@ -226,25 +247,56 @@ export default function AIUsageHistoryPage() {
               {ERROR_CODES.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}
             </SelectContent>
           </Select>
-
+ 
           <DatePickerWithRange 
-            date={dateRange} 
-            setDate={setDateRange} 
+            date={tempDateRange} 
+            setDate={setTempDateRange} 
             placeholder="Khoảng thời gian"
           />
-
-          {hasActiveManualFilters && (
-            <Button 
-              variant="destructive" 
-              mode="subtle" 
-              size="icon"
-              onClick={clearFilters}
-              title="Xóa tất cả bộ lọc"
-              className="h-10 w-10 shrink-0"
-            >
-              <X size={18} />
-            </Button>
-          )}
+ 
+          <div className="flex items-center gap-2">
+            <AnimatePresence>
+              {hasChanges && (
+                <motion.div
+                  key="search-btn"
+                  initial={{ opacity: 0, scale: 0.8, x: 20 }}
+                  animate={{ opacity: 1, scale: 1, x: 0 }}
+                  exit={{ opacity: 0, scale: 0.8, x: 20 }}
+                >
+                  <Button 
+                    variant="success"
+                    size="icon"
+                    mode="subtle"
+                    onClick={handleApplyFilters}
+                    title="Gửi bộ lọc"
+                    className="h-10 w-10 shrink-0 shadow-sm"
+                  >
+                    <Search size={18} />
+                  </Button>
+                </motion.div>
+              )}
+ 
+              {hasActiveManualFilters && (
+                <motion.div
+                  key="clear-btn"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                >
+                  <Button 
+                    variant="destructive" 
+                    mode="subtle" 
+                    size="icon"
+                    onClick={clearFilters}
+                    title="Xóa tất cả bộ lọc"
+                    className="h-10 w-10 shrink-0"
+                  >
+                    <X size={18} />
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
 
         <Button 
@@ -314,12 +366,12 @@ export default function AIUsageHistoryPage() {
                           <TableCell className="text-center"><Skeleton className="h-8 w-8 mx-auto" /></TableCell>
                         </TableRow>
                       ))
-                    ) : history.map((record) => {
+                    ) : history.map((record, index) => {
                       const status = STATUS_MAP[record.status] || STATUS_MAP['error'];
                       const featureInfo = getFeatureInfo(record.feature);
 
                       return (
-                        <TableRow key={record.id}>
+                        <TableRow key={record.id || index}>
                           <TableCell className="py-4 font-medium pl-6">
                             <div className="flex flex-col">
                               <span className="font-bold text-sm">
