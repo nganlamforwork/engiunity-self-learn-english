@@ -12,8 +12,7 @@ const cardVariants = cva(
         settings: "border-border/50 shadow-sm overflow-hidden",
         flat: "shadow-none",
         success: "bg-success/10 border-success/50 text-success",
-        warning: "bg-warning/10 border-warning/50 text-warning",
-        info: "bg-info/10 border-info/50 text-info",
+        warning: "bg-warning/5 border-warning/50 text-warning-foreground ring-1 ring-warning/30 shadow-sm shadow-warning/10",
         destructive: "bg-destructive/5 border-destructive/50 text-destructive",
       }
     },

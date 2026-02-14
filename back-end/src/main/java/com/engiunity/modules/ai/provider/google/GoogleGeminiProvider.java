@@ -142,6 +142,13 @@ public class GoogleGeminiProvider implements AIProviderService {
             var payloadMap = new HashMap<String, Object>();
             payloadMap.put("contents", List.of(content));
 
+            // Add system instruction if present
+            if (request.getSystemInstruction() != null && !request.getSystemInstruction().trim().isEmpty()) {
+                payloadMap.put("system_instruction", Map.of(
+                    "parts", List.of(Map.of("text", request.getSystemInstruction()))
+                ));
+            }
+
             // Add generation config
             var genConfig = new HashMap<String, Object>();
             if (request.getMaxOutputTokens() > 0) {
@@ -149,6 +156,9 @@ public class GoogleGeminiProvider implements AIProviderService {
             }
             if (request.getTemperature() > 0) {
                 genConfig.put("temperature", request.getTemperature());
+            }
+            if (request.getResponseFormat() == AIResponseFormat.JSON) {
+                genConfig.put("response_mime_type", "application/json");
             }
             payloadMap.put("generationConfig", genConfig);
 
@@ -171,10 +181,22 @@ public class GoogleGeminiProvider implements AIProviderService {
                     latency);
 
             if (response.statusCode() != 200) {
-                log.error("[GoogleGeminiProvider][generate] Gemini API failed body: {}", response.body());
-                throw new AIException(
-                        AIErrorCode.PROVIDER_ERROR,
-                        "Gemini API Error: " + response.statusCode() + " " + response.body());
+                log.error("[GoogleGeminiProvider][generate] Gemini API failed with status {}: {}", response.statusCode(), response.body());
+                
+                AIErrorCode code = switch (response.statusCode()) {
+                    case 429 -> {
+                        String body = response.body().toLowerCase();
+                        if (body.contains("quota") || body.contains("limit")) {
+                            yield AIErrorCode.QUOTA_EXCEEDED;
+                        }
+                        yield AIErrorCode.RATE_LIMIT_EXCEEDED;
+                    }
+                    case 401, 403 -> AIErrorCode.INVALID_API_KEY;
+                    case 400 -> AIErrorCode.INVALID_REQUEST;
+                    default -> AIErrorCode.PROVIDER_ERROR;
+                };
+
+                throw new AIException(code, "Gemini API Error [" + response.statusCode() + "]: " + response.body());
             }
 
             // 4. Parse Response

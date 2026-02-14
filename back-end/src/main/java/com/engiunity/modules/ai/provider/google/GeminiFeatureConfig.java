@@ -18,31 +18,41 @@ public class GeminiFeatureConfig {
                     .recommendedModel(GeminiModel.FLASH_2_5.getValue())
                     .allowedModels(List.of(
                             GeminiModel.FLASH_2_5.getValue(),
+                            GeminiModel.PRO_2_5.getValue(),
+                            GeminiModel.PRO_1_5.getValue(),
                             GeminiModel.FLASH_2_0.getValue(),
                             GeminiModel.FLASH_LITE_2_5.getValue(),
-                            GeminiModel.FLASH_LATEST.getValue()))
+                            GeminiModel.FLASH_LATEST.getValue(),
+                            GeminiModel.PRO_LATEST.getValue()))
                     .build(),
             AIFeature.NARRATIVE_GENERATION, FeatureModelConfig.builder()
-                    .recommendedModel(GeminiModel.PRO_2_5.getValue())
+                    .recommendedModel(GeminiModel.FLASH_2_5.getValue())
                     .allowedModels(List.of(
+                            GeminiModel.FLASH_2_5.getValue(),
                             GeminiModel.PRO_2_5.getValue(),
+                            GeminiModel.PRO_1_5.getValue(),
                             GeminiModel.PRO_3_0.getValue(),
                             GeminiModel.PRO_002.getValue(),
                             GeminiModel.FLASH_3_0.getValue(),
                             GeminiModel.PRO_LATEST.getValue()))
                     .build(),
             AIFeature.CODE_SWITCHING, FeatureModelConfig.builder()
-                    .recommendedModel(GeminiModel.FLASH_2_0.getValue())
+                    .recommendedModel(GeminiModel.FLASH_2_5.getValue())
                     .allowedModels(List.of(
                             GeminiModel.FLASH_2_0.getValue(),
                             GeminiModel.FLASH_2_5.getValue(),
+                            GeminiModel.PRO_2_5.getValue(),
+                            GeminiModel.PRO_1_5.getValue(),
                             GeminiModel.FLASH_LITE_2_0.getValue(),
-                            GeminiModel.FLASH_LATEST.getValue()))
+                            GeminiModel.FLASH_LATEST.getValue(),
+                            GeminiModel.PRO_LATEST.getValue()))
                     .build(),
             AIFeature.WRITING_EVALUATION, FeatureModelConfig.builder()
-                    .recommendedModel(GeminiModel.PRO_2_5.getValue())
+                    .recommendedModel(GeminiModel.FLASH_2_5.getValue())
                     .allowedModels(List.of(
                             GeminiModel.PRO_2_5.getValue(),
+                            GeminiModel.PRO_1_5.getValue(),
+                            GeminiModel.FLASH_2_5.getValue(),
                             GeminiModel.PRO_3_0.getValue(),
                             GeminiModel.GEMMA_3_27B.getValue(),
                             GeminiModel.PRO_LATEST.getValue()))
@@ -51,6 +61,8 @@ public class GeminiFeatureConfig {
                     .recommendedModel(GeminiModel.FLASH_2_5.getValue())
                     .allowedModels(List.of(
                             GeminiModel.FLASH_2_5.getValue(),
+                            GeminiModel.PRO_2_5.getValue(),
+                            GeminiModel.PRO_1_5.getValue(),
                             GeminiModel.FLASH_2_0.getValue(),
                             GeminiModel.FLASH_LITE_2_5.getValue(),
                             GeminiModel.FLASH_LATEST.getValue()))
@@ -60,6 +72,7 @@ public class GeminiFeatureConfig {
                     .allowedModels(List.of(
                             GeminiModel.GEMINI_2_5_AUDIO.getValue(),
                             GeminiModel.PRO_2_5.getValue(),
+                            GeminiModel.PRO_1_5.getValue(),
                             GeminiModel.FLASH_2_5.getValue()))
                     .build()
     );

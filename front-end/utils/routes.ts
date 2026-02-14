@@ -73,7 +73,15 @@ export const learningSidebarSkills = [
     name: "Vocab learning",
     icon: BookOpenText,
     items: [
-      { name: "CAM Method", url: "/learning/vocabulary/cam-method" },
+      { 
+        name: "CAM Method", 
+        url: "/learning/vocabulary/cam-method",
+        items: [
+            { name: "Overview", url: "/learning/vocabulary/cam-method" },
+            { name: "My Sessions", url: "/learning/vocabulary/cam-method/sessions" },
+        ]
+      },
+      { name: "Wordbook", url: "/learning/vocabulary/wordbook" },
     ],
   },
   {

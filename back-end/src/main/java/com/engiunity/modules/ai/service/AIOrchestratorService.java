@@ -68,64 +68,89 @@ public class AIOrchestratorService {
             throw new AIException(AIErrorCode.NO_AVAILABLE_KEYS);
         }
 
-        // 4. Resolve Model (Strict overrides request, otherwise request model/feature resolution)
+        // 4. Resolve Model
         String modelToUse = resolveModel(config, request);
-        request.setModel(modelToUse); // Ensure request has the resolved model
+        request.setModel(modelToUse);
 
         // 5. Execute with Retry Logic
         AIResponse response = null;
-        AIConfig.ApiKey usedKey = null;
         AIErrorCode lastError = null;
+        
         if (config.getRetryMode() == RetryMode.FIRST_ONLY) {
-            usedKey = availableKeys.get(0);
+            AIConfig.ApiKey key = availableKeys.get(0);
+            long startTime = System.currentTimeMillis();
             try {
-                response = executeRequest(usedKey, config.getProvider(), request);
+                response = executeRequest(key, config.getProvider(), request);
+                trackSuccess(userId, key.getId(), modelToUse, request, response);
+            } catch (AIException e) {
+                lastError = e.getErrorCode();
+                trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
             } catch (Exception e) {
-                lastError = AIErrorCode.NETWORK_ERROR; // Simplified mapping
-                log.error("AI Request failed with FIRST_ONLY mode", e);
-                // Handle specific exceptions to map to AIErrorCode
+                lastError = AIErrorCode.NETWORK_ERROR;
+                trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
             }
         } else {
             // RETRY_IN_ORDER
             for (AIConfig.ApiKey key : availableKeys) {
-                usedKey = key;
+                long startTime = System.currentTimeMillis();
                 try {
                     response = executeRequest(key, config.getProvider(), request);
+                    trackSuccess(userId, key.getId(), modelToUse, request, response);
                     break; // Success!
+                } catch (AIException e) {
+                    lastError = e.getErrorCode();
+                    trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
+                    log.warn("AI Request failed for key: {}. Error: {}. Retrying next key...", key.getLabel(), e.getErrorCode());
                 } catch (Exception e) {
-                    log.warn("AI Request failed for key: " + key.getLabel() + ". Retrying next key...", e);
                     lastError = AIErrorCode.NETWORK_ERROR;
-                    // Continue to next key
+                    trackFailure(userId, key.getId(), modelToUse, request, lastError, System.currentTimeMillis() - startTime);
+                    log.warn("Unexpected error for key: {}. Retrying next key...", key.getLabel(), e);
                 }
             }
         }
 
         if (response == null) {
-            // All attempts failed
-            // Record failure usage (optional - usually we track failures too)
-            aiUsageService.trackUsage(
-                    userId,
-                    usedKey != null ? usedKey.getId() : "unknown",
-                    modelToUse,
-                    request.getFeature(),
-                    0, 0,
-                    AICallStatus.ERROR,
-                    lastError);
-            throw new RuntimeException("AI Request failed after attempts. Last error: " + lastError);
+            throw new AIException(
+                lastError != null ? lastError : AIErrorCode.UNKNOWN_ERROR,
+                "AI Request failed after attempts. Last error: " + (lastError != null ? lastError.name() : "UNKNOWN")
+            );
         }
 
-        // 6. Record Usage (Success)
+        return response;
+    }
+
+    private void trackSuccess(String userId, String keyId, String model, AIRequest request, AIResponse response) {
         aiUsageService.trackUsage(
                 userId,
-                usedKey.getId(),
-                modelToUse,
+                keyId,
+                model,
                 request.getFeature(),
                 response.getInputTokens(),
                 response.getOutputTokens(),
+                response.getLatencyMs(),
                 AICallStatus.SUCCESS,
-                null);
+                null,
+                request.getMetadata());
+    }
 
-        return response;
+    private void trackFailure(String userId, String keyId, String model, AIRequest request, AIErrorCode errorCode, long latencyMs) {
+        aiUsageService.trackUsage(
+                userId,
+                keyId,
+                model,
+                request.getFeature(),
+                0, 0,
+                latencyMs,
+                getCallStatus(errorCode),
+                errorCode,
+                request.getMetadata());
+    }
+
+    private AICallStatus getCallStatus(AIErrorCode errorCode) {
+        if (errorCode == AIErrorCode.INVALID_API_KEY) {
+            return AICallStatus.INVALID_KEY;
+        }
+        return AICallStatus.ERROR;
     }
 
     /**
@@ -154,19 +179,22 @@ public class AIOrchestratorService {
                         "Strict mode is enabled but no model is configured.");
             }
 
-            if (provider.isModelSupported(request.getFeature(), preferred)) {
-                return preferred;
+            // Normalize: Google API often returns "models/gemini-..." but we use "gemini-..."
+            String normalizedPreferred = preferred.startsWith("models/") ? preferred.substring(7) : preferred;
+
+            if (provider.isModelSupported(request.getFeature(), normalizedPreferred)) {
+                return normalizedPreferred;
             } else {
-                log.warn("[AIOrchestratorService][resolveModel] Preferred model {} not supported for feature: {}. Falling back to recommendation.",
-                        preferred, request.getFeature());
+                log.warn("[AIOrchestratorService][resolveModel] Preferred model {} (normalized: {}) not supported for feature: {}. Falling back to recommendation.",
+                        preferred, normalizedPreferred, request.getFeature());
                 // Fallthrough to recommendation logic below
             }
         }
 
         // 2. Flexible Mode / Manual:
-        // If request has a model, use it (and it will be validated by the provider during execution if needed)
         if (request.getModel() != null) {
-            return request.getModel();
+            String model = request.getModel();
+            return model.startsWith("models/") ? model.substring(7) : model;
         }
 
         // 3. Fallback to Recommended Model for the feature

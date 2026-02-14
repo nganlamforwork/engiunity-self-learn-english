@@ -1,0 +1,210 @@
+"use client";
+
+import React from "react";
+import { cn } from "@/lib/utils";
+import { CheckCircle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+export interface StepItem {
+  id: string | number;
+  label: string;
+  title: string;
+  description?: string;
+}
+
+export type StepStatus = "completed" | "active" | "future";
+
+type StepperSize = "sm" | "md" | "lg" | "xl";
+
+interface StepperProps {
+  steps: StepItem[];
+  currentStepIndex: number;
+  stepStatuses?: StepStatus[];
+  size?: StepperSize;
+  showDescription?: boolean;
+  onStepClick?: (index: number) => void;
+  className?: string;
+}
+
+const SIZE_CONFIGS = {
+  sm: {
+    dot: "h-8 w-8",
+    number: "text-xs",
+    title: "text-sm",
+    label: "text-xs",
+    icon: 16,
+    connectorTop: "top-4",
+  },
+  md: {
+    dot: "h-10 w-10",
+    number: "text-sm",
+    title: "text-base",
+    label: "text-sm",
+    icon: 20,
+    connectorTop: "top-5",
+  },
+  lg: {
+    dot: "h-12 w-12",
+    number: "text-base",
+    title: "text-lg",
+    label: "text-base",
+    icon: 24,
+    connectorTop: "top-6",
+  },
+  xl: {
+    dot: "h-14 w-14",
+    number: "text-lg",
+    title: "text-xl",
+    label: "text-lg",
+    icon: 28,
+    connectorTop: "top-7",
+  }
+};
+
+export const Stepper: React.FC<StepperProps> = ({ 
+  steps, 
+  currentStepIndex, 
+  stepStatuses,
+  size = "md",
+  showDescription = true,
+  onStepClick,
+  className 
+}) => {
+  const config = SIZE_CONFIGS[size];
+
+  return (
+    <div className={cn("w-full relative", className)}>
+      {/* Absolute Connector Background Line */}
+      <div className={cn("absolute left-0 right-0 h-[2px] bg-muted/40 rounded-full", config.connectorTop)} 
+           style={{ left: `${100 / (steps.length * 2)}%`, right: `${100 / (steps.length * 2)}%` }} />
+
+      <div className="flex items-start justify-between relative">
+        {steps.map((step, i) => {
+          // Determine status: either from stepStatuses prop or inferred from currentStepIndex
+          const status = stepStatuses ? stepStatuses[i] : 
+                        (i < currentStepIndex ? "completed" : i === currentStepIndex ? "active" : "future");
+          
+          const isCompleted = status === "completed";
+          const isActive = status === "active";
+          const isViewing = i === currentStepIndex;
+          const isLast = i === steps.length - 1;
+          
+          // A step is clickable if it's completed or active, but NOT if we're already viewing it
+          const isClickable = onStepClick !== undefined && !isViewing && (isCompleted || isActive);
+          const isFuture = status === "future";
+
+          return (
+            <div 
+              key={step.id} 
+              className="flex flex-col items-center flex-1 relative z-10 group"
+              onClick={() => isClickable && onStepClick?.(i)}
+            >
+              {/* Dot Wrapper */}
+              <div className="relative flex items-center justify-center">
+                {/* Heartbeat Animation for "Viewing" Dot */}
+                {isViewing && (
+                  <motion.div
+                    animate={{
+                      scale: [1, 1.4, 1],
+                      opacity: [0.5, 0, 0.5],
+                    }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    className={cn(
+                      "absolute rounded-full",
+                      isCompleted ? "bg-emerald-500/20" : (isActive || isViewing) ? "bg-primary/20" : "bg-muted/20",
+                      config.dot
+                    )}
+                  />
+                )}
+
+                {/* Main Dot */}
+                <motion.div 
+                  initial={false}
+                  className={cn(
+                    "rounded-full flex items-center justify-center font-bold border transition-all duration-500",
+                    config.dot,
+                    isCompleted 
+                      ? "bg-emerald-500 border-emerald-500 text-white" : 
+                    (isActive || isViewing)
+                      ? "bg-primary border-primary text-white shadow-md shadow-primary/20" : 
+                      "bg-background border-border text-muted-foreground/40",
+                    isViewing ? "cursor-default" : isClickable ? "cursor-pointer" : "cursor-not-allowed opacity-50",
+                    isViewing && (isCompleted ? "ring-4 ring-emerald-500/20" : "ring-4 ring-primary/20")
+                  )}
+                >
+                  <AnimatePresence mode="wait">
+                    {isCompleted ? (
+                      <motion.div
+                        key="check"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                      >
+                        <CheckCircle size={config.icon} strokeWidth={2.5} />
+                      </motion.div>
+                    ) : (
+                      <motion.span key="number" className={config.number}>{i + 1}</motion.span>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              </div>
+
+              {/* Progress Connector - Moved outside dot wrapper to span full column width */}
+              {!isLast && (
+                <div className={cn("absolute left-1/2 w-full h-[2px] -z-10", config.connectorTop)}>
+                  <motion.div 
+                    initial={false}
+                    animate={{ width: isCompleted ? "100%" : "0%" }}
+                    className="h-full bg-emerald-500 transition-all duration-700"
+                  />
+                </div>
+              )}
+
+              {/* Text Content */}
+              <div className="text-center mt-3 space-y-0.5 px-1 max-w-full overflow-hidden">
+                <h3 className={cn(
+                  "font-bold transition-all duration-500 truncate",
+                  config.title,
+                  isCompleted ? "text-emerald-600 dark:text-emerald-400" : 
+                  (isActive || isViewing) ? "text-primary" : 
+                  "text-muted-foreground/40",
+                  isViewing && "scale-105 origin-center"
+                )}>
+                  {step.title}
+                </h3>
+                <span className={cn(
+                  "block text-muted-foreground/60 font-medium truncate transition-colors duration-500",
+                  config.label,
+                  isCompleted && "text-emerald-500/60",
+                  (isActive || isViewing) && "text-primary/60"
+                )}>
+                  {step.label}
+                </span>
+                
+                {isViewing && showDescription && step.description && (
+                  <motion.p 
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    className={cn(
+                      "text-xs font-medium italic max-w-[140px] mx-auto hidden lg:block mt-1.5 transition-colors duration-500",
+                      isCompleted ? "text-emerald-600/60" :
+                      (isActive || isViewing) ? "text-primary/60" :
+                      "text-muted-foreground"
+                    )}
+                  >
+                    {step.description}
+                  </motion.p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

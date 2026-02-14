@@ -9,6 +9,13 @@ import com.engiunity.modules.ai.dtos.AIUsageSummaryDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.support.PageableExecutionUtils;
+
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
@@ -33,6 +40,49 @@ public class AIUsageService {
 
     private final AIUsageHistoryRepository aiUsageHistoryRepository;
     private final AIUserManagementService aiUserManagementService;
+    private final MongoTemplate mongoTemplate;
+
+    /**
+     * Retrieves paged usage history for a specific user with filtering.
+     */
+    public Page<AIUsageHistory> getUsageHistory(
+            String userId,
+            AIFeature feature,
+            AICallStatus status,
+            AIErrorCode errorCode,
+            Long fromDate,
+            Long toDate,
+            Pageable pageable) {
+
+        Query query = new Query().with(pageable);
+        Criteria criteria = Criteria.where("userId").is(userId);
+
+        if (feature != null) {
+            criteria.and("feature").is(feature);
+        }
+        if (status != null) {
+            criteria.and("status").is(status);
+        }
+        if (errorCode != null) {
+            criteria.and("errorCode").is(errorCode);
+        }
+        if (fromDate != null && toDate != null) {
+            criteria.and("timestamp").gte(fromDate).lte(toDate);
+        } else if (fromDate != null) {
+            criteria.and("timestamp").gte(fromDate);
+        } else if (toDate != null) {
+            criteria.and("timestamp").lte(toDate);
+        }
+
+        query.addCriteria(criteria);
+
+        List<AIUsageHistory> list = mongoTemplate.find(query, AIUsageHistory.class);
+
+        return PageableExecutionUtils.getPage(
+                list,
+                pageable,
+                () -> mongoTemplate.count(Query.of(query).skip(-1).limit(-1), AIUsageHistory.class));
+    }
 
     /**
      * Checks if a user has exceeded their usage limits.
@@ -57,8 +107,8 @@ public class AIUsageService {
     }
 
     private void checkLimit(String userId, AIConfig.UsageLimits.LimitConfig limitConfig, LimitPeriod period) {
-        Instant start = getStartOfPeriod(period);
-        Instant end = Instant.now();
+        long start = getStartOfPeriod(period).toEpochMilli();
+        long end = System.currentTimeMillis();
 
         List<AIUsageHistory> usage = aiUsageHistoryRepository.findByUserIdAndTimestampBetween(userId, start, end);
         int totalTokens = usage.stream().mapToInt(AIUsageHistory::getTotalTokens).sum();
@@ -75,7 +125,8 @@ public class AIUsageService {
      * Records a completed AI interaction.
      */
     public void trackUsage(String userId, String keyId, String model, AIFeature feature,
-            int inputTokens, int outputTokens, AICallStatus status, AIErrorCode errorCode) {
+            int inputTokens, int outputTokens, long latencyMs, AICallStatus status, AIErrorCode errorCode,
+            java.util.Map<String, String> metadata) {
 
         AIUsageHistory history = new AIUsageHistory();
         history.setUserId(userId);
@@ -88,31 +139,55 @@ public class AIUsageService {
         history.setTotalTokens(inputTokens + outputTokens);
         history.setStatus(status);
         history.setErrorCode(errorCode);
-        history.setTimestamp(Instant.now());
-        history.setCreatedAt(Instant.now());
+        history.setLatency(latencyMs);
+        history.setTimestamp(System.currentTimeMillis());
+        history.setMetadata(metadata);
 
-        // Calculate Cost: Mock data now
-        double cost = -1000;
-        history.setCost(cost);
+        // Calculate Cost based on Gemini pricing (Approximate)
+        history.setCost(calculateCost(model, inputTokens, outputTokens));
 
         aiUsageHistoryRepository.save(history);
     }
 
+    private double calculateCost(String model, int inputTokens, int outputTokens) {
+        if (model == null) return 0.0;
+        
+        // Approximate Gemini pricing per 1M tokens
+        double inputRate;
+        double outputRate;
+        
+        if (model.contains("pro")) {
+            inputRate = 1.25 / 1_000_000.0;
+            outputRate = 3.75 / 1_000_000.0;
+        } else {
+            // Flash or default
+            inputRate = 0.1 / 1_000_000.0;
+            outputRate = 0.4 / 1_000_000.0;
+        }
+        
+        return (inputTokens * inputRate) + (outputTokens * outputRate);
+    }
+
     public AIUsageSummaryDto getUsageSummary(String userId, AggregationPeriod period) {
-        Instant now = Instant.now();
-        Instant start = switch (period) {
-            case CURRENT_MONTH -> getStartOfPeriod(LimitPeriod.MONTHLY);
-            case LAST_MONTH -> getStartOfPeriod(LimitPeriod.MONTHLY).minus(1, ChronoUnit.MONTHS); // Simplified
-            case LAST_3_MONTHS -> now.minus(90, ChronoUnit.DAYS);
-            case ALL_TIME -> Instant.EPOCH;
-        };
+        ZonedDateTime utcNow = ZonedDateTime.now(ZoneId.of("UTC"));
+        long now = System.currentTimeMillis();
+        
+        ZonedDateTime startZdt;
+        switch (period) {
+            case CURRENT_MONTH -> startZdt = utcNow.withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS);
+            case LAST_MONTH -> startZdt = utcNow.withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS).minus(1, ChronoUnit.MONTHS);
+            case LAST_3_MONTHS -> startZdt = utcNow.minus(90, ChronoUnit.DAYS);
+            case ALL_TIME -> startZdt = ZonedDateTime.of(1970, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
+            default -> startZdt = utcNow;
+        }
+        long start = startZdt.toInstant().toEpochMilli();
 
         List<AIUsageHistory> history = aiUsageHistoryRepository.findByUserIdAndTimestampBetween(userId, start, now);
 
         AIUsageSummaryDto summary = new AIUsageSummaryDto();
         summary.setUserId(userId);
-        summary.setPeriodStart(start);
-        summary.setPeriodEnd(now);
+        summary.setPeriodStart(Instant.ofEpochMilli(start));
+        summary.setPeriodEnd(Instant.ofEpochMilli(now));
         summary.setTotalRequests(history.size());
         summary.setTotalTokens(history.stream().mapToInt(AIUsageHistory::getTotalTokens).sum());
         summary.setTotalCost(history.stream().mapToDouble(AIUsageHistory::getCost).sum());
@@ -138,9 +213,10 @@ public class AIUsageService {
 
     private AIUsageSummaryDto.LimitStatus calculateLimitStatus(String userId,
             AIConfig.UsageLimits.LimitConfig limitConfig, LimitPeriod period) {
-        Instant start = getStartOfPeriod(period);
+        long start = getStartOfPeriod(period).toEpochMilli();
+        long now = System.currentTimeMillis();
         List<AIUsageHistory> currentUsage = aiUsageHistoryRepository.findByUserIdAndTimestampBetween(userId, start,
-                Instant.now());
+                now);
         int usedTokens = currentUsage.stream().mapToInt(AIUsageHistory::getTotalTokens).sum();
 
         AIUsageSummaryDto.LimitStatus status = new AIUsageSummaryDto.LimitStatus();
@@ -156,8 +232,8 @@ public class AIUsageService {
     private Instant getStartOfPeriod(LimitPeriod period) {
         ZonedDateTime now = ZonedDateTime.now(ZoneId.of("UTC"));
         return switch (period) {
-            case DAILY -> now.toLocalDate().atStartOfDay(ZoneId.of("UTC")).toInstant();
-            case MONTHLY -> now.withDayOfMonth(1).toLocalDate().atStartOfDay(ZoneId.of("UTC")).toInstant();
+            case DAILY -> now.truncatedTo(ChronoUnit.DAYS).toInstant();
+            case MONTHLY -> now.withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS).toInstant();
         };
     }
 

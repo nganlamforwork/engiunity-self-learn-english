@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum AICallStatus {
     SUCCESS("success"),
     ERROR("error"),
-    RATE_LIMIT("rate_limit"),
     INVALID_KEY("invalid_key");
 
     private final String value;

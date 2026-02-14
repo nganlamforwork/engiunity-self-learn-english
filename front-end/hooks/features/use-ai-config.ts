@@ -1,5 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 // Types
@@ -68,11 +68,38 @@ export interface AIUsageSummary {
   periodEnd: string;
 }
 
+export interface AIUsageHistory {
+  id: string;
+  userId: string;
+  keyId: string;
+  provider: string;
+  model: string;
+  feature: string;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  cost: number;
+  status: 'success' | 'error' | 'invalid_key';
+  errorCode: string | null;
+  latency: number;
+  timestamp: number;
+  metadata: Record<string, string>;
+}
+
+export interface PagedResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+}
+
 // Query Keys
 export const aiKeys = {
   all: ['ai'] as const,
   config: () => [...aiKeys.all, 'config'] as const,
   usage: (period: string) => [...aiKeys.all, 'usage', period] as const,
+  history: (page: number, size: number) => [...aiKeys.all, 'history', page, size] as const,
 };
 
 // Hooks
@@ -85,6 +112,31 @@ export const useAIConfig = () => {
     },
     // Don't throw error if not found (might not be setup yet)
     retry: false,
+  });
+};
+
+export interface AIUsageFilters {
+  feature?: string;
+  status?: string;
+  errorCode?: string;
+  fromDate?: number;
+  toDate?: number;
+}
+
+export const useAIUsageHistory = (page = 0, size = 20, filters: AIUsageFilters = {}) => {
+  return useQuery({
+    queryKey: [...aiKeys.history(page, size), filters],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        size: size.toString(),
+        ...Object.fromEntries(
+          Object.entries(filters).filter(([_, v]) => v !== undefined && v !== "")
+        ),
+      });
+      const response = await apiClient.get<PagedResponse<AIUsageHistory>>(`/api/v1/users/ai/history?${params.toString()}`);
+      return response.data;
+    },
   });
 };
 

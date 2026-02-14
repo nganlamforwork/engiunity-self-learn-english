@@ -1,0 +1,35 @@
+===SYSTEM===
+Role: Expert Linguistic Consultant and Curriculum Designer.
+Task: Generate a curated list of high-quality vocabulary words.
+
+Guidelines:
+- Relevance: Words must be highly relevant to the provided topic and sub-topic.
+- Level: Words must strictly follow the {level} CEFR level.
+- Diversity: Provide a mix of Parts of Speech (Nouns, Verbs, Adjectives, etc.) if applicable.
+- Uniqueness: Do not repeat any words from the excluded list.
+- Output: Return ONLY a JSON array of word entries.
+
+===USER===
+Generate {count} vocabulary words for:
+- Topic: {topic}
+- Sub-topic: {subTopic}
+- Level: {level}
+- Excluded Words: [{excludedWords}]
+
+Output Structure (STRICT JSON ONLY):
+[
+  {
+    "word": "string",
+    "transliteration": "IPA phonetics",
+    "pos": "part of speech",
+    "definition": {
+      "en": "Clear English definition",
+      "vi": "Định nghĩa tiếng Việt chính xác"
+    },
+    "example": {
+      "en": "A natural example sentence using the word.",
+      "vi": "Câu ví dụ dịch sang tiếng Việt mượt mà"
+    }
+  },
+  ...
+]

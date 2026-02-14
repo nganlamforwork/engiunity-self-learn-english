@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Home, Settings } from "lucide-react";
+import { Home, Settings, History, Clock, Brain, ChevronRight } from "lucide-react";
 
 import { SidebarBrand } from "@/components/sidebar-brand";
 import {
@@ -23,16 +23,26 @@ import { learningSidebarSkills } from "@/utils/routes";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
-import { ChevronRight } from "lucide-react";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
 
   const settingsItems = [
     { name: "Tài khoản", url: "/learning/settings/account" },
-    { name: "Giao diện", url: "/learning/settings/appearance" },
-    { name: "Thông báo", url: "/learning/settings/notifications" },
     { name: "Cấu hình AI", url: "/learning/settings/ai" },
+  ];
+
+  const historySidebarItems = [
+    {
+      name: "Lịch sử chung",
+      url: "/learning/history",
+      icon: History,
+    },
+    {
+      name: "Sử dụng AI",
+      url: "/learning/history/ai",
+      icon: Brain,
+    },
   ];
 
   return (
@@ -56,7 +66,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
-        <NavSection projects={learningSidebarSkills} />
+        <NavSection projects={learningSidebarSkills} label="Kỹ năng" />
+        <NavSection projects={historySidebarItems} label="Lịch sử" />
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>

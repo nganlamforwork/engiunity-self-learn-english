@@ -2,6 +2,8 @@
 
 import * as React from "react"
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
+import { cva, type VariantProps } from "class-variance-authority"
+import { Info, CheckCircle2, AlertTriangle, AlertCircle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
@@ -11,6 +13,10 @@ const AlertDialog = AlertDialogPrimitive.Root
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 
 const AlertDialogPortal = AlertDialogPrimitive.Portal
+
+type AlertDialogVariant = "default" | "info" | "success" | "warning" | "error";
+
+const AlertDialogVariantContext = React.createContext<AlertDialogVariant>("default");
 
 const AlertDialogOverlay = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Overlay>,
@@ -27,20 +33,47 @@ const AlertDialogOverlay = React.forwardRef<
 ))
 AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
 
+const alertDialogVariants = cva(
+  "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg overflow-hidden",
+  {
+    variants: {
+      variant: {
+        default: "border-border",
+        info: "border-info/50",
+        success: "border-success/50",
+        warning: "border-warning/50",
+        error: "border-destructive/50",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> &
+  VariantProps<typeof alertDialogVariants>
+>(({ className, variant = "default", ...props }, ref) => (
   <AlertDialogPortal>
     <AlertDialogOverlay />
     <AlertDialogPrimitive.Content
       ref={ref}
-      className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
-        className
-      )}
+      className={cn(alertDialogVariants({ variant }), className)}
       {...props}
-    />
+    >
+      {/* Subtle background tint overlay - ensuring solid background beneath */}
+      {(variant === 'warning' || variant === 'error') && (
+        <div className={cn(
+          "absolute inset-0 -z-10",
+          variant === 'warning' ? "bg-warning/10 dark:bg-warning/10" : "bg-destructive/10 dark:bg-destructive/10"
+        )} />
+      )}
+      <AlertDialogVariantContext.Provider value={variant as AlertDialogVariant}>
+        {props.children}
+      </AlertDialogVariantContext.Provider>
+    </AlertDialogPrimitive.Content>
   </AlertDialogPortal>
 ))
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName
@@ -76,13 +109,36 @@ AlertDialogFooter.displayName = "AlertDialogFooter"
 const AlertDialogTitle = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Title
-    ref={ref}
-    className={cn("text-lg font-semibold", className)}
-    {...props}
-  />
-))
+>(({ className, children, ...props }, ref) => {
+  const variant = React.useContext(AlertDialogVariantContext);
+
+  const VariantIcon = {
+    info: Info,
+    success: CheckCircle2,
+    warning: AlertTriangle,
+    error: AlertCircle,
+    default: null,
+  }[variant];
+
+  const iconColor = {
+    info: "text-info",
+    success: "text-success",
+    warning: "text-warning",
+    error: "text-destructive",
+    default: "",
+  }[variant];
+
+  return (
+    <AlertDialogPrimitive.Title
+      ref={ref}
+      className={cn("text-lg font-semibold flex items-center gap-2", className)}
+      {...props}
+    >
+      {VariantIcon && <VariantIcon className={cn("h-5 w-5", iconColor)} />}
+      {children}
+    </AlertDialogPrimitive.Title>
+  )
+})
 AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName
 
 const AlertDialogDescription = React.forwardRef<
@@ -101,13 +157,25 @@ AlertDialogDescription.displayName =
 const AlertDialogAction = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Action>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action>
->(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Action
-    ref={ref}
-    className={cn(buttonVariants(), className)}
-    {...props}
-  />
-))
+>(({ className, ...props }, ref) => {
+  const variant = React.useContext(AlertDialogVariantContext);
+
+  const buttonVariant = {
+    info: "info",
+    success: "success",
+    warning: "warning",
+    error: "destructive",
+    default: "default",
+  }[variant] as any;
+
+  return (
+    <AlertDialogPrimitive.Action
+      ref={ref}
+      className={cn(buttonVariants({ variant: buttonVariant }), className)}
+      {...props}
+    />
+  )
+})
 AlertDialogAction.displayName = AlertDialogPrimitive.Action.displayName
 
 const AlertDialogCancel = React.forwardRef<
@@ -117,7 +185,7 @@ const AlertDialogCancel = React.forwardRef<
   <AlertDialogPrimitive.Cancel
     ref={ref}
     className={cn(
-      buttonVariants({ variant: "outline" }),
+      buttonVariants({ variant: "ghost" }),
       "mt-2 sm:mt-0",
       className
     )}
