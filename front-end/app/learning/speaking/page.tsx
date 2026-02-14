@@ -1,10 +1,8 @@
 "use client";
 
-import { SpeakingIntroduction } from "@/components/pages/learning/speaking/overview/SpeakingIntroduction";
 import { SpeakingModes } from "@/components/pages/learning/speaking/overview/SpeakingModes";
 import { Badge } from "@/components/ui/badge";
 import { PageBanner } from "@/components/ui/page-banner";
-import { Separator } from "@/components/ui/separator";
 import { motion } from "framer-motion";
 import { Mic, Sparkles } from 'lucide-react';
 
@@ -124,12 +122,6 @@ export default function SpeakingPage() {
             </div>
           }
         />
-        
-        <section className="container-mx-auto">
-          <SpeakingIntroduction />
-        </section>
-
-        <Separator className="opacity-50" />
 
         <section className="container-mx-auto">
           <SpeakingModes />

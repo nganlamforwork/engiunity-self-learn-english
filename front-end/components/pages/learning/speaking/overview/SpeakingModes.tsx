@@ -75,9 +75,9 @@ export const SpeakingModes = () => {
                     <mode.icon size={24} />
                   </div>
                   {mode.available ? (
-                    <Badge variant="success" className="rounded-full px-3 py-0.5">Available</Badge>
+                    <Badge variant="success" mode="subtle" rounded="full">Available</Badge>
                   ) : (
-                    <Badge variant="secondary" className="rounded-full px-3 py-0.5 flex items-center gap-1">
+                    <Badge variant="secondary" mode="subtle" className="flex items-center gap-1">
                       <Lock size={12} />
                       Coming Soon
                     </Badge>
@@ -93,9 +93,9 @@ export const SpeakingModes = () => {
 
                 <div className="flex flex-wrap gap-2 pt-2">
                   {mode.tags.map(tag => (
-                    <span key={tag} className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground/70 bg-secondary/50 px-2 py-0.5 rounded-md border border-border/40">
+                    <Badge key={tag} variant="secondary" mode="subtle">
                       {tag}
-                    </span>
+                    </Badge>
                   ))}
                 </div>
 
