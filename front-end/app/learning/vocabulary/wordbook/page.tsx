@@ -262,7 +262,7 @@ export default function WordbookPage() {
                         <TableHead className="font-bold w-[150px]">Chủ đề</TableHead>
                         <TableHead className="font-bold w-[150px]">Chủ đề phụ</TableHead>
                         <TableHead className="font-bold w-[100px]">Trình độ</TableHead>
-                        <TableHead className="font-bold py-4 pl-6 w-[200px] shrink-0">Từ vựng</TableHead>
+                        <TableHead className="font-bold py-4 pl-6 w-[200px]">Từ vựng</TableHead>
                         <TableHead className="font-bold min-w-[500px]">Định nghĩa Vi-En</TableHead>
                         <TableHead className="font-bold w-[150px]">Lần cuối ôn tập</TableHead>
                         <TableHead className="font-bold text-center w-24">Số lần</TableHead>
@@ -273,14 +273,14 @@ export default function WordbookPage() {
                       {isLoading ? (
                         Array.from({ length: 5 }).map((_, i) => (
                           <TableRow key={i}>
-                            <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-[100px]" /></TableCell>
-                            <TableCell className="py-4 pl-6"><Skeleton className="h-5 w-[200px]" /></TableCell>
-                            <TableCell><Skeleton className="h-5 min-w-[500px]" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
+                            <TableCell className="w-[150px]"><Skeleton className="h-5 w-[100px]" /></TableCell>
+                            <TableCell className="w-[150px]"><Skeleton className="h-5 w-[100px]" /></TableCell>
+                            <TableCell className="w-[100px]"><Skeleton className="h-5 w-12" /></TableCell>
+                            <TableCell className="py-4 pl-6 w-[200px]"><Skeleton className="h-5 w-[140px]" /></TableCell>
+                            <TableCell className="min-w-[500px]"><Skeleton className="h-5 w-[400px]" /></TableCell>
+                            <TableCell className="w-[150px]"><Skeleton className="h-5 w-[120px]" /></TableCell>
                             <TableCell className="text-center w-24"><Skeleton className="h-5 w-8 mx-auto" /></TableCell>
-                            <TableCell className="text-right pr-6 sticky right-0 bg-background z-10 border-l"><Skeleton className="h-9 w-20 ml-auto" /></TableCell>
+                            <TableCell className="text-right pr-6 w-[120px] sticky right-0 bg-background z-10 border-l shadow-xl"><Skeleton className="h-9 w-20 ml-auto" /></TableCell>
                           </TableRow>
                         ))
                       ) : (
