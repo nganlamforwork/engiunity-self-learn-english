@@ -40,7 +40,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
-import { useWordbook } from '@/hooks/features/use-wordbook';
+import { useWordbook, useWordbookStats } from '@/hooks/features/use-wordbook';
 import { CEFR_LEVEL_LIST, getCEFRCode } from '@/lib/constants/vocab';
 import { toSentenceCase } from '@/lib/utils';
 import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
@@ -87,6 +87,8 @@ export default function WordbookPage() {
     updateWord,
     refetch
   } = useWordbook(filters);
+
+  const { data: globalStats } = useWordbookStats();
 
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [detailWord, setDetailWord] = useState<VocabWordbook | null>(null);
@@ -166,9 +168,9 @@ export default function WordbookPage() {
       />
 
       <WordbookStats 
-        total={totalElements}
-        mastered={0} // FE filtering removed as per user request
-        unmastered={0} // FE filtering removed as per user request
+        total={globalStats?.total || 0}
+        mastered={globalStats?.mastered || 0}
+        unmastered={globalStats?.unmastered || 0}
       />
 
       {/* Filters & Actions Section */}
@@ -198,7 +200,7 @@ export default function WordbookPage() {
               <SelectContent>
                 <SelectItem value="all">Mọi trình độ</SelectItem>
                 {CEFR_LEVEL_LIST.map((level) => (
-                  <SelectItem key={level.code} value={level.label}>{level.full}</SelectItem>
+                  <SelectItem key={level.code} value={level.code}>{level.full}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -394,7 +396,7 @@ export default function WordbookPage() {
                         <TableHead className="font-bold min-w-[500px]">Định nghĩa & Nghĩa Việt</TableHead>
                         <TableHead className="font-bold w-[150px]">Lần cuối ôn tập</TableHead>
                         <TableHead className="font-bold text-center w-24">Số lần</TableHead>
-                        <TableHead className="font-bold text-right pr-6 w-[120px] sticky right-0 bg-secondary/90 backdrop-blur-sm z-10 border-l shadow-[-4px_0_12px_rgba(0,0,0,0.05)]">Thao tác</TableHead>
+                        <TableHead className="font-bold text-right pr-6 w-[120px] sticky right-0 backdrop-blur-sm z-10 border-l shadow-xl">Thao tác</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

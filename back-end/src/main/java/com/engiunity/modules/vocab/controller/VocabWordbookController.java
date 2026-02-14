@@ -5,6 +5,7 @@ import com.engiunity.modules.user.entities.Role;
 import com.engiunity.common.annotations.RequireRole;
 import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.vocab.dtos.VocabWordbookSearchRequest;
+import com.engiunity.modules.vocab.dtos.VocabWordbookStatsResponse;
 import com.engiunity.modules.vocab.entities.VocabWordbook;
 import com.engiunity.modules.vocab.service.VocabWordbookService;
 import lombok.RequiredArgsConstructor;
@@ -110,5 +111,15 @@ public class VocabWordbookController {
         log.info("Searching wordbook with filters for user: {}", user.getId());
         Page<VocabWordbook> results = wordbookService.searchWordbook(user.getId(), request);
         return ResponseEntity.ok(results);
+    }
+
+    /**
+     * Retrieves global wordbook statistics for the current user.
+     */
+    @GetMapping("/stats")
+    public ResponseEntity<VocabWordbookStatsResponse> getStats(@CurrentUser User user) {
+        log.info("Fetching global wordbook stats for user: {}", user.getId());
+        VocabWordbookStatsResponse stats = wordbookService.getWordbookStats(user.getId());
+        return ResponseEntity.ok(stats);
     }
 }

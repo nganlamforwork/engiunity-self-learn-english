@@ -1,6 +1,7 @@
 package com.engiunity.modules.vocab.service;
 
 import com.engiunity.modules.vocab.dtos.VocabWordbookSearchRequest;
+import com.engiunity.modules.vocab.dtos.VocabWordbookStatsResponse;
 import com.engiunity.modules.vocab.entities.VocabMasterySession;
 import com.engiunity.modules.vocab.entities.VocabWordbook;
 import com.engiunity.modules.vocab.repositories.VocabWordbookRepository;
@@ -281,5 +282,33 @@ public class VocabWordbookService {
         List<VocabWordbook> words = mongoTemplate.find(query, VocabWordbook.class);
 
         return new PageImpl<>(words, pageable, total);
+    }
+
+    /**
+     * Retrieves global statistics for the user's wordbook.
+     */
+    public VocabWordbookStatsResponse getWordbookStats(Long userId) {
+        long total = mongoTemplate.count(
+                new Query(Criteria.where("userId").is(userId).and("isDeleted").is(false)),
+                VocabWordbook.class
+        );
+
+        long mastered = mongoTemplate.count(
+                new Query(Criteria.where("userId").is(userId).and("isDeleted").is(false)
+                        .and("masteryStats.reviewCount").gt(0)),
+                VocabWordbook.class
+        );
+
+        long unmastered = mongoTemplate.count(
+                new Query(Criteria.where("userId").is(userId).and("isDeleted").is(false)
+                        .and("masteryStats.reviewCount").is(0)),
+                VocabWordbook.class
+        );
+
+        return VocabWordbookStatsResponse.builder()
+                .total(total)
+                .mastered(mastered)
+                .unmastered(unmastered)
+                .build();
     }
 }

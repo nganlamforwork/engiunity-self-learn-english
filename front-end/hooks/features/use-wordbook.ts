@@ -79,3 +79,11 @@ export const useWordbook = (filters: VocabWordbookFilters = {}) => {
     isUpdating: updateMutation.isPending
   };
 };
+
+export const useWordbookStats = () => {
+  return useQuery({
+    queryKey: ['wordbook', 'stats'],
+    queryFn: () => wordbookService.getWordbookStats(),
+    refetchOnWindowFocus: true,
+  });
+};

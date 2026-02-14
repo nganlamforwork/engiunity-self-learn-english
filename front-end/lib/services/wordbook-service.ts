@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/api-client';
-import { PageResponse, VocabWordbook, VocabWordbookFilters } from '@/types/vocab';
+import { PageResponse, VocabWordbook, VocabWordbookFilters, VocabWordbookStats } from '@/types/vocab';
 
 export const wordbookService = {
   /**
@@ -48,6 +48,14 @@ export const wordbookService = {
    */
   updateWord: async (wordId: string, word: Partial<VocabWordbook>): Promise<VocabWordbook> => {
     const response = await apiClient.put<VocabWordbook>(`/api/v1/vocab/wordbook/${wordId}`, word);
+    return response.data;
+  },
+
+  /**
+   * Retrieves global wordbook statistics.
+   */
+  getWordbookStats: async (): Promise<VocabWordbookStats> => {
+    const response = await apiClient.get<VocabWordbookStats>('/api/v1/vocab/wordbook/stats');
     return response.data;
   }
 };

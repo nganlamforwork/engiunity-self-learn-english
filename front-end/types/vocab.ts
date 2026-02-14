@@ -240,3 +240,9 @@ export interface WordbookFilters {
   page?: number;
   size?: number;
 }
+
+export interface VocabWordbookStats {
+  total: number;
+  mastered: number;
+  unmastered: number;
+}
