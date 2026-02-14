@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   CardContent,
@@ -17,20 +16,37 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import Link from "next/link";
-import Image from "next/image";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
 import { SignInSchema } from "@/form-schemas/SignInSchema";
 import { useLogin } from "@/hooks/features/use-auth-mutations";
-import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentPropsWithoutRef<"div">) {
+  const router = useRouter();
   const { mutate: login, isPending: isLoading } = useLogin();
+
+  useEffect(() => {
+    const handleOAuthMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      
+      if (event.data?.type === "OAUTH_SUCCESS") {
+        // The callback page already updated the store, so we just need to redirect
+        router.push("/learning/overview");
+      }
+    };
+
+    window.addEventListener("message", handleOAuthMessage);
+    return () => window.removeEventListener("message", handleOAuthMessage);
+  }, [router]);
 
   const form = useForm<z.infer<typeof SignInSchema>>({
     resolver: zodResolver(SignInSchema),
@@ -83,7 +99,7 @@ export function LoginForm({
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                 <FormField
-                  control={form.control}
+                  control={form.control} required
                   name="email"
                   render={({ field }) => (
                     <FormItem>
@@ -102,7 +118,7 @@ export function LoginForm({
                   )}
                 />
                 <FormField
-                  control={form.control}
+                  control={form.control} required
                   name="password"
                   render={({ field }) => (
                     <FormItem>
@@ -153,6 +169,10 @@ export function LoginForm({
                   className="w-full h-11 hover:bg-accent transition-all dark:border-border/40"
                   type="button"
                   disabled={isLoading}
+                  onClick={() => {
+                    const backendUrl = process.env.NEXT_PUBLIC_BE_URL || "http://localhost:8080";
+                    window.open(`${backendUrl}/oauth2/authorization/google`, "_blank");
+                  }}
                 >
                   <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
                     <path

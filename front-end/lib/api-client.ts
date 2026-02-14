@@ -1,5 +1,5 @@
-import axios from 'axios';
 import { useAuthStore } from '@/store/auth-store';
+import axios from 'axios';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_BE_URL || 'http://localhost:8080';
 
@@ -29,11 +29,12 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // If the error is 401 and not a retry yet and not a login request
+    // If the error is 401 and not a retry yet and not an auth request
     if (
       error.response?.status === 401 &&
       !originalRequest._retry &&
-      !originalRequest.url?.includes('/auth/login')
+      !originalRequest.url?.includes('/auth/login') &&
+      !originalRequest.url?.includes('/auth/refresh')
     ) {
       originalRequest._retry = true;
 
@@ -52,11 +53,11 @@ apiClient.interceptors.response.use(
 
         // Update the original request header and retry
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-        return axios(originalRequest);
+        return apiClient(originalRequest);
       } catch (refreshError) {
-        // If refresh fails, clear auth and redirect to login
+        // If refresh fails, clear auth and likely redirect to login
         useAuthStore.getState().clearAuth();
-        if (typeof window !== 'undefined') {
+        if (typeof window !== 'undefined' && !window.location.pathname.includes('/log-in')) {
           window.location.href = '/log-in';
         }
         return Promise.reject(refreshError);

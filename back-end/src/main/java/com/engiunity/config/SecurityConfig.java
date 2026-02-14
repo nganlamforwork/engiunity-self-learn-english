@@ -31,6 +31,7 @@ import org.springframework.http.HttpMethod;
  * It configures JWT-based authentication, password encoding,
  * session management, and endpoint authorization rules.
  */
+import com.engiunity.modules.auth.handlers.OAuth2LoginSuccessHandler;
 import com.engiunity.filters.LoggingFilter;
 
 @Configuration
@@ -41,6 +42,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final LoggingFilter loggingFilter;
     private final PasswordEncoder passwordEncoder;
+    private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
 
     /**
      * Configures the DAO Authentication Provider with custom UserDetailsService.
@@ -64,6 +66,7 @@ public class SecurityConfig {
      * - Configures CORS
      * - Permits Auth and Swagger endpoints
      * - Attaches JwtAuthenticationFilter before standard auth filters
+     * - Enables OAuth2 login with custom success handler
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -85,6 +88,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/admin/**").hasAnyRole("ADMIN", "SUPERADMIN")
                         .anyRequest().authenticated())
+                .oauth2Login(oauth2 -> oauth2
+                        .successHandler(oAuth2LoginSuccessHandler))
                 .addFilterBefore(loggingFilter,
                         org.springframework.security.web.context.SecurityContextHolderFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

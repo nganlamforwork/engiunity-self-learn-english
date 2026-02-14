@@ -8,6 +8,8 @@ import com.engiunity.modules.auth.dtos.JwtResponse;
 import com.engiunity.modules.auth.dtos.LoginRequest;
 import com.engiunity.modules.auth.jwt.JwtConfig;
 import com.engiunity.modules.auth.jwt.JwtService;
+import com.engiunity.modules.user.UserService;
+import com.engiunity.modules.user.entities.AuthProvider;
 import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
@@ -37,6 +39,7 @@ public class AuthController {
     private final JwtConfig jwtConfig;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final UserService userService;
 
     /**
      * Authenticates a user and returns an access token.
@@ -44,12 +47,17 @@ public class AuthController {
      */
     @PostMapping("/login")
     public ResponseEntity<JwtResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
+        var user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+
+        if (user.getProvider() == AuthProvider.GOOGLE) {
+            throw new BadCredentialsException("This account is linked with Google. Please use Google Login.");
+        }
+
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
                         request.getPassword()));
-
-        var user = userRepository.findByEmail(request.getEmail()).orElseThrow();
 
         var accessToken = jwtService.generateAccessToken(user);
         var refreshToken = jwtService.generateRefreshToken(user);
@@ -101,6 +109,35 @@ public class AuthController {
         var userDto = userMapper.toDto(user);
 
         return ResponseEntity.ok(userDto);
+    }
+
+    /**
+     * Initiates the password reset process by sending an email with a reset link.
+     */
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody java.util.Map<String, String> request) {
+        String email = request.get("email");
+        if (email == null || email.isBlank()) {
+            throw new com.engiunity.exceptions.BusinessException(ErrorCode.INVALID_REQUEST, "Email is required");
+        }
+        userService.initiateForgotPassword(email);
+        return ResponseEntity.ok().build();
+    }
+
+    /**
+     * Resets the user's password using a valid token.
+     */
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody java.util.Map<String, String> request) {
+        String token = request.get("token");
+        String newPassword = request.get("password");
+
+        if (token == null || token.isBlank() || newPassword == null || newPassword.isBlank()) {
+            throw new com.engiunity.exceptions.BusinessException(ErrorCode.INVALID_REQUEST, "Token and password are required");
+        }
+
+        userService.completeResetPassword(token, newPassword);
+        return ResponseEntity.ok().build();
     }
 
     /**
