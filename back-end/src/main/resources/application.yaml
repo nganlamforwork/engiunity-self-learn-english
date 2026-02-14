@@ -14,6 +14,17 @@ spring:
     url: jdbc:mysql://localhost:3306/enginuity?createDatabaseIfNotExist=true
     user: root
     password: 21042003
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
   jpa:
     show-sql: true
   jwt:

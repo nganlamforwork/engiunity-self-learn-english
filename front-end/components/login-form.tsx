@@ -2,18 +2,18 @@
 
 import { Button } from "@/components/ui/button";
 import {
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
 import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { SignInSchema } from "@/form-schemas/SignInSchema";
@@ -99,7 +99,7 @@ export function LoginForm({
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                 <FormField
-                  control={form.control}
+                  control={form.control} required
                   name="email"
                   render={({ field }) => (
                     <FormItem>
@@ -118,7 +118,7 @@ export function LoginForm({
                   )}
                 />
                 <FormField
-                  control={form.control}
+                  control={form.control} required
                   name="password"
                   render={({ field }) => (
                     <FormItem>

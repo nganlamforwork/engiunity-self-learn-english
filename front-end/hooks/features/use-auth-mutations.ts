@@ -1,7 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/api-client';
 import { useAuthStore } from '@/store/auth-store';
+import { useMutation } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 export const useLogin = () => {
@@ -71,4 +71,35 @@ export const useLogout = () => {
   };
 
   return { logout };
+};
+
+export const useForgotPassword = () => {
+  return useMutation({
+    mutationFn: async (email: string) => {
+      await apiClient.post('/auth/forgot-password', { email });
+    },
+    onSuccess: () => {
+      toast.success('Link reset mật khẩu đã được gửi đến email của bạn.');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại.');
+    },
+  });
+};
+
+export const useResetPassword = () => {
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: async (data: { token: string; password: string }) => {
+      await apiClient.post('/auth/reset-password', data);
+    },
+    onSuccess: () => {
+      toast.success('Đặt lại mật khẩu thành công! Vui lòng đăng nhập.');
+      router.push('/log-in');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Token không hợp lệ hoặc đã hết hạn.');
+    },
+  });
 };

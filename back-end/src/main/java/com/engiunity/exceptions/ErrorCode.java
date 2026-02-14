@@ -11,6 +11,7 @@ public enum ErrorCode {
     // General errors
     SERVER_ERROR("An unexpected error occurred", "SERVER_ERROR"),
     VALIDATION_FAILED("Validation failed", "VALIDATION_FAILED"),
+    INVALID_REQUEST("Invalid request", "INVALID_REQUEST"),
 
     // Auth errors
     INVALID_CREDENTIALS("Invalid email or password", "INVALID_CREDENTIALS"),
@@ -18,6 +19,7 @@ public enum ErrorCode {
     REFRESH_TOKEN_EXPIRED("Refresh token is expired or invalid", "REFRESH_TOKEN_EXPIRED"),
     UNAUTHORIZED("Authentication required", "UNAUTHORIZED"),
     FORBIDDEN("You do not have permission to perform this action", "FORBIDDEN"),
+    INVALID_TOKEN("Invalid or expired reset token", "INVALID_TOKEN"),
 
     // User errors
     USER_NOT_FOUND("User not found", "USER_NOT_FOUND"),

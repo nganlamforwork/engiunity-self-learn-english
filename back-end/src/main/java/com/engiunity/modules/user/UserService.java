@@ -12,7 +12,8 @@ import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -31,7 +32,7 @@ import java.util.Objects;
  * It coordinates data between Repositories and provides a clean API for the
  * Controller.
  */
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Service
 @Transactional
 public class UserService implements UserDetailsService {
@@ -149,5 +150,41 @@ public class UserService implements UserDetailsService {
         }
 
         return user;
+    }
+
+    private final com.engiunity.common.services.EmailService emailService;
+
+    @Value("${frontend.url:http://localhost:3000}")
+    private String frontendUrl;
+
+    public void initiateForgotPassword(String email) {
+        User user = userRepository.findByEmailAndDeletedAtIsNull(email)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        if (user.getProvider() != AuthProvider.LOCAL) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "Please login with your social account.");
+        }
+
+        String token = java.util.UUID.randomUUID().toString();
+        user.setResetPasswordToken(token);
+        user.setResetPasswordExpiresAt(LocalDateTime.now().plusMinutes(15));
+        userRepository.save(user);
+
+        String resetLink = frontendUrl + "/reset-password?token=" + token;
+        emailService.sendResetPasswordEmail(user.getEmail(), resetLink);
+    }
+
+    public void completeResetPassword(String token, String newPassword) {
+        User user = userRepository.findByResetPasswordToken(token)
+                .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_TOKEN, "Invalid or expired reset token"));
+
+        if (user.getResetPasswordExpiresAt() == null || user.getResetPasswordExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new BusinessException(ErrorCode.INVALID_TOKEN, "Reset token has expired");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setResetPasswordToken(null);
+        user.setResetPasswordExpiresAt(null);
+        userRepository.save(user);
     }
 }

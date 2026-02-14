@@ -6,10 +6,12 @@ package com.engiunity.config;
 
 import com.engiunity.common.resolvers.CurrentUserArgumentResolver;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
@@ -18,9 +20,12 @@ import java.util.List;
  * and custom argument resolvers for Controller methods.
  */
 @Configuration
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
     private final CurrentUserArgumentResolver currentUserArgumentResolver;
+
+    @Value("${frontend.url:http://localhost:3000}")
+    private String frontendUrl;
 
     /**
      * Configures Cross-Origin Resource Sharing (CORS) to allow requests
@@ -29,7 +34,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOrigins("http://localhost:3000")
+                .allowedOrigins(frontendUrl)
                 .allowedMethods("*")
                 .allowedHeaders("*")
                 .allowCredentials(true);

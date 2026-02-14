@@ -11,4 +11,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmailAndDeletedAtIsNull(String email);
 
     Optional<User> findByEmail(String email);
+
+    Optional<User> findByResetPasswordToken(String resetPasswordToken);
 }

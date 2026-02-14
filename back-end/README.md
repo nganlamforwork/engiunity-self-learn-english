@@ -103,12 +103,33 @@ To enable "Sign in with Google", you need to set up a project in the Google Clou
 2.  **Create Key**: Go to **API Keys** and click **+ Create new secret key**.
 3.  **Copy Key**: Store this key securely.
 
-### 3. JWT Secret
+### 3. Email Configuration (Required for Forgot Password)
+The application uses SMTP to send password reset emails.
+
+#### Gmail Setup (Recommended for Dev/Personal)
+1.  **Google Account**: Go to your [Google Account Security](https://myaccount.google.com/security).
+2.  **2-Step Verification**: Ensure it is **ON**.
+3.  **App Passwords**:
+    - **Direct Link**: [https://myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
+    - *Note: If you don't see this option, search for "App passwords" in the top search bar of your Google Account.*
+    - Create a new app password (custom name: `Engiunity`).
+    - **Copy the 16-character password**. This is your `MAIL_PASSWORD`.
+
+#### Environment Variables
+Add these to your `.env` or run configuration:
+```bash
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD=your-16-char-app-password
+```
+
+### 4. JWT Secret
 Generate a strong random string (at least 64 characters) for signing JWT tokens.
 
 ---
 
-## ⚙Configuration
+## Configuration
 
 The application uses environment variables for configuration. You can set them in a `.env` file in the `back-end` root.
 
@@ -127,6 +148,12 @@ OPENAI_API_KEY=sk-your_openai_api_key
 
 # Frontend URL (for OAuth redirect)
 FRONTEND_URL=http://localhost:3000
+
+# Email (Gmail)
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD=your-app-password
 ```
 
 ---
