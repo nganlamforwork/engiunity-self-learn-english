@@ -1,13 +1,12 @@
 package com.engiunity.modules.vocab.service;
 
+import com.engiunity.modules.vocab.dtos.VocabWordbookSearchRequest;
 import com.engiunity.modules.vocab.entities.VocabMasterySession;
 import com.engiunity.modules.vocab.entities.VocabWordbook;
 import com.engiunity.modules.vocab.repositories.VocabWordbookRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -53,6 +52,9 @@ public class VocabWordbookService {
                     wordbook.getSources().add(VocabWordbook.WordSource.builder()
                             .type("SESSION")
                             .referenceId(session.getId())
+                            .topic(session.getConfig() != null ? session.getConfig().getTopic() : null)
+                            .subTopic(session.getConfig() != null ? session.getConfig().getSubTopic() : null)
+                            .level(session.getConfig() != null ? session.getConfig().getLevel() : null)
                             .addedAt(System.currentTimeMillis())
                             .build());
                 }
@@ -72,6 +74,9 @@ public class VocabWordbookService {
                         .sources(new ArrayList<>(List.of(VocabWordbook.WordSource.builder()
                                 .type("SESSION")
                                 .referenceId(session.getId())
+                                .topic(session.getConfig() != null ? session.getConfig().getTopic() : null)
+                                .subTopic(session.getConfig() != null ? session.getConfig().getSubTopic() : null)
+                                .level(session.getConfig() != null ? session.getConfig().getLevel() : null)
                                 .addedAt(System.currentTimeMillis())
                                 .build())))
                         .masteryStats(new VocabWordbook.MasteryStats())
@@ -212,5 +217,69 @@ public class VocabWordbookService {
 
         existing.setUpdatedAt(System.currentTimeMillis());
         return wordbookRepository.save(existing);
+    }
+
+    /**
+     * Advanced search for wordbook entries with complex filtering.
+     */
+    public Page<VocabWordbook> searchWordbook(Long userId, VocabWordbookSearchRequest request) {
+        Sort sort = Sort.by(request.getSortDir().equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage(), request.getSize(), sort);
+        
+        Query query = new Query().with(pageable);
+        List<Criteria> criteriaList = new ArrayList<>();
+
+        criteriaList.add(Criteria.where("userId").is(userId));
+        criteriaList.add(Criteria.where("isDeleted").is(false));
+
+        // Core word filters
+        if (request.getWord() != null && !request.getWord().isBlank()) {
+            criteriaList.add(Criteria.where("normalized").regex(request.getWord().toLowerCase().trim(), "i"));
+        }
+        if (request.getPos() != null && !request.getPos().isBlank()) {
+            criteriaList.add(Criteria.where("lexicalData.pos").is(request.getPos()));
+        }
+
+        // Source metadata filters (Topic, Level)
+        // Since sources is a list, we check if any source matches
+        if (request.getTopic() != null && !request.getTopic().isBlank()) {
+            criteriaList.add(Criteria.where("sources.topic").is(request.getTopic()));
+        }
+        if (request.getSubTopic() != null && !request.getSubTopic().isBlank()) {
+            criteriaList.add(Criteria.where("sources.subTopic").is(request.getSubTopic()));
+        }
+        if (request.getLevel() != null && !request.getLevel().isBlank()) {
+            criteriaList.add(Criteria.where("sources.level").is(request.getLevel()));
+        }
+
+        // Mastery stats filters
+        if (request.getReviewCountMin() != null || request.getReviewCountMax() != null) {
+            Criteria reviewCriteria = Criteria.where("masteryStats.reviewCount");
+            if (request.getReviewCountMin() != null) reviewCriteria.gte(request.getReviewCountMin());
+            if (request.getReviewCountMax() != null) reviewCriteria.lte(request.getReviewCountMax());
+            criteriaList.add(reviewCriteria);
+        }
+
+        if (request.getLastReviewedStart() != null || request.getLastReviewedEnd() != null) {
+            Criteria dateCriteria = Criteria.where("masteryStats.lastReviewedAt");
+            if (request.getLastReviewedStart() != null) dateCriteria.gte(request.getLastReviewedStart());
+            if (request.getLastReviewedEnd() != null) dateCriteria.lte(request.getLastReviewedEnd());
+            criteriaList.add(dateCriteria);
+        }
+
+        // Addition date filters (createdAt)
+        if (request.getAddedStart() != null || request.getAddedEnd() != null) {
+            Criteria addedCriteria = Criteria.where("createdAt");
+            if (request.getAddedStart() != null) addedCriteria.gte(request.getAddedStart());
+            if (request.getAddedEnd() != null) addedCriteria.lte(request.getAddedEnd());
+            criteriaList.add(addedCriteria);
+        }
+
+        query.addCriteria(new Criteria().andOperator(criteriaList.toArray(new Criteria[0])));
+
+        long total = mongoTemplate.count(query.skip(-1).limit(-1), VocabWordbook.class);
+        List<VocabWordbook> words = mongoTemplate.find(query, VocabWordbook.class);
+
+        return new PageImpl<>(words, pageable, total);
     }
 }

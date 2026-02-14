@@ -1,19 +1,14 @@
 import { apiClient } from '@/lib/api-client';
-import {
-  PageResponse,
-  VocabWordbook,
-  WordbookFilters
-} from '@/types/vocab';
+import { PageResponse, VocabWordbook, VocabWordbookFilters } from '@/types/vocab';
 
 export const wordbookService = {
   /**
    * List the user's wordbook with search and pagination.
    */
-  getWordbook: async (filters: WordbookFilters = {}): Promise<PageResponse<VocabWordbook>> => {
-    const { search, page = 0, size = 20 } = filters;
-    const response = await apiClient.get<PageResponse<VocabWordbook>>('/api/v1/vocab/wordbook', {
-      params: { search, page, size }
-    });
+  getWordbook: async (filters: VocabWordbookFilters): Promise<PageResponse<VocabWordbook>> => {
+    // We now use the specialized search endpoint for all list operations
+    // to support complex filtering, even for simple searches.
+    const response = await apiClient.post<PageResponse<VocabWordbook>>('/api/v1/vocab/wordbook/search', filters);
     return response.data;
   },
 

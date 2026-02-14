@@ -5,6 +5,7 @@ import { WordbookStats } from '@/components/pages/learning/vocabulary/wordbook/W
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import {
   Dialog,
   DialogContent,
@@ -22,24 +23,38 @@ import {
 import { EmptyState } from '@/components/ui/empty-state';
 import { HighlightedText } from '@/components/ui/highlighted-text';
 import { Input } from '@/components/ui/input';
+import { Label } from "@/components/ui/label";
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from '@/components/ui/skeleton';
+import { Slider } from "@/components/ui/slider";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
 import { useWordbook } from '@/hooks/features/use-wordbook';
 import { toSentenceCase } from '@/lib/utils';
-import { VocabWordbook, WordEntry } from '@/types/vocab';
+import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
-import { BookOpenText, CheckCircle2, Edit3, Eye, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
+import { BookOpenText, CheckCircle2, ChevronDown, ChevronUp, Edit3, Eye, Filter, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { DateRange } from "react-day-picker";
 
 export default function WordbookPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const size = 15;
+  const [filters, setFilters] = useState<VocabWordbookFilters>({
+    word: '',
+    page: 0,
+    size: 15,
+    sortBy: 'normalized',
+    sortDir: 'asc'
+  });
   
   const { 
     words, 
@@ -51,11 +66,14 @@ export default function WordbookPage() {
     isDeleting,
     updateWord,
     refetch
-  } = useWordbook({ search: searchQuery, page, size });
+  } = useWordbook(filters);
 
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [detailWord, setDetailWord] = useState<VocabWordbook | null>(null);
   const [editingWord, setEditingWord] = useState<VocabWordbook | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+
+  const setPage = (page: number) => setFilters((prev: VocabWordbookFilters) => ({ ...prev, page }));
 
   const handleDelete = () => {
     if (deleteId) {
@@ -97,11 +115,19 @@ export default function WordbookPage() {
   });
 
   const clearFilters = () => {
-    setSearchQuery('');
-    setPage(0);
+    setFilters({
+      word: '',
+      page: 0,
+      size: 15,
+      sortBy: 'normalized',
+      sortDir: 'asc'
+    });
   };
 
-  const hasActiveFilters = searchQuery.length > 0;
+  const hasActiveFilters = useMemo(() => {
+    const { page, size, sortBy, sortDir, ...rest } = filters;
+    return Object.values(rest).some(v => v !== undefined && v !== '');
+  }, [filters]);
 
   return (
     <div className="p-6 space-y-6 animate-in fade-in duration-500">
@@ -119,46 +145,178 @@ export default function WordbookPage() {
       />
 
       {/* Filters & Actions Section */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-          <Input 
-          placeholder="Tìm từ vựng..."
-          startIcon={<Search size={18} />}
-          value={searchQuery || ''}
-          onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setPage(0);
-              }}
-          className="flex-1 w-full min-w-[300px]"
-        />
-
-          {hasActiveFilters && (
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <div className="relative flex-1 group">
+              <Input 
+                placeholder="Tìm từ vựng..."
+                startIcon={<Search size={18} className="text-muted-foreground group-focus-within:text-primary transition-colors" />}
+                value={filters.word || ''}
+                onChange={(e) => {
+                  setFilters(prev => ({ ...prev, word: e.target.value, page: 0 }));
+                }}
+                className="w-full bg-background border-muted-foreground/20"
+              />
+            </div>
+            
             <Button 
-              variant="destructive" 
-              mode="subtle" 
-              size="icon"
-              onClick={clearFilters}
-              title="Xóa tất cả bộ lọc"
-              className="h-10 w-10 shrink-0"
+              variant={showFilters ? "secondary" : "outline"}
+              startIcon={<Filter size={16} />}
+              endIcon={showFilters ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              onClick={() => setShowFilters(!showFilters)}
+              className="shrink-0"
             >
-              <X size={18} />
+              Bộ lọc nâng cao
             </Button>
-          )}
+
+            {hasActiveFilters && (
+              <Button 
+                variant="destructive" 
+                mode="subtle" 
+                size="icon"
+                onClick={clearFilters}
+                title="Xóa tất cả bộ lọc"
+                className="h-10 w-10 shrink-0"
+              >
+                <X size={18} />
+              </Button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              onClick={() => refetch()} 
+              title="Làm mới"
+              className="h-10 w-10"
+            >
+              <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
+            </Button>
+            <Button startIcon={<Plus size={18} />} className="shadow-lg shadow-primary/10">
+              Thêm từ vựng
+            </Button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button 
-            variant="outline" 
-            size="icon" 
-            onClick={() => refetch()} 
-            title="Làm mới"
-          >
-            <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
-          </Button>
-          <Button startIcon={<Plus size={18} />} >
-            Thêm từ vựng
-          </Button>
-        </div>
+        {/* Advanced Filters Panel */}
+        {showFilters && (
+          <Card className="border border-muted/30 bg-secondary/10 overflow-hidden animate-in slide-in-from-top-4 duration-300">
+            <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* POS Filter */}
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Loại từ (POS)</Label>
+                <Select 
+                  value={filters.pos || 'all'} 
+                  onValueChange={(v) => setFilters(prev => ({ ...prev, pos: v === 'all' ? undefined : v, page: 0 }))}
+                >
+                  <SelectTrigger className="bg-background border-muted-foreground/20">
+                    <SelectValue placeholder="Tất cả" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Tất cả</SelectItem>
+                    <SelectItem value="noun">Danh từ (Noun)</SelectItem>
+                    <SelectItem value="verb">Động từ (Verb)</SelectItem>
+                    <SelectItem value="adj">Tính từ (Adj)</SelectItem>
+                    <SelectItem value="adv">Trạng từ (Adv)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Level Filter */}
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Trình độ (Level)</Label>
+                <Select 
+                  value={filters.level || 'all'} 
+                  onValueChange={(v) => setFilters(prev => ({ ...prev, level: v === 'all' ? undefined : v, page: 0 }))}
+                >
+                  <SelectTrigger className="bg-background border-muted-foreground/20">
+                    <SelectValue placeholder="Tất cả" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Tất cả</SelectItem>
+                    <SelectItem value="Beginner">A1 - Beginner</SelectItem>
+                    <SelectItem value="Elementary">A2 - Elementary</SelectItem>
+                    <SelectItem value="Intermediate">B1 - Intermediate</SelectItem>
+                    <SelectItem value="Upper Intermediate">B2 - Upper Intermediate</SelectItem>
+                    <SelectItem value="Advanced">C1 - Advanced</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Review Count Filter */}
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Số lần ôn tập</Label>
+                  <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                    {filters.reviewCountMin || 0} - {filters.reviewCountMax || 100}+
+                  </span>
+                </div>
+                <div className="px-1 pt-1">
+                  <Slider 
+                    defaultValue={[filters.reviewCountMin || 0, filters.reviewCountMax || 100]} 
+                    max={100} 
+                    step={1} 
+                    onValueChange={([min, max]) => setFilters(prev => ({ ...prev, reviewCountMin: min, reviewCountMax: max, page: 0 }))}
+                  />
+                </div>
+              </div>
+
+              {/* Topic Filter */}
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chủ đề (Topic)</Label>
+                <Input 
+                  placeholder="Nhập tên chủ đề..."
+                  value={filters.topic || ''}
+                  onChange={(e) => setFilters(prev => ({ ...prev, topic: e.target.value, page: 0 }))}
+                  className="bg-background border-muted-foreground/20"
+                />
+              </div>
+
+              {/* Subtopic Filter */}
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chủ đề phụ (Subtopic)</Label>
+                <Input 
+                  placeholder="Nhập chủ đề phụ..."
+                  value={filters.subTopic || ''}
+                  onChange={(e) => setFilters(prev => ({ ...prev, subTopic: e.target.value, page: 0 }))}
+                  className="bg-background border-muted-foreground/20"
+                />
+              </div>
+
+              {/* Added Date Filter */}
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Ngày thêm vào</Label>
+                <DatePickerWithRange 
+                  date={filters.addedStart && filters.addedEnd ? { from: new Date(filters.addedStart), to: new Date(filters.addedEnd) } : undefined}
+                  setDate={(range: DateRange | undefined) => setFilters(prev => ({ 
+                    ...prev, 
+                    addedStart: range?.from?.getTime(), 
+                    addedEnd: range?.to?.getTime(),
+                    page: 0 
+                  }))}
+                  className="w-full"
+                />
+              </div>
+
+              {/* Last Reviewed Date Filter */}
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Lần cuối ôn tập</Label>
+                <DatePickerWithRange 
+                  date={filters.lastReviewedStart && filters.lastReviewedEnd ? { from: new Date(filters.lastReviewedStart), to: new Date(filters.lastReviewedEnd) } : undefined}
+                  setDate={(range: DateRange | undefined) => setFilters(prev => ({ 
+                    ...prev, 
+                    lastReviewedStart: range?.from?.getTime(), 
+                    lastReviewedEnd: range?.to?.getTime(),
+                    page: 0 
+                  }))}
+                  className="w-full"
+                />
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       <Card className="border-none shadow-none bg-transparent">
@@ -213,13 +371,13 @@ export default function WordbookPage() {
                           </TableCell>
                           <TableCell>
                             <div className="space-y-2 font-sans">
-                              <div className="flex gap-2.5 items-center">
+                              <div className="flex gap-2.5 items-start">
                                 <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
                                 <p className="text-sm font-bold text-foreground">
                                   {word.lexicalData.defVi || 'Chưa có định nghĩa tiếng Việt'}
                                 </p>
                               </div>
-                              <div className="flex gap-2.5 items-center">
+                              <div className="flex gap-2.5 items-start">
                                 <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-1 dark:bg-muted/20">E</span>
                                 <p className="text-sm text-muted-foreground font-medium italic">
                                   {word.lexicalData.defEn || 'No English definition'}
@@ -297,7 +455,7 @@ export default function WordbookPage() {
               </div>
 
               <Pagination 
-                currentPage={page} 
+                currentPage={filters.page || 0} 
                 totalPages={totalPages} 
                 onPageChange={setPage}
                 className="mt-4"

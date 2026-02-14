@@ -1,9 +1,9 @@
 import { wordbookService } from '@/lib/services/wordbook-service';
-import { VocabWordbook, WordbookFilters } from '@/types/vocab';
+import { VocabWordbook, VocabWordbookFilters } from '@/types/vocab';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
-export const useWordbook = (filters: WordbookFilters = {}) => {
+export const useWordbook = (filters: VocabWordbookFilters = {}) => {
   const queryClient = useQueryClient();
 
   // Fetch words with search and pagination

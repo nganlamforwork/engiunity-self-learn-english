@@ -89,6 +89,9 @@ public class VocabWordbook {
     public static class WordSource {
         private String type; // "SESSION" | "MANUAL" | "UPLOAD"
         private String referenceId; // Session ID if from session
+        private String topic;
+        private String subTopic;
+        private String level;
         private Long addedAt;
     }
 

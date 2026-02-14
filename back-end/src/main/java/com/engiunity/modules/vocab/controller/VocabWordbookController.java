@@ -4,6 +4,7 @@ import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.modules.user.entities.Role;
 import com.engiunity.common.annotations.RequireRole;
 import com.engiunity.modules.user.entities.User;
+import com.engiunity.modules.vocab.dtos.VocabWordbookSearchRequest;
 import com.engiunity.modules.vocab.entities.VocabWordbook;
 import com.engiunity.modules.vocab.service.VocabWordbookService;
 import lombok.RequiredArgsConstructor;
@@ -97,5 +98,17 @@ public class VocabWordbookController {
         log.info("Updating word {} in wordbook for user: {}", wordId, user.getId());
         VocabWordbook word = wordbookService.updateWord(wordId, updatedWord, user.getId());
         return ResponseEntity.ok(word);
+    }
+
+    /**
+     * Advanced search for wordbook entries.
+     */
+    @PostMapping("/search")
+    public ResponseEntity<Page<VocabWordbook>> searchWordbook(
+            @CurrentUser User user,
+            @RequestBody VocabWordbookSearchRequest request) {
+        log.info("Searching wordbook with filters for user: {}", user.getId());
+        Page<VocabWordbook> results = wordbookService.searchWordbook(user.getId(), request);
+        return ResponseEntity.ok(results);
     }
 }

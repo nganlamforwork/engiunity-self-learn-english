@@ -205,12 +205,34 @@ export interface VocabWordbook {
   sources: {
     type: 'SESSION' | 'MANUAL' | 'UPLOAD';
     referenceId?: string;
+    topic?: string;
+    subTopic?: string;
+    level?: string;
     addedAt: number;
   }[];
   masteryStats: MasteryStats;
   isDeleted: boolean;
+  deletedAt?: number;
   createdAt: number;
   updatedAt: number;
+}
+
+export interface VocabWordbookFilters {
+  word?: string;
+  pos?: string;
+  topic?: string;
+  subTopic?: string;
+  level?: string;
+  reviewCountMin?: number;
+  reviewCountMax?: number;
+  lastReviewedStart?: number;
+  lastReviewedEnd?: number;
+  addedStart?: number;
+  addedEnd?: number;
+  page?: number;
+  size?: number;
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
 }
 
 export interface WordbookFilters {
