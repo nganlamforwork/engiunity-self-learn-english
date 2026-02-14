@@ -47,7 +47,7 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **WB-001** | Sync Session to Wordbook | Business logic for syncing completed session words | Not Started | P0 | High | No | No | INFRA-001 | 10 |
 | **WB-002** | List Wordbook Words | GET /api/v1/vocab/wordbook - Pagination, filtering, sorting | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **WB-003** | Get Word Details | GET /api/v1/vocab/wordbook/{wordId} | Completed | P0 | Low | Yes | No | INFRA-001 | 3 |
-| **WB-004** | Add Word Manually | POST /api/v1/vocab/wordbook | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
+| **WB-004** | Add Word Manually | POST /api/v1/vocab/wordbook | Completed | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **WB-005** | Delete Word (Soft) | DELETE /api/v1/vocab/wordbook/{wordId} | Not Started | P1 | Low | Yes | No | INFRA-001 | 4 |
 | **WB-006** | Restore Deleted Word | POST /api/v1/vocab/wordbook/{wordId}/restore | Only for Admin | P2 | Low | Yes | No | INFRA-001 | 4 |
 | **WB-007** | Get Words Due for Review | GET /api/v1/vocab/wordbook/due-review | Not Started | P1 | Medium | Yes | No | INFRA-001 | 6 |
@@ -55,7 +55,7 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **WB-009** | Implement Deduplication | Check normalized field for duplicate prevention | Not Started | P0 | Medium | No | No | WB-001, WB-004 | 6 |
 | **BATCH-001** | Upload CSV | POST /api/v1/vocab/wordbook/import/csv | Not Started | P2 | High | Yes | No | INFRA-001, INFRA-004 | 12 |
 | **BATCH-002** | Get Import Status | GET /api/v1/vocab/wordbook/import/{jobId}/status | Not Started | P2 | Low | Yes | No | INFRA-004 | 4 |
-| **BATCH-003** | Export to CSV | POST /api/v1/vocab/wordbook/export (CSV format) | Not Started | P2 | Medium | Yes | No | INFRA-004, INFRA-005 | 10 |
+| **BATCH-003** | Export to CSV | POST /api/v1/vocab/wordbook/export (CSV format) | Completed | P2 | Medium | Yes | No | INFRA-004, INFRA-005 | 10 |
 | **BATCH-004** | Export to Anki | POST /api/v1/vocab/wordbook/export (Anki format) | Not Started | P2 | High | Yes | No | INFRA-004, INFRA-005 | 14 |
 | **BATCH-005** | Get Export Download Link | GET /api/v1/vocab/wordbook/export/{jobId}/download | Not Started | P2 | Low | Yes | No | INFRA-004 | 4 |
 | **BATCH-006** | Batch Sync Sessions | POST /api/v1/vocab/sessions/batch-sync | Not Started | P1 | High | Yes | No | INFRA-004, WB-001 | 12 |

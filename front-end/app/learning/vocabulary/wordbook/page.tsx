@@ -2,6 +2,7 @@
 
 import { ExportWordbookDialog } from '@/components/pages/learning/vocab/ExportWordbookDialog';
 import { EditWordDialog } from '@/components/pages/learning/vocab/phases/EditWordDialog';
+import { AddWordDialog } from '@/components/pages/learning/vocabulary/wordbook/AddWordDialog';
 import { WordbookDialogs } from '@/components/pages/learning/vocabulary/wordbook/WordbookDialogs';
 import { WordbookFilters } from '@/components/pages/learning/vocabulary/wordbook/WordbookFilters';
 import { WordbookStats } from '@/components/pages/learning/vocabulary/wordbook/WordbookStats';
@@ -66,6 +67,7 @@ export default function WordbookPage() {
     deleteWord,
     isDeleting,
     updateWord,
+    addWord,
     refetch
   } = useWordbook(filters);
 
@@ -78,6 +80,7 @@ export default function WordbookPage() {
   const [editingWord, setEditingWord] = useState<VocabWordbook | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [showExportDialog, setShowExportDialog] = useState(false);
+  const [showAddDialog, setShowAddDialog] = useState(false);
 
   const setPage = (page: number) => setFilters((prev: VocabWordbookFilters) => ({ ...prev, page }));
 
@@ -86,6 +89,24 @@ export default function WordbookPage() {
       deleteWord(deleteId);
       setDeleteId(null);
     }
+  };
+
+  const handleAddWord = (newWordEntry: WordEntry) => {
+    const wordData: Partial<VocabWordbook> = {
+      word: newWordEntry.word,
+      lexicalData: {
+        pos: newWordEntry.pos,
+        transliteration: newWordEntry.transliteration,
+        defEn: newWordEntry.definition.en,
+        defVi: newWordEntry.definition.vi,
+        exampleEn: newWordEntry.example.en,
+        exampleVi: newWordEntry.example.vi,
+      },
+      topic: newWordEntry.topic,
+      subTopic: newWordEntry.subTopic,
+      level: newWordEntry.level
+    };
+    addWord(wordData);
   };
 
   const handleSaveEdit = (updatedWordEntry: WordEntry) => {
@@ -185,7 +206,7 @@ export default function WordbookPage() {
         </Button>
         <Button 
           startIcon={<Plus size={18} />} 
-          // onClick={() => {}} // Placeholder for future add word logic
+          onClick={() => setShowAddDialog(true)}
         >
           Thêm từ vựng
         </Button>
@@ -396,6 +417,12 @@ export default function WordbookPage() {
       <ExportWordbookDialog 
         open={showExportDialog} 
         onOpenChange={setShowExportDialog} 
+      />
+      {/* Add Word Dialog */}
+      <AddWordDialog
+        open={showAddDialog}
+        onOpenChange={setShowAddDialog}
+        onSave={handleAddWord}
       />
     </div>
   );

@@ -114,12 +114,25 @@ public class VocabWordbookService {
      * Adds a word manually to the wordbook.
      */
     public VocabWordbook addWordManually(Long userId, VocabWordbook word) {
+        if (word.getWord() == null || word.getWord().isBlank()) {
+            throw new RuntimeException("Word content is required");
+        }
+        
         String wordStr = word.getWord().toLowerCase().trim();
         Optional<VocabWordbook> existing = wordbookRepository.findByUserIdAndWord(userId, wordStr);
 
         if (existing.isPresent()) {
             throw new RuntimeException("Word already exists in your wordbook");
         }
+
+        if (word.getLexicalData() == null) {
+            throw new RuntimeException("Lexical data is required for manual entry");
+        }
+
+        VocabWordbook.LexicalData lex = word.getLexicalData();
+        if (lex.getPos() == null || lex.getPos().isBlank()) throw new RuntimeException("Part of speech is required");
+        if (lex.getDefEn() == null || lex.getDefEn().isBlank()) throw new RuntimeException("English definition is required");
+        if (lex.getDefVi() == null || lex.getDefVi().isBlank()) throw new RuntimeException("Vietnamese definition is required");
 
         word.setUserId(userId);
         word.setWord(wordStr);
