@@ -8,6 +8,7 @@ import com.engiunity.modules.auth.dtos.JwtResponse;
 import com.engiunity.modules.auth.dtos.LoginRequest;
 import com.engiunity.modules.auth.jwt.JwtConfig;
 import com.engiunity.modules.auth.jwt.JwtService;
+import com.engiunity.modules.user.entities.AuthProvider;
 import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
@@ -44,12 +45,17 @@ public class AuthController {
      */
     @PostMapping("/login")
     public ResponseEntity<JwtResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
+        var user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+
+        if (user.getProvider() == AuthProvider.GOOGLE) {
+            throw new BadCredentialsException("This account is linked with Google. Please use Google Login.");
+        }
+
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
                         request.getPassword()));
-
-        var user = userRepository.findByEmail(request.getEmail()).orElseThrow();
 
         var accessToken = jwtService.generateAccessToken(user);
         var refreshToken = jwtService.generateRefreshToken(user);

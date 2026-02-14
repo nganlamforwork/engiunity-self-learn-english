@@ -7,6 +7,7 @@ import com.engiunity.modules.auth.dtos.RegisterUserRequest;
 import com.engiunity.modules.user.dtos.ProfileDto;
 import com.engiunity.modules.user.dtos.UserDto;
 import com.engiunity.modules.user.dtos.UpdateUserRequest;
+import com.engiunity.modules.user.entities.AuthProvider;
 import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.user.mapper.UserMapper;
@@ -91,6 +92,7 @@ public class UserService implements UserDetailsService {
         User user = userMapper.toEntity(request);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole(Role.USER);
+        user.setProvider(AuthProvider.LOCAL);
 
         userRepository.save(user);
         return userMapper.toDto(user);
@@ -121,6 +123,10 @@ public class UserService implements UserDetailsService {
 
         if (!Objects.equals(currentUser.getId(), id)) {
             throw new ForbiddenException(ErrorCode.FORBIDDEN);
+        }
+
+        if (user.getProvider() != AuthProvider.LOCAL) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "Password changes are only allowed for local accounts.");
         }
 
         if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {

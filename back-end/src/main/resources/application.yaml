@@ -22,6 +22,19 @@ spring:
     refreshTokenExpiration: 604800000
     # Set to false for local dev over HTTP so refresh cookie is sent
     cookie-secure: false
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - email
+              - profile
+
+frontend:
+  url: ${FRONTEND_URL:http://localhost:3000}
 
 # AI Service Configuration
 AI_KEY_ENCRYPTION_KEY: ${AI_ENCRYPTION_SECRET}

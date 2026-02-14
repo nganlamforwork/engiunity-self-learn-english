@@ -44,6 +44,10 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @Column(name = "provider")
+    @Enumerated(EnumType.STRING)
+    private AuthProvider provider;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
