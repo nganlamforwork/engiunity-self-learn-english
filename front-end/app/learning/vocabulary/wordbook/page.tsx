@@ -1,5 +1,6 @@
 "use client";
 
+import { ExportWordbookDialog } from '@/components/pages/learning/vocab/ExportWordbookDialog';
 import { EditWordDialog } from '@/components/pages/learning/vocab/phases/EditWordDialog';
 import { WordbookStats } from '@/components/pages/learning/vocabulary/wordbook/WordbookStats';
 import { Badge } from '@/components/ui/badge';
@@ -46,7 +47,7 @@ import { cn, toSentenceCase } from '@/lib/utils';
 import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, BookOpenText, CheckCircle2, ChevronDown, ChevronUp, Edit3, Eye, Filter, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { ArrowRight, BookOpenText, CheckCircle2, ChevronDown, ChevronUp, Download, Edit3, Eye, Filter, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { DateRange } from "react-day-picker";
 
@@ -96,6 +97,7 @@ export default function WordbookPage() {
   const [reviewHistoryWord, setReviewHistoryWord] = useState<VocabWordbook | null>(null);
   const [editingWord, setEditingWord] = useState<VocabWordbook | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [showExportDialog, setShowExportDialog] = useState(false);
 
   const setPage = (page: number) => setFilters((prev: VocabWordbookFilters) => ({ ...prev, page }));
 
@@ -184,6 +186,15 @@ export default function WordbookPage() {
       {/* Filters & Actions Section */}
       <div className="space-y-4">
         <div className="flex items-center justify-end gap-3 px-1">
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setShowExportDialog(true)}
+            title="Xuất dữ liệu"
+            startIcon={<Download size={16} />}
+          >
+            Xuất CSV
+          </Button>
           <Button 
             variant="outline" 
             size="sm"
@@ -801,6 +812,12 @@ export default function WordbookPage() {
           onSave={handleSaveEdit}
         />
       )}
+
+      {/* Export Dialog */}
+      <ExportWordbookDialog 
+        open={showExportDialog} 
+        onOpenChange={setShowExportDialog} 
+      />
     </div>
   );
 }

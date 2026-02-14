@@ -57,5 +57,59 @@ export const wordbookService = {
   getWordbookStats: async (): Promise<VocabWordbookStats> => {
     const response = await apiClient.get<VocabWordbookStats>('/api/v1/vocab/wordbook/stats');
     return response.data;
+  },
+
+  /**
+   * Exports wordbook data to CSV.
+   */
+  exportWordbook: async (filters: VocabWordbookFilters): Promise<Blob> => {
+    // Fetch all applicable words (using a sufficiently large page size)
+    const exportFilters = { ...filters, page: 0, size: 10000 };
+    const response = await apiClient.post<PageResponse<VocabWordbook>>('/api/v1/vocab/wordbook/search', exportFilters);
+    const words = response.data.content;
+
+    // Define CSV Headers
+    const headers = [
+      'Topic', 
+      'Subtopic', 
+      'Word', 
+      'POS', 
+      'Transliteration', 
+      'Definition (Vi)', 
+      'Definition (En)', 
+      'Example (En)', 
+      'Example (Vi)', 
+      'Review Count', 
+      'Review History (HH:mm:ss dd/MM/yyyy)'
+    ];
+    
+    // Map data to CSV rows
+    const rows = words.map(word => {
+      const reviewHistoryList = word.masteryStats.reviewHistory 
+        ? word.masteryStats.reviewHistory.map(ts => {
+            const d = new Date(ts);
+            return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}:${d.getSeconds().toString().padStart(2, '0')} ${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getFullYear()}`;
+          }).join(', ') 
+        : '';
+
+      return [
+        `"${(word.topic || '').replace(/"/g, '""')}"`,
+        `"${(word.subTopic || '').replace(/"/g, '""')}"`,
+        `"${word.word.replace(/"/g, '""')}"`,
+        `"${word.lexicalData.pos || ''}"`,
+        `"${(word.lexicalData.transliteration || '').replace(/"/g, '""')}"`,
+        `"${(word.lexicalData.defVi || '').replace(/"/g, '""')}"`,
+        `"${(word.lexicalData.defEn || '').replace(/"/g, '""')}"`,
+        `"${(word.lexicalData.exampleEn || '').replace(/"/g, '""')}"`,
+        `"${(word.lexicalData.exampleVi || '').replace(/"/g, '""')}"`,
+        word.masteryStats.reviewCount,
+        `"${reviewHistoryList}"`
+      ].join(',');
+    });
+
+    // Join headers and rows
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n'); // Add BOM for Excel compatibility
+
+    return new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   }
 };
