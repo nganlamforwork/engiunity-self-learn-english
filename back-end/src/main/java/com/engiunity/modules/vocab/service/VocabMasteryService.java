@@ -39,6 +39,7 @@ public class VocabMasteryService {
     private final VocabMasterySessionRepository sessionRepository;
     private final VocabProductionHistoryRepository productionHistoryRepository;
     private final VocabWordbookRepository wordbookRepository;
+    private final VocabWordbookService wordbookService;
     private final VocabAIService vocabAIService;
     private final MongoTemplate mongoTemplate;
 
@@ -436,6 +437,40 @@ public class VocabMasteryService {
     }
 
     /**
+     * Manually synchronizes words from a session to the Wordbook.
+     * Only allowed if Discovery Phase is locked.
+     */
+    @Transactional
+    public VocabMasterySession syncToWordbook(String sessionId, Long userId) {
+        VocabMasterySession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        if (!session.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        // Check if Discovery Phase is locked
+        if (!session.getContent().getVocabularyList().isLocked()) {
+            throw new RuntimeException("Wait until Discovery Phase is locked before syncing to Wordbook");
+        }
+
+        // Perform the sync
+        wordbookService.syncSessionWords(session);
+
+        // Update sync status
+        VocabMasterySession.SyncStatus syncStatus = session.getSyncStatus();
+        if (syncStatus == null) {
+            syncStatus = new VocabMasterySession.SyncStatus();
+        }
+        syncStatus.setSyncedToWordbook(true);
+        syncStatus.setSyncedAt(System.currentTimeMillis());
+        session.setSyncStatus(syncStatus);
+        session.setUpdatedAt(System.currentTimeMillis());
+
+        return sessionRepository.save(session);
+    }
+
+    /**
      * Retrieves the most recent active session (NEW or LEARNING) for a user.
      */
     public VocabMasterySession getLastActiveSession(Long userId) {
@@ -581,7 +616,7 @@ public class VocabMasteryService {
     public VocabMasterySession getDiscoveryData(String sessionId, Long userId) {
         Query query = new Query(Criteria.where("id").is(sessionId).and("userId").is(userId));
         query.fields()
-                .include("id", "userId", "config", "journey", "createdAt", "updatedAt")
+                .include("id", "userId", "config", "journey", "createdAt", "updatedAt", "syncStatus")
                 .include("content.vocabularyList");
         
         VocabMasterySession session = mongoTemplate.findOne(query, VocabMasterySession.class);
@@ -596,7 +631,7 @@ public class VocabMasteryService {
     public VocabMasterySession getContextualizationData(String sessionId, Long userId) {
         Query query = new Query(Criteria.where("id").is(sessionId).and("userId").is(userId));
         query.fields()
-                .include("id", "userId", "config", "journey", "createdAt", "updatedAt")
+                .include("id", "userId", "config", "journey", "createdAt", "updatedAt", "syncStatus")
                 .include("content.vocabularyList")
                 .include("content.contextualNarratives");
         
@@ -612,7 +647,7 @@ public class VocabMasteryService {
     public VocabMasterySession getProductionData(String sessionId, Long userId) {
         Query query = new Query(Criteria.where("id").is(sessionId).and("userId").is(userId));
         query.fields()
-                .include("id", "userId", "config", "journey", "createdAt", "updatedAt")
+                .include("id", "userId", "config", "journey", "createdAt", "updatedAt", "syncStatus")
                 .include("content.vocabularyList");
         
         VocabMasterySession session = mongoTemplate.findOne(query, VocabMasterySession.class);

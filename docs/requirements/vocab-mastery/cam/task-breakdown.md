@@ -49,7 +49,7 @@ This document provides a comprehensive task breakdown for implementing the Smart
 | **WB-003** | Get Word Details | GET /api/v1/vocab/wordbook/{wordId} | Completed | P0 | Low | Yes | No | INFRA-001 | 3 |
 | **WB-004** | Add Word Manually | POST /api/v1/vocab/wordbook | Not Started | P0 | Medium | Yes | No | INFRA-001 | 6 |
 | **WB-005** | Delete Word (Soft) | DELETE /api/v1/vocab/wordbook/{wordId} | Not Started | P1 | Low | Yes | No | INFRA-001 | 4 |
-| **WB-006** | Restore Deleted Word | POST /api/v1/vocab/wordbook/{wordId}/restore | Not Started | P2 | Low | Yes | No | INFRA-001 | 4 |
+| **WB-006** | Restore Deleted Word | POST /api/v1/vocab/wordbook/{wordId}/restore | Only for Admin | P2 | Low | Yes | No | INFRA-001 | 4 |
 | **WB-007** | Get Words Due for Review | GET /api/v1/vocab/wordbook/due-review | Not Started | P1 | Medium | Yes | No | INFRA-001 | 6 |
 | **WB-008** | Submit Review Rating | POST /api/v1/vocab/wordbook/{wordId}/review | Not Started | P1 | High | Yes | No | INFRA-001, SR-001 | 10 |
 | **WB-009** | Implement Deduplication | Check normalized field for duplicate prevention | Not Started | P0 | Medium | No | No | WB-001, WB-004 | 6 |

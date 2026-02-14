@@ -358,7 +358,7 @@ Các công ty cạnh tranh để release các thiết bị với cutting-edge fe
   
   // Synchronization
   "syncStatus": {
-    "isSyncedToWordbook": Boolean,
+    "syncedToWordbook": Boolean,
     "syncedAt": Number            // Epoch millis
   },
   

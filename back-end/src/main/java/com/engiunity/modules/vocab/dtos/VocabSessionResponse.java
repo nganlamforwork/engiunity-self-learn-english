@@ -28,6 +28,20 @@ public class VocabSessionResponse {
     private List<VocabProductionHistory> productionHistory;
     private Long createdAt;
     private Long updatedAt;
+    private SyncStatusDto syncStatus;
+
+    /**
+     * Synchronization status with Wordbook.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public static class SyncStatusDto {
+        private boolean syncedToWordbook;
+        private Long syncedAt;
+    }
 
     /**
      * Simplified configuration details for the frontend.

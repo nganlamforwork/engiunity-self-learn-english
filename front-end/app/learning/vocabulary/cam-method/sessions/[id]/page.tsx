@@ -1,16 +1,17 @@
 "use client";
 
-import React from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { useSessionDetail } from '@/hooks/features/use-vocab-sessions';
-import { PageHeader } from '@/components/ui/page-header';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
-import { SessionStatus } from '@/types/vocab';
+import { JourneyPath } from '@/components/pages/learning/vocabulary/cam-method/session-detail/JourneyPath';
 import { SessionStats } from '@/components/pages/learning/vocabulary/cam-method/session-detail/SessionStats';
 import { VocabPreview } from '@/components/pages/learning/vocabulary/cam-method/session-detail/VocabPreview';
-import { JourneyPath } from '@/components/pages/learning/vocabulary/cam-method/session-detail/JourneyPath';
+import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
+import { useSessionDetail, useSyncToWordbook } from '@/hooks/features/use-vocab-sessions';
+import { cn } from '@/lib/utils';
+import { SessionStatus } from '@/types/vocab';
+import { format } from 'date-fns';
+import { ArrowLeft, ArrowRight, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
 
 export default function SessionDetailPage() {
   const params = useParams();
@@ -18,6 +19,7 @@ export default function SessionDetailPage() {
   const id = params.id as string;
 
   const { data: session, isLoading, error } = useSessionDetail(id);
+  const { mutate: syncToWordbook, isPending: isSyncing } = useSyncToWordbook();
 
   if (isLoading) {
     return (
@@ -56,6 +58,27 @@ export default function SessionDetailPage() {
         backHref="/learning/vocabulary/cam-method"
       >
         <div className="flex gap-3">
+          {content.isWordsLocked && (
+            <Button 
+              size="md" 
+              variant="brandPrimary"
+              mode="subtle"
+              onClick={() => syncToWordbook(id)}
+              disabled={isSyncing}
+              startIcon={<RefreshCw size={18} className={cn(isSyncing && "animate-spin")} />}
+            >
+              <div className="flex flex-col items-start leading-none gap-1">
+                <span className="font-bold text-sm">
+                  {session.syncStatus?.syncedToWordbook ? "Sync lại Wordbook" : "Sync Wordbook"}
+                </span>
+                {session.syncStatus?.syncedToWordbook && session.syncStatus.syncedAt && (
+                  <span className="text-xs font-normal opacity-70">
+                    Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm dd/MM/yyyy')}
+                  </span>
+                )}
+              </div>
+            </Button> 
+          )}
           {journey.overallStatus !== SessionStatus.COMPLETED && (
             <Link href={`/learning/vocabulary/cam-method/sessions/${id}/learn`}>
               <Button size="md" className="font-bold" 
@@ -64,6 +87,7 @@ export default function SessionDetailPage() {
               </Button>
             </Link>
           )}
+
         </div>
       </PageHeader>
 

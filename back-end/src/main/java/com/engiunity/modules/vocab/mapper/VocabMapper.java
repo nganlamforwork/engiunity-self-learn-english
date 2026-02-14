@@ -18,6 +18,7 @@ public interface VocabMapper {
     @Mapping(target = "config", source = "session.config")
     @Mapping(target = "journey", source = "session.journey")
     @Mapping(target = "content", source = "session.content")
+    @Mapping(target = "syncStatus", source = "session.syncStatus")
     @Mapping(target = "productionHistory", source = "history")
     VocabSessionResponse toResponse(VocabMasterySession session, List<VocabProductionHistory> history);
 
@@ -27,6 +28,7 @@ public interface VocabMapper {
     @Mapping(target = "config", source = "config")
     @Mapping(target = "journey", source = "journey")
     @Mapping(target = "content", source = "content")
+    @Mapping(target = "syncStatus", source = "syncStatus")
     VocabSessionResponse toResponse(VocabMasterySession session);
 
     /**

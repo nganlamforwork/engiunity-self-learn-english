@@ -156,6 +156,14 @@ public class VocabMasterySession {
             private String pos;
             private Translation definition;
             private Translation example;
+
+            public String getDefinitionEn() {
+                return definition != null ? definition.getEn() : null;
+            }
+
+            public String getDefinitionVi() {
+                return definition != null ? definition.getVi() : null;
+            }
         }
 
         @Data
@@ -183,7 +191,8 @@ public class VocabMasterySession {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class SyncStatus {
-        private boolean isSyncedToWordbook;
+        @org.springframework.data.mongodb.core.mapping.Field("isSyncedToWordbook")
+        private boolean syncedToWordbook;
         private Long syncedAt;
     }
 }

@@ -27,10 +27,12 @@ import { WordTranscription } from '@/components/ui/word-transcription';
 import {
   useRegenerateVocabulary,
   useStartContextualization,
+  useSyncToWordbook,
   useUpdateVocabulary
 } from '@/hooks/features/use-vocab-sessions';
 import { cn, toSentenceCase } from '@/lib/utils';
 import { SessionPhase, VocabSessionResponse, WordEntry } from '@/types/vocab';
+import { format } from 'date-fns';
 import {
   AlertTriangle,
   CheckCircle,
@@ -40,6 +42,7 @@ import {
   LayoutGrid,
   List as ListIcon,
   Lock,
+  RefreshCw,
   Save,
   Sparkles,
   XCircle
@@ -73,6 +76,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
   const regenerateMutation = useRegenerateVocabulary();
   const updateMutation = useUpdateVocabulary();
   const transitionMutation = useStartContextualization();
+  const syncMutation = useSyncToWordbook();
 
   const [showRegenerateAlert, setShowRegenerateAlert] = useState(false);
   const [showConfirmAlert, setShowConfirmAlert] = useState(false);
@@ -278,6 +282,26 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                 </div>
             )}
             
+            {isWordsLocked && (
+              <Button
+                variant="brandPrimary"
+                mode="subtle"
+                size="sm"
+                onClick={() => syncMutation.mutate(id)}
+                disabled={syncMutation.isPending}
+                startIcon={<RefreshCw size={14} className={cn(syncMutation.isPending && "animate-spin")} />}
+              >
+                <div className="flex flex-col items-start leading-none gap-0.5">
+                  <span className="font-bold">{session.syncStatus?.syncedToWordbook ? "Sync lại Wordbook" : "Sync vào Wordbook"}</span>
+                  {session.syncStatus?.syncedToWordbook && session.syncStatus.syncedAt && (
+                    <span className="text-xs">
+                      Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm dd/MM/yyyy')}
+                    </span>
+                  )}
+                </div>
+              </Button>
+            )}
+
             <Button 
                 className="gap-2" 
                 size="sm"
@@ -399,10 +423,10 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                     </div>
                     
                     <div className="flex flex-col md:flex-row md:items-center gap-x-6 gap-y-1">
-                      <p className="text-sm font-medium text-foreground/80 line-clamp-1">
+                      <p className="text-sm font-medium text-foreground max-w-[50%]">
                         {word.definition.vi}
                       </p>
-                      <p className="text-xs text-muted-foreground italic line-clamp-1 border-l border-border pl-4 hidden md:block">
+                      <p className="text-xs text-muted-foreground italic border-l border-border pl-4 hidden md:block">
                         {word.example.en}
                       </p>
                     </div>

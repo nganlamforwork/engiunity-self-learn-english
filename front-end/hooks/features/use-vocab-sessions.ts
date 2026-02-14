@@ -359,3 +359,21 @@ export const useDeleteSession = () => {
     },
   });
 };
+
+/**
+ * Manual sync to Wordbook.
+ */
+export const useSyncToWordbook = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => vocabService.syncToWordbook(id),
+    onSuccess: (data: VocabSessionResponse, id: string) => {
+      toast.success("Đã đồng bộ từ vựng vào Wordbook thành công!");
+      queryClient.setQueryData(vocabKeys.detail(id), data);
+      queryClient.invalidateQueries({ queryKey: vocabKeys.all });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || "Lỗi khi đồng bộ Wordbook");
+    },
+  });
+};

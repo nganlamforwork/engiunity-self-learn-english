@@ -1,11 +1,11 @@
 import { apiClient } from '@/lib/api-client';
-import { 
-  VocabSessionFilter, 
-  VocabSessionResponse, 
-  PageResponse,
+import {
+  ContextualNarrative,
   CreateSessionRequest,
+  PageResponse,
   VocabProductionHistory,
-  ContextualNarrative 
+  VocabSessionFilter,
+  VocabSessionResponse
 } from '@/types/vocab';
 
 export const vocabService = {
@@ -158,6 +158,11 @@ export const vocabService = {
    */
   saveDraft: async (id: string, userDraft: string): Promise<VocabProductionHistory> => {
     const response = await apiClient.post<VocabProductionHistory>(`/api/v1/vocab/sessions/${id}/production/draft`, { userDraft });
+    return response.data;
+  },
+
+  syncToWordbook: async (id: string): Promise<VocabSessionResponse> => {
+    const response = await apiClient.post<VocabSessionResponse>(`/api/v1/vocab/sessions/${id}/sync-wordbook`);
     return response.data;
   },
 

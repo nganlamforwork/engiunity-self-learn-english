@@ -17,11 +17,11 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
-import { useArchiveSession, useDeleteSession, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
+import { useArchiveSession, useDeleteSession, useSyncToWordbook, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
 import { cn } from '@/lib/utils';
 import { SESSION_PHASE_METADATA, SessionPhase, SessionStatus, VocabSessionResponse } from '@/types/vocab';
 import { format } from 'date-fns';
-import { Archive, ArrowRight, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
+import { Archive, ArrowRight, LayoutDashboard, MoreVertical, RefreshCw, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 
 interface SessionTableViewProps {
@@ -55,6 +55,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSession();
   const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSession();
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSession();
+  const { mutate: syncToWordbook, isPending: isSyncing } = useSyncToWordbook();
 
   return (
     <div className="rounded-xl border overflow-hidden">
@@ -116,7 +117,15 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                   </Badge>
                 </TableCell>
                 <TableCell className="text-muted-foreground font-medium text-xs whitespace-nowrap">
-                  {format(new Date(updatedAt || createdAt), 'HH:mm dd/MM/yyyy')}
+                  <div className="flex flex-col gap-1">
+                    <span>{format(new Date(updatedAt || createdAt), 'HH:mm dd/MM/yyyy')}</span>
+                    {session.syncStatus?.syncedToWordbook && (
+                      <span className="text-palette-blue flex items-center gap-1 font-bold">
+                        <RefreshCw size={10} />
+                        Synced
+                      </span>
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell className="text-right pr-6">
                   <div className="flex items-center justify-end gap-1">
@@ -154,7 +163,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                           <MoreVertical size={16} />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-44 font-bold">
+                      <DropdownMenuContent align="end" className="w-48">
                         {!isArchived && !isDeleted && (
                           <DropdownMenuItem 
                             className="gap-2 cursor-pointer" 
@@ -163,6 +172,16 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                           >
                             <Archive size={14} className="text-slate-500" />
                             Lưu trữ
+                          </DropdownMenuItem>
+                        )}
+                        {!isArchived && !isDeleted && session.content.isWordsLocked && (
+                          <DropdownMenuItem 
+                            className="gap-2 cursor-pointer text-info" 
+                            onClick={() => syncToWordbook(id)}
+                            disabled={isSyncing}
+                          >
+                            <RefreshCw size={14} className={cn(isSyncing && "animate-spin")} />
+                            Đồng bộ Wordbook
                           </DropdownMenuItem>
                         )}
                         {isArchived && (

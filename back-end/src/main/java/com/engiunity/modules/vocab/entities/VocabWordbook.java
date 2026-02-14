@@ -91,7 +91,7 @@ public class VocabWordbook {
     }
 
     /**
-     * Mastery data for scheduling reviews.
+     * Simplified review stats for tracking progress.
      */
     @Data
     @Builder
@@ -99,8 +99,10 @@ public class VocabWordbook {
     @AllArgsConstructor
     public static class MasteryStats {
         @Builder.Default
-        private int strength = 0; // 0-100 mastery score
-        private Long lastPracticedAt;
-        private Long nextReviewAt;
+        private int reviewCount = 0;
+        private Long lastReviewedAt;
+
+        @Builder.Default
+        private List<Long> reviewHistory = new ArrayList<>();
     }
 }

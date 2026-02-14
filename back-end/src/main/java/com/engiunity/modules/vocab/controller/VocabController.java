@@ -168,6 +168,15 @@ public class VocabController {
     /**
      * Session Management
      */
+    @PostMapping("/{sessionId}/sync-wordbook")
+    public ResponseEntity<VocabSessionResponse> syncToWordbook(
+            @CurrentUser User user,
+            @PathVariable String sessionId) {
+        log.info("Manually syncing session {} to wordbook for user: {}", sessionId, user.getId());
+        VocabMasterySession session = vocabMasteryService.syncToWordbook(sessionId, user.getId());
+        return ResponseEntity.ok(vocabMapper.toResponse(session));
+    }
+
     @PostMapping("/{sessionId}/complete")
     public ResponseEntity<VocabSessionResponse> completeSession(
             @CurrentUser User user,

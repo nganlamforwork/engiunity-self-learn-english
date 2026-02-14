@@ -1,0 +1,180 @@
+package com.engiunity.modules.vocab.service;
+
+import com.engiunity.modules.vocab.entities.VocabMasterySession;
+import com.engiunity.modules.vocab.entities.VocabWordbook;
+import com.engiunity.modules.vocab.repositories.VocabWordbookRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class VocabWordbookService {
+
+    private final VocabWordbookRepository wordbookRepository;
+    private final MongoTemplate mongoTemplate;
+
+    /**
+     * Synchronizes words from a completed session into the user's wordbook.
+     * Prevents duplication based on normalized word string.
+     */
+    @Transactional
+    public void syncSessionWords(VocabMasterySession session) {
+        if (session.getContent() == null || session.getContent().getVocabularyList() == null) {
+            return;
+        }
+
+        Long userId = session.getUserId();
+        List<VocabMasterySession.LearningContent.WordEntry> words = session.getContent().getVocabularyList().getWords();
+
+        for (VocabMasterySession.LearningContent.WordEntry entry : words) {
+            String normalized = entry.getWord().toLowerCase().trim();
+            Optional<VocabWordbook> existing = wordbookRepository.findByUserIdAndNormalized(userId, normalized);
+
+            VocabWordbook wordbook;
+            if (existing.isPresent()) {
+                wordbook = existing.get();
+                // Add this session as a source if not already present
+                boolean sourceExists = wordbook.getSources().stream()
+                        .anyMatch(s -> session.getId().equals(s.getReferenceId()));
+                if (!sourceExists) {
+                    wordbook.getSources().add(VocabWordbook.WordSource.builder()
+                            .type("SESSION")
+                            .referenceId(session.getId())
+                            .addedAt(System.currentTimeMillis())
+                            .build());
+                }
+            } else {
+                wordbook = VocabWordbook.builder()
+                        .userId(userId)
+                        .word(entry.getWord())
+                        .normalized(normalized)
+                        .lexicalData(VocabWordbook.LexicalData.builder()
+                                .pos(entry.getPos())
+                                .transliteration(entry.getTransliteration())
+                                .defEn(entry.getDefinitionEn())
+                                .defVi(entry.getDefinitionVi())
+                                .build())
+                        .sources(new ArrayList<>(List.of(VocabWordbook.WordSource.builder()
+                                .type("SESSION")
+                                .referenceId(session.getId())
+                                .addedAt(System.currentTimeMillis())
+                                .build())))
+                        .masteryStats(new VocabWordbook.MasteryStats())
+                        .build();
+            }
+            wordbookRepository.save(wordbook);
+        }
+    }
+
+    /**
+     * Retrieves words from the wordbook with support for search and pagination.
+     */
+    public Page<VocabWordbook> getWordbook(Long userId, String search, Pageable pageable) {
+        Query query = new Query().with(pageable);
+        List<Criteria> criteriaList = new ArrayList<>();
+
+        criteriaList.add(Criteria.where("userId").is(userId));
+        criteriaList.add(Criteria.where("isDeleted").is(false));
+
+        if (search != null && !search.isBlank()) {
+            criteriaList.add(Criteria.where("normalized").regex(search.toLowerCase().trim(), "i"));
+        }
+
+        query.addCriteria(new Criteria().andOperator(criteriaList.toArray(new Criteria[0])));
+
+        long total = mongoTemplate.count(query.skip(-1).limit(-1), VocabWordbook.class);
+        List<VocabWordbook> words = mongoTemplate.find(query, VocabWordbook.class);
+
+        return new PageImpl<>(words, pageable, total);
+    }
+
+    /**
+     * Adds a word manually to the wordbook.
+     */
+    public VocabWordbook addWordManually(Long userId, VocabWordbook word) {
+        String normalized = word.getWord().toLowerCase().trim();
+        Optional<VocabWordbook> existing = wordbookRepository.findByUserIdAndNormalized(userId, normalized);
+
+        if (existing.isPresent()) {
+            throw new RuntimeException("Word already exists in your wordbook");
+        }
+
+        word.setUserId(userId);
+        word.setNormalized(normalized);
+        word.setSources(new ArrayList<>(List.of(VocabWordbook.WordSource.builder()
+                .type("MANUAL")
+                .addedAt(System.currentTimeMillis())
+                .build())));
+        word.setMasteryStats(new VocabWordbook.MasteryStats());
+        
+        return wordbookRepository.save(word);
+    }
+
+    /**
+     * Marks a word as reviewed, incrementing count and logging timestamp.
+     */
+    public VocabWordbook markAsReviewed(String wordId, Long userId) {
+        VocabWordbook word = wordbookRepository.findById(wordId)
+                .orElseThrow(() -> new RuntimeException("Word not found"));
+
+        if (!word.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        VocabWordbook.MasteryStats stats = word.getMasteryStats();
+        if (stats == null) {
+            stats = new VocabWordbook.MasteryStats();
+        }
+
+        long now = System.currentTimeMillis();
+        stats.setReviewCount(stats.getReviewCount() + 1);
+        stats.setLastReviewedAt(now);
+        
+        if (stats.getReviewHistory() == null) {
+            stats.setReviewHistory(new ArrayList<>());
+        }
+        stats.getReviewHistory().add(now);
+        
+        word.setMasteryStats(stats);
+        return wordbookRepository.save(word);
+    }
+
+    /**
+     * Soft deletes a word from the wordbook.
+     */
+    public void deleteWord(String wordId, Long userId) {
+        VocabWordbook word = wordbookRepository.findById(wordId)
+                .orElseThrow(() -> new RuntimeException("Word not found"));
+
+        if (!word.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        word.setDeleted(true);
+        word.setDeletedAt(System.currentTimeMillis());
+        wordbookRepository.save(word);
+    }
+
+    public VocabWordbook getWordById(String wordId, Long userId) {
+        VocabWordbook word = wordbookRepository.findById(wordId)
+                .orElseThrow(() -> new RuntimeException("Word not found"));
+
+        if (!word.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+        return word;
+    }
+}

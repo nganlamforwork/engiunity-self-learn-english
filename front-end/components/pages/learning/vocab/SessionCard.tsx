@@ -8,11 +8,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { useArchiveSession, useDeleteSession, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
+import { useArchiveSession, useDeleteSession, useSyncToWordbook, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
 import { cn } from '@/lib/utils';
 import { SESSION_PHASE_METADATA, SessionPhase, SessionStatus, VocabSessionResponse } from '@/types/vocab';
 import { format } from 'date-fns';
-import { Archive, ArrowRight, Clock, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
+import { Archive, ArrowRight, Clock, LayoutDashboard, MoreVertical, RefreshCw, RotateCw, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
@@ -51,6 +51,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSession();
   const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSession();
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSession();
+  const { mutate: syncToWordbook, isPending: isSyncing } = useSyncToWordbook();
 
   // Map phase to its sub-route
   const phaseRouteMap = {
@@ -86,16 +87,29 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
                 <MoreVertical size={16} />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuContent align="end" className="w-48">
               {!isArchived && !isDeleted && (
-                <DropdownMenuItem 
-                  className="gap-2 cursor-pointer" 
-                  onClick={() => archiveSession(id)}
-                  disabled={isArchiving}
-                >
-                  <Archive size={14} />
-                  Lưu trữ
-                </DropdownMenuItem>
+                <>
+                  <DropdownMenuItem 
+                    className="gap-2 cursor-pointer" 
+                    onClick={() => archiveSession(id)}
+                    disabled={isArchiving}
+                  >
+                    <Archive size={14} />
+                    Lưu trữ
+                  </DropdownMenuItem>
+
+                  {session.content.isWordsLocked && (
+                    <DropdownMenuItem 
+                      className="gap-2 cursor-pointer text-info" 
+                      onClick={() => syncToWordbook(id)}
+                      disabled={isSyncing}
+                    >
+                      <RefreshCw size={14} className={cn(isSyncing && "animate-spin")} />
+                      Đồng bộ Wordbook
+                    </DropdownMenuItem>
+                  )}
+                </>
               )}
               {isArchived && (
                 <>
@@ -156,6 +170,17 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
             <Clock size={12} className="text-primary" />
             <span>Cập nhật lúc: <span className="text-foreground">{format(new Date(updatedAt || session.createdAt), 'HH:mm dd/MM/yyyy')}</span></span>
           </div>
+          {session.syncStatus?.syncedToWordbook ? (
+          <div className="flex items-center gap-1.5">
+              <RefreshCw size={12} className="text-success" />
+              <span>Đồng bộ wordbook: <span className="text-foreground">{format(new Date(session.syncStatus.syncedAt!), 'HH:mm dd/MM/yyyy')}</span></span>
+            </div>
+          ):
+          <div className="flex items-center gap-1.5 text-destructive">
+              <X size={12} />
+              <span>Chưa đồng bộ wordbook</span>
+            </div>
+          }
         </div>
       </CardContent>
 

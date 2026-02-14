@@ -56,6 +56,11 @@ const buttonVariants = cva(
         className: "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20",
       },
       {
+        variant: "brandPrimary",
+        mode: "subtle",
+        className: "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20",
+      },
+      {
         variant: "success",
         mode: "subtle",
         className: "bg-success/10 text-success border border-success/20 hover:bg-success/20",

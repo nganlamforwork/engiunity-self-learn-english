@@ -158,6 +158,10 @@ export interface VocabSessionResponse {
     narratives: ContextualNarrative[];
   };
   productionHistory: VocabProductionHistory[];
+  syncStatus?: {
+    syncedToWordbook: boolean;
+    syncedAt?: number;
+  };
   createdAt: number;
   updatedAt: number;
 }
@@ -177,4 +181,38 @@ export interface PageResponse<T> {
   last: boolean;
   size: number;
   number: number;
+}
+
+export interface MasteryStats {
+  reviewCount: number;
+  lastReviewedAt?: number;
+  reviewHistory: number[];
+}
+
+export interface VocabWordbook {
+  id: string;
+  userId: number;
+  word: string;
+  normalized: string;
+  lexicalData: {
+    pos?: string;
+    transliteration?: string;
+    defEn?: string;
+    defVi?: string;
+  };
+  sources: {
+    type: 'SESSION' | 'MANUAL' | 'UPLOAD';
+    referenceId?: string;
+    addedAt: number;
+  }[];
+  masteryStats: MasteryStats;
+  isDeleted: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface WordbookFilters {
+  search?: string;
+  page?: number;
+  size?: number;
 }
