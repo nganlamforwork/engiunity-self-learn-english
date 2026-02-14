@@ -34,10 +34,6 @@ const editWordSchema = z.object({
     en: z.string().min(1, "Định nghĩa tiếng Anh bắt buộc"),
     vi: z.string().min(1, "Định nghĩa tiếng Việt bắt buộc"),
   }),
-  example: z.object({
-    en: z.string().min(1, "Ví dụ tiếng Anh bắt buộc"),
-    vi: z.string().min(1, "Ví dụ tiếng Việt bắt buộc"),
-  }),
 });
 
 interface EditWordDialogProps {
@@ -173,7 +169,7 @@ export const EditWordDialog: React.FC<EditWordDialogProps> = ({
 
                 <FormField
                   control={form.control}
-                  name="example.en" required
+                  name="example.en"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
@@ -220,7 +216,7 @@ export const EditWordDialog: React.FC<EditWordDialogProps> = ({
 
                 <FormField
                   control={form.control}
-                  name="example.vi" required
+                  name="example.vi"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>

@@ -199,6 +199,8 @@ export interface VocabWordbook {
     transliteration?: string;
     defEn?: string;
     defVi?: string;
+    exampleEn?: string;
+    exampleVi?: string;
   };
   sources: {
     type: 'SESSION' | 'MANUAL' | 'UPLOAD';

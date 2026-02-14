@@ -75,6 +75,8 @@ public class VocabWordbook {
         private String transliteration;
         private String defEn;
         private String defVi;
+        private String exampleEn;
+        private String exampleVi;
     }
 
     /**

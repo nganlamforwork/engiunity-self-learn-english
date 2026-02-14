@@ -1,5 +1,6 @@
 "use client";
 
+import { EditWordDialog } from '@/components/pages/learning/vocab/phases/EditWordDialog';
 import { WordbookStats } from '@/components/pages/learning/vocabulary/wordbook/WordbookStats';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { EmptyState } from '@/components/ui/empty-state';
+import { HighlightedText } from '@/components/ui/highlighted-text';
 import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
@@ -28,8 +30,10 @@ import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
 import { useWordbook } from '@/hooks/features/use-wordbook';
+import { toSentenceCase } from '@/lib/utils';
+import { VocabWordbook, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
-import { BookOpenText, CheckCircle2, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { BookOpenText, CheckCircle2, Edit3, Eye, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 export default function WordbookPage() {
@@ -45,10 +49,13 @@ export default function WordbookPage() {
     markAsReviewed,
     deleteWord,
     isDeleting,
+    updateWord,
     refetch
   } = useWordbook({ search: searchQuery, page, size });
 
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [detailWord, setDetailWord] = useState<VocabWordbook | null>(null);
+  const [editingWord, setEditingWord] = useState<VocabWordbook | null>(null);
 
   const handleDelete = () => {
     if (deleteId) {
@@ -56,6 +63,38 @@ export default function WordbookPage() {
       setDeleteId(null);
     }
   };
+
+  const handleSaveEdit = (updatedWordEntry: WordEntry) => {
+    if (editingWord) {
+      const updatedData: Partial<VocabWordbook> = {
+        word: updatedWordEntry.word,
+        lexicalData: {
+          pos: updatedWordEntry.pos,
+          transliteration: updatedWordEntry.transliteration,
+          defEn: updatedWordEntry.definition.en,
+          defVi: updatedWordEntry.definition.vi,
+          exampleEn: updatedWordEntry.example.en,
+          exampleVi: updatedWordEntry.example.vi,
+        }
+      };
+      updateWord(editingWord.id, updatedData);
+      setEditingWord(null);
+    }
+  };
+
+  const mapToWordEntry = (word: VocabWordbook): WordEntry => ({
+    word: word.word,
+    pos: word.lexicalData.pos || '',
+    transliteration: word.lexicalData.transliteration || '',
+    definition: {
+      en: word.lexicalData.defEn || '',
+      vi: word.lexicalData.defVi || '',
+    },
+    example: {
+      en: word.lexicalData.exampleEn || '',
+      vi: word.lexicalData.exampleVi || '',
+    }
+  });
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -75,8 +114,8 @@ export default function WordbookPage() {
 
       <WordbookStats 
         total={totalElements}
-        mastered={words.filter(w => w.masteryStats.reviewCount > 0).length}
-        unmastered={words.filter(w => w.masteryStats.reviewCount === 0).length}
+        mastered={words.filter((w: VocabWordbook) => w.masteryStats.reviewCount > 0).length}
+        unmastered={words.filter((w: VocabWordbook) => w.masteryStats.reviewCount === 0).length}
       />
 
       {/* Filters & Actions Section */}
@@ -139,7 +178,7 @@ export default function WordbookPage() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-secondary">
-                      <TableHead className="font-bold py-4 pl-6 w-[200px]">Từ vựng</TableHead>
+                      <TableHead className="font-bold py-4 pl-6 w-[240px]">Từ vựng</TableHead>
                       <TableHead className="font-bold">Định nghĩa & Nghĩa Việt</TableHead>
                       <TableHead className="font-bold">Lần cuối ôn tập</TableHead>
                       <TableHead className="font-bold text-center w-24">Số lần</TableHead>
@@ -158,39 +197,42 @@ export default function WordbookPage() {
                         </TableRow>
                       ))
                     ) : (
-                      words.map((word) => (
+                      words.map((word: VocabWordbook) => (
                         <TableRow key={word.id}>
                           <TableCell className="py-4 pl-6">
                             <div className="flex items-center gap-3">
                               <div className="flex flex-col gap-1">
-                                <span className="font-bold text-lg text-primary leading-none">{word.word}</span>
+                                <span className="font-bold text-lg">{word.word}</span>
                                 <div className="flex items-center gap-2">
-                                  <WordPOSTag pos={word.lexicalData.pos} variant="solid" />
+                                  <WordPOSTag pos={word.lexicalData.pos} variant="solid" size="sm" />
                                   <WordTranscription transcription={word.lexicalData.transliteration} size="sm" />
+                                  <TTSButton text={word.word} size={12} />
                                 </div>
                               </div>
-                              <TTSButton text={word.word} size={16} />
                             </div>
                           </TableCell>
                           <TableCell>
-                            <div className="flex flex-col gap-1">
-                              {word.lexicalData.defEn && (
-                                <p className="text-sm font-medium text-foreground line-clamp-1">{word.lexicalData.defEn}</p>
-                              )}
-                              <p className="text-sm text-muted-foreground italic line-clamp-1">
-                                {word.lexicalData.defVi || 'Chưa có định nghĩa tiếng Việt'}
-                              </p>
+                            <div className="space-y-2 font-sans">
+                              <div className="flex gap-2.5 items-center">
+                                <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
+                                <p className="text-sm font-bold text-foreground">
+                                  {word.lexicalData.defVi || 'Chưa có định nghĩa tiếng Việt'}
+                                </p>
+                              </div>
+                              <div className="flex gap-2.5 items-center">
+                                <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-1 dark:bg-muted/20">E</span>
+                                <p className="text-sm text-muted-foreground font-medium italic">
+                                  {word.lexicalData.defEn || 'No English definition'}
+                                </p>
+                              </div>
                             </div>
                           </TableCell>
                           <TableCell className="text-sm">
                             <div className="flex flex-col">
                               {word.masteryStats.lastReviewedAt ? (
-                                <>
-                                  <span className="font-bold text-sm">
-                                    {format(word.masteryStats.lastReviewedAt, 'HH:mm dd/MM/yyyy')}
-                                  </span>
-                                  <span className="text-xs text-muted-foreground uppercase font-bold">Lần cuối ôn</span>
-                                </>
+                                <span className="text-sm font-medium">
+                                  {format(word.masteryStats.lastReviewedAt, 'HH:mm dd/MM/yyyy')}
+                                </span>
                               ) : (
                                 <span className="text-muted-foreground italic">Chưa từng</span>
                               )}
@@ -202,7 +244,7 @@ export default function WordbookPage() {
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right pr-6">
-                            <div className="flex items-center justify-end gap-1">
+                            <div className="flex items-center justify-end gap-2">
                               <Button 
                                 variant="success" 
                                 mode="subtle"
@@ -218,6 +260,20 @@ export default function WordbookPage() {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-48">
+                                  <DropdownMenuItem 
+                                    className="gap-2 cursor-pointer font-medium"
+                                    onClick={() => setDetailWord(word)}
+                                  >
+                                    <Eye size={14} />
+                                    Chi tiết từ vựng
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem 
+                                    className="gap-2 cursor-pointer font-medium"
+                                    onClick={() => setEditingWord(word)}
+                                  >
+                                    <Edit3 size={14} />
+                                    Chỉnh sửa
+                                  </DropdownMenuItem>
                                   <DropdownMenuItem className="gap-2 cursor-pointer font-medium">
                                     <HistoryIcon size={14}/>
                                     Lịch sử ôn tập
@@ -251,6 +307,7 @@ export default function WordbookPage() {
         </CardContent>
       </Card>
 
+      {/* Delete Confirmation Dialog */}
       <Dialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
         <DialogContent variant="error">
           <DialogHeader>
@@ -267,6 +324,92 @@ export default function WordbookPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Detail Dialog */}
+      <Dialog open={!!detailWord} onOpenChange={(open) => !open && setDetailWord(null)}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Chi tiết từ vựng</DialogTitle>
+          </DialogHeader>
+          {detailWord && (
+            <div className="space-y-4">
+              <div className="flex flex-col items-start gap-2">
+                <h2 className="text-2xl font-bold text-primary">{toSentenceCase(detailWord.word)}</h2>
+                <div className="flex items-center gap-2"><WordPOSTag pos={detailWord.lexicalData.pos} variant="solid" />
+                  <WordTranscription transcription={detailWord.lexicalData.transliteration} />
+                  <TTSButton text={detailWord.word} size={16} /></div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex gap-3">
+                  <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
+                  <p className="text-sm text-foreground font-bold">
+                    {detailWord.lexicalData.defVi || 'Chưa cập nhật'}
+                  </p>
+                </div>
+                <div className="flex gap-3">
+                  <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
+                  <p className="text-sm text-muted-foreground font-medium italic">
+                    {detailWord.lexicalData.defEn || 'Chưa cập nhật'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Examples */}
+              {(detailWord.lexicalData.exampleEn || detailWord.lexicalData.exampleVi) && (
+                <div className="relative pl-5 space-y-2 py-4">
+                    <div className="absolute left-0 top-4 bottom-4 w-1 bg-primary/20 rounded-full dark:bg-primary/30" />
+                    <div className="flex items-start gap-2">
+                        <p className="text-sm text-foreground/80 font-medium italic">
+                            "
+                            <HighlightedText 
+                                text={detailWord.lexicalData.exampleEn || ''} 
+                                highlights={detailWord.word} 
+                                highlightClassName="text-primary underline-offset-4"
+                            />
+                            "
+                        </p>
+                        <TTSButton text={detailWord.lexicalData.exampleEn || ''} size={12} className="p-1 mt-0.5 shrink-0" />
+                    </div>
+                    <p className="text-sm text-muted-foreground font-medium">
+                        {detailWord.lexicalData.exampleVi}
+                    </p>
+                </div>
+              )}
+
+              <div className="bg-muted rounded-xl p-4 space-y-3">
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground font-medium">Lần cuối ôn tập:</span>
+                  <span className="font-bold">
+                    {detailWord.masteryStats.lastReviewedAt 
+                      ? format(detailWord.masteryStats.lastReviewedAt, 'HH:mm dd/MM/yyyy')
+                      : 'Chưa từng ôn'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground font-medium">Tổng số lần ôn:</span>
+                  <Badge variant="brandPrimary" className="font-bold" mode="subtle">
+                    {detailWord.masteryStats.reviewCount}
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDetailWord(null)}>Đóng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      {editingWord && (
+        <EditWordDialog
+          open={!!editingWord}
+          onOpenChange={(open) => !open && setEditingWord(null)}
+          word={mapToWordEntry(editingWord)}
+          onSave={handleSaveEdit}
+        />
+      )}
     </div>
   );
 }

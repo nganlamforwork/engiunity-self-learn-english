@@ -49,6 +49,19 @@ export const useWordbook = (filters: WordbookFilters = {}) => {
     }
   });
 
+  // Update word details
+  const updateMutation = useMutation({
+    mutationFn: ({ id, word }: { id: string, word: Partial<VocabWordbook> }) => 
+      wordbookService.updateWord(id, word),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['wordbook'] });
+      toast.success('Đã cập nhật từ vựng thành công!');
+    },
+    onError: (err: any) => {
+      toast.error('Lỗi khi cập nhật từ: ' + (err.response?.data?.message || err.message));
+    }
+  });
+
   return {
     words: data?.content || [],
     totalElements: data?.totalElements || 0,
@@ -61,6 +74,8 @@ export const useWordbook = (filters: WordbookFilters = {}) => {
     deleteWord: (id: string) => deleteMutation.mutate(id),
     isDeleting: deleteMutation.isPending,
     addWord: (word: Partial<VocabWordbook>) => addWordMutation.mutate(word),
-    isAdding: addWordMutation.isPending
+    isAdding: addWordMutation.isPending,
+    updateWord: (id: string, word: Partial<VocabWordbook>) => updateMutation.mutate({ id, word }),
+    isUpdating: updateMutation.isPending
   };
 };

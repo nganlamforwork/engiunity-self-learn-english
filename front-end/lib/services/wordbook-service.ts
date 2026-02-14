@@ -1,8 +1,8 @@
 import { apiClient } from '@/lib/api-client';
 import {
-    PageResponse,
-    VocabWordbook,
-    WordbookFilters
+  PageResponse,
+  VocabWordbook,
+  WordbookFilters
 } from '@/types/vocab';
 
 export const wordbookService = {
@@ -46,5 +46,13 @@ export const wordbookService = {
    */
   deleteWord: async (wordId: string): Promise<void> => {
     await apiClient.delete(`/api/v1/vocab/wordbook/${wordId}`);
+  },
+
+  /**
+   * Updates an existing word in the wordbook.
+   */
+  updateWord: async (wordId: string, word: Partial<VocabWordbook>): Promise<VocabWordbook> => {
+    const response = await apiClient.put<VocabWordbook>(`/api/v1/vocab/wordbook/${wordId}`, word);
+    return response.data;
   }
 };

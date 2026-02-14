@@ -85,4 +85,17 @@ public class VocabWordbookController {
         wordbookService.deleteWord(wordId, user.getId());
         return ResponseEntity.noContent().build();
     }
+
+    /**
+     * Updates an existing word in the wordbook.
+     */
+    @PutMapping("/{wordId}")
+    public ResponseEntity<VocabWordbook> updateWord(
+            @CurrentUser User user,
+            @PathVariable String wordId,
+            @RequestBody VocabWordbook updatedWord) {
+        log.info("Updating word {} in wordbook for user: {}", wordId, user.getId());
+        VocabWordbook word = wordbookService.updateWord(wordId, updatedWord, user.getId());
+        return ResponseEntity.ok(word);
+    }
 }

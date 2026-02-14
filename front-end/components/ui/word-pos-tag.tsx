@@ -1,17 +1,22 @@
 "use client";
 
-import React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
+import React from "react";
 
 const wordPOSTagVariants = cva(
-  "text-xs font-bold px-1.5 py-0.5 rounded uppercase tracking-wider transition-colors inline-flex items-center justify-center",
+  "font-bold rounded uppercase tracking-wider transition-colors inline-flex items-center justify-center",
   {
     variants: {
       variant: {
         solid: "",
         outline: "border",
         muted: "text-muted-foreground italic font-medium lowercase normal-case bg-transparent",
+      },
+      size: {
+        sm: "text-[10px] px-1 py-0",
+        md: "text-xs px-1.5 py-0.5",
+        lg: "text-sm px-2 py-1",
       },
       type: {
         noun: "bg-green-500/10 text-green-600 border-green-200 dark:bg-green-500/20 dark:text-green-400 dark:border-green-900/30",
@@ -30,6 +35,7 @@ const wordPOSTagVariants = cva(
     },
     defaultVariants: {
       variant: "solid",
+      size: "md",
       type: "default",
     },
   }
@@ -43,6 +49,7 @@ export const WordPOSTag: React.FC<WordPOSTagProps> = ({
   pos, 
   className,
   variant,
+  size,
   ...props
 }) => {
   if (!pos) return null;
@@ -54,7 +61,7 @@ export const WordPOSTag: React.FC<WordPOSTagProps> = ({
 
   return (
     <span 
-      className={cn(wordPOSTagVariants({ variant, type: posType }), className)}
+      className={cn(wordPOSTagVariants({ variant, size, type: posType }), className)}
       {...props}
     >
       {pos}

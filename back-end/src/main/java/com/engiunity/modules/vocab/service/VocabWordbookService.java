@@ -66,6 +66,8 @@ public class VocabWordbookService {
                                 .transliteration(entry.getTransliteration())
                                 .defEn(entry.getDefinitionEn())
                                 .defVi(entry.getDefinitionVi())
+                                .exampleEn(entry.getExample() != null ? entry.getExample().getEn() : null)
+                                .exampleVi(entry.getExample() != null ? entry.getExample().getVi() : null)
                                 .build())
                         .sources(new ArrayList<>(List.of(VocabWordbook.WordSource.builder()
                                 .type("SESSION")
@@ -176,5 +178,39 @@ public class VocabWordbookService {
             throw new RuntimeException("Unauthorized");
         }
         return word;
+    }
+
+    /**
+     * Updates an existing word in the wordbook.
+     */
+    @Transactional
+    public VocabWordbook updateWord(String wordId, VocabWordbook updatedWord, Long userId) {
+        VocabWordbook existing = wordbookRepository.findById(wordId)
+                .orElseThrow(() -> new RuntimeException("Word not found"));
+
+        if (!existing.getUserId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+
+        // Only allow updating lexical data and word string
+        if (updatedWord.getWord() != null) {
+            existing.setWord(updatedWord.getWord());
+            existing.setNormalized(updatedWord.getWord().toLowerCase().trim());
+        }
+
+        if (updatedWord.getLexicalData() != null) {
+            VocabWordbook.LexicalData existingLex = existing.getLexicalData();
+            VocabWordbook.LexicalData updatedLex = updatedWord.getLexicalData();
+            
+            if (updatedLex.getPos() != null) existingLex.setPos(updatedLex.getPos());
+            if (updatedLex.getTransliteration() != null) existingLex.setTransliteration(updatedLex.getTransliteration());
+            if (updatedLex.getDefEn() != null) existingLex.setDefEn(updatedLex.getDefEn());
+            if (updatedLex.getDefVi() != null) existingLex.setDefVi(updatedLex.getDefVi());
+            if (updatedLex.getExampleEn() != null) existingLex.setExampleEn(updatedLex.getExampleEn());
+            if (updatedLex.getExampleVi() != null) existingLex.setExampleVi(updatedLex.getExampleVi());
+        }
+
+        existing.setUpdatedAt(System.currentTimeMillis());
+        return wordbookRepository.save(existing);
     }
 }
