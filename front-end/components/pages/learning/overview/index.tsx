@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import WelcomeHeader from "./WelcomeHeader";
-import StatsGrid from "./StatsGrid";
-import LearningFeatures from "./LearningFeatures";
-import WeeklyProgress from "./WeeklyProgress";
-import RecentActivity from "./RecentActivity";
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import LearningFeatures from "./LearningFeatures";
+import RecentActivity from "./RecentActivity";
+import WeeklyProgress from "./WeeklyProgress";
+import WelcomeHeader from "./WelcomeHeader";
 
 const Overview = () => {
   const [mounted, setMounted] = useState(false);
@@ -59,9 +58,6 @@ const Overview = () => {
 
       {/* Welcome Header */}
       <WelcomeHeader />
-
-      {/* Analytics Grid */}
-      <StatsGrid />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Features Grid */}
