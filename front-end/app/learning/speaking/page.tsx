@@ -20,12 +20,60 @@ export default function SpeakingPage() {
     }
   ];
 
+  const SpeakingBannerDecoration = (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <div className="absolute inset-0 opacity-[0.15] dark:opacity-[0.08] flex items-center justify-center lg:justify-end lg:pr-32">
+        <div className="flex items-center gap-1.5 lg:gap-2 h-48 w-full max-w-5xl justify-center lg:justify-end">
+          {[...Array(30)].map((_, i) => {
+            // Create a bell-curve like distribution for heights
+            const distanceFromCenter = Math.abs(i - 25);
+            const baseHeight = Math.max(10, 100 - (distanceFromCenter * 3.5));
+            
+            return (
+              <motion.div
+                key={i}
+                className="w-1.5 lg:w-2.5 bg-primary/50 rounded-full"
+                animate={{
+                  height: [
+                    `${baseHeight * 0.4}%`, 
+                    `${baseHeight * (0.6 + Math.random() * 0.6)}%`, 
+                    `${baseHeight * 0.3}%`, 
+                    `${baseHeight * (0.5 + Math.random() * 0.5)}%`, 
+                    `${baseHeight * 0.4}%`
+                  ],
+                }}
+                transition={{
+                  duration: 1.5 + Math.random() * 1,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: i * 0.04,
+                }}
+              />
+            );
+          })}
+        </div>
+      </div>
+      
+      {/* Decorative pulse circles - centered more */}
+      <motion.div 
+        className="absolute top-1/2 left-1/2 lg:left-auto lg:right-[20%] w-[500px] h-[500px] border border-primary/5 rounded-full -translate-y-1/2 -translate-x-1/2 lg:translate-x-0"
+        animate={{ scale: [1, 1.1, 1], opacity: [0.05, 0.15, 0.05] }}
+        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+      />
+      
+      {/* Glow effects - wider spread */}
+      <div className="absolute top-0 right-0 w-[600px] h-[400px] bg-primary/5 blur-[120px] rounded-full" />
+      <div className="absolute bottom-0 left-1/4 w-[800px] h-[300px] bg-blue-500/5 blur-[100px] rounded-full rotate-6" />
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-10 w-full animate-in fade-in duration-700 relative min-h-screen pb-20 focus:outline-none">
       <div className="space-y-16">
         <PageBanner
           size="lg"
           chips={chips}
+          bgDecoration={SpeakingBannerDecoration}
           title={
             <>
               Làm chủ kỹ năng <br />

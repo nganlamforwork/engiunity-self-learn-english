@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import BannerBook from "@/public/practice-banner-book.svg";
 import BannerDashLine from "@/public/practice-banner-dash-line.svg";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import React from "react";
 
 export interface PageBannerChip {
   icon: React.ReactNode;
@@ -21,6 +22,7 @@ export interface PageBannerProps {
   className?: string;
   containerClassName?: string;
   size?: 'md' | 'lg';
+  bgDecoration?: React.ReactNode;
 }
 
 export const PageBanner = ({
@@ -32,6 +34,7 @@ export const PageBanner = ({
   className,
   containerClassName,
   size = 'md',
+  bgDecoration,
 }: PageBannerProps) => {
   return (
     <motion.div 
@@ -46,14 +49,20 @@ export const PageBanner = ({
     >
       {/* Internal clipping layer for background decorations */}
       <div className="absolute inset-0 rounded-[2.5rem] overflow-hidden pointer-events-none z-0">
-        <div className="absolute right-0 top-0 h-full w-1/2 select-none z-10">
-          <Image
-            src={BannerDashLine}
-            alt="decoration"
-            fill
-            className="object-right-top object-contain translate-x-12"
-          />
-        </div>
+        {bgDecoration ? (
+          <div className="absolute inset-0 z-10">
+            {bgDecoration}
+          </div>
+        ) : (
+          <div className="absolute right-0 top-0 h-full w-1/2 select-none z-10">
+            <Image
+              src={BannerDashLine}
+              alt="decoration"
+              fill
+              className="object-right-top object-contain translate-x-12"
+            />
+          </div>
+        )}
       </div>
 
       <div className={cn("flex flex-col gap-6 items-start relative z-20 w-full", size === 'lg' ? "max-w-4xl" : "max-w-2xl")}>
@@ -115,26 +124,32 @@ export const PageBanner = ({
 
 
       {/* Right Content Area */}
-      {rightContent && (
-        <div className="ml-auto relative z-20 hidden lg:block">
-          <motion.div
-            animate={{ 
-              y: [0, -15, 0],
-              rotate: [0, 2, 0]
-            }}
-            transition={{ 
-              repeat: Infinity, 
-              duration: 6, 
-              ease: "easeInOut" 
-            }}
-            className="relative"
-          >
-            <div className="relative z-10 transition-all duration-500 group-hover:scale-105 group-hover:rotate-1">
-              {rightContent}
-            </div>
-          </motion.div>
-        </div>
-      )}
+      <div className="ml-auto relative z-20 hidden lg:block">
+        <motion.div
+          animate={{ 
+            y: [0, -15, 0],
+            rotate: [0, 2, 0]
+          }}
+          transition={{ 
+            repeat: Infinity, 
+            duration: 6, 
+            ease: "easeInOut" 
+          }}
+          className="relative"
+        >
+          <div className="relative z-10 transition-all duration-500 group-hover:scale-105 group-hover:rotate-1">
+            {rightContent || (
+              <Image
+                src={BannerBook}
+                alt="Practice Banner"
+                width={480}
+                height={360}
+                className="drop-shadow-2xl brightness-110"
+              />
+            )}
+          </div>
+        </motion.div>
+      </div>
     </motion.div>
   );
 };
