@@ -42,7 +42,7 @@ import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
 import { useWordbook, useWordbookStats } from '@/hooks/features/use-wordbook';
 import { CEFR_LEVEL_LIST } from '@/lib/constants/vocab';
-import { toSentenceCase } from '@/lib/utils';
+import { cn, toSentenceCase } from '@/lib/utils';
 import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -181,7 +181,24 @@ export default function WordbookPage() {
 
       {/* Filters & Actions Section */}
       <div className="space-y-4">
-        <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
+        <div className="flex items-center justify-end gap-3 px-1">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => refetch()} 
+            title="Làm mới"
+            startIcon={<RefreshCw size={16} className={cn("transition-transform duration-500", isLoading ? 'animate-spin' : 'group-hover:rotate-180')} />}
+          >
+            Làm mới
+          </Button>
+          <Button 
+            startIcon={<Plus size={18} />} 
+          >
+            Thêm từ vựng
+          </Button>
+        </div>
+
+        <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4 py-2">
           <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 flex-1 min-w-0">
             {/* Main Search */}
             <div className="relative flex-[2] min-w-[200px] group">
@@ -286,21 +303,6 @@ export default function WordbookPage() {
                 {showFilters ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </Button>
             </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Button 
-              variant="outline" 
-              size="icon" 
-              onClick={() => refetch()} 
-              title="Làm mới"
-              className="h-10 w-10"
-            >
-              <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
-            </Button>
-            <Button startIcon={<Plus size={18} />} className="shadow-lg shadow-primary/10">
-              Thêm từ vựng
-            </Button>
           </div>
         </div>
 
