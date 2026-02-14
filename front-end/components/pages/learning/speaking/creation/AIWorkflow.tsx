@@ -80,8 +80,8 @@ export const AIWorkflow: React.FC<AIWorkflowProps> = ({ onSuccess, onCancel }) =
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="h-full flex flex-col">
-          <div className="flex-1 overflow-y-auto pr-2 space-y-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="h-full flex flex-col min-h-0">
+          <div className="flex-1 overflow-y-auto min-h-0 pr-2 space-y-4">
             <div className="p-4 rounded-xl border bg-card space-y-2">
               <h3 className="text-sm font-bold text-primary">
                 1. Cấu hình bài thi

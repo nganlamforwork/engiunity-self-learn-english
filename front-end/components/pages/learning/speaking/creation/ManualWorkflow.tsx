@@ -85,6 +85,11 @@ export const ManualWorkflow: React.FC<ManualWorkflowProps> = ({ onSuccess, onCan
   });
 
   const onSubmit = (values: ManualValues) => {
+    if (step === 1) {
+      setStep(2);
+      return;
+    }
+
     const request: CreateSpeakingSimulationSessionRequest = {
       gradingMode: values.gradingMode,
       selectedParts: values.selectedParts,
@@ -119,8 +124,8 @@ export const ManualWorkflow: React.FC<ManualWorkflowProps> = ({ onSuccess, onCan
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="h-full flex flex-col">
-        <div className="flex-1 overflow-y-auto pr-2 space-y-6 pb-2">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="h-full flex flex-col min-h-0">
+        <div className="flex-1 overflow-y-auto min-h-0 pr-2 space-y-6 pb-2">
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="p-4 rounded-xl border bg-card space-y-2">
@@ -285,15 +290,13 @@ export const ManualWorkflow: React.FC<ManualWorkflowProps> = ({ onSuccess, onCan
           <Button type="button" variant="ghost" onClick={step === 1 ? onCancel : () => setStep(1)}>
             {step === 1 ? "Hủy bỏ" : "Quay lại"}
           </Button>
-          {step === 1 ? (
-            <Button type="button" onClick={() => setStep(2)} className="group">
-              Tiếp theo <ArrowRight size={18} className="ml-2 transition-transform group-hover:translate-x-1" />
-            </Button>
-          ) : (
-            <Button type="submit" isLoading={isPending} disabled={isPending}>
-              Tạo và Bắt đầu
-            </Button>
-          )}
+          <Button type="submit" className="group" isLoading={isPending} disabled={isPending}>
+            {step === 1 ? (
+              <>Tiếp theo <ArrowRight size={18} className="ml-2 transition-transform group-hover:translate-x-1" /></>
+            ) : (
+              "Tạo và Bắt đầu"
+            )}
+          </Button>
         </div>
       </form>
     </Form>

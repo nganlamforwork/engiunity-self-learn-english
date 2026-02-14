@@ -163,8 +163,8 @@ export const CSVWorkflow: React.FC<CSVWorkflowProps> = ({ onSuccess, onCancel })
   };
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="flex-1 overflow-y-auto pr-2 space-y-6 pb-2">
+    <div className="h-full flex flex-col min-h-0">
+      <div className="flex-1 overflow-y-auto min-h-0 pr-2 space-y-6 pb-2">
         {!file ? (
           <div className="space-y-4">
             <div className="flex items-center justify-center gap-2 text-sm text-center">
