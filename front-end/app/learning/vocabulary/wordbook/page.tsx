@@ -178,7 +178,7 @@ export default function WordbookPage() {
   }, [tempFilters]);
 
   return (
-    <div className="p-6 space-y-6 animate-in fade-in duration-500">
+    <div className="p-6 space-y-4 animate-in fade-in duration-500">
       <PageHeader
         title="Wordbook"
         description="Lưu trữ và quản lý tất cả từ vựng bạn đã học."
@@ -193,7 +193,7 @@ export default function WordbookPage() {
       />
 
       {/* Actions Row */}
-      <div className="flex items-center justify-end gap-3 px-1">
+      <div className="flex items-center justify-end gap-4 px-1">
         <Button 
           variant="ghost" 
           size="sm"
@@ -316,7 +316,7 @@ export default function WordbookPage() {
                                 <p className="text-sm font-bold text-foreground ">
                                   {word.lexicalData.defVi || '---'}
                                 </p>
-                                <p className="text-xs text-muted-foreground font-medium italic">
+                                <p className="text-sm text-muted-foreground font-medium italic">
                                   {word.lexicalData.defEn || '---'}
                                 </p>
                               </div>

@@ -4,11 +4,11 @@ import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { Input } from '@/components/ui/input';
 import { Label } from "@/components/ui/label";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { CEFR_LEVEL_LIST } from '@/lib/constants/vocab';
@@ -55,8 +55,7 @@ export function WordbookFilters({
 
   return (
     <div className="space-y-4">
-
-      <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4 py-2">
+      <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 flex-1 min-w-0">
           {/* Main Search */}
           <div className="relative flex-[2] min-w-[200px] group">
