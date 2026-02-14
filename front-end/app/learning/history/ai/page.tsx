@@ -271,7 +271,7 @@ export default function AIUsageHistoryPage() {
             />
           ) : (
             <div className="space-y-4">
-              <div className="rounded-xl border border-border/40 overflow-hidden">
+              <div className="rounded-xl border border-border overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-secondary">

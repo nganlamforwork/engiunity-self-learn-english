@@ -42,7 +42,7 @@ const buttonVariants = cva(
         sm: "h-10 rounded-lg px-4 text-sm",
         md: "h-12 rounded-lg px-8 text-base",
         lg: "h-14 rounded-xl px-8 text-lg font-bold",
-        icon: "h-9 w-9",
+        icon: "h-10 w-10 rounded-lg",
       },
       mode: {
         solid: "",
