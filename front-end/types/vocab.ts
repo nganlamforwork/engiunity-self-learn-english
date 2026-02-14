@@ -196,7 +196,6 @@ export interface VocabWordbook {
   id: string;
   userId: number;
   word: string;
-  normalized: string;
   lexicalData: {
     pos?: string;
     transliteration?: string;

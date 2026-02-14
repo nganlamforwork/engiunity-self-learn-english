@@ -41,7 +41,7 @@ public class VocabWordbookSearchRequest {
     private int size = 20;
     
     @Builder.Default
-    private String sortBy = "normalized";
+    private String sortBy = "word";
     @Builder.Default
     private String sortDir = "asc"; // "asc" or "desc"
 }

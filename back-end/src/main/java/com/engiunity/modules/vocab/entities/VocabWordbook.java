@@ -24,7 +24,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@CompoundIndex(name = "user_normalized_word", def = "{'userId': 1, 'normalized': 1}", unique = true)
+@CompoundIndex(name = "user_word_unique", def = "{'userId': 1, 'word': 1}", unique = true)
 public class VocabWordbook {
 
     @Id
@@ -33,11 +33,6 @@ public class VocabWordbook {
     private Long userId;
 
     private String word;
-
-    /**
-     * Normalized version of the word (lowercase, trimmed) for unique indexing.
-     */
-    private String normalized;
 
     private LexicalData lexicalData;
 

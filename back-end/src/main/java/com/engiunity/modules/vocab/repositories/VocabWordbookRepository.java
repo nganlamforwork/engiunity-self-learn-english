@@ -12,7 +12,7 @@ import java.util.Optional;
 @Repository
 public interface VocabWordbookRepository extends MongoRepository<VocabWordbook, String> {
     /**
-     * Find a specific word in a user's wordbook using the normalized (lowercase/trimmed) version.
+     * Find a specific word in a user's wordbook.
      */
-    Optional<VocabWordbook> findByUserIdAndNormalized(Long userId, String normalized);
+    Optional<VocabWordbook> findByUserIdAndWord(Long userId, String word);
 }

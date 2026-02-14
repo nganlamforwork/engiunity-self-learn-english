@@ -18,7 +18,7 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-sm",
         ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-white/5",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary underline-offset-4 hover:underline p-0 hover:shadow-none hover:bg-transparent hover:italic transition-all duration-300",
         brandPrimary:
           "bg-brand-primary text-brand-primary-foreground hover:bg-brand-primary/90 shadow-lg shadow-brand-primary/20",
         brandSecondary:
@@ -43,6 +43,7 @@ const buttonVariants = cva(
         md: "h-12 rounded-lg px-8 text-base",
         lg: "h-14 rounded-xl px-8 text-lg font-bold",
         icon: "h-10 w-10 rounded-lg",
+        link: "px-0 py-0"
       },
       mode: {
         solid: "",

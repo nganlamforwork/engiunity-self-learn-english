@@ -40,8 +40,8 @@ public class VocabWordbookService {
         List<VocabMasterySession.LearningContent.WordEntry> words = session.getContent().getVocabularyList().getWords();
 
         for (VocabMasterySession.LearningContent.WordEntry entry : words) {
-            String normalized = entry.getWord().toLowerCase().trim();
-            Optional<VocabWordbook> existing = wordbookRepository.findByUserIdAndNormalized(userId, normalized);
+            String wordStr = entry.getWord().toLowerCase().trim();
+            Optional<VocabWordbook> existing = wordbookRepository.findByUserIdAndWord(userId, wordStr);
 
             VocabWordbook wordbook;
             if (existing.isPresent()) {
@@ -64,8 +64,7 @@ public class VocabWordbookService {
             } else {
                 wordbook = VocabWordbook.builder()
                         .userId(userId)
-                        .word(entry.getWord())
-                        .normalized(normalized)
+                        .word(wordStr)
                         .topic(session.getConfig() != null ? session.getConfig().getTopic() : null)
                         .subTopic(session.getConfig() != null ? session.getConfig().getSubTopic() : null)
                         .level(session.getConfig() != null ? session.getConfig().getLevel() : null)
@@ -100,7 +99,7 @@ public class VocabWordbookService {
         criteriaList.add(Criteria.where("isDeleted").is(false));
 
         if (search != null && !search.isBlank()) {
-            criteriaList.add(Criteria.where("normalized").regex(search.toLowerCase().trim(), "i"));
+            criteriaList.add(Criteria.where("word").regex(search.toLowerCase().trim(), "i"));
         }
 
         query.addCriteria(new Criteria().andOperator(criteriaList.toArray(new Criteria[0])));
@@ -115,15 +114,15 @@ public class VocabWordbookService {
      * Adds a word manually to the wordbook.
      */
     public VocabWordbook addWordManually(Long userId, VocabWordbook word) {
-        String normalized = word.getWord().toLowerCase().trim();
-        Optional<VocabWordbook> existing = wordbookRepository.findByUserIdAndNormalized(userId, normalized);
+        String wordStr = word.getWord().toLowerCase().trim();
+        Optional<VocabWordbook> existing = wordbookRepository.findByUserIdAndWord(userId, wordStr);
 
         if (existing.isPresent()) {
             throw new RuntimeException("Word already exists in your wordbook");
         }
 
         word.setUserId(userId);
-        word.setNormalized(normalized);
+        word.setWord(wordStr);
         word.setSources(new ArrayList<>(List.of(VocabWordbook.WordSource.builder()
                 .type("MANUAL")
                 .addedAt(System.currentTimeMillis())
@@ -202,8 +201,7 @@ public class VocabWordbookService {
 
         // Only allow updating lexical data and word string
         if (updatedWord.getWord() != null) {
-            existing.setWord(updatedWord.getWord());
-            existing.setNormalized(updatedWord.getWord().toLowerCase().trim());
+            existing.setWord(updatedWord.getWord().toLowerCase().trim());
         }
 
         if (updatedWord.getLexicalData() != null) {
@@ -241,7 +239,7 @@ public class VocabWordbookService {
 
         // Core word filters
         if (request.getWord() != null && !request.getWord().isBlank()) {
-            criteriaList.add(Criteria.where("normalized").regex(request.getWord().toLowerCase().trim(), "i"));
+            criteriaList.add(Criteria.where("word").regex(request.getWord().toLowerCase().trim(), "i"));
         }
         if (request.getPos() != null && !request.getPos().isBlank()) {
             criteriaList.add(Criteria.where("lexicalData.pos").is(request.getPos()));

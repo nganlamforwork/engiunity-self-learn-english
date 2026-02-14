@@ -46,7 +46,7 @@ import { cn, toSentenceCase } from '@/lib/utils';
 import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpenText, CheckCircle2, ChevronDown, ChevronUp, Edit3, Eye, Filter, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { ArrowRight, BookOpenText, CheckCircle2, ChevronDown, ChevronUp, Edit3, Eye, Filter, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { DateRange } from "react-day-picker";
 
@@ -55,7 +55,7 @@ export default function WordbookPage() {
     word: '',
     page: 0,
     size: 15,
-    sortBy: 'normalized',
+    sortBy: 'word',
     sortDir: 'asc'
   });
 
@@ -92,6 +92,8 @@ export default function WordbookPage() {
 
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [detailWord, setDetailWord] = useState<VocabWordbook | null>(null);
+  const [discoveryWord, setDiscoveryWord] = useState<VocabWordbook | null>(null);
+  const [reviewHistoryWord, setReviewHistoryWord] = useState<VocabWordbook | null>(null);
   const [editingWord, setEditingWord] = useState<VocabWordbook | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -147,7 +149,7 @@ export default function WordbookPage() {
       word: '',
       page: 0,
       size: 15,
-      sortBy: 'normalized',
+      sortBy: 'word',
       sortDir: 'asc'
     };
     setFilters(defaultFilters);
@@ -401,7 +403,7 @@ export default function WordbookPage() {
                         <TableHead className="font-bold w-[150px]">Chủ đề phụ</TableHead>
                         <TableHead className="font-bold w-[100px]">Trình độ</TableHead>
                         <TableHead className="font-bold py-4 pl-6 w-[200px] shrink-0">Từ vựng</TableHead>
-                        <TableHead className="font-bold min-w-[500px]">Định nghĩa & Nghĩa Việt</TableHead>
+                        <TableHead className="font-bold min-w-[500px]">Định nghĩa Vi-En</TableHead>
                         <TableHead className="font-bold w-[150px]">Lần cuối ôn tập</TableHead>
                         <TableHead className="font-bold text-center w-24">Số lần</TableHead>
                         <TableHead className="font-bold text-right pr-6 w-[120px] sticky right-0 backdrop-blur-sm z-10 border-l shadow-xl">Thao tác</TableHead>
@@ -411,35 +413,35 @@ export default function WordbookPage() {
                       {isLoading ? (
                         Array.from({ length: 5 }).map((_, i) => (
                           <TableRow key={i}>
-                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                            <TableCell className="py-4 pl-6"><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-[100px]" /></TableCell>
+                            <TableCell className="py-4 pl-6"><Skeleton className="h-5 w-[200px]" /></TableCell>
                             <TableCell><Skeleton className="h-5 min-w-[500px]" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                            <TableCell className="text-center"><Skeleton className="h-5 w-8 mx-auto" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
+                            <TableCell className="text-center w-24"><Skeleton className="h-5 w-8 mx-auto" /></TableCell>
                             <TableCell className="text-right pr-6 sticky right-0 bg-background z-10 border-l"><Skeleton className="h-9 w-20 ml-auto" /></TableCell>
                           </TableRow>
                         ))
                       ) : (
                         words.map((word: VocabWordbook) => (
                           <TableRow key={word.id} className="group hover:bg-muted/30 transition-colors">
-                            <TableCell>
+                            <TableCell className="w-[150px]">
                               <span className="text-sm font-medium text-foreground/80 line-clamp-1" title={word.topic}>
                                 {word.topic || '---'}
                               </span>
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="w-[150px]">
                               <span className="text-sm text-muted-foreground line-clamp-1" title={word.subTopic}>
                                 {word.subTopic || '---'}
                               </span>
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="w-[100px]">
                               {word.level ? (
                                 <CEFRBadge level={word.level} size="sm" />
                               ) : <span className="text-muted-foreground text-xs">---</span>}
                             </TableCell>
-                            <TableCell className="py-4 pl-6">
+                            <TableCell className="py-4 pl-6 w-[200px]">
                               <div className="flex flex-col gap-1">
                                 <span className="font-bold text-lg">{word.word}</span>
                                 <div className="flex items-center gap-2">
@@ -448,26 +450,26 @@ export default function WordbookPage() {
                                 </div>
                               </div>
                             </TableCell>
-                            <TableCell>
-                              <div className="space-y-1.5 font-sans min-w-[300px]">
-                                <p className="text-sm font-bold text-foreground line-clamp-2">
+                            <TableCell className="min-w-[300px]">
+                              <div className="space-y-1.5 font-sans">
+                                <p className="text-sm font-bold text-foreground ">
                                   {word.lexicalData.defVi || '---'}
                                 </p>
-                                <p className="text-xs text-muted-foreground font-medium italic line-clamp-1">
+                                <p className="text-xs text-muted-foreground font-medium italic">
                                   {word.lexicalData.defEn || '---'}
                                 </p>
                               </div>
                             </TableCell>
-                            <TableCell className="text-sm">
+                            <TableCell className="text-sm w-[150px]">
                               {word.masteryStats.lastReviewedAt ? (
                                 <span className="text-sm font-medium whitespace-nowrap">
-                                  {format(word.masteryStats.lastReviewedAt, 'HH:mm dd/MM/yyyy')}
+                                  {format(word.masteryStats.lastReviewedAt, 'dd/MM/yyyy • HH:mm')}
                                 </span>
                               ) : (
                                 <span className="text-muted-foreground italic text-xs">Chưa từng</span>
                               )}
                             </TableCell>
-                            <TableCell className="text-center">
+                            <TableCell className="text-center w-24">
                               <Badge variant="brandPrimary" mode="subtle" className="font-bold">
                                 {word.masteryStats.reviewCount}
                               </Badge>
@@ -491,21 +493,27 @@ export default function WordbookPage() {
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent align="end" className="w-48">
                                     <DropdownMenuItem 
-                                      className="gap-2 cursor-pointer font-medium"
                                       onClick={() => setDetailWord(word)}
                                     >
                                       <Eye size={14} />
                                       Chi tiết từ vựng
                                     </DropdownMenuItem>
                                     <DropdownMenuItem 
-                                      className="gap-2 cursor-pointer font-medium"
                                       onClick={() => setEditingWord(word)}
                                     >
                                       <Edit3 size={14} />
                                       Chỉnh sửa
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem className="gap-2 cursor-pointer font-medium">
-                                      <HistoryIcon size={14}/>
+                                    <DropdownMenuItem 
+                                      onClick={() => setDiscoveryWord(word)}
+                                    >
+                                      <BookOpenText size={14} />
+                                      Nguồn gốc từ vựng
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem 
+                                      onClick={() => setReviewHistoryWord(word)}
+                                    >
+                                      <HistoryIcon size={14} />
                                       Lịch sử ôn tập
                                     </DropdownMenuItem>
                                     <DropdownMenuItem 
@@ -661,6 +669,125 @@ export default function WordbookPage() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDetailWord(null)}>Đóng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Discovery History Dialog */}
+      <Dialog open={!!discoveryWord} onOpenChange={(open) => !open && setDiscoveryWord(null)}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <BookOpenText size={22} className="text-primary" />
+              Nguồn gốc từ vựng: <span className="text-primary">{discoveryWord?.word}</span>
+            </DialogTitle>
+            <p className="text-xs text-muted-foreground font-medium italic">
+              Những nguồn bạn đã thêm từ này vào.
+            </p>
+          </DialogHeader>
+          <div className="max-h-[60vh] overflow-y-auto px-1 scrollbar-hide">
+            {discoveryWord && (
+              <div className="relative space-y-4 before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-muted-foreground/10 before:to-transparent">
+                {discoveryWord.sources.map((source, index) => {
+                  const isSession = source.type === 'SESSION';
+                  return (
+                    <div key={index} className="relative flex items-start gap-4">
+                      {/* Icon Container */}
+                      <div className="flex items-center justify-center w-10 h-10 rounded-full border border-border bg-background shadow-sm z-10 shrink-0">
+                        {isSession ? <BookOpenText size={18} /> : <Plus size={18} />}
+                      </div>
+                      {/* Card content */}
+                      <div className="flex-1 p-4 rounded-xl border space-y-4">
+                        <div className="flex items-center justify-between">
+                          <Badge 
+                            variant={isSession ? "info" : "success"} 
+                            mode="subtle" 
+                          >
+                            {isSession ? 'CAM Method Session' : 'Manual Entry'}
+                          </Badge>
+                          <time className="text-xs text-muted-foreground">
+                            {format(source.addedAt, 'dd/MM/yyyy • HH:mm')}
+                          </time>
+                        </div>
+                        <div className="text-sm font-bold text-foreground leading-relaxed">
+                          {isSession ? (
+                            <div className="flex items-center gap-2">
+                              <span className="w-full line-clamp-1">Được add thông qua session</span>
+                              <Badge variant="brandPrimary" mode="subtle" className="w-full line-clamp-1">
+                                #{source.referenceId}
+                              </Badge>
+                            </div>
+                          ) : (
+                            'Đã thêm thủ công vào Wordbook cá nhân'
+                          )}
+                        </div>
+                        {isSession && source.referenceId && (
+                            <Button 
+                              variant="link" 
+                              size="link"
+                              onClick={() => window.open(`/learning/vocabulary/cam-method/sessions/${source.referenceId}`, '_blank')}
+                              endIcon={<ArrowRight size={14} />}
+                            >
+                              Chi tiết Session
+                            </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDiscoveryWord(null)}>Đóng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Review History Dialog */}
+      <Dialog open={!!reviewHistoryWord} onOpenChange={(open) => !open && setReviewHistoryWord(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <HistoryIcon size={22} className="text-primary" />
+              Lịch sử ôn tập: <span className="text-primary">{reviewHistoryWord?.word}</span>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="max-h-[60vh] overflow-y-auto px-1 scrollbar-hide">
+            {reviewHistoryWord && (
+              <div className="py-4 space-y-4">
+                {reviewHistoryWord.masteryStats.reviewHistory?.length > 0 ? (
+                  <div className="space-y-3">
+                    {[...reviewHistoryWord.masteryStats.reviewHistory]
+                      .sort((a, b) => b - a)
+                      .map((timestamp, index) => {
+                        const reviewNumber = reviewHistoryWord.masteryStats.reviewHistory.length - index;
+                        return (
+                          <div key={index} className="flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                                {reviewNumber}
+                              </div>
+                              <span className="text-sm font-medium">Ôn tập lần {reviewNumber}</span>
+                            </div>
+                            <time className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md">
+                              {format(timestamp, 'dd/MM/yyyy • HH:mm:ss')}
+                            </time>
+                          </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-12 text-muted-foreground gap-3">
+                    <HistoryIcon size={48} strokeWidth={1} />
+                    <p className="font-medium">Chưa có lịch sử ôn tập nào</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReviewHistoryWord(null)}>Đóng</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
