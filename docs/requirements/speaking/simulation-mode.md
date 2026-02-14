@@ -424,7 +424,6 @@ function calculateSessionStatus(parts: PartStatus[]): SessionStatus {
 - **Description**: Implement AI integration for automatic question generation
 - **Backend APIs**:
   - `POST /api/v1/speaking/simulation/questions/generate` - Generate questions by topic
-  - Request body: `{ part: number, topic?: string, context?: string }`
   - Response: Array of generated questions
 - **Status**: Not Started
 - **Estimated Effort**: 5 days
@@ -455,7 +454,7 @@ function calculateSessionStatus(parts: PartStatus[]): SessionStatus {
 - **Status**: Not Started
 - **Estimated Effort**: 2 days
 - **Dependencies**: Task 1.2
-- **Notes**: Show warning when Part 2 selected without Part 3
+- **Notes**: Show warning when Part 3 selected without Part 2 and vice versa
 
 ### Phase 3: Execution Flow
 

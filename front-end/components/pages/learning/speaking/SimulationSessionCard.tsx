@@ -14,6 +14,7 @@ interface SimulationSessionCardProps {
 
 export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
   const statusVariants: Record<SessionStatus, "default" | "info" | "success" | "warning" | "destructive"> = {
+    [SessionStatus.NOT_STARTED]: "default",
     [SessionStatus.IN_PROGRESS]: "info",
     [SessionStatus.PARTIALLY_COMPLETED]: "warning",
     [SessionStatus.COMPLETED]: "success",
@@ -22,16 +23,17 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
   };
 
   const gradingModeLabels: Record<GradingMode, string> = {
-    [GradingMode.PER_PART]: "Per-Part Grading",
-    [GradingMode.FINAL]: "Final Grading",
+    [GradingMode.PER_PART]: "Chấm từng Part",
+    [GradingMode.FINAL]: "Chấm cuối cùng",
   };
 
   const statusLabels: Record<SessionStatus, string> = {
-    [SessionStatus.IN_PROGRESS]: "In Progress",
-    [SessionStatus.PARTIALLY_COMPLETED]: "Awaiting Grading",
-    [SessionStatus.COMPLETED]: "Completed",
-    [SessionStatus.ARCHIVED]: "Archived",
-    [SessionStatus.DELETED]: "Deleted",
+    [SessionStatus.NOT_STARTED]: "Chưa bắt đầu",
+    [SessionStatus.IN_PROGRESS]: "Đang làm",
+    [SessionStatus.PARTIALLY_COMPLETED]: "Chờ chấm điểm",
+    [SessionStatus.COMPLETED]: "Hoàn thành",
+    [SessionStatus.ARCHIVED]: "Lưu trữ",
+    [SessionStatus.DELETED]: "Đã xóa",
   };
 
   const isCompleted = session.overallStatus === SessionStatus.COMPLETED;

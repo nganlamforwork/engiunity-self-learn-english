@@ -1,149 +1,180 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSimulationSessions } from "@/hooks/features/use-simulation-sessions";
-import { SessionStatus, SpeakingSimulationSessionFilter } from "@/types/speaking-simulation";
-import { FileText, Plus, RefreshCw } from "lucide-react";
-import { useState } from "react";
-import { SimulationSessionCard } from "./SimulationSessionCard";
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { Archive, PlayCircle, RefreshCw, Search } from 'lucide-react';
+import React, { useState } from 'react';
 
-export function SimulationSessionList() {
-  const [currentTab, setCurrentTab] = useState<"active" | "archived">("active");
-  const [currentPage, setCurrentPage] = useState(0);
+import { EmptyState } from '@/components/ui/empty-state';
+import { PageHeader } from '@/components/ui/page-header';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { LayoutGrid, List } from 'lucide-react';
+
+import { CreateSessionDialog } from '@/components/pages/learning/speaking/CreateSessionDialog';
+import { SimulationSessionCard } from '@/components/pages/learning/speaking/SimulationSessionCard';
+import { SimulationSessionFilters } from '@/components/pages/learning/speaking/SimulationSessionFilters';
+import { SimulationSessionTableView } from '@/components/pages/learning/speaking/SimulationSessionTableView';
+import { SessionPagination } from '@/components/pages/learning/vocab/SessionPagination';
+import { useSimulationSessions } from '@/hooks/features/use-simulation-sessions';
+import { SessionStatus, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
+
+type ViewMode = 'grid' | 'list';
+type TabMode = 'active' | 'archived';
+
+export const SimulationSessionList: React.FC = () => {
+  const [filters, setFilters] = useState<SpeakingSimulationSessionFilter>({});
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [currentTab, setCurrentTab] = useState<TabMode>('active');
+  const [page, setPage] = useState(0);
   const pageSize = 12;
 
-  // Build filter based on current tab
-  const filter: SpeakingSimulationSessionFilter = {
-    status: currentTab === "active" ? undefined : SessionStatus.ARCHIVED,
+  // Compute effective filters based on current tab
+  const effectiveFilters = {
+    ...filters,
+    status: currentTab === 'archived' ? SessionStatus.ARCHIVED : filters.status
   };
 
-  // Exclude ARCHIVED when viewing active tab
-  if (currentTab === "active") {
-    // The backend will handle excluding ARCHIVED by default
-  }
-
-  const { data, isLoading, refetch, isFetching } = useSimulationSessions(
-    filter,
-    currentPage,
-    pageSize
-  );
-
-  const handleTabChange = (value: string) => {
-    setCurrentTab(value as "active" | "archived");
-    setCurrentPage(0); // Reset to first page
-  };
-
-  const handleRefresh = () => {
-    refetch();
-  };
+  const { 
+    data, 
+    isLoading, 
+    isFetching,
+    refetch 
+  } = useSimulationSessions(effectiveFilters, page, pageSize);
 
   const sessions = data?.content || [];
   const totalPages = data?.totalPages || 0;
+
+  const handleTabChange = (value: string) => {
+    setCurrentTab(value as TabMode);
+    setFilters({}); // Clear filters when changing tabs
+    setPage(0);
+  };
+
+  const handleFilterChange = (newFilters: SpeakingSimulationSessionFilter) => {
+    setFilters(newFilters);
+    setPage(0); // Reset to first page on filter change
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Speaking Simulation Sessions"
-        description="Manage your IELTS speaking practice sessions"
+        description="Danh sách các phiên luyện tập IELTS Speaking"
         backHref="/learning/speaking"
       />
 
-      {/* Tabs and Actions */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <Tabs value={currentTab} onValueChange={handleTabChange}>
-          <TabsList>
-            <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="archived">Archived</TabsTrigger>
-          </TabsList>
-        </Tabs>
-
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            disabled={isFetching}
-          >
-            <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />
-          </Button>
-          <Button size="sm" className="gap-2">
-            <Plus size={16} />
-            New Session
-          </Button>
-        </div>
-      </div>
-
-      {/* Loading State */}
-      {isLoading && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i} className="p-5 space-y-4">
-              <Skeleton className="h-6 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
-              <Skeleton className="h-2 w-full" />
-              <div className="flex gap-2">
-                <Skeleton className="h-5 w-20" />
-                <Skeleton className="h-5 w-24" />
-              </div>
-              <Skeleton className="h-10 w-full" />
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!isLoading && sessions.length === 0 && (
-        <EmptyState
-          icon={FileText}
-          title={currentTab === "active" ? "No active sessions" : "No archived sessions"}
-          description={
-            currentTab === "active"
-              ? "Create your first speaking simulation session to get started"
-              : "You haven't archived any sessions yet"
-          }
-        />
-      )}
-
-      {/* Sessions Grid */}
-      {!isLoading && sessions.length > 0 && (
-        <>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {sessions.map((session) => (
-              <SimulationSessionCard key={session.id} session={session} />
-            ))}
-          </div>
-
-          {/* Simple Pagination */}
-          {totalPages > 1 && (
-            <div className="flex justify-center gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
-                disabled={currentPage === 0 || isFetching}
+      <div className="space-y-6">
+        {/* Top Header Row: Tabs & General Actions */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <Tabs value={currentTab} onValueChange={handleTabChange}>
+            <TabsList>
+              <TabsTrigger 
+                value="active" 
+                className="gap-2 flex-1 sm:flex-none"
               >
-                Previous
+                <PlayCircle size={16} />
+                Đang học
+              </TabsTrigger>
+              <TabsTrigger 
+                value="archived" 
+                className="gap-2 flex-1 sm:flex-none"
+              >
+                <Archive size={16} />
+                Lưu trữ
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+            <div className="flex items-center gap-1 bg-secondary/30 dark:bg-black/20 p-1 rounded-xl border border-border/40 shadow-sm">
+              <Button
+                variant={viewMode === 'grid' ? "secondary" : "ghost"}
+                size="icon"
+                className={cn("h-8 w-8 rounded-lg transition-all", viewMode === 'grid' && "shadow-xs border border-border/50 bg-white dark:bg-zinc-800")}
+                onClick={() => setViewMode('grid')}
+              >
+                <LayoutGrid size={18} />
               </Button>
-              <div className="flex items-center px-4 text-sm text-muted-foreground">
-                Page {currentPage + 1} of {totalPages}
-              </div>
               <Button
-                variant="outline"
-                onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
-                disabled={currentPage >= totalPages - 1 || isFetching}
+                variant={viewMode === 'list' ? "secondary" : "ghost"}
+                size="icon"
+                className={cn("h-8 w-8 rounded-lg transition-all", viewMode === 'list' && "shadow-xs border border-border/50 bg-white dark:bg-zinc-800")}
+                onClick={() => setViewMode('list')}
               >
-                Next
+                <List size={18} />
               </Button>
             </div>
-          )}
-        </>
-      )}
+
+            <div className="flex items-center gap-3">
+              <Button 
+                variant="outline" 
+                size="icon" 
+                className="h-10 w-10 rounded-xl bg-background hover:bg-secondary/50" 
+                onClick={() => refetch()} 
+                title="Làm mới"
+              >
+                <RefreshCw size={18} className={isFetching ? 'animate-spin' : ''} />
+              </Button>
+              
+              <CreateSessionDialog />
+            </div>
+          </div>
+        </div>
+
+        {/* Filters Row */}
+        <SimulationSessionFilters filters={filters} onFilterChange={handleFilterChange} />
+
+        {isLoading ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[...Array(6)].map((_, i) => (
+              <Skeleton key={i} className="h-[280px] w-full rounded-2xl" />
+            ))}
+          </div>
+        ) : sessions.length > 0 ? (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {viewMode === 'grid' ? (
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 sm:grid-cols-1">
+                {sessions.map((session) => (
+                  <SimulationSessionCard key={session.id} session={session} />
+                ))}
+              </div>
+            ) : (
+              <SimulationSessionTableView sessions={sessions} />
+            )}
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <SessionPagination
+                currentPage={page}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            )}
+          </div>
+        ) : (
+          <EmptyState
+            icon={Search}
+            title={
+              currentTab === 'archived'
+                ? "Không có phiên học nào được lưu trữ"
+                : "Không tìm thấy phiên học"
+            }
+            description={
+              Object.keys(filters).length > 0
+                ? "Hãy thử điều chỉnh bộ lọc để tìm thấy nội dung mong muốn."
+                : currentTab === 'archived'
+                  ? "Dọn dẹp không gian học tập bằng cách lưu trữ các bài học đã hoàn thành hoặc ít sử dụng."
+                  : "Bạn chưa có phiên học nào. Hãy bắt đầu hành trình học tập bằng cách tạo mới."
+            }
+          />
+        )}
+      </div>
     </div>
   );
-}
-
-// Missing import for Card in skeleton
-import { Card } from "@/components/ui/card";
+};

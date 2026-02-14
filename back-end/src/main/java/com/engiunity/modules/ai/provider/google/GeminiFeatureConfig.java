@@ -66,14 +66,6 @@ public class GeminiFeatureConfig {
                             GeminiModel.FLASH_2_0.getValue(),
                             GeminiModel.FLASH_LITE_2_5.getValue(),
                             GeminiModel.FLASH_LATEST.getValue()))
-                    .build(),
-            AIFeature.SPEAKING_EVALUATION, FeatureModelConfig.builder()
-                    .recommendedModel(GeminiModel.GEMINI_2_5_AUDIO.getValue())
-                    .allowedModels(List.of(
-                            GeminiModel.GEMINI_2_5_AUDIO.getValue(),
-                            GeminiModel.PRO_2_5.getValue(),
-                            GeminiModel.PRO_1_5.getValue(),
-                            GeminiModel.FLASH_2_5.getValue()))
                     .build()
     );
 }

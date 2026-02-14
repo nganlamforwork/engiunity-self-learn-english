@@ -22,5 +22,9 @@ public enum AIFeature {
 
     CODE_SWITCHING, // Generates content using mixed languages
 
-    SPEAKING_EVALUATION // Evaluates spoken audio transcriptions
+    /**
+     * Speaking Simulation Features
+     */
+
+    SPEAKING_QUESTION_GEN, // Generates IELTS Speaking questions (Parts 1-3)
 }

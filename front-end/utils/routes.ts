@@ -46,8 +46,8 @@ export const routes = {
       },
       speaking: {
         value: "/learning/speaking",
-        new: { value: "/learning/speaking/new" },
-        history: { value: "/learning/speaking/history" },
+        overview: { value: "/learning/speaking" },
+        simulation: { value: "/learning/speaking/simulation/sessions" },
       },
       practice: {
         listening: { value: "/learning/practice/listening" },
@@ -88,8 +88,8 @@ export const learningSidebarSkills = [
     name: "Speaking",
     icon: Mic,
     items: [
-      { name: "New session", url: "/learning/speaking/new" },
-      { name: "History", url: "/learning/speaking/history" },
+      { name: "Overview", url: "/learning/speaking" },
+      { name: "Simulation mode", url: "/learning/speaking/simulation/sessions" },
     ],
   },
   {

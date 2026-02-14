@@ -1,4 +1,5 @@
 export enum SessionStatus {
+  NOT_STARTED = 'NOT_STARTED',
   IN_PROGRESS = 'IN_PROGRESS',
   PARTIALLY_COMPLETED = 'PARTIALLY_COMPLETED',
   COMPLETED = 'COMPLETED',
@@ -144,6 +145,7 @@ export interface SpeakingSimulationSessionFilter {
   status?: SessionStatus;
   topic?: string;
   gradingMode?: GradingMode;
+  part?: number;
   createdFrom?: number;
   createdTo?: number;
 }
@@ -166,5 +168,20 @@ export interface CreateSpeakingSimulationSessionRequest {
   part2And3Topic?: string;
   part2And3Subtopic?: string;
   metadata?: SessionMetadata;
+}
+
+export interface QuestionGenerationRequest {
+  selectedParts: Record<number, boolean>;
+  part1Topic?: string;
+  part1Subtopic?: string;
+  part2And3Topic?: string;
+  part2And3Subtopic?: string;
+}
+
+export interface QuestionGenerationResponse {
+  content: SpeakingSimulationContent;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
 }
 

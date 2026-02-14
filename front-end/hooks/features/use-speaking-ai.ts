@@ -1,0 +1,61 @@
+import { apiClient } from '@/lib/api-client';
+import {
+  CreateSpeakingSimulationSessionRequest,
+  QuestionGenerationRequest,
+  QuestionGenerationResponse,
+  SpeakingSimulationSession,
+} from '@/types/speaking-simulation';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+
+const QUERY_KEY = 'speaking-simulation-sessions';
+
+/**
+ * Hook for generating AI questions
+ */
+export function useGenerateQuestions() {
+  return useMutation<QuestionGenerationResponse, Error, QuestionGenerationRequest>({
+    mutationFn: async (request) => {
+      const response = await apiClient.post<QuestionGenerationResponse>(
+        '/api/v1/speaking/simulation/questions/generate',
+        request
+      );
+      return response.data;
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.message || 'Failed to generate questions';
+      toast.error('Generation Failed', {
+        description: message,
+      });
+    },
+  });
+}
+
+/**
+ * Hook for creating a new speaking simulation session
+ */
+export function useCreateSimulationSession() {
+  const queryClient = useQueryClient();
+
+  return useMutation<SpeakingSimulationSession, Error, CreateSpeakingSimulationSessionRequest>({
+    mutationFn: async (request) => {
+      const response = await apiClient.post<SpeakingSimulationSession>(
+        '/api/v1/speaking/simulation/sessions',
+        request
+      );
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
+      toast.success('Session Created', {
+        description: 'Your speaking simulation session has been created successfully.',
+      });
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.message || 'Failed to create session';
+      toast.error('Creation Failed', {
+        description: message,
+      });
+    },
+  });
+}
