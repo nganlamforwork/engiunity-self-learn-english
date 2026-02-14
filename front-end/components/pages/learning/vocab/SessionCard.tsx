@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { useArchiveSession, useDeleteSession, useSyncToWordbook, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
+import { getCEFRCode } from '@/lib/constants/vocab';
 import { cn } from '@/lib/utils';
 import { SESSION_PHASE_METADATA, SessionPhase, SessionStatus, VocabSessionResponse } from '@/types/vocab';
 import { format } from 'date-fns';
@@ -143,7 +144,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
       <CardContent className="space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CEFRBadge level={config.level} size="md" />
+            <CEFRBadge level={getCEFRCode(config.level)} size="md" />
             <div className="h-4 w-[1px] bg-border mx-1" />
             <span className="text-sm font-medium text-muted-foreground">
               <span className="text-foreground font-bold">{config.wordCount}</span> từ mục tiêu

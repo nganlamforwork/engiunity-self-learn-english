@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { CEFR_LEVEL_LIST } from '@/lib/constants/vocab';
 import { cn } from '@/lib/utils';
 import {
   SESSION_PHASE_METADATA,
@@ -118,12 +119,9 @@ export const SessionFilters = ({ filters, onFilterChange }: SessionFiltersProps)
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tất cả</SelectItem>
-                    <SelectItem value="A1">A1 - Beginner</SelectItem>
-                    <SelectItem value="A2">A2 - Elementary</SelectItem>
-                    <SelectItem value="B1">B1 - Intermediate</SelectItem>
-                    <SelectItem value="B2">B2 - Upper Intermediate</SelectItem>
-                    <SelectItem value="C1">C1 - Advanced</SelectItem>
-                    <SelectItem value="C2">C2 - Proficiency</SelectItem>
+                    {CEFR_LEVEL_LIST.map((level) => (
+                      <SelectItem key={level.code} value={level.code}>{level.full}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

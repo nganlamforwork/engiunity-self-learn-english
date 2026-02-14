@@ -41,6 +41,7 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { useCreateSession } from '@/hooks/features/use-vocab-sessions';
 import { IELTS_TOPICS, IeltsTopicKey } from '@/lib/constants/ielts-topics';
+import { CEFR_LEVEL_LIST } from '@/lib/constants/vocab';
 import { cn } from '@/lib/utils';
 import { VocabSourceTag } from '@/types/vocab';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -356,12 +357,9 @@ export const CreateSessionDialog: React.FC = () => {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="A1">A1 - Beginner</SelectItem>
-                        <SelectItem value="A2">A2 - Elementary</SelectItem>
-                        <SelectItem value="B1">B1 - Intermediate</SelectItem>
-                        <SelectItem value="B2">B2 - Upper Intermediate</SelectItem>
-                        <SelectItem value="C1">C1 - Advanced</SelectItem>
-                        <SelectItem value="C2">C2 - Proficiency</SelectItem>
+                        {CEFR_LEVEL_LIST.map((level) => (
+                          <SelectItem key={level.code} value={level.code}>{level.full}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />

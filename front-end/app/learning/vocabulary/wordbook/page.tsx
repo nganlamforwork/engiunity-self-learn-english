@@ -5,6 +5,7 @@ import { WordbookStats } from '@/components/pages/learning/vocabulary/wordbook/W
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { CEFRBadge } from '@/components/ui/cefr-badge';
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import {
   Dialog,
@@ -40,11 +41,13 @@ import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
 import { useWordbook } from '@/hooks/features/use-wordbook';
+import { CEFR_LEVEL_LIST, getCEFRCode } from '@/lib/constants/vocab';
 import { toSentenceCase } from '@/lib/utils';
 import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
+import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpenText, CheckCircle2, ChevronDown, ChevronUp, Edit3, Eye, Filter, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DateRange } from "react-day-picker";
 
 export default function WordbookPage() {
@@ -55,6 +58,23 @@ export default function WordbookPage() {
     sortBy: 'normalized',
     sortDir: 'asc'
   });
+
+  const [tempFilters, setTempFilters] = useState<VocabWordbookFilters>(filters);
+
+  // Sync tempFilters when filters change (e.g. on clear)
+  useEffect(() => {
+    setTempFilters(filters);
+  }, [filters]);
+
+  const handleSearch = () => {
+    setFilters({ ...tempFilters, page: 0 });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
   
   const { 
     words, 
@@ -115,19 +135,26 @@ export default function WordbookPage() {
   });
 
   const clearFilters = () => {
-    setFilters({
+    const defaultFilters: VocabWordbookFilters = {
       word: '',
       page: 0,
       size: 15,
       sortBy: 'normalized',
       sortDir: 'asc'
-    });
+    };
+    setFilters(defaultFilters);
+    setTempFilters(defaultFilters);
   };
 
   const hasActiveFilters = useMemo(() => {
     const { page, size, sortBy, sortDir, ...rest } = filters;
-    return Object.values(rest).some(v => v !== undefined && v !== '');
+    return Object.values(rest).some(v => v !== undefined && v !== '' && v !== 0);
   }, [filters]);
+
+  const hasTempFilters = useMemo(() => {
+    const { page, size, sortBy, sortDir, ...rest } = tempFilters;
+    return Object.values(rest).some(v => v !== undefined && v !== '' && v !== 0);
+  }, [tempFilters]);
 
   return (
     <div className="p-6 space-y-6 animate-in fade-in duration-500">
@@ -140,48 +167,117 @@ export default function WordbookPage() {
 
       <WordbookStats 
         total={totalElements}
-        mastered={words.filter((w: VocabWordbook) => w.masteryStats.reviewCount > 0).length}
-        unmastered={words.filter((w: VocabWordbook) => w.masteryStats.reviewCount === 0).length}
+        mastered={0} // FE filtering removed as per user request
+        unmastered={0} // FE filtering removed as per user request
       />
 
       {/* Filters & Actions Section */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 flex-1 min-w-0">
-            <div className="relative flex-1 group">
+        <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 flex-1 min-w-0">
+            {/* Main Search */}
+            <div className="relative flex-[2] min-w-[200px] group">
               <Input 
-                placeholder="Tìm từ vựng..."
+                placeholder="Từ vựng..."
                 startIcon={<Search size={18} className="text-muted-foreground group-focus-within:text-primary transition-colors" />}
-                value={filters.word || ''}
-                onChange={(e) => {
-                  setFilters(prev => ({ ...prev, word: e.target.value, page: 0 }));
-                }}
+                value={tempFilters.word || ''}
+                onChange={(e) => setTempFilters(prev => ({ ...prev, word: e.target.value }))}
+                onKeyDown={handleKeyDown}
+                className="w-full bg-background border-muted-foreground/20"
+              />
+            </div>
+
+            {/* Level Select */}
+            <Select 
+              value={tempFilters.level || 'all'} 
+              onValueChange={(v) => setTempFilters(prev => ({ ...prev, level: v === 'all' ? undefined : v }))}
+            >
+              <SelectTrigger className="w-full md:w-[140px] bg-background border-muted-foreground/20 shrink-0">
+                <SelectValue placeholder="Trình độ" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Mọi trình độ</SelectItem>
+                {CEFR_LEVEL_LIST.map((level) => (
+                  <SelectItem key={level.code} value={level.label}>{level.full}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Topic Input */}
+            <div className="relative flex-1 min-w-[120px]">
+              <Input 
+                placeholder="Chủ đề..."
+                value={tempFilters.topic || ''}
+                onChange={(e) => setTempFilters(prev => ({ ...prev, topic: e.target.value }))}
+                onKeyDown={handleKeyDown}
+                className="w-full bg-background border-muted-foreground/20"
+              />
+            </div>
+
+            {/* Subtopic Input */}
+            <div className="relative flex-1 min-w-[120px]">
+              <Input 
+                placeholder="Chủ đề phụ..."
+                value={tempFilters.subTopic || ''}
+                onChange={(e) => setTempFilters(prev => ({ ...prev, subTopic: e.target.value }))}
+                onKeyDown={handleKeyDown}
                 className="w-full bg-background border-muted-foreground/20"
               />
             </div>
             
-            <Button 
-              variant={showFilters ? "secondary" : "outline"}
-              startIcon={<Filter size={16} />}
-              endIcon={showFilters ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-              onClick={() => setShowFilters(!showFilters)}
-              className="shrink-0"
-            >
-              Bộ lọc nâng cao
-            </Button>
+            <div className="flex items-center gap-2">
+              <AnimatePresence>
+                {hasTempFilters && (
+                  <motion.div
+                    key="search-btn"
+                    initial={{ opacity: 0, scale: 0.8, x: 20 }}
+                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                    exit={{ opacity: 0, scale: 0.8, x: 20 }}
+                  >
+                    <Button 
+                      variant="success"
+                      size="icon"
+                      mode="subtle"
+                      onClick={handleSearch}
+                      title="Gửi bộ lọc"
+                      className="h-10 w-10 shrink-0 shadow-sm"
+                    >
+                      <Search size={18} />
+                    </Button>
+                  </motion.div>
+                )}
 
-            {hasActiveFilters && (
+                {(hasActiveFilters || hasTempFilters) && (
+                  <motion.div
+                    key="clear-btn"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                  >
+                    <Button 
+                      variant="destructive" 
+                      mode="subtle" 
+                      size="icon"
+                      onClick={clearFilters}
+                      title="Xóa tất cả bộ lọc"
+                      className="h-10 w-10 shrink-0"
+                    >
+                      <X size={18} />
+                    </Button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <Button 
-                variant="destructive" 
-                mode="subtle" 
-                size="icon"
-                onClick={clearFilters}
-                title="Xóa tất cả bộ lọc"
-                className="h-10 w-10 shrink-0"
+                variant={showFilters ? "secondary" : "outline"}
+                startIcon={<Filter size={16} />}
+                onClick={() => setShowFilters(!showFilters)}
+                className="shrink-0"
+                title="Bộ lọc bổ sung"
               >
-                <X size={18} />
+                {showFilters ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </Button>
-            )}
+            </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -200,16 +296,16 @@ export default function WordbookPage() {
           </div>
         </div>
 
-        {/* Advanced Filters Panel */}
+        {/* Advanced Filters Panel - Simplified */}
         {showFilters && (
           <Card className="border border-muted/30 bg-secondary/10 overflow-hidden animate-in slide-in-from-top-4 duration-300">
-            <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <CardContent className="p-4 grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* POS Filter */}
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Loại từ (POS)</Label>
+                <Label className="text-sm text-muted-foreground">Loại từ (POS)</Label>
                 <Select 
-                  value={filters.pos || 'all'} 
-                  onValueChange={(v) => setFilters(prev => ({ ...prev, pos: v === 'all' ? undefined : v, page: 0 }))}
+                  value={tempFilters.pos || 'all'} 
+                  onValueChange={(v) => setTempFilters(prev => ({ ...prev, pos: v === 'all' ? undefined : v }))}
                 >
                   <SelectTrigger className="bg-background border-muted-foreground/20">
                     <SelectValue placeholder="Tất cả" />
@@ -224,95 +320,49 @@ export default function WordbookPage() {
                 </Select>
               </div>
 
-              {/* Level Filter */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Trình độ (Level)</Label>
-                <Select 
-                  value={filters.level || 'all'} 
-                  onValueChange={(v) => setFilters(prev => ({ ...prev, level: v === 'all' ? undefined : v, page: 0 }))}
-                >
-                  <SelectTrigger className="bg-background border-muted-foreground/20">
-                    <SelectValue placeholder="Tất cả" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tất cả</SelectItem>
-                    <SelectItem value="Beginner">A1 - Beginner</SelectItem>
-                    <SelectItem value="Elementary">A2 - Elementary</SelectItem>
-                    <SelectItem value="Intermediate">B1 - Intermediate</SelectItem>
-                    <SelectItem value="Upper Intermediate">B2 - Upper Intermediate</SelectItem>
-                    <SelectItem value="Advanced">C1 - Advanced</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
               {/* Review Count Filter */}
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Số lần ôn tập</Label>
+                  <Label className="text-sm text-muted-foreground">Số lần ôn tập</Label>
                   <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                    {filters.reviewCountMin || 0} - {filters.reviewCountMax || 100}+
+                    {tempFilters.reviewCountMin || 0} - {tempFilters.reviewCountMax || 100}+
                   </span>
                 </div>
                 <div className="px-1 pt-1">
                   <Slider 
-                    defaultValue={[filters.reviewCountMin || 0, filters.reviewCountMax || 100]} 
+                    defaultValue={[tempFilters.reviewCountMin || 0, tempFilters.reviewCountMax || 100]} 
                     max={100} 
                     step={1} 
-                    onValueChange={([min, max]) => setFilters(prev => ({ ...prev, reviewCountMin: min, reviewCountMax: max, page: 0 }))}
+                    onValueChange={([min, max]) => setTempFilters(prev => ({ ...prev, reviewCountMin: min, reviewCountMax: max }))}
                   />
                 </div>
               </div>
 
-              {/* Topic Filter */}
+              {/* Date Filters Group */}
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chủ đề (Topic)</Label>
-                <Input 
-                  placeholder="Nhập tên chủ đề..."
-                  value={filters.topic || ''}
-                  onChange={(e) => setFilters(prev => ({ ...prev, topic: e.target.value, page: 0 }))}
-                  className="bg-background border-muted-foreground/20"
-                />
-              </div>
-
-              {/* Subtopic Filter */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chủ đề phụ (Subtopic)</Label>
-                <Input 
-                  placeholder="Nhập chủ đề phụ..."
-                  value={filters.subTopic || ''}
-                  onChange={(e) => setFilters(prev => ({ ...prev, subTopic: e.target.value, page: 0 }))}
-                  className="bg-background border-muted-foreground/20"
-                />
-              </div>
-
-              {/* Added Date Filter */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Ngày thêm vào</Label>
-                <DatePickerWithRange 
-                  date={filters.addedStart && filters.addedEnd ? { from: new Date(filters.addedStart), to: new Date(filters.addedEnd) } : undefined}
-                  setDate={(range: DateRange | undefined) => setFilters(prev => ({ 
-                    ...prev, 
-                    addedStart: range?.from?.getTime(), 
-                    addedEnd: range?.to?.getTime(),
-                    page: 0 
-                  }))}
-                  className="w-full"
-                />
-              </div>
-
-              {/* Last Reviewed Date Filter */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Lần cuối ôn tập</Label>
-                <DatePickerWithRange 
-                  date={filters.lastReviewedStart && filters.lastReviewedEnd ? { from: new Date(filters.lastReviewedStart), to: new Date(filters.lastReviewedEnd) } : undefined}
-                  setDate={(range: DateRange | undefined) => setFilters(prev => ({ 
-                    ...prev, 
-                    lastReviewedStart: range?.from?.getTime(), 
-                    lastReviewedEnd: range?.to?.getTime(),
-                    page: 0 
-                  }))}
-                  className="w-full"
-                />
+                 <Label className="text-sm text-muted-foreground">Thời gian</Label>
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <DatePickerWithRange 
+                      placeholder="Ngày thêm vào"
+                      date={tempFilters.addedStart && tempFilters.addedEnd ? { from: new Date(tempFilters.addedStart), to: new Date(tempFilters.addedEnd) } : undefined}
+                      setDate={(range: DateRange | undefined) => setTempFilters(prev => ({ 
+                        ...prev, 
+                        addedStart: range?.from?.getTime(), 
+                        addedEnd: range?.to?.getTime()
+                      }))}
+                      className="w-full"
+                    />
+                    <DatePickerWithRange 
+                      placeholder="Ngày ôn tập cuối"
+                      date={tempFilters.lastReviewedStart && tempFilters.lastReviewedEnd ? { from: new Date(tempFilters.lastReviewedStart), to: new Date(tempFilters.lastReviewedEnd) } : undefined}
+                      setDate={(range: DateRange | undefined) => setTempFilters(prev => ({ 
+                        ...prev, 
+                        lastReviewedStart: range?.from?.getTime(), 
+                        lastReviewedEnd: range?.to?.getTime()
+                      }))}
+                      className="w-full"
+                    />
+                 </div>
               </div>
             </CardContent>
           </Card>
@@ -332,126 +382,139 @@ export default function WordbookPage() {
             />
           ) : (
             <div className="space-y-4">
-              <div className="rounded-xl border overflow-hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-secondary">
-                      <TableHead className="font-bold py-4 pl-6 w-[240px]">Từ vựng</TableHead>
-                      <TableHead className="font-bold">Định nghĩa & Nghĩa Việt</TableHead>
-                      <TableHead className="font-bold">Lần cuối ôn tập</TableHead>
-                      <TableHead className="font-bold text-center w-24">Số lần</TableHead>
-                      <TableHead className="font-bold text-right pr-6 w-[150px]">Thao tác</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {isLoading ? (
-                      Array.from({ length: 5 }).map((_, i) => (
-                        <TableRow key={i}>
-                          <TableCell className="py-4 pl-6"><Skeleton className="h-5 w-24" /></TableCell>
-                          <TableCell><Skeleton className="h-5 w-48" /></TableCell>
-                          <TableCell><Skeleton className="h-5 w-32" /></TableCell>
-                          <TableCell className="text-center"><Skeleton className="h-5 w-8 mx-auto" /></TableCell>
-                          <TableCell className="text-right pr-6"><Skeleton className="h-9 w-24 ml-auto" /></TableCell>
-                        </TableRow>
-                      ))
-                    ) : (
-                      words.map((word: VocabWordbook) => (
-                        <TableRow key={word.id}>
-                          <TableCell className="py-4 pl-6">
-                            <div className="flex items-center gap-3">
+              <div className="rounded-xl border overflow-hidden relative">
+                <div className="overflow-x-auto">
+                  <Table className="min-w-[1200px]">
+                    <TableHeader>
+                      <TableRow className="bg-secondary/50">
+                        <TableHead className="font-bold w-[150px]">Chủ đề</TableHead>
+                        <TableHead className="font-bold w-[150px]">Chủ đề phụ</TableHead>
+                        <TableHead className="font-bold w-[100px]">Trình độ</TableHead>
+                        <TableHead className="font-bold py-4 pl-6 w-[200px] shrink-0">Từ vựng</TableHead>
+                        <TableHead className="font-bold min-w-[500px]">Định nghĩa & Nghĩa Việt</TableHead>
+                        <TableHead className="font-bold w-[150px]">Lần cuối ôn tập</TableHead>
+                        <TableHead className="font-bold text-center w-24">Số lần</TableHead>
+                        <TableHead className="font-bold text-right pr-6 w-[120px] sticky right-0 bg-secondary/90 backdrop-blur-sm z-10 border-l shadow-[-4px_0_12px_rgba(0,0,0,0.05)]">Thao tác</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {isLoading ? (
+                        Array.from({ length: 5 }).map((_, i) => (
+                          <TableRow key={i}>
+                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell className="py-4 pl-6"><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell><Skeleton className="h-5 min-w-[500px]" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                            <TableCell className="text-center"><Skeleton className="h-5 w-8 mx-auto" /></TableCell>
+                            <TableCell className="text-right pr-6 sticky right-0 bg-background z-10 border-l"><Skeleton className="h-9 w-20 ml-auto" /></TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        words.map((word: VocabWordbook) => (
+                          <TableRow key={word.id} className="group hover:bg-muted/30 transition-colors">
+                            <TableCell>
+                              <span className="text-sm font-medium text-foreground/80 line-clamp-1" title={word.sources?.[0]?.topic}>
+                                {word.sources?.[0]?.topic || '---'}
+                              </span>
+                            </TableCell>
+                            <TableCell>
+                              <span className="text-sm text-muted-foreground line-clamp-1" title={word.sources?.[0]?.subTopic}>
+                                {word.sources?.[0]?.subTopic || '---'}
+                              </span>
+                            </TableCell>
+                            <TableCell>
+                              {word.sources?.[0]?.level ? (
+                                <CEFRBadge level={getCEFRCode(word.sources[0].level)} size="sm" />
+                              ) : <span className="text-muted-foreground text-xs">---</span>}
+                            </TableCell>
+                            <TableCell className="py-4 pl-6">
                               <div className="flex flex-col gap-1">
                                 <span className="font-bold text-lg">{word.word}</span>
                                 <div className="flex items-center gap-2">
                                   <WordPOSTag pos={word.lexicalData.pos} variant="solid" size="sm" />
-                                  <WordTranscription transcription={word.lexicalData.transliteration} size="sm" />
                                   <TTSButton text={word.word} size={12} />
                                 </div>
                               </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="space-y-2 font-sans">
-                              <div className="flex gap-2.5 items-start">
-                                <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
-                                <p className="text-sm font-bold text-foreground">
-                                  {word.lexicalData.defVi || 'Chưa có định nghĩa tiếng Việt'}
+                            </TableCell>
+                            <TableCell>
+                              <div className="space-y-1.5 font-sans min-w-[300px]">
+                                <p className="text-sm font-bold text-foreground line-clamp-2">
+                                  {word.lexicalData.defVi || '---'}
+                                </p>
+                                <p className="text-xs text-muted-foreground font-medium italic line-clamp-1">
+                                  {word.lexicalData.defEn || '---'}
                                 </p>
                               </div>
-                              <div className="flex gap-2.5 items-start">
-                                <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-1 dark:bg-muted/20">E</span>
-                                <p className="text-sm text-muted-foreground font-medium italic">
-                                  {word.lexicalData.defEn || 'No English definition'}
-                                </p>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-sm">
-                            <div className="flex flex-col">
+                            </TableCell>
+                            <TableCell className="text-sm">
                               {word.masteryStats.lastReviewedAt ? (
-                                <span className="text-sm font-medium">
+                                <span className="text-sm font-medium whitespace-nowrap">
                                   {format(word.masteryStats.lastReviewedAt, 'HH:mm dd/MM/yyyy')}
                                 </span>
                               ) : (
-                                <span className="text-muted-foreground italic">Chưa từng</span>
+                                <span className="text-muted-foreground italic text-xs">Chưa từng</span>
                               )}
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <Badge variant="brandPrimary" mode="subtle" className="font-bold">
-                              {word.masteryStats.reviewCount}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right pr-6">
-                            <div className="flex items-center justify-end gap-2">
-                              <Button 
-                                variant="success" 
-                                mode="subtle"
-                                size="icon"
-                                title="Đánh dấu đã ôn tập"
-                                onClick={() => markAsReviewed(word.id)}
-                              ><CheckCircle2 size={14} />
-                              </Button>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon">
-                                    <MoreVertical size={16} />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48">
-                                  <DropdownMenuItem 
-                                    className="gap-2 cursor-pointer font-medium"
-                                    onClick={() => setDetailWord(word)}
-                                  >
-                                    <Eye size={14} />
-                                    Chi tiết từ vựng
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem 
-                                    className="gap-2 cursor-pointer font-medium"
-                                    onClick={() => setEditingWord(word)}
-                                  >
-                                    <Edit3 size={14} />
-                                    Chỉnh sửa
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem className="gap-2 cursor-pointer font-medium">
-                                    <HistoryIcon size={14}/>
-                                    Lịch sử ôn tập
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem 
-                                    className="gap-2 cursor-pointer text-destructive font-medium"
-                                    onClick={() => setDeleteId(word.id)}
-                                  >
-                                    <Trash2 size={14} />
-                                    Xóa khỏi Wordbook
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <Badge variant="brandPrimary" mode="subtle" className="font-bold">
+                                {word.masteryStats.reviewCount}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right pr-6 sticky right-0 bg-background group-hover:bg-muted/30 transition-colors z-10 border-l shadow-[-4px_0_12px_rgba(0,0,0,0.05)]">
+                              <div className="flex items-center justify-end gap-2">
+                                <Button 
+                                  variant="success" 
+                                  mode="subtle"
+                                  size="icon"
+                                  title="Đánh dấu đã ôn tập"
+                                  onClick={() => markAsReviewed(word.id)}
+                                  className="h-8 w-8"
+                                ><CheckCircle2 size={14} />
+                                </Button>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                                      <MoreVertical size={16} />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end" className="w-48">
+                                    <DropdownMenuItem 
+                                      className="gap-2 cursor-pointer font-medium"
+                                      onClick={() => setDetailWord(word)}
+                                    >
+                                      <Eye size={14} />
+                                      Chi tiết từ vựng
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem 
+                                      className="gap-2 cursor-pointer font-medium"
+                                      onClick={() => setEditingWord(word)}
+                                    >
+                                      <Edit3 size={14} />
+                                      Chỉnh sửa
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className="gap-2 cursor-pointer font-medium">
+                                      <HistoryIcon size={14}/>
+                                      Lịch sử ôn tập
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem 
+                                      className="gap-2 cursor-pointer text-destructive font-medium"
+                                      onClick={() => setDeleteId(word.id)}
+                                    >
+                                      <Trash2 size={14} />
+                                      Xóa khỏi Wordbook
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
               </div>
 
               <Pagination 

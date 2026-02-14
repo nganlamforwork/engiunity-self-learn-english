@@ -1,8 +1,4 @@
 "use client";
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Bell, Moon, Sun, User, Settings, LogOut, GraduationCap, LayoutDashboard } from "lucide-react";
-import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,8 +17,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useAuthStore } from "@/store/auth-store";
 import { useLogout } from "@/hooks/features/use-auth-mutations";
+import { useAuthStore } from "@/store/auth-store";
+import { Bell, GraduationCap, LayoutDashboard, LogOut, Moon, Settings, Sun, User } from "lucide-react";
+import { useTheme } from "next-themes";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 
 const Header = () => {
@@ -43,8 +43,8 @@ const Header = () => {
   };
 
   return (
-    <div className="w-full sticky top-0 bg-background/80 backdrop-blur-md z-[9] border-b border-border">
-      <div className="w-full mx-auto max-w-7xl py-2 px-4">
+    <div className="sticky top-0 bg-background backdrop-blur-md z-[9] border-b max-w-8xl py-2 px-4 mx-auto">
+      <div className="w-full">
         <div className="flex items-center justify-end">
           <div className="flex items-center gap-2">
             <Select defaultValue="Vietnamese">
