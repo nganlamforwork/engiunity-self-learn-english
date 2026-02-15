@@ -17,7 +17,7 @@ export function PostGradingTabs({
   grading,
 }: PostGradingTabsProps) {
   return (
-    <Tabs defaultValue="results" className="w-full space-y-6">
+    <Tabs defaultValue="results" className="w-full">
       <div className="flex justify-center">
         <TabsList>
           <TabsTrigger value="results">
@@ -29,11 +29,11 @@ export function PostGradingTabs({
         </TabsList>
       </div>
 
-      <TabsContent value="results" className="mt-0 outline-none">
+      <TabsContent value="results">
         <GradingResultsView grading={grading} />
       </TabsContent>
 
-      <TabsContent value="answers" className="mt-0 outline-none">
+      <TabsContent value="answers">
         <SubmittedAnswersView partNumber={partNumber} partDetails={partDetails} />
       </TabsContent>
     </Tabs>

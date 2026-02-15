@@ -6,6 +6,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Card } from "@/components/ui/card";
 import { TTSButton } from "@/components/ui/tts-button";
 import { HelpCircle, PenLine, StickyNote } from 'lucide-react';
 
@@ -21,62 +22,52 @@ export function SubmittedAnswersView({
   if (partNumber === 2) {
     return (
       <div className="space-y-4 animate-in fade-in duration-500">
-        <Accordion type="multiple" defaultValue={["cue-card", "response"]} className="w-full space-y-4">
-          {/* Cue Card Recap */}
-          <AccordionItem value="cue-card">
-            <AccordionTrigger>
-              <div className="flex items-center gap-2 w-full pr-4">
-                <div className="flex items-center gap-2">
-                  <HelpCircle className="h-5 w-5 text-primary" />
-                  <span className="font-bold text-foreground">Cue Card Topic</span>
-                </div>
-                <TTSButton text={partDetails.cueCard?.instructions || ''} size={16} />
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              <div className="space-y-4 pt-1">
-                <p className="text-base leading-relaxed text-foreground">{partDetails.cueCard?.instructions}</p>
-                <div className="space-y-2 bg-primary p-4 rounded-xl border border-primary">
-                  <p className="text-xs font-medium text-muted-foreground italic">You should say:</p>
-                  <ul className="space-y-1.5 pl-5">
-                    {partDetails.cueCard?.bulletPoints.map((bullet: string, idx: number) => (
-                      <li key={idx} className="list-disc text-sm text-foreground">{bullet}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
+        {/* Cue Card Recap - Standalone */}
+        <Card className="p-6">
+          <div className="flex items-center w-full mb-4 gap-2">
+              <HelpCircle className="h-5 w-5 text-primary" />
+              <span className="font-bold text-foreground">Cue Card Topic</span> 
+              <TTSButton text={partDetails.cueCard?.instructions || ''} size={16} />
+          </div>
+          
+          <div className="space-y-3">
+            <p className="text-base text-foreground">{partDetails.cueCard?.instructions}</p>
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-muted-foreground italic">You should say:</p>
+              <ul className="space-y-1 pl-5">
+                {partDetails.cueCard?.bulletPoints.map((bullet: string, idx: number) => (
+                  <li key={idx} className="list-disc text-sm">{bullet}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Card>
 
-          {/* Response & Notes */}
-          <AccordionItem value="response">
-            <AccordionTrigger>
-              <div className="flex items-center gap-2">
-                <PenLine className="h-5 w-5 text-primary" />
-                <span className="font-bold text-foreground">Your Response</span>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              <div className="space-y-6 pt-1">
-                {/* Main Response */}
-                <p className="text-xl md:text-2xl leading-relaxed italic text-foreground">
-                  "{partDetails.currentResponses?.[0]?.responseText || 'Không có câu trả lời.'}"
-                </p>
+        {/* Response & Notes - Standalone */}
+        <Card className="p-6 space-y-4">
+          <div className="flex items-center gap-2 mb-2">
+            <PenLine className="h-5 w-5 text-primary" />
+            <span className="font-bold text-foreground">Your Response</span>
+          </div>
+          
+          <div className="space-y-4">
+            {/* Main Response */}
+            <p className="leading-relaxed italic text-foreground">
+              "{partDetails.mainResponse || 'Không có câu trả lời.'}"
+            </p>
 
-                {/* Preparation Notes */}
-                <div className="border-t pt-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <StickyNote className="h-4 w-4 text-amber-600" />
-                    <h4 className="font-bold text-amber-700 uppercase tracking-wider text-xs">Preparation Notes</h4>
-                  </div>
-                  <div className="whitespace-pre-wrap font-mono text-sm leading-relaxed text-warning italic bg-warning/5 p-4 rounded-xl border border-warning/10">
-                    {partDetails.currentResponses?.[0]?.preparationNotes || 'No notes taken.'}
-                  </div>
-                </div>
+            {/* Preparation Notes */}
+            <Card className="p-4 border-warning/20 bg-warning/5">
+              <div className="flex items-center gap-2 mb-3">
+                <StickyNote className="h-4 w-4 text-warning" />
+                <h4 className="font-bold text-warning text-xs">Preparation Notes</h4>
               </div>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+              <div className="text-sm leading-relaxed text-warning italic">
+                {partDetails.preparationNotes || 'No notes taken.'}
+              </div>
+            </Card>
+          </div>
+        </Card>
       </div>
     );
   }

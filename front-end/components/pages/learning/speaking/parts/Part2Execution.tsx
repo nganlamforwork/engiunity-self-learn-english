@@ -29,7 +29,6 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
 
   const [preparationNotes, setPreparationNotes] = useState('');
   const [mainResponse, setMainResponse] = useState('');
-  const [showGrading, setShowGrading] = useState(false);
   const [isNotesCollapsed, setIsNotesCollapsed] = useState(false);
 
   // Timer state
@@ -88,8 +87,6 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
         sessionId,
         partNumber: 2,
       });
-
-      setShowGrading(true);
     } catch (err) {
       // Error is handled by hooks
     }
@@ -100,7 +97,6 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
       sessionId,
       partNumber: 2,
     });
-    setShowGrading(true);
   };
 
   const isPending = partDetails.status === PartStatus.PENDING;
@@ -112,8 +108,8 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
   const getWordCountColor = () => {
     if (wordCount === 0) return 'text-muted-foreground';
     if (wordCount < 150) return 'text-destructive';
-    if (wordCount < 200) return 'text-yellow-500';
-    if (wordCount <= 300) return 'text-emerald-500';
+    if (wordCount < 100) return 'text-yellow-500';
+    if (wordCount <= 250) return 'text-emerald-500';
     return 'text-muted-foreground';
   };
 
@@ -144,11 +140,11 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
         part3Status={session.part3Status}
       />
 
-      {isMarked ? (
+      {isMarked && partDetails.grading ? (
         <PostGradingTabs 
           partNumber={2}
           partDetails={partDetails}
-          grading={partDetails.grading!}
+          grading={partDetails.grading}
         />
       ) : (
         <>
@@ -270,7 +266,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
                       <span className={`text-lg font-black${getWordCountColor()}`}>
                         {wordCount}
                       </span>
-                      <span className="text-xs font-medium text-muted-foreground">từ (Mục tiêu: 200-300)</span>
+                      <span className="text-xs font-medium text-muted-foreground">từ (Mục tiêu: 100-250)</span>
                     </div>
                   </div>
               </CardTitle>
@@ -288,12 +284,11 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
           <div className="flex justify-end gap-3">
             <Button
                 size="sm"
-                variant={wordCount >= 200 ? "success" : "brandPrimary"}
+                variant={wordCount >= 100 ? "success" : "brandPrimary"}
                 onClick={handleSubmit}
-                disabled={wordCount < 200 || !mainResponse.trim() || submitMutation.isPending || gradeMutation.isPending}
-                startIcon={wordCount < 200 ? <AlertCircle /> : <Send />}
+                disabled={wordCount < 100 || !mainResponse.trim() || submitMutation.isPending || gradeMutation.isPending}
+                startIcon={(submitMutation.isPending || gradeMutation.isPending) ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : wordCount < 100 ? <AlertCircle /> : <Send />}
               >
-                {(submitMutation.isPending || gradeMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Nộp bài & Chấm điểm Part 2
               </Button>
           </div>

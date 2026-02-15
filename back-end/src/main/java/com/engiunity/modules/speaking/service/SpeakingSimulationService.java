@@ -670,7 +670,15 @@ public class SpeakingSimulationService {
         log.info("Grading Part {} using PER_PART mode", partNumber);
         
         String topic = partNumber == 1 ? session.getConfig().getPart1Topic() : session.getConfig().getPart2And3Topic();
-        String questionsAndResponses = formatQuestionsAndResponses(session, partNumber);
+        String contentToGrade;
+        
+        if (partNumber == 2) {
+            String cueCard = formatPart2CueCard(session);
+            String response = session.getContent().getPart2().getMainResponse();
+            contentToGrade = "Cue Card:\n" + cueCard + "\n\nUser Response:\n" + (response != null ? response : "[No response]");
+        } else {
+            contentToGrade = formatQuestionsAndResponses(session, partNumber);
+        }
         
         List<Integer> selectedParts = session.getConfig().getSelectedParts().entrySet().stream()
                 .filter(Map.Entry::getValue)
@@ -684,7 +692,7 @@ public class SpeakingSimulationService {
                 selectedParts,
                 partNumber,
                 topic,
-                questionsAndResponses
+                contentToGrade
         );
         
         // Save grading result
