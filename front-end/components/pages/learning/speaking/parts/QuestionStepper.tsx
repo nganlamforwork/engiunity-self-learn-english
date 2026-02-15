@@ -32,7 +32,7 @@ export function QuestionStepper({
               className={cn(
                 'flex items-center gap-2 group outline-none',
                 i < totalQuestions - 1 && 'after:content-[\"\"] after:w-8 after:h-0.5 after:rounded-full after:transition-colors after:duration-300',
-                isCompleted ? 'after:bg-emerald-500' : 'after:bg-muted/40'
+                isCompleted ? 'after:bg-success' : 'after:bg-muted'
               )}
             >
               {/* Question indicator */}
@@ -41,10 +41,10 @@ export function QuestionStepper({
                   'relative flex items-center justify-center w-9 h-9 rounded-lg font-semibold text-sm transition-all duration-300 border-2',
                   'group-hover:scale-105 group-active:scale-95',
                   isCompleted
-                    ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm group-hover:bg-emerald-600 group-hover:border-emerald-600'
+                    ? 'bg-success border-success text-white group-hover:bg-success group-hover:border-success'
                     : isCurrent
-                      ? 'bg-primary border-primary text-white shadow-md shadow-primary/20 scale-110'
-                      : 'bg-background border-border text-muted-foreground/50 group-hover:border-primary/50 group-hover:text-primary'
+                      ? 'bg-primary border-primary text-white scale-110'
+                      : 'bg-background border-border text-muted-foreground group-hover:border-primary group-hover:text-primary'
                 )}
               >
                 {isCompleted ? (
