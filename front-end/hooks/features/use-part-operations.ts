@@ -128,6 +128,12 @@ export function useSubmitAndGradeAll() {
       queryClient.invalidateQueries({
         queryKey: ['simulationSession', sessionId],
       });
+      queryClient.invalidateQueries({
+        queryKey: ['partDetails', sessionId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['sessionSummary', sessionId],
+      });
       queryClient.invalidateQueries({ queryKey: ['simulationSessions'] });
     },
     onError: (error: AxiosError<{ message?: string }>) => {
