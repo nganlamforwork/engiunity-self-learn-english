@@ -27,22 +27,22 @@ interface PartNavigationHeaderProps {
 
 const PART_METADATA = {
   1: { 
-    title: 'Part 1', 
-    label: 'Introduction & Interview', 
+    title: 'Phần 1', 
+    label: 'Giới thiệu & Phỏng vấn', 
     icon: MessageSquare,
-    description: 'Answer questions about yourself and familiar topics'
+    description: 'Trả lời các câu hỏi về bản thân và các chủ đề quen thuộc'
   },
   2: { 
-    title: 'Part 2', 
-    label: 'Individual Long Turn', 
+    title: 'Phần 2', 
+    label: 'Nói độc thoại (Cue Card)', 
     icon: Mic,
-    description: 'You have 1 minute to prepare. You can take notes. Then speak for 1-2 minutes on the topic.'
+    description: 'Có 1 phút chuẩn bị và ghi chú. Sau đó nói từ 1-2 phút về chủ đề này.'
   },
   3: { 
-    title: 'Part 3', 
-    label: 'Two-way Discussion', 
+    title: 'Phần 3', 
+    label: 'Thảo luận hai chiều', 
     icon: Users,
-    description: 'Discuss abstract ideas and issues'
+    description: 'Thảo luận mở rộng về các ý tưởng và vấn đề trừu tượng'
   },
 };
 

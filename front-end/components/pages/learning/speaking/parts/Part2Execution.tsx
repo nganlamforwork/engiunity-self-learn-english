@@ -12,6 +12,7 @@ import { PartStatus } from '@/types/speaking-simulation';
 import { Loader2, PanelLeftClose, PanelLeftOpen, Pause, PenLine, Play, RotateCcw, StickyNote } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { PartSkippedView } from './PartSkippedView';
 
 interface Part2ExecutionProps {
   sessionId: string;
@@ -52,7 +53,9 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
     );
   }
 
-  if (!partDetails) return null;
+  if (!partDetails || !partDetails.cueCard || partDetails.status === PartStatus.BYPASSED) {
+    return <PartSkippedView sessionId={sessionId} partNumber={2} />;
+  }
 
   const handleSubmit = async () => {
     try {
@@ -165,19 +168,19 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
           {isNotesCollapsed ? (
             <>
               <PanelLeftOpen className="h-4 w-4" />
-              <span>Show Preparation Notes</span>
+              <span>Hiện ghi chú chuẩn bị</span>
             </>
           ) : (
             <>
               <PanelLeftClose className="h-4 w-4" />
-              <span>Hide Preparation Notes</span>
+              <span>Ẩn ghi chú chuẩn bị</span>
             </>
           )}
         </Button>
 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-muted-foreground hidden sm:inline">Preparation Timer</span>
+            <span className="text-sm font-medium text-muted-foreground hidden sm:inline">Thời gian chuẩn bị</span>
             <span className={`text-2xl font-bold tabular-nums ${getTimerColor()}`}>
               {formatTime(timeSeconds)}
             </span>
@@ -208,22 +211,22 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
       {/* Main Content Area: Notes & Response */}
       <div className="flex flex-col lg:flex-row items-start">
         {/* Preparation Notes - Smooth Collapse Wrapper */}
-        <div 
+        <div
           className={cn(
             "transition-all duration-500 ease-in-out overflow-hidden flex shrink-0",
-            isNotesCollapsed 
-              ? "w-0 opacity-0 mr-0" 
+            isNotesCollapsed
+              ? "w-0 opacity-0 mr-0"
               : "w-full lg:w-80 opacity-100 lg:mr-6 mb-6 lg:mb-0"
           )}
         >
           <Card className="w-full border-l-4 border-l-amber-500/40 bg-amber-50/5 dark:bg-amber-900/5 overflow-hidden shadow-sm">
             <div className="p-4 border-b bg-amber-500/5 flex items-center gap-2">
               <StickyNote className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-amber-700 dark:text-amber-300">Preparation Notes</h3>
+              <h3 className="font-bold text-xs uppercase tracking-wider text-amber-700 dark:text-amber-300">Ghi chú chuẩn bị</h3>
             </div>
             <div className="p-5 space-y-3 min-w-[320px]"> {/* min-w keeps content stable during width transition */}
               <p className="text-[11px] font-medium text-amber-600/70 dark:text-amber-400/60 uppercase">
-                Private notes • Not graded
+                Ghi chú riêng tư • Không tính điểm
               </p>
               <Textarea
                 value={preparationNotes}
@@ -241,44 +244,44 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
           <div className="p-4 border-b bg-muted/20 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <PenLine className="h-4 w-4 text-primary" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Your Response</h3>
+              <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Đáp án của bạn</h3>
             </div>
             <div className="flex items-center gap-2 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-tighter">Live Word Count</span>
+              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-tighter">Đếm từ trực tiếp</span>
             </div>
           </div>
-          
+
           <div className="p-8">
             <Textarea
               value={mainResponse}
               onChange={(e) => setMainResponse(e.target.value)}
-              placeholder="Start writing your response here..."
+              placeholder="Bắt đầu viết đáp án của bạn tại đây..."
               className="min-h-[400px] text-xl md:text-2xl font-serif leading-[1.8] focus-visible:ring-0 ring-offset-0 border-none px-0 py-0 resize-none transition-all placeholder:text-muted-foreground/20"
               disabled={isDone || isMarked}
             />
-            
+
             <div className="mt-8 flex justify-between items-center border-t pt-6">
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">Status</span>
+                <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">Trạng thái</span>
                 <div className="flex items-center gap-2">
                   <div className={`h-2 w-2 rounded-full ${wordCount >= 200 && wordCount <= 300 ? 'bg-emerald-500' : 'bg-muted-foreground/30'}`} />
-                  <span className="text-xs font-semibold">{wordCount >= 200 && wordCount <= 300 ? 'Target Reached' : 'Ongoing'}</span>
+                  <span className="text-xs font-semibold">{wordCount >= 200 && wordCount <= 300 ? 'Đã đạt mục tiêu' : 'Đang thực hiện'}</span>
                 </div>
               </div>
-              
+
               <div className="flex items-baseline gap-3">
                 <div className="text-right">
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-0.5">Current Progress</p>
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-0.5">Tiến độ hiện tại</p>
                   <span className={`text-2xl font-black tabular-nums ${getWordCountColor()}`}>
                     {wordCount}
                   </span>
-                  <span className="text-sm font-medium text-muted-foreground ml-1">words</span>
+                  <span className="text-sm font-medium text-muted-foreground ml-1">từ</span>
                 </div>
                 <div className="h-8 w-px bg-border" />
                 <div className="text-left">
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-0.5">Part 2 Goal</p>
-                  <span className="text-sm font-bold text-muted-foreground">200-300 words</span>
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-0.5">Mục tiêu Part 2</p>
+                  <span className="text-sm font-bold text-muted-foreground">200-300 từ</span>
                 </div>
               </div>
             </div>
@@ -289,30 +292,33 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
       <div className="flex justify-end gap-3">
         {(isPending || isDoing) && (
           <Button
+            size="sm"
             onClick={handleSubmit}
             disabled={!mainResponse.trim() || submitMutation.isPending || gradeMutation.isPending}
           >
             {(submitMutation.isPending || gradeMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Submit & Grade Part 2
+            Nộp bài & Chấm điểm Part 2
           </Button>
         )}
 
         {isDone && (
           <Button
+            size="sm"
             onClick={handleGrade}
             disabled={gradeMutation.isPending}
           >
             {gradeMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Grade This Part
+            Chấm điểm phần này
           </Button>
         )}
 
         {isMarked && (
           <Button
+            size="sm"
             variant="success"
             onClick={() => setShowGrading(true)}
           >
-            View Grading Results
+            Xem kết quả chấm bài
           </Button>
         )}
       </div>

@@ -61,7 +61,7 @@ export function QuestionStepper({
       {/* Question counter */}
       <div className="text-center mt-3">
         <p className="text-sm font-medium text-muted-foreground">
-          Question <span className="text-primary font-bold">{currentQuestionIndex + 1}</span> of {totalQuestions}
+          Câu hỏi <span className="text-primary font-bold">{currentQuestionIndex + 1}</span> trên {totalQuestions}
         </p>
       </div>
     </div>

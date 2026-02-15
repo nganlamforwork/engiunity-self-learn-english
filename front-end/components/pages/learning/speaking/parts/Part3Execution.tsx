@@ -16,6 +16,7 @@ import { PartStatus } from '@/types/speaking-simulation';
 import { ArrowRight, ChevronLeft, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { PartSkippedView } from './PartSkippedView';
 
 interface Part3ExecutionProps {
   sessionId: string;
@@ -52,10 +53,12 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
     );
   }
 
-  if (!partDetails || !partDetails.questions) return null;
+  if (!partDetails || !partDetails.questions || partDetails.questions.length === 0 || partDetails.status === PartStatus.BYPASSED) {
+    return <PartSkippedView sessionId={sessionId} partNumber={3} />;
+  }
 
   const currentQuestion = partDetails.questions[currentQuestionIndex];
-  const totalQuestions = partDetails.questions?.length || 0;
+  const totalQuestions = partDetails.questions.length;
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
   const isPending = partDetails.status === PartStatus.PENDING;
   const isDone = partDetails.status === PartStatus.DONE;
@@ -180,7 +183,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
         {/* Question */}
         <div>
           <span className="text-sm font-medium text-muted-foreground">
-            Question {currentQuestionIndex + 1} of {totalQuestions}
+            Câu hỏi {currentQuestionIndex + 1} trên {totalQuestions}
           </span>
           <p className="text-lg font-semibold">{currentQuestion.questionText}</p>
         </div>
@@ -190,14 +193,14 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
           <Textarea
             value={responses[currentQuestion.id] || ''}
             onChange={(e) => handleResponseChange(e.target.value)}
-            placeholder="Type your answer here..."
+            placeholder="Nhập câu trả lời của bạn tại đây..."
             className="min-h-[200px]"
             disabled={isDone || isMarked}
           />
 
           <div className="flex justify-end items-center gap-2 text-sm font-medium">
-            <span className={getWordCountColor()}>{wordCount} words</span>
-            <span className="text-muted-foreground">(Target: 50-80 words)</span>
+            <span className={getWordCountColor()}>{wordCount} từ</span>
+            <span className="text-muted-foreground">(Mục tiêu: 50-80 từ)</span>
           </div>
         </div>
       </div>
@@ -208,9 +211,9 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
 
 
           {isPending && currentQuestionIndex > 0 && (
-            <Button variant="outline" onClick={handlePrevious}>
+            <Button variant="outline" size="sm" onClick={handlePrevious}>
               <ChevronLeft className="mr-2 h-4 w-4" />
-              Previous
+              Câu trước
             </Button>
           )}
         </div>
@@ -218,6 +221,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
         <div className="flex gap-2">
           {(isPending || partDetails.status === PartStatus.DOING) && !isLastQuestion && (
             <Button 
+              size="sm"
               onClick={handleNext} 
               disabled={!currentAnswered || submitResponseMutation.isPending} 
               endIcon={<ArrowRight className="ml-2 h-4 w-4" />}
@@ -225,34 +229,35 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
               {submitResponseMutation.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Submit Question {currentQuestionIndex + 1} & Next
+              Lưu câu {currentQuestionIndex + 1} & Tiếp theo
             </Button>
           )}
 
           {(isPending || partDetails.status === PartStatus.DOING) && isLastQuestion && (
             <Button
+              size="sm"
               onClick={handleSubmit}
               disabled={!currentAnswered || submitMutation.isPending || gradeMutation.isPending}
             >
               {(submitMutation.isPending || gradeMutation.isPending) && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Submit & Grade Part 3
+              Nộp bài & Chấm điểm Part 3
             </Button>
           )}
 
           {isDone && (
-            <Button onClick={handleGrade} disabled={gradeMutation.isPending}>
+            <Button size="sm" onClick={handleGrade} disabled={gradeMutation.isPending}>
               {gradeMutation.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Grade This Part
+              Chấm điểm phần này
             </Button>
           )}
 
           {isMarked && (
-            <Button variant="success" onClick={() => setShowGrading(true)}>
-              View Grading Results
+            <Button size="sm" variant="success" onClick={() => setShowGrading(true)}>
+              Xem kết quả chấm bài
             </Button>
           )}
         </div>
