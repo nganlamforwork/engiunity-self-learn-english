@@ -1,6 +1,7 @@
 package com.engiunity.modules.speaking.dtos;
 
 import com.engiunity.modules.speaking.enums.GradingMode;
+import com.engiunity.modules.speaking.enums.QuestionsSource;
 import com.engiunity.modules.speaking.enums.SessionStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +20,7 @@ public class SimulationSessionFilter {
     private SessionStatus status;
     private String topic; // Searches in both part1Topic and part2And3Topic
     private GradingMode gradingMode;
+    private QuestionsSource questionsSource;
     
     // Date range
     private Long createdFrom;

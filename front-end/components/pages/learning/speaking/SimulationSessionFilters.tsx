@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { GradingMode, SessionStatus, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
+import { GradingMode, QuestionsSource, SessionStatus, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Filter, Search, X } from 'lucide-react';
 import React, { useState } from 'react';
@@ -67,6 +67,21 @@ export const SimulationSessionFilters: React.FC<SimulationSessionFiltersProps> =
         />
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
+          {/* Questions Source Filter */}
+          <Select 
+            value={localFilters.questionsSource || 'all'} 
+            onValueChange={(val) => handleInputChange('questionsSource', val)}
+          >
+            <SelectTrigger className="w-full sm:w-[150px] h-10">
+              <SelectValue placeholder="Nguồn tạo" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tất cả nguồn</SelectItem>
+              <SelectItem value={QuestionsSource.AI_GENERATED}>AI Generated</SelectItem>
+              <SelectItem value={QuestionsSource.MANUAL}>Thủ công</SelectItem>
+              <SelectItem value={QuestionsSource.CSV_IMPORT}>Import CSV</SelectItem>
+            </SelectContent>
+          </Select>
           {/* Status Filter */}
           <Select 
             value={localFilters.status || 'all'} 

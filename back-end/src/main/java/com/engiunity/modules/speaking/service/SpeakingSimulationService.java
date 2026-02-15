@@ -186,6 +186,11 @@ public class SpeakingSimulationService {
                 criteriaList.add(Criteria.where("config.gradingMode").is(filter.getGradingMode()));
             }
 
+            // Questions source filter
+            if (filter.getQuestionsSource() != null) {
+                criteriaList.add(Criteria.where("config.questionsSource").is(filter.getQuestionsSource()));
+            }
+
             // Date range filters
             if (filter.getCreatedFrom() != null && filter.getCreatedTo() != null) {
                 criteriaList.add(Criteria.where("createdAt").gte(filter.getCreatedFrom()).lte(filter.getCreatedTo()));

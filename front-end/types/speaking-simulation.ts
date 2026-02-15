@@ -147,6 +147,7 @@ export interface SpeakingSimulationSessionFilter {
   status?: SessionStatus;
   topic?: string;
   gradingMode?: GradingMode;
+  questionsSource?: QuestionsSource;
   part?: number;
   createdFrom?: number;
   createdTo?: number;
