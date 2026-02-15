@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-ai";
 import { getIELTSBandInfo } from "@/lib/constants/ielts-mapping";
-import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP } from "@/lib/constants/speaking-simulation";
+import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from "@/lib/constants/speaking-simulation";
 import { getNextInProgressPart } from "@/lib/speaking-utils";
 import { cn } from "@/lib/utils";
 import { SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
@@ -27,6 +27,8 @@ export const SimulationSessionCard = ({ session }: SimulationSessionCardProps) =
   const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, overallBand, currentPart } = session;
   
   const status = SPEAKING_SESSION_STATUS_MAP[overallStatus];
+  const sourceInfo = SPEAKING_SOURCE_LABELS[session.questionsSource];
+  const SourceIcon = sourceInfo?.icon || Target;
   const isCompleted = overallStatus === SessionStatus.COMPLETED;
   const isArchived = overallStatus === SessionStatus.ARCHIVED;
   const isDeleted = overallStatus === SessionStatus.DELETED;
@@ -139,6 +141,10 @@ export const SimulationSessionCard = ({ session }: SimulationSessionCardProps) =
         {/* Metadata & Score */}
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1.5 text-xs text-muted-foreground font-medium">
+            <div className="flex items-center gap-1.5">
+              <SourceIcon size={12} className={sourceInfo?.color || "text-primary"} />
+              <span>Nguồn: <span className="text-foreground">{sourceInfo?.label}</span></span>
+            </div>
             <div className="flex items-center gap-1.5">
               <Target size={12} className="text-primary" />
               <span>{SPEAKING_GRADING_MODE_LABELS[gradingMode]}</span>

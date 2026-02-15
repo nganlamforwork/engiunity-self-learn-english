@@ -8,7 +8,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
-const QUERY_KEY = 'speaking-simulation-sessions';
+// No local QUERY_KEY needed, using shared keys for consistency
 
 /**
  * Hook for generating AI questions
@@ -46,7 +46,7 @@ export function useCreateSimulationSession() {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
+      queryClient.invalidateQueries({ queryKey: ['simulationSessions'] });
       toast.success('Session Created', {
         description: 'Your speaking simulation session has been created successfully.',
       });
@@ -64,7 +64,7 @@ export function useCreateSimulationSession() {
  */
 export function useSimulationSession(id: string) {
   return useQuery({
-    queryKey: [QUERY_KEY, id],
+    queryKey: ['simulationSession', id],
     queryFn: async () => {
       const response = await apiClient.get<SpeakingSimulationSession>(
         `/api/v1/speaking/simulation/sessions/${id}`
@@ -88,8 +88,9 @@ export function useArchiveSimulationSession() {
       );
       return response.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
+    onSuccess: (data, id) => {
+      queryClient.invalidateQueries({ queryKey: ['simulationSessions'] });
+      queryClient.invalidateQueries({ queryKey: ['simulationSession', id] });
       toast.success('Session Archived');
     },
   });
@@ -108,8 +109,9 @@ export function useUnarchiveSimulationSession() {
       );
       return response.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
+    onSuccess: (data, id) => {
+      queryClient.invalidateQueries({ queryKey: ['simulationSessions'] });
+      queryClient.invalidateQueries({ queryKey: ['simulationSession', id] });
       toast.success('Session Unarchived');
     },
   });
@@ -125,8 +127,9 @@ export function useDeleteSimulationSession() {
     mutationFn: async (id) => {
       await apiClient.delete(`/api/v1/speaking/simulation/sessions/${id}`);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
+    onSuccess: (data, id) => {
+      queryClient.invalidateQueries({ queryKey: ['simulationSessions'] });
+      queryClient.invalidateQueries({ queryKey: ['simulationSession', id] });
       toast.success('Session Deleted');
     },
   });
