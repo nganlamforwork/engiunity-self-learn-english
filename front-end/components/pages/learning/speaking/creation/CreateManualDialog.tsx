@@ -165,7 +165,7 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
 
                     <div className="p-4 rounded-xl border bg-card space-y-2">
                       <h3 className="text-sm font-bold text-primary">2. Thông tin bổ sung</h3>
-                      <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
                         <FormField
                           control={form.control}
                           name="source"
@@ -194,7 +194,7 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
                           control={form.control}
                           name="notes"
                           render={({ field }) => (
-                            <FormItem>
+                            <FormItem className="col-span-2">
                               <FormLabel>Ghi chú</FormLabel>
                               <FormControl>
                                 <Textarea {...field} placeholder="Ghi chú cá nhân..." rows={3} />
