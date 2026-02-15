@@ -1,5 +1,5 @@
-import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -12,7 +12,7 @@ const cardVariants = cva(
         settings: "border-border/50 shadow-sm overflow-hidden",
         flat: "shadow-none",
         success: "bg-success/10 border-success/50 text-success",
-        warning: "bg-warning/5 border-warning/50 text-warning-foreground ring-1 ring-warning/30 shadow-sm shadow-warning/10",
+        warning: "bg-warning/5 border-warning text-warning-foreground ring-1 ring-warning/30 shadow-sm shadow-warning/10",
         destructive: "bg-destructive/5 border-destructive/50 text-destructive",
       }
     },
@@ -122,4 +122,5 @@ const CardFooter = React.forwardRef<
 ))
 CardFooter.displayName = "CardFooter"
 
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent }
+export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
+
