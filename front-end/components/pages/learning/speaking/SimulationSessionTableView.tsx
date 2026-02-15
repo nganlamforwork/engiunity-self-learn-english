@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSimulationSession } from '@/hooks/features/use-speaking-ai';
 import { cn } from '@/lib/utils';
-import { GradingMode, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
+import { GradingMode, QuestionsSource, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { format } from 'date-fns';
 import { Archive, ArrowRight, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
@@ -60,6 +60,12 @@ const gradingModeLabels = {
   [GradingMode.FINAL]: 'Chấm cuối'
 };
 
+const sourceLabels = {
+  [QuestionsSource.AI_GENERATED]: { label: 'AI Generated', className: 'text-blue-600 bg-blue-50 dark:bg-blue-500/10' },
+  [QuestionsSource.MANUAL]: { label: 'Thủ công', className: 'text-amber-600 bg-amber-50 dark:bg-amber-500/10' },
+  [QuestionsSource.CSV_IMPORT]: { label: 'Import CSV', className: 'text-purple-600 bg-purple-50 dark:bg-purple-500/10' },
+};
+
 export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProps> = ({ sessions }) => {
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSimulationSession();
   const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSimulationSession();
@@ -79,10 +85,12 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
         <TableHeader>
           <TableRow className="bg-secondary/50 hover:bg-secondary/50">
             <TableHead className="font-bold py-4">Chủ đề</TableHead>
-            <TableHead className="font-bold">Cấu trúc</TableHead>
-            <TableHead className="font-bold">Trạng thái</TableHead>
-            <TableHead className="font-bold">Overall</TableHead>
-            <TableHead className="font-bold">Cập nhật lúc</TableHead>
+            <TableHead className="font-bold px-2 text-center">Cấu trúc</TableHead>
+            <TableHead className="font-bold px-2 text-center">Cách chấm</TableHead>
+            <TableHead className="font-bold px-2 text-center">Hình thức</TableHead>
+            <TableHead className="font-bold text-center">Trạng thái</TableHead>
+            <TableHead className="font-bold text-center">Overall</TableHead>
+            <TableHead className="font-bold">Cập nhật</TableHead>
             <TableHead className="text-right font-bold pr-6">Thao tác</TableHead>
           </TableRow>
         </TableHeader>
@@ -117,34 +125,41 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                     )}
                   </div>
                 </TableCell>
-                <TableCell>
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-sm font-bold text-foreground">
-                      {getPartsDisplay(selectedParts)}
-                    </span>
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-tight">
-                      {gradingModeLabels[gradingMode]}
-                    </span>
-                  </div>
+                <TableCell className="px-2 text-center">
+                  <span className="text-sm font-medium text-foreground">
+                    {getPartsDisplay(selectedParts)}
+                  </span>
                 </TableCell>
-                <TableCell>
-                  <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold shadow-none border", status.className)}>
+                <TableCell className="px-2 text-center">
+                  <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+                    {gradingModeLabels[gradingMode]}
+                  </span>
+                </TableCell>
+                <TableCell className="px-2 text-center">
+                  <Badge variant="secondary" className={sourceLabels[session.questionsSource].className}>
+                    {sourceLabels[session.questionsSource].label}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-center">
+                  <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold shadow-none border whitespace-nowrap", status.className)}>
                     {status.label}
                   </Badge>
                 </TableCell>
                 <TableCell>
                   {overallBand ? (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-center">
                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center font-black text-primary text-sm">
                         {overallBand.toFixed(1)}
                       </div>
                     </div>
                   ) : (
-                    <span className="text-muted-foreground text-xs font-bold italic">Chưa có</span>
+                    <div className="text-center">
+                      <span className="text-muted-foreground text-xs font-bold italic opacity-60">Chưa chấm</span>
+                    </div>
                   )}
                 </TableCell>
                 <TableCell className="text-muted-foreground font-medium text-xs whitespace-nowrap">
-                   {format(new Date(updatedAt || createdAt), 'HH:mm dd/MM/yyyy')}
+                   {format(new Date(updatedAt || createdAt), 'HH:mm • dd/MM/yyyy')}
                 </TableCell>
                 <TableCell className="text-right pr-6">
                   <div className="flex items-center justify-end gap-1">

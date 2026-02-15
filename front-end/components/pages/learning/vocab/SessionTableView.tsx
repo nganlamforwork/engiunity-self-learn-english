@@ -118,7 +118,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                 </TableCell>
                 <TableCell className="text-muted-foreground font-medium text-xs whitespace-nowrap">
                   <div className="flex flex-col gap-1">
-                    <span>{format(new Date(updatedAt || createdAt), 'HH:mm dd/MM/yyyy')}</span>
+                    <span>{format(new Date(updatedAt || createdAt), 'HH:mm • dd/MM/yyyy')}</span>
                     {session.syncStatus?.syncedToWordbook && (
                       <span className="text-palette-blue flex items-center gap-1 font-bold">
                         <RefreshCw size={10} />

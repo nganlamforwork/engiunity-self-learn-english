@@ -169,12 +169,12 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
         <div className="flex flex-col gap-1.5 text-xs text-muted-foreground font-medium pt-1">
           <div className="flex items-center gap-1.5">
             <Clock size={12} className="text-primary" />
-            <span>Cập nhật lúc: <span className="text-foreground">{format(new Date(updatedAt || session.createdAt), 'HH:mm dd/MM/yyyy')}</span></span>
+            <span>Cập nhật lúc: <span className="text-foreground">{format(new Date(updatedAt || session.createdAt), 'HH:mm • dd/MM/yyyy')}</span></span>
           </div>
           {session.syncStatus?.syncedToWordbook ? (
           <div className="flex items-center gap-1.5">
               <RefreshCw size={12} className="text-success" />
-              <span>Đồng bộ wordbook: <span className="text-foreground">{format(new Date(session.syncStatus.syncedAt!), 'HH:mm dd/MM/yyyy')}</span></span>
+              <span>Đồng bộ wordbook: <span className="text-foreground">{format(new Date(session.syncStatus.syncedAt!), 'HH:mm • dd/MM/yyyy')}</span></span>
             </div>
           ):
           <div className="flex items-center gap-1.5 text-destructive">

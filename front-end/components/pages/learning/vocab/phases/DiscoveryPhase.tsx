@@ -295,7 +295,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                   <span className="font-bold">{session.syncStatus?.syncedToWordbook ? "Sync lại Wordbook" : "Sync vào Wordbook"}</span>
                   {session.syncStatus?.syncedToWordbook && session.syncStatus.syncedAt && (
                     <span className="text-xs">
-                      Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm dd/MM/yyyy')}
+                      Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm • dd/MM/yyyy')}
                     </span>
                   )}
                 </div>

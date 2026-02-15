@@ -69,13 +69,13 @@ export const SessionStats: React.FC<SessionStatsProps> = ({ session }) => {
 
       {/* Date */}
       <div className="flex items-center gap-2 text-muted-foreground">
-        <span>Khởi tạo lúc: <span className="text-foreground font-bold">{format(new Date(createdAt), 'HH:mm dd/MM/yyyy')}</span></span>
+        <span>Khởi tạo lúc: <span className="text-foreground font-bold">{format(new Date(createdAt), 'HH:mm • dd/MM/yyyy')}</span></span>
       </div>
 
       <div className="hidden md:block h-4 w-[1px] bg-border" />
       
       <div className="flex items-center gap-2 text-muted-foreground">
-        <span>Cập nhật lúc: <span className="text-foreground font-bold">{format(new Date(updatedAt), 'HH:mm dd/MM/yyyy')}</span></span>
+        <span>Cập nhật lúc: <span className="text-foreground font-bold">{format(new Date(updatedAt), 'HH:mm • dd/MM/yyyy')}</span></span>
       </div>
     </div>
   );

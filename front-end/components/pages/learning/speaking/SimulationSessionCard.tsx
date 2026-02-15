@@ -87,20 +87,20 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
   };
 
   return (
-    <Card className={cn("group overflow-hidden transition-all hover:shadow-xl", (isArchived || isDeleted) && "opacity-75 grayscale-[0.5]")}>
+    <Card className={cn("group overflow-hidden transition-all hover:shadow-xl flex flex-col h-full", (isArchived || isDeleted) && "opacity-75 grayscale-[0.5]")}>
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-4">
         <div className="space-y-1 pr-8">
-          <CardTitle className="text-xl font-bold capitalize">
+          <CardTitle className="text-xl font-bold capitalize line-clamp-2">
             {name || getTopicInfo()}
           </CardTitle>
           {name && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground line-clamp-1">
               {getTopicInfo()}
             </p>
           )}
         </div>
         
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col items-end gap-2 shrink-0">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 -mt-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
@@ -147,7 +147,9 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-5">
+      <div className="flex-1" />
+
+      <CardContent className="space-y-5 pt-0">
         {/* Progress Section */}
         <div className="space-y-2">
           <div className="flex justify-between text-xs font-bold text-muted-foreground">
@@ -171,7 +173,7 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
             </div>
             <div className="flex items-center gap-1.5">
               <Clock size={12} className="text-primary" />
-              <span>Cập nhật: <span className="text-foreground">{format(new Date(updatedAt || createdAt), 'HH:mm dd/MM/yyyy')}</span></span>
+              <span>Cập nhật: <span className="text-foreground">{format(new Date(updatedAt || createdAt), 'HH:mm • dd/MM/yyyy')}</span></span>
             </div>
           </div>
 
