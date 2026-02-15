@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
 import React from "react";
 
-interface Milestone {
+export interface Milestone {
   value: number;
   color: string;
   darkColor?: string;

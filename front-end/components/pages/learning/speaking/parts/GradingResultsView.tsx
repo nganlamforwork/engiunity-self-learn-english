@@ -3,7 +3,7 @@
 import { Badge } from '@/components/ui/badge';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import { CEFR_MILESTONES, CircularProgress } from '@/components/ui/cefr-circular-progress';
-import { Progress } from '@/components/ui/progress';
+import { CEFRLinearProgress } from '@/components/ui/cefr-linear-progress';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { cn } from '@/lib/utils';
 import { PartGrading } from '@/types/speaking-simulation';
@@ -141,9 +141,9 @@ function CriterionAccordionItem({ value, title, score, feedback, strengths, impr
             </div>
           </div>
           
-          <div className="flex items-center gap-3 md:gap-6 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <div className="hidden sm:block w-24 md:w-32 lg:w-40">
-              <Progress value={(score / 9) * 100} className="h-1.5" />
+              <CEFRLinearProgress value={score} max={9} milestones={CEFR_MILESTONES} />
             </div>
             <div className={`text-2xl font-bold ${info.colorClass} w-10 text-right`}>
               {score.toFixed(1)}
@@ -154,7 +154,7 @@ function CriterionAccordionItem({ value, title, score, feedback, strengths, impr
       <AccordionContent className="pb-6">
         <div className="space-y-4 pt-1">
           <div className="sm:hidden mb-4">
-            <Progress value={(score / 9) * 100} className="h-1.5" />
+            <CEFRLinearProgress value={score} max={9} milestones={CEFR_MILESTONES} />
           </div>
           <p className="text-muted-foreground leading-relaxed italic text-sm">"{feedback}"</p>
           
