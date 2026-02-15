@@ -69,8 +69,10 @@ public class SpeakingAIService {
         try {
             JsonNode root = objectMapper.readTree(cleanedContent);
             SimulationContent content = parseCombinedResponse(root);
+            String suggestedName = root.has("suggestedName") ? root.get("suggestedName").asText() : null;
 
             return QuestionGenerationResponse.builder()
+                    .suggestedName(suggestedName)
                     .content(content)
                     .inputTokens(aiResponse.getInputTokens())
                     .outputTokens(aiResponse.getOutputTokens())

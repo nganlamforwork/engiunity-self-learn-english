@@ -77,6 +77,7 @@ public class SpeakingMapper {
         return SimulationSessionResponse.builder()
                 .id(session.getId())
                 .userId(session.getUserId())
+                .name(config.getName())
                 .gradingMode(config.getGradingMode())
                 .selectedParts(config.getSelectedParts())
                 .questionsSource(config.getQuestionsSource())

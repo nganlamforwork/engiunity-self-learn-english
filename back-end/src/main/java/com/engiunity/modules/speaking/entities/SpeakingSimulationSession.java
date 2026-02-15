@@ -72,6 +72,7 @@ public class SpeakingSimulationSession {
         private com.engiunity.modules.speaking.enums.QuestionsSource questionsSource; // AI_GENERATED or MANUAL
         
         // Topic configuration (primarily for AI generation, but can be metadata for manual)
+        private String name;
         private String part1Topic;
         private String part1Subtopic;
         private String part2And3Topic; // Shared for Part 2 & 3

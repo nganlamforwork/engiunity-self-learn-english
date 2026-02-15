@@ -20,7 +20,6 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -72,6 +71,11 @@ public class SpeakingSimulationService {
             
             var aiResponse = speakingAIService.generateQuestions(userId.toString(), aiRequest);
             content = convertToEntityContent(aiResponse.getContent());
+            
+            // Use AI suggested name if user left it blank
+            if ((request.getName() == null || request.getName().isBlank()) && aiResponse.getSuggestedName() != null) {
+                request.setName(aiResponse.getSuggestedName());
+            }
         } else if (content == null) {
             content = SpeakingSimulationSession.SimulationContent.builder()
                     .part1(new SpeakingSimulationSession.SimulationContent.Part1Content())
@@ -83,6 +87,7 @@ public class SpeakingSimulationService {
         SpeakingSimulationSession session = SpeakingSimulationSession.builder()
                 .userId(userId)
                 .config(SpeakingSimulationSession.SessionConfig.builder()
+                        .name(request.getName())
                         .gradingMode(request.getGradingMode() != null ? request.getGradingMode() : GradingMode.PER_PART)
                         .selectedParts(request.getSelectedParts())
                         .questionsSource(source)
@@ -159,10 +164,11 @@ public class SpeakingSimulationService {
                 criteriaList.add(Criteria.where("journey.overallStatus").is(filter.getStatus()));
             }
 
-            // Topic search (searches both part1Topic and part2And3Topic)
+            // Topic & Name search (searches name, topics and subtopics)
             if (filter.getTopic() != null && !filter.getTopic().isBlank()) {
                 String searchRegex = ".*" + java.util.regex.Pattern.quote(filter.getTopic()) + ".*";
                 criteriaList.add(new Criteria().orOperator(
+                        Criteria.where("config.name").regex(searchRegex, "i"),
                         Criteria.where("config.part1Topic").regex(searchRegex, "i"),
                         Criteria.where("config.part1Subtopic").regex(searchRegex, "i"),
                         Criteria.where("config.part2And3Topic").regex(searchRegex, "i"),

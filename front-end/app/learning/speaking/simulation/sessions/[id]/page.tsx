@@ -44,9 +44,15 @@ export default function SpeakingSessionDetailPage() {
     );
   }
 
-  const { part1Topic, part2And3Topic, overallStatus, currentPart, fullContent, selectedParts } = session;
-  const mainTopic = part1Topic || part2And3Topic || "Speaking Simulation";
+  const { name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, currentPart, fullContent, selectedParts } = session;
   
+  const getTopicDescription = () => {
+    const parts = [];
+    if (part1Topic) parts.push(`Part 1: ${part1Topic}${part1Subtopic ? ` (${part1Subtopic})` : ''}`);
+    if (part2And3Topic) parts.push(`Part 2&3: ${part2And3Topic}${part2And3Subtopic ? ` (${part2And3Subtopic})` : ''}`);
+    return parts.join(' • ') || "Mô phỏng bài thi IELTS Speaking";
+  };
+
   // Determine text for the start button
   const getButtonText = () => {
     if (overallStatus === SessionStatus.NOT_STARTED) return "Bắt đầu ngay";
@@ -63,9 +69,9 @@ export default function SpeakingSessionDetailPage() {
   return (
     <div className="mx-auto space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <PageHeader
-        title={mainTopic}
-        description={part2And3Topic || "Mô phỏng bài thi IELTS Speaking"}
-        backHref="/learning/speaking"
+        title={name || "IELTS Speaking Session"}
+        description={getTopicDescription()}
+        backHref="/learning/speaking/simulation/sessions"
       >
         <div className="flex gap-3">
           {overallStatus !== SessionStatus.COMPLETED && (

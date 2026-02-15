@@ -111,6 +111,7 @@ export interface SpeakingSimulationSession {
   userId: number;
   
   // Configuration
+  name?: string;
   gradingMode: GradingMode;
   selectedParts: Record<number, boolean>;
   questionsSource: QuestionsSource;
@@ -152,6 +153,7 @@ export interface SpeakingSimulationSessionFilter {
 }
 
 export interface CreateSpeakingSimulationSessionRequest {
+  name?: string;
   gradingMode: GradingMode;
   selectedParts: Record<number, boolean>;
   questionsSource: QuestionsSource;
@@ -180,6 +182,7 @@ export interface QuestionGenerationRequest {
 }
 
 export interface QuestionGenerationResponse {
+  suggestedName?: string;
   content: SpeakingSimulationContent;
   inputTokens: number;
   outputTokens: number;

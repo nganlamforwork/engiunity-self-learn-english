@@ -24,6 +24,7 @@ public class SimulationSessionResponse {
     // Basic info
     private String id;
     private Long userId;
+    private String name;
     
     // Configuration
     private GradingMode gradingMode;

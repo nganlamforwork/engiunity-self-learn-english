@@ -19,6 +19,10 @@ Requirements:
 3. Part 3 (Two-way Discussion):
    - Generate exactly 6 abstract questions related to the Part 2 topic.
    - Focus on societal issues, comparisons, and opinions.
+4. AI Topic Strictness:
+   - You MUST STRICTLY follow the provided topics for each part.
+   - Do NOT deviate to unrelated topics or generate generic questions.
+   - The questions must clearly reflect the {part1Topic} for Part 1 and {part2And3Topic} for Parts 2 & 3.
 
 You don't need to generate all parts. Just focus on generate the parts if user requires: part(s) {parts}
 
@@ -32,6 +36,7 @@ Generate IELTS Speaking questions for Parts {parts}.
 
 Output Format (Strict JSON):
 {
+  "suggestedName": "A professional, catchy, and concise name for this session based on the topics (e.g., 'Modern Technology & Society', 'Future Careers', etc.)",
   "part1": {
     "questions": [
        {"id": "p1q1", "questionText": "..."},

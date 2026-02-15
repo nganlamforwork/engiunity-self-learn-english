@@ -9,6 +9,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { useCreateSimulationSession } from '@/hooks/features/use-speaking-ai';
 import { CreateSpeakingSimulationSessionRequest, GradingMode, QuestionsSource } from '@/types/speaking-simulation';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,6 +23,7 @@ import { PartSelector } from '../PartSelector';
 import { TopicSelector } from './TopicSelector';
 
 const aiSchema = z.object({
+  name: z.string().optional(),
   gradingMode: z.nativeEnum(GradingMode),
   selectedParts: z.record(z.boolean()),
   part1Topic: z.string().optional(),
@@ -48,6 +50,7 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
   const form = useForm<AIFormValues>({
     resolver: zodResolver(aiSchema),
     defaultValues: {
+      name: "",
       gradingMode: GradingMode.PER_PART,
       selectedParts: { 1: true, 2: true, 3: true },
       part1Topic: "",
@@ -62,6 +65,7 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
 
   const onSubmit = (values: AIFormValues) => {
     const request: CreateSpeakingSimulationSessionRequest = {
+      name: values.name,
       gradingMode: values.gradingMode,
       selectedParts: values.selectedParts,
       questionsSource: QuestionsSource.AI_GENERATED,
@@ -101,9 +105,26 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="h-full flex flex-col min-h-0">
               <div className="flex-1 overflow-y-auto min-h-0 pr-2 space-y-4">          
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-bold text-primary">
+                      1. Tên phiên học
+                    </h3>
+                    <div className="flex gap-2">
+                      <div className="flex-1">
+                        <Input 
+                          {...form.register("name")}
+                          placeholder="Để trống để AI tự tạo tiêu đề..."
+                          className="h-10 text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                 <h3 className="text-sm font-bold text-primary">
-                  1. Các phần muốn luyện tập
+                  2. Các phần muốn luyện tập
                 </h3>
                 <PartSelector
                   selectedParts={form.watch("selectedParts")}
@@ -112,7 +133,7 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
                 </div>      
                 <div className="space-y-2">
                     <h3 className="text-sm font-bold text-primary">
-                    2. Chế độ đánh giá
+                    3. Chế độ đánh giá
                     </h3>
                     <GradingModeSelector
                     value={form.watch("gradingMode")}
@@ -121,7 +142,7 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
                 </div>
                 <div className="space-y-2">
                    <h3 className="text-sm font-bold text-primary">
-                  3. Chủ đề luyện nói
+                  4. Chủ đề luyện nói
                 </h3>
                 {form.watch("selectedParts")[1] && (
                       <TopicSelector 

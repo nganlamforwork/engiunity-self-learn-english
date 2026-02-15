@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useCreateSimulationSession } from '@/hooks/features/use-speaking-ai';
 import { apiClient } from '@/lib/api-client';
@@ -48,6 +49,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
   
   const [file, setFile] = useState<File | null>(null);
   const [rows, setRows] = useState<RowPreview[]>([]);
+  const [name, setName] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [parsedContent, setParsedContent] = useState<SpeakingSimulationContent | null>(null);
 
@@ -141,6 +143,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
     if (!parsedContent) return;
 
     const request: CreateSpeakingSimulationSessionRequest = {
+      name,
       gradingMode: GradingMode.PER_PART,
       selectedParts: { 
         1: (parsedContent.part1?.questions?.length ?? 0) > 0,
@@ -167,6 +170,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
     setFile(null);
     setRows([]);
     setParsedContent(null);
+    setName("");
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -186,6 +190,18 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
         <div className="flex-1 overflow-hidden flex flex-col min-h-0">
           <div className="h-full flex flex-col min-h-0">
             <div className="flex-1 overflow-y-auto min-h-0 pr-2 space-y-6 pb-2">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <h3 className="text-sm font-bold text-primary">1. Tên phiên học</h3>
+                  <Input 
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="VD: Import Cambridge 18 Test 1..."
+                    className="h-10"
+                  />
+                </div>
+              </div>
+
               {!file ? (
                 <div className="space-y-4">
                   <div className="flex items-center justify-center gap-2 text-sm text-center">
@@ -269,7 +285,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
               </Button>
               <Button 
                 onClick={handleSubmit} 
-                disabled={!parsedContent || rows.some(r => r.status === 'error') || isCreating}
+                disabled={!parsedContent || !name.trim() || rows.some(r => r.status === 'error') || isCreating}
                 isLoading={isCreating}
                 className="group"
                 endIcon={<ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}

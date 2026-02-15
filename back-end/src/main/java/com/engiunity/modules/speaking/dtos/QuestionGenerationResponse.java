@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class QuestionGenerationResponse {
+    private String suggestedName; // Suggested session name based on content
     private SimulationContent content; // Generated questions for all selected parts
     
     // Token usage for tracking

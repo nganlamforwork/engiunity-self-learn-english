@@ -32,6 +32,8 @@ public class CreateSimulationSessionRequest {
      */
     private SimulationContent content;
 
+    private String name;
+    
     // AI configuration can still reside here if we want to keep it simple for the user input
     private String part1Topic;
     private String part1Subtopic;

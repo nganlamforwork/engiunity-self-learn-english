@@ -1,6 +1,7 @@
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { GradingMode, SessionStatus, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
-import { Filter } from 'lucide-react';
+import { Filter, Search } from 'lucide-react';
 import React from 'react';
 
 interface SimulationSessionFiltersProps {
@@ -33,9 +34,26 @@ export const SimulationSessionFilters: React.FC<SimulationSessionFiltersProps> =
     });
   };
 
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onFilterChange({
+      ...filters,
+      topic: e.target.value || undefined,
+    });
+  };
+
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="relative w-full md:w-[300px]">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
+        <Input 
+          placeholder="Tìm kiếm theo tên, chủ đề..."
+          className="pl-9 h-9"
+          value={filters.topic || ''}
+          onChange={handleSearchChange}
+        />
+      </div>
+
+      <div className="flex items-center gap-2 text-sm text-muted-foreground ml-1">
         <Filter size={16} />
         <span className="font-medium">Lọc:</span>
       </div>

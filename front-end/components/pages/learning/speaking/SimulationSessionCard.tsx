@@ -2,101 +2,225 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
+import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-ai";
+import { cn } from "@/lib/utils";
 import { GradingMode, SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
 import { format } from "date-fns";
-import { Award, Calendar, Target } from "lucide-react";
+import { Archive, ArrowRight, Award, Clock, MoreVertical, RotateCw, Target, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 interface SimulationSessionCardProps {
   session: SpeakingSimulationSession;
 }
 
+const statusMap = {
+  [SessionStatus.NOT_STARTED]: { 
+    label: 'Chưa bắt đầu', 
+    className: 'bg-slate-500/10 text-slate-600 border-slate-200 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-800' 
+  },
+  [SessionStatus.IN_PROGRESS]: { 
+    label: 'Đang làm', 
+    className: 'bg-blue-500/10 text-blue-600 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-900/30' 
+  },
+  [SessionStatus.PARTIALLY_COMPLETED]: { 
+    label: 'Cần chấm điểm', 
+    className: 'bg-orange-500/10 text-orange-600 border-orange-200 dark:bg-orange-500/20 dark:text-orange-400 dark:border-orange-900/30' 
+  },
+  [SessionStatus.COMPLETED]: { 
+    label: 'Hoàn thành', 
+    className: 'bg-emerald-500/10 text-emerald-600 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-900/30' 
+  },
+  [SessionStatus.ARCHIVED]: { 
+    label: 'Lưu trữ', 
+    className: 'bg-slate-500/10 text-slate-600 border-slate-200 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-800' 
+  },
+  [SessionStatus.DELETED]: { 
+    label: 'Đã xóa', 
+    className: 'bg-destructive/10 text-destructive border-destructive/20' 
+  },
+};
+
 export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
-  const statusVariants: Record<SessionStatus, "default" | "info" | "success" | "warning" | "destructive"> = {
-    [SessionStatus.NOT_STARTED]: "default",
-    [SessionStatus.IN_PROGRESS]: "info",
-    [SessionStatus.PARTIALLY_COMPLETED]: "warning",
-    [SessionStatus.COMPLETED]: "success",
-    [SessionStatus.ARCHIVED]: "default",
-    [SessionStatus.DELETED]: "destructive",
-  };
+  const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, overallBand } = session;
+  
+  const status = statusMap[overallStatus];
+  const isCompleted = overallStatus === SessionStatus.COMPLETED;
+  const isArchived = overallStatus === SessionStatus.ARCHIVED;
+  const isDeleted = overallStatus === SessionStatus.DELETED;
+  const progressPercentage = (completedParts / totalActiveParts) * 100;
+
+  const { mutate: archiveSession, isPending: isArchiving } = useArchiveSimulationSession();
+  const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSimulationSession();
+  const { mutate: deleteSession, isPending: isDeleting } = useDeleteSimulationSession();
 
   const gradingModeLabels: Record<GradingMode, string> = {
     [GradingMode.PER_PART]: "Chấm từng Part",
     [GradingMode.FINAL]: "Chấm cuối cùng",
   };
 
-  const statusLabels: Record<SessionStatus, string> = {
-    [SessionStatus.NOT_STARTED]: "Chưa bắt đầu",
-    [SessionStatus.IN_PROGRESS]: "Đang làm",
-    [SessionStatus.PARTIALLY_COMPLETED]: "Chờ chấm điểm",
-    [SessionStatus.COMPLETED]: "Hoàn thành",
-    [SessionStatus.ARCHIVED]: "Lưu trữ",
-    [SessionStatus.DELETED]: "Đã xóa",
+  const overviewUrl = `/learning/speaking/simulation/sessions/${id}`;
+
+  // Helper to format topic/subtopic string
+  const getTopicInfo = () => {
+    const topics = [];
+    if (part1Topic) topics.push(part1Topic);
+    if (part2And3Topic && part2And3Topic !== part1Topic) topics.push(part2And3Topic);
+    
+    if (topics.length === 0) return "General Practice";
+    return topics.join(" • ");
   };
 
-  const isCompleted = session.overallStatus === SessionStatus.COMPLETED;
-  const progressPercentage = (session.completedParts / session.totalActiveParts) * 100;
+  const getSubtopicInfo = () => {
+    const subtopics = [];
+    if (part1Subtopic) subtopics.push(part1Subtopic);
+    if (part2And3Subtopic && part2And3Subtopic !== part1Subtopic) subtopics.push(part2And3Subtopic);
+    
+    return subtopics.join(", ");
+  };
 
   return (
-    <Card className="p-5 space-y-4 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold truncate">
-            {session.part1Topic || session.part2And3Topic || "Untitled Session"}
-          </h3>
-          {session.part1Subtopic && (
-            <p className="text-sm text-muted-foreground truncate">
-              {session.part1Subtopic}
+    <Card className={cn("group overflow-hidden transition-all hover:shadow-xl", (isArchived || isDeleted) && "opacity-75 grayscale-[0.5]")}>
+      <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-4">
+        <div className="space-y-1 pr-8">
+          <CardTitle className="text-xl font-bold capitalize line-clamp-1">
+            {name || getTopicInfo()}
+          </CardTitle>
+          {name && (
+            <p className="text-xs text-muted-foreground line-clamp-1">
+              {getTopicInfo()}
             </p>
           )}
         </div>
-        <Badge variant={statusVariants[session.overallStatus]}>
-          {statusLabels[session.overallStatus]}
-        </Badge>
-      </div>
+        
+        <div className="flex flex-col items-end gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 -mt-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                <MoreVertical size={16} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              {!isArchived && !isDeleted && (
+                <DropdownMenuItem 
+                  className="gap-2 cursor-pointer" 
+                  onClick={() => archiveSession(id)}
+                  disabled={isArchiving}
+                >
+                  <Archive size={14} />
+                  Lưu trữ
+                </DropdownMenuItem>
+              )}
+              {isArchived && (
+                <>
+                  <DropdownMenuItem 
+                    className="gap-2 cursor-pointer" 
+                    onClick={() => unarchiveSession(id)}
+                    disabled={isUnarchiving}
+                  >
+                    <RotateCw size={14} />
+                    Bỏ lưu trữ
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    className="gap-2 cursor-pointer text-destructive focus:text-destructive" 
+                    onClick={() => deleteSession(id)}
+                    disabled={isDeleting}
+                  >
+                    <Trash2 size={14} />
+                    Xoá vĩnh viễn
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-      {/* Progress Bar */}
-      <div className="space-y-1">
-        <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">Progress</span>
-          <span className="font-medium">
-            {session.completedParts}/{session.totalActiveParts} parts
-          </span>
+          <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold shadow-none border", status.className)}>
+            {status.label}
+          </Badge>
         </div>
-        <div className="h-2 bg-secondary rounded-full overflow-hidden">
-          <div
-            className="h-full bg-primary transition-all"
-            style={{ width: `${progressPercentage}%` }}
-          />
-        </div>
-      </div>
+      </CardHeader>
 
-      {/* Metadata */}
-      <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-        <div className="flex items-center gap-1">
-          <Target size={14} />
-          <span>{gradingModeLabels[session.gradingMode]}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <Calendar size={14} />
-          <span>{format(new Date(session.createdAt), "MMM d, yyyy")}</span>
-        </div>
-        {isCompleted && session.overallBand && (
-          <div className="flex items-center gap-1 text-primary font-medium">
-            <Award size={14} />
-            <span>Band {session.overallBand.toFixed(1)}</span>
+      <CardContent className="space-y-5">
+        {/* Progress Section */}
+        <div className="space-y-2">
+          <div className="flex justify-between text-xs font-bold text-muted-foreground">
+            <span>Tiến độ luyện tập</span>
+            <span>{completedParts}/{totalActiveParts} phần</span>
           </div>
-        )}
-      </div>
+          <div className="h-2 bg-secondary rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary transition-all duration-500"
+              style={{ width: `${progressPercentage}%` }}
+            />
+          </div>
+        </div>
 
-      {/* Action Button */}
-      <Link href={`/learning/speaking/simulation/session/${session.id}`}>
-        <Button className="w-full" variant={isCompleted ? "default" : "default"}>
-          {isCompleted ? "View Results" : "Continue"}
-        </Button>
-      </Link>
+        {/* Metadata & Score */}
+        <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-1.5 text-xs text-muted-foreground font-medium">
+            <div className="flex items-center gap-1.5">
+              <Target size={12} className="text-primary" />
+              <span>{gradingModeLabels[gradingMode]}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Clock size={12} className="text-primary" />
+              <span>Cập nhật: <span className="text-foreground">{format(new Date(updatedAt || createdAt), 'HH:mm dd/MM/yyyy')}</span></span>
+            </div>
+          </div>
+
+          {isCompleted && overallBand && (
+            <div className="flex flex-col items-end">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Overall Band</span>
+              <div className="flex items-center gap-1 text-primary font-black text-xl">
+                <Award size={20} />
+                <span>{overallBand.toFixed(1)}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </CardContent>
+
+      <CardFooter className="p-4 pt-0 flex gap-2">
+        {isArchived ? (
+          <>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="flex-1 font-bold border-emerald-200 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+              onClick={() => unarchiveSession(id)}
+              disabled={isUnarchiving}
+              startIcon={<RotateCw className={cn(isUnarchiving && "animate-spin")} />}
+            >
+              Phục hồi
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="flex-1 font-bold text-destructive hover:bg-destructive/10"
+              onClick={() => deleteSession(id)}
+              disabled={isDeleting}
+              startIcon={<Trash2 />}
+            >
+              Xoá vĩnh viễn
+            </Button>
+          </>
+        ) : (
+          <Link href={overviewUrl} className="w-full">
+            <Button 
+              className="w-full font-bold group"
+              endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}
+            >
+              {isCompleted ? "Xem kết quả" : "Tiếp tục luyện tập"}
+            </Button>
+          </Link>
+        )}
+      </CardFooter>
     </Card>
   );
 }

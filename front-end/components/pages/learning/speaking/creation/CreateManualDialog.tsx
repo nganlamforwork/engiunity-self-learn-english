@@ -30,6 +30,7 @@ import { GradingModeSelector } from '../GradingModeSelector';
 import { PartSelector } from '../PartSelector';
 
 const manualSchema = z.object({
+  name: z.string().min(1, "Vui lòng nhập tên phiên học"),
   gradingMode: z.nativeEnum(GradingMode),
   selectedParts: z.record(z.boolean()),
   source: z.string().optional(),
@@ -64,6 +65,7 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
   const form = useForm<ManualValues>({
     resolver: zodResolver(manualSchema),
     defaultValues: {
+      name: "",
       gradingMode: GradingMode.PER_PART,
       selectedParts: { 1: true, 2: true, 3: true },
       source: "",
@@ -100,6 +102,7 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
     }
 
     const request: CreateSpeakingSimulationSessionRequest = {
+      name: values.name,
       gradingMode: values.gradingMode,
       selectedParts: values.selectedParts,
       questionsSource: QuestionsSource.MANUAL,
@@ -188,25 +191,40 @@ interface StepProps {
 }
 
 const Step1Config: React.FC<StepProps> = ({ form }) => (
-  <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-    <div className="space-y-2">
-      <h3 className="text-sm font-bold text-primary">1. Các phần muốn luyện tập</h3>
-      <PartSelector
-        selectedParts={form.watch("selectedParts")}
-        onChange={(parts) => form.setValue("selectedParts", parts)}
-      />
-    </div>
+    <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+      <div className="space-y-2">
+        <h3 className="text-sm font-bold text-primary">1. Tên phiên học</h3>
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormControl>
+                <Input {...field} placeholder="VD: IELTS Mock Test 01..." />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+      </div>
 
-    <div className="space-y-2">
-      <h3 className="text-sm font-bold text-primary">2. Chế độ đánh giá</h3>
-      <GradingModeSelector
-        value={form.watch("gradingMode")}
-        onChange={(mode) => form.setValue("gradingMode", mode)}
-      />
-    </div>
+      <div className="space-y-2">
+        <h3 className="text-sm font-bold text-primary">2. Các phần muốn luyện tập</h3>
+        <PartSelector
+          selectedParts={form.watch("selectedParts")}
+          onChange={(parts) => form.setValue("selectedParts", parts)}
+        />
+      </div>
 
-    <div className="space-y-2">
-      <h3 className="text-sm font-bold text-primary">3. Thông tin bổ sung</h3>
+      <div className="space-y-2">
+        <h3 className="text-sm font-bold text-primary">3. Chế độ đánh giá</h3>
+        <GradingModeSelector
+          value={form.watch("gradingMode")}
+          onChange={(mode) => form.setValue("gradingMode", mode)}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <h3 className="text-sm font-bold text-primary">4. Thông tin bổ sung</h3>
       <div className="grid grid-cols-2 gap-4">
         <FormField
           control={form.control}

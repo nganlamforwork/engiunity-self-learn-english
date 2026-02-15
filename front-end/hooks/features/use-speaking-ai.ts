@@ -74,3 +74,60 @@ export function useSimulationSession(id: string) {
     enabled: !!id,
   });
 }
+
+/**
+ * Hook for archiving a session
+ */
+export function useArchiveSimulationSession() {
+  const queryClient = useQueryClient();
+
+  return useMutation<SpeakingSimulationSession, Error, string>({
+    mutationFn: async (id) => {
+      const response = await apiClient.post<SpeakingSimulationSession>(
+        `/api/v1/speaking/simulation/sessions/${id}/archive`
+      );
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
+      toast.success('Session Archived');
+    },
+  });
+}
+
+/**
+ * Hook for unarchiving a session
+ */
+export function useUnarchiveSimulationSession() {
+  const queryClient = useQueryClient();
+
+  return useMutation<SpeakingSimulationSession, Error, string>({
+    mutationFn: async (id) => {
+      const response = await apiClient.post<SpeakingSimulationSession>(
+        `/api/v1/speaking/simulation/sessions/${id}/unarchive`
+      );
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
+      toast.success('Session Unarchived');
+    },
+  });
+}
+
+/**
+ * Hook for deleting a session
+ */
+export function useDeleteSimulationSession() {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, Error, string>({
+    mutationFn: async (id) => {
+      await apiClient.delete(`/api/v1/speaking/simulation/sessions/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
+      toast.success('Session Deleted');
+    },
+  });
+}
