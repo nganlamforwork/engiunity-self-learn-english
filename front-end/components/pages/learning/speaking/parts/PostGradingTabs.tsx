@@ -19,11 +19,11 @@ export function PostGradingTabs({
   return (
     <Tabs defaultValue="results" className="w-full space-y-6">
       <div className="flex justify-center">
-        <TabsList className="grid w-full max-w-md grid-cols-2 rounded-xl h-12 p-1 bg-muted/50 border shadow-sm">
-          <TabsTrigger value="results" className="rounded-lg font-bold data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all">
+        <TabsList>
+          <TabsTrigger value="results">
             Kết quả
           </TabsTrigger>
-          <TabsTrigger value="answers" className="rounded-lg font-bold data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all">
+          <TabsTrigger value="answers">
             Câu trả lời đã nộp
           </TabsTrigger>
         </TabsList>
