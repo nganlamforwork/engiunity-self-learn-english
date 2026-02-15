@@ -4,6 +4,7 @@ import { Part1Execution } from '@/components/pages/learning/speaking/parts/Part1
 import { Part2Execution } from '@/components/pages/learning/speaking/parts/Part2Execution';
 import { Part3Execution } from '@/components/pages/learning/speaking/parts/Part3Execution';
 import { PartProgressStepper } from '@/components/pages/learning/speaking/parts/PartProgressStepper';
+import { SessionFinalResults } from '@/components/pages/learning/speaking/SessionFinalResults';
 import { Button } from '@/components/ui/button';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { PageHeader } from '@/components/ui/page-header';
@@ -25,6 +26,11 @@ export default function SpeakingSimulationPartPage() {
       return;
     }
 
+    // Allow 'result' param
+    if (partParam === 'result') {
+        return;
+    }
+
     // If it's the old format part1, part2, part3, redirect to part-1, etc.
     if (/^part[1-3]$/.test(partParam)) {
       const num = partParam.replace('part', '');
@@ -32,14 +38,14 @@ export default function SpeakingSimulationPartPage() {
       return;
     }
 
-    // If it's not strictly part-1, part-2, or part-3, redirect back to session detail
-    if (!/^part-[1-3]$/.test(partParam)) {
+    // If it's not strictly part-1, part-2, part-3, or result, redirect back
+    if (!/^part-[1-3]$/.test(partParam) && partParam !== 'result') {
       router.replace(`/learning/speaking/simulation/sessions/${id}`);
     }
   }, [partParam, id, router]);
 
-  // Only calculate partNumber if it's in the valid format
   const partNumber = useMemo(() => {
+    if (partParam === 'result') return 4;
     if (/^part-[1-3]$/.test(partParam)) {
       return parseInt(partParam.replace('part-', ''));
     }
@@ -73,6 +79,8 @@ export default function SpeakingSimulationPartPage() {
         return <Part2Execution sessionId={id} />;
       case 3:
         return <Part3Execution sessionId={id} />;
+      case 4:
+        return <SessionFinalResults sessionId={id} />;
       default:
         return (
           <div className="text-center py-12">

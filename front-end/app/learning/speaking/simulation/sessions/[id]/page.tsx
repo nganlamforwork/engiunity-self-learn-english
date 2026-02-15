@@ -4,9 +4,13 @@ import { SpeakingJourneyPath } from '@/components/pages/learning/speaking/sessio
 import { SpeakingPartPreview } from '@/components/pages/learning/speaking/session-detail/SpeakingPartPreview';
 import { SpeakingSessionStats } from '@/components/pages/learning/speaking/session-detail/SpeakingSessionStats';
 import { Button } from '@/components/ui/button';
+import { CEFRBadge } from '@/components/ui/cefr-badge';
+import { CEFR_MILESTONES, CircularProgress } from '@/components/ui/cefr-circular-progress';
 import { PageHeader } from '@/components/ui/page-header';
 import { useSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { getNextInProgressPart } from '@/lib/speaking-utils';
+import { cn } from '@/lib/utils';
 import { SessionStatus } from '@/types/speaking-simulation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -95,7 +99,23 @@ export default function SpeakingSessionDetailPage() {
           )}
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 space-y-6">
+          {session.overallBand && (
+            <div className="flex flex-col items-center justify-center nimate-in fade-in slide-in-from-bottom-2 duration-700 delay-200">
+               <h3 className="font-bold text-lg mb-4 text-center">Overall Band Score</h3>
+               <CircularProgress 
+                 value={session.overallBand} 
+                 max={9} 
+                 size="xl" 
+                 milestones={CEFR_MILESTONES}
+               >
+                 <div className={cn("text-5xl font-bold", getIELTSBandInfo(session.overallBand).colorClass)}>
+                   {session.overallBand.toFixed(1)}
+                 </div>
+               </CircularProgress>
+                 <CEFRBadge level={getIELTSBandInfo(session.overallBand).cefr} mode="full" size="lg" className="mt-4"/>
+            </div>
+          )}
           <SpeakingJourneyPath session={session} />
         </div>
       </div>

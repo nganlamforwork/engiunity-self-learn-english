@@ -45,7 +45,7 @@ const statusMap = {
   },
   [SessionStatus.DELETED]: { 
     label: 'Đã xóa', 
-    className: 'bg-destructive/10 text-destructive border-destructive/20' 
+    className: 'bg-destructive/10 text-destructive border-destructive/20 dark:bg-destructive/20 dark:text-destructive/40 dark:border-destructive/30' 
   },
 };
 

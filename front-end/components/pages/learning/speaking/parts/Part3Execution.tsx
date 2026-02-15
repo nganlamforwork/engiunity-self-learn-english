@@ -169,14 +169,19 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
         part1Status={session.part1Status}
         part2Status={session.part2Status}
         part3Status={session.part3Status}
+        onNext={isMarked ? () => router.push(`/learning/speaking/simulation/sessions/${sessionId}/result`) : undefined}
+        nextLabel={isMarked ? "Xem kết quả tổng hợp" : undefined}
+        nextIcon={isMarked ? <ArrowRight className="h-4 w-4" /> : undefined}
       />
 
       {isMarked ? (
-        <PostGradingTabs 
-          partNumber={3}
-          partDetails={partDetails}
-          grading={partDetails.grading!}
-        />
+        <div className="space-y-6">
+          <PostGradingTabs 
+            partNumber={3}
+            partDetails={partDetails}
+            grading={partDetails.grading!}
+          />
+        </div>
       ) : (
         <>
           {/* Question Stepper */}

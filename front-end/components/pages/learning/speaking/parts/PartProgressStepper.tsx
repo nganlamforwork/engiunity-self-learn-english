@@ -18,6 +18,7 @@ const PART_METADATA = {
   1: { title: 'Part 1', label: 'Introduction' },
   2: { title: 'Part 2', label: 'Long Turn' },
   3: { title: 'Part 3', label: 'Discussion' },
+  4: { title: 'Result', label: 'Summary' },
 };
 
 export function PartProgressStepper({
@@ -42,11 +43,22 @@ export function PartProgressStepper({
     getStepStatus(index + 1, status)
   ) as StepStatus[];
 
-  const steps = [1, 2, 3]
-    .filter((partNum) => partStatuses[partNum - 1] !== PartStatus.BYPASSED)
+  // Add status for the Result step (step 4)
+  // It is active if currentPart is 4.
+  // It is completed (accessible/done) if Part 3 is DONE/MARKED.
+  if (currentPart === 4) {
+    stepStatuses.push('active');
+  } else if (partStatuses[2] === PartStatus.MARKED || partStatuses[2] === PartStatus.DONE) {
+     stepStatuses.push('completed'); 
+  } else {
+    stepStatuses.push('future');
+  }
+
+  const steps = [1, 2, 3, 4]
+    .filter((partNum) => partNum === 4 || partStatuses[partNum - 1] !== PartStatus.BYPASSED)
     .map((partNum) => ({
       id: partNum,
-      ...PART_METADATA[partNum as 1 | 2 | 3],
+      ...PART_METADATA[partNum as 1 | 2 | 3 | 4],
     }));
 
   const currentIndex = steps.findIndex((step) => step.id === currentPart);
@@ -54,6 +66,14 @@ export function PartProgressStepper({
   const handleStepClick = (index: number) => {
     const targetPart = steps[index].id;
     const targetStatus = partStatuses[targetPart - 1];
+
+    // Allow clicking Result step if Part 3 is done/marked
+    if (targetPart === 4) {
+        if (partStatuses[2] === PartStatus.DONE || partStatuses[2] === PartStatus.MARKED) {
+            router.push(`/learning/speaking/simulation/sessions/${sessionId}/result`);
+        }
+        return;
+    }
 
     // Can click if it's DONE or MARKED (but not the current part)
     const isAccessible =
