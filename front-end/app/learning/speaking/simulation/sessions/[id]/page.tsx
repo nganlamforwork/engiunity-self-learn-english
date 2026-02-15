@@ -6,6 +6,7 @@ import { SpeakingSessionStats } from '@/components/pages/learning/speaking/sessi
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { useSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { SessionStatus } from '@/types/speaking-simulation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -61,9 +62,9 @@ export default function SpeakingSessionDetailPage() {
   };
 
   const getStartRoute = () => {
-    // Navigate to the current part (part1, part2, or part3)
-    const partKey = `part${currentPart || 1}`;
-    return `/learning/speaking/simulation/sessions/${id}/${partKey}`;
+    // Navigate to the next appropriate part (first non-MARKED part)
+    const nextPart = getNextInProgressPart(session);
+    return `/learning/speaking/simulation/sessions/${id}/part${nextPart}`;
   };
 
   return (

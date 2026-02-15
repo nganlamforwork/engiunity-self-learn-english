@@ -1,7 +1,7 @@
 'use client';
 
-import { GradingResultsDialog } from '@/components/pages/learning/speaking/parts/GradingResultsDialog';
 import { PartNavigationHeader } from '@/components/pages/learning/speaking/parts/PartNavigationHeader';
+import { PostGradingTabs } from '@/components/pages/learning/speaking/parts/PostGradingTabs';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,7 +9,7 @@ import { useGradePart, usePartDetails, useSubmitPart, useSubmitResponse } from '
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
 import { cn } from '@/lib/utils';
 import { PartStatus } from '@/types/speaking-simulation';
-import { CheckCircle, Loader2, PanelLeftClose, PanelLeftOpen, Pause, PenLine, Play, RotateCcw, StickyNote } from 'lucide-react';
+import { CheckCircle2, Loader2, PanelLeftClose, PanelLeftOpen, Pause, PenLine, Play, RotateCcw, StickyNote } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PartSkippedView } from './PartSkippedView';
@@ -143,212 +143,197 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
         part3Status={session.part3Status}
       />
 
-      {/* Completion Section */}
-      {mainResponse.trim() !== '' && partDetails?.status !== PartStatus.MARKED && (
-        <div className="flex flex-col items-center justify-center gap-4 animate-in fade-in zoom-in-95 duration-500">
-          <div className="flex items-center gap-3 text-success font-bold text-xl">
-            <CheckCircle className="h-7 w-7" />
-            Bạn đã hoàn thiện phần trả lời!
-          </div>
-          <Button 
-            variant="success" 
-            size="lg" 
-            className="h-14 px-10 rounded-xl font-black text-lg shadow-xl shadow-success/20 hover:scale-[1.02] active:scale-95 transition-all"
-            onClick={handleSubmit}
-            isLoading={submitMutation.isPending || gradeMutation.isPending}
-          >
-            Chấm điểm ngay
-          </Button>
-        </div>
-      )}
-
-      {/* Cue Card */}
-      <Card className="border-primary bg-primary/5 p-4">
-        <h3 className="mb-3 font-semibold text-primary">Topic</h3>
-        <p className="mb-4 text-base">{partDetails.cueCard?.instructions}</p>
-        <div className="space-y-2">
-          <p className="text-sm font-medium">You should say:</p>
-          <ul className="space-y-1 pl-5">
-            {partDetails.cueCard?.bulletPoints.map((bullet, idx) => (
-              <li key={idx} className="list-disc text-sm">{bullet}</li>
-            ))}
-          </ul>
-        </div>
-      </Card>
-
-      {/* Controls: Collapse & Timer */}
-      <div className="flex items-center justify-between bg-muted/30 p-4 rounded-lg border">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setIsNotesCollapsed(!isNotesCollapsed)}
-          className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
-        >
-          {isNotesCollapsed ? (
-            <>
-              <PanelLeftOpen className="h-4 w-4" />
-              <span>Hiện ghi chú chuẩn bị</span>
-            </>
-          ) : (
-            <>
-              <PanelLeftClose className="h-4 w-4" />
-              <span>Ẩn ghi chú chuẩn bị</span>
-            </>
-          )}
-        </Button>
-
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-muted-foreground hidden sm:inline">Thời gian chuẩn bị</span>
-            <span className={`text-2xl font-bold tabular-nums ${getTimerColor()}`}>
-              {formatTime(timeSeconds)}
-            </span>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setIsRunning(!isRunning)}
-              className={isRunning ? "text-yellow-500 border-yellow-500/50" : "text-emerald-500 border-emerald-500/50"}
-            >
-              {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => {
-                setTimeSeconds(60);
-                setIsRunning(false);
-              }}
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content Area: Notes & Response */}
-      <div className="flex flex-col lg:flex-row items-start">
-        {/* Preparation Notes - Smooth Collapse Wrapper */}
-        <div
-          className={cn(
-            "transition-all duration-500 ease-in-out overflow-hidden flex shrink-0",
-            isNotesCollapsed
-              ? "w-0 opacity-0 mr-0"
-              : "w-full lg:w-80 opacity-100 lg:mr-6 mb-6 lg:mb-0"
-          )}
-        >
-          <Card className="w-full border-l-4 border-l-amber-500/40 bg-amber-50/5 dark:bg-amber-900/5 overflow-hidden shadow-sm">
-            <div className="p-4 border-b bg-amber-500/5 flex items-center gap-2">
-              <StickyNote className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-amber-700 dark:text-amber-300">Ghi chú chuẩn bị</h3>
+      {isMarked ? (
+        <PostGradingTabs 
+          partNumber={2}
+          partDetails={partDetails}
+          grading={partDetails.grading!}
+        />
+      ) : (
+        <>
+          {/* Completion Section */}
+          {mainResponse.trim() !== '' && partDetails?.status !== PartStatus.MARKED && (
+            <div className="flex flex-col items-center justify-center gap-4 animate-in fade-in zoom-in-95 duration-500">
+              <div className="flex items-center gap-3 text-success font-bold text-xl">
+                <CheckCircle2 className="h-7 w-7" />
+                Bạn đã hoàn thiện phần trả lời!
+              </div>
+              <Button 
+                variant="success" 
+                size="lg" 
+                className="h-14 px-10 rounded-xl font-black text-lg shadow-xl shadow-success/20 hover:scale-[1.02] active:scale-95 transition-all"
+                onClick={handleSubmit}
+                isLoading={submitMutation.isPending || gradeMutation.isPending}
+              >
+                Chấm điểm ngay
+              </Button>
             </div>
-            <div className="p-5 space-y-3 min-w-[320px]"> {/* min-w keeps content stable during width transition */}
-              <p className="text-[11px] font-medium text-amber-600/70 dark:text-amber-400/60 uppercase">
-                Ghi chú riêng tư • Không tính điểm
-              </p>
-              <Textarea
-                value={preparationNotes}
-                onChange={(e) => setPreparationNotes(e.target.value)}
-                placeholder="Take notes here..."
-                className="min-h-[300px] font-mono text-sm resize-none bg-transparent border-none focus-visible:ring-0 p-0 placeholder:text-amber-900/20 dark:placeholder:text-amber-100/20 leading-relaxed"
-                disabled={isMarked}
-              />
+          )}
+
+          {/* Cue Card */}
+          <Card className="border-primary bg-primary/5 p-4">
+            <h3 className="mb-3 font-semibold text-primary">Topic</h3>
+            <p className="mb-4 text-base">{partDetails.cueCard?.instructions}</p>
+            <div className="space-y-2">
+              <p className="text-sm font-medium">You should say:</p>
+              <ul className="space-y-1 pl-5">
+                {partDetails.cueCard?.bulletPoints.map((bullet, idx) => (
+                  <li key={idx} className="list-disc text-sm">{bullet}</li>
+                ))}
+              </ul>
             </div>
           </Card>
-        </div>
 
-        {/* Main Response */}
-        <Card className="flex-1 w-full overflow-hidden shadow-md group transition-all duration-500 hover:shadow-lg ring-1 ring-border/50">
-          <div className="p-4 border-b bg-muted/20 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <PenLine className="h-4 w-4 text-primary" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground mr-2">Đáp án của bạn</h3>
-              {mainResponse.trim().split(/\s+/).filter(Boolean).length >= 150 && (
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 animate-in fade-in slide-in-from-right-2 hidden sm:inline">
-                  ✨ Bạn đã hoàn tất phần trả lời, hãy nộp bài ngay!
-                </span>
+          {/* Controls: Collapse & Timer */}
+          <div className="flex items-center justify-between bg-muted/30 p-4 rounded-lg border">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsNotesCollapsed(!isNotesCollapsed)}
+              className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
+            >
+              {isNotesCollapsed ? (
+                <>
+                  <PanelLeftOpen className="h-4 w-4" />
+                  <span>Hiện ghi chú chuẩn bị</span>
+                </>
+              ) : (
+                <>
+                  <PanelLeftClose className="h-4 w-4" />
+                  <span>Ẩn ghi chú chuẩn bị</span>
+                </>
               )}
-            </div>
-            <div className="flex items-center gap-2 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-tighter">Đếm từ trực tiếp</span>
+            </Button>
+
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium text-muted-foreground hidden sm:inline">Thời gian chuẩn bị</span>
+                <span className={`text-2xl font-bold tabular-nums ${getTimerColor()}`}>
+                  {formatTime(timeSeconds)}
+                </span>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setIsRunning(!isRunning)}
+                  className={isRunning ? "text-yellow-500 border-yellow-500/50" : "text-emerald-500 border-emerald-500/50"}
+                >
+                  {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => {
+                    setTimeSeconds(60);
+                    setIsRunning(false);
+                  }}
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
 
-          <div className="p-8">
-            <Textarea
-              value={mainResponse}
-              onChange={(e) => setMainResponse(e.target.value)}
-              placeholder="Bắt đầu viết đáp án của bạn tại đây..."
-              className="min-h-[400px] text-xl md:text-2xl font-serif leading-[1.8] focus-visible:ring-0 ring-offset-0 border-none px-0 py-0 resize-none transition-all placeholder:text-muted-foreground/20"
-              disabled={isMarked}
-            />
+          {/* Main Content Area: Notes & Response */}
+          <div className="flex flex-col lg:flex-row items-start">
+            {/* Preparation Notes - Smooth Collapse Wrapper */}
+            <div
+              className={cn(
+                "transition-all duration-500 ease-in-out overflow-hidden flex shrink-0",
+                isNotesCollapsed
+                  ? "w-0 opacity-0 mr-0"
+                  : "w-full lg:w-80 opacity-100 lg:mr-6 mb-6 lg:mb-0"
+              )}
+            >
+              <Card className="w-full border-l-4 border-l-amber-500/40 bg-amber-50/5 dark:bg-amber-900/5 overflow-hidden shadow-sm">
+                <div className="p-4 border-b bg-amber-500/5 flex items-center gap-2">
+                  <StickyNote className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  <h3 className="font-bold text-xs uppercase tracking-wider text-amber-700 dark:text-amber-300">Ghi chú chuẩn bị</h3>
+                </div>
+                <div className="p-5 space-y-3 min-w-[320px]">
+                  <p className="text-[11px] font-medium text-amber-600/70 dark:text-amber-400/60 uppercase">
+                    Ghi chú riêng tư • Không tính điểm
+                  </p>
+                  <Textarea
+                    value={preparationNotes}
+                    onChange={(e) => setPreparationNotes(e.target.value)}
+                    placeholder="Take notes here..."
+                    className="min-h-[300px] font-mono text-sm resize-none bg-transparent border-none focus-visible:ring-0 p-0 placeholder:text-amber-900/20 dark:placeholder:text-amber-100/20 leading-relaxed"
+                    disabled={isMarked}
+                  />
+                </div>
+              </Card>
+            </div>
 
-            <div className="mt-8 flex justify-between items-center border-t pt-6">
-              <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">Trạng thái</span>
+            {/* Main Response */}
+            <Card className="flex-1 w-full overflow-hidden shadow-md group transition-all duration-500 hover:shadow-lg ring-1 ring-border/50">
+              <div className="p-4 border-b bg-muted/20 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className={`h-2 w-2 rounded-full ${wordCount >= 200 && wordCount <= 300 ? 'bg-emerald-500' : 'bg-muted-foreground/30'}`} />
-                  <span className="text-xs font-semibold">{wordCount >= 200 && wordCount <= 300 ? 'Đã đạt mục tiêu' : 'Đang thực hiện'}</span>
+                  <PenLine className="h-4 w-4 text-primary" />
+                  <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground mr-2">Đáp án của bạn</h3>
+                  {mainResponse.trim().split(/\s+/).filter(Boolean).length >= 150 && (
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 animate-in fade-in slide-in-from-right-2 hidden sm:inline">
+                      ✨ Bạn đã hoàn tất phần trả lời, hãy nộp bài ngay!
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-tighter">Đếm từ trực tiếp</span>
                 </div>
               </div>
 
-              <div className="flex items-baseline gap-3">
-                <div className="text-right">
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-0.5">Tiến độ hiện tại</p>
-                  <span className={`text-2xl font-black tabular-nums ${getWordCountColor()}`}>
-                    {wordCount}
-                  </span>
-                  <span className="text-sm font-medium text-muted-foreground ml-1">từ</span>
-                </div>
-                <div className="h-8 w-px bg-border" />
-                <div className="text-left">
-                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-0.5">Mục tiêu Part 2</p>
-                  <span className="text-sm font-bold text-muted-foreground">200-300 từ</span>
+              <div className="p-8">
+                <Textarea
+                  value={mainResponse}
+                  onChange={(e) => setMainResponse(e.target.value)}
+                  placeholder="Bắt đầu viết đáp án của bạn tại đây..."
+                  className="min-h-[400px] text-xl md:text-2xl font-serif leading-[1.8] focus-visible:ring-0 ring-offset-0 border-none px-0 py-0 resize-none transition-all placeholder:text-muted-foreground/20"
+                  disabled={isMarked}
+                />
+
+                <div className="mt-8 flex justify-between items-center border-t pt-6">
+                  <div className="flex flex-col">
+                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1">Trạng thái</span>
+                    <div className="flex items-center gap-2">
+                      <div className={`h-2 w-2 rounded-full ${wordCount >= 200 && wordCount <= 300 ? 'bg-emerald-500' : 'bg-muted-foreground/30'}`} />
+                      <span className="text-xs font-semibold">{wordCount >= 200 && wordCount <= 300 ? 'Đã đạt mục tiêu' : 'Đang thực hiện'}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-baseline gap-3">
+                    <div className="text-right">
+                      <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-0.5">Tiến độ hiện tại</p>
+                      <span className={`text-2xl font-black tabular-nums ${getWordCountColor()}`}>
+                        {wordCount}
+                      </span>
+                      <span className="text-sm font-medium text-muted-foreground ml-1">từ</span>
+                    </div>
+                    <div className="h-8 w-px bg-border" />
+                    <div className="text-left">
+                      <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-0.5">Mục tiêu Part 2</p>
+                      <span className="text-sm font-bold text-muted-foreground">200-300 từ</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            </Card>
           </div>
-        </Card>
-      </div>
 
-      <div className="flex justify-end gap-3">
-        {(isPending || isDoing || isDone) && mainResponse.trim() === '' && (
-          <Button
-            size="sm"
-            onClick={handleSubmit}
-            disabled={!mainResponse.trim() || submitMutation.isPending || gradeMutation.isPending}
-          >
-            {(submitMutation.isPending || gradeMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Nộp bài & Chấm điểm Part 2
-          </Button>
-        )}
-
-        {isMarked && (
-          <Button
-            size="sm"
-            variant="success"
-            onClick={() => setShowGrading(true)}
-          >
-            Xem kết quả
-          </Button>
-        )}
-
-        {isDone && !gradeMutation.isPending && !submitMutation.isPending && (
-          <p className="text-[10px] text-muted-foreground italic mt-2 text-right w-full">
-            Có thể chỉnh sửa và nộp lại nếu chấm điểm lỗi
-          </p>
-        )}
-      </div>
-
-      {partDetails.grading && (
-        <GradingResultsDialog
-          open={showGrading}
-          onOpenChange={setShowGrading}
-          grading={partDetails.grading}
-          onContinue={() => router.push(`/learning/speaking/simulation/sessions/${sessionId}`)}
-        />
+          <div className="flex justify-end gap-3">
+            {(isPending || isDoing || isDone) && mainResponse.trim() === '' && (
+              <Button
+                size="sm"
+                onClick={handleSubmit}
+                disabled={!mainResponse.trim() || submitMutation.isPending || gradeMutation.isPending}
+              >
+                {(submitMutation.isPending || gradeMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Nộp bài & Chấm điểm Part 2
+              </Button>
+            )}
+          </div>
+        </>
       )}
     </div>
   );

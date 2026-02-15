@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-ai";
+import { getNextInProgressPart } from "@/lib/speaking-utils";
 import { cn } from "@/lib/utils";
 import { GradingMode, SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
 import { format } from "date-fns";
@@ -66,7 +67,8 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
   };
 
   const overviewUrl = `/learning/speaking/simulation/sessions/${id}`;
-  const continueUrl = `/learning/speaking/simulation/sessions/${id}/part${currentPart || 1}`;
+  const nextPart = getNextInProgressPart(session);
+  const continueUrl = `/learning/speaking/simulation/sessions/${id}/part${nextPart}`;
 
   // Helper to format topic/subtopic string
   const getTopicInfo = () => {

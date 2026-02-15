@@ -74,10 +74,11 @@ export const PartNavigationHeader: React.FC<PartNavigationHeaderProps> = ({
     (partStatuses[partNumber - 2] === PartStatus.DONE || 
      partStatuses[partNumber - 2] === PartStatus.MARKED);
   
-  // Check if next part is accessible (DONE or MARKED)
+  // Check if next part is accessible (Current part is DONE/MARKED or Next part is already started/finished)
   const canGoToNext = partNumber < 3 && 
-    (partStatuses[partNumber] === PartStatus.DONE || 
-     partStatuses[partNumber] === PartStatus.MARKED);
+    (partStatuses[partNumber - 1] === PartStatus.DONE || 
+     partStatuses[partNumber - 1] === PartStatus.MARKED ||
+     partStatuses[partNumber] !== PartStatus.PENDING);
 
   const defaultOnPrev = () => {
     if (canGoToPrev) {

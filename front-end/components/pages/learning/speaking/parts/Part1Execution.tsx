@@ -1,7 +1,7 @@
 'use client';
 
-import { GradingResultsDialog } from '@/components/pages/learning/speaking/parts/GradingResultsDialog';
 import { PartNavigationHeader } from '@/components/pages/learning/speaking/parts/PartNavigationHeader';
+import { PostGradingTabs } from '@/components/pages/learning/speaking/parts/PostGradingTabs';
 import { QuestionStepper } from '@/components/pages/learning/speaking/parts/QuestionStepper';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,7 +13,7 @@ import {
 } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
 import { PartStatus } from '@/types/speaking-simulation';
-import { ArrowRight, CheckCircle, ChevronLeft, Loader2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronLeft, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PartSkippedView } from './PartSkippedView';
@@ -32,7 +32,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<Record<string, string>>({});
-  const [showGrading, setShowGrading] = useState(false);
+  const [, setShowGrading] = useState(false);
 
   // Initialize responses from existing data
   useEffect(() => {
@@ -138,14 +138,6 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
     }
   };
 
-  const handleGrade = async () => {
-    await gradeMutation.mutateAsync({
-      sessionId,
-      partNumber: 1,
-    });
-    setShowGrading(true);
-  };
-
   const wordCount = responses[currentQuestion.id]
     ? responses[currentQuestion.id].trim().split(/\s+/).filter(Boolean).length
     : 0;
@@ -170,124 +162,117 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
         part3Status={session.part3Status}
       />
 
-      {/* Question Stepper */}
-      <QuestionStepper
-        totalQuestions={totalQuestions}
-        currentQuestionIndex={currentQuestionIndex}
-        answeredQuestions={answeredQuestions}
-        onStepClick={setCurrentQuestionIndex}
-      />
-
-      {/* Completion Section */}
-      {answeredQuestions.every(Boolean) && partDetails?.status !== PartStatus.MARKED && (
-        <div className="flex flex-col items-center justify-center gap-4 animate-in fade-in zoom-in-95 duration-500">
-          <div className="flex items-center gap-3 text-success font-bold text-xl">
-            <CheckCircle className="h-7 w-7" />
-            Bạn đã hoàn thiện tất cả câu trả lời!
-          </div>
-          <Button 
-            variant="success" 
-            size="lg" 
-            onClick={handleSubmit}
-            isLoading={submitMutation.isPending || gradeMutation.isPending}
-          >
-            Chấm điểm ngay
-          </Button>
-        </div>
-      )}
-
-      {/* Current Question Card */}
-      <div className="space-y-4">
-        {/* Question */}
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-muted-foreground">
-              Câu hỏi {currentQuestionIndex + 1} trên {totalQuestions}
-            </span>
-            {/* Completion message removed from here to be centered below */}
-          </div>
-          <p className="text-lg font-semibold">{currentQuestion.questionText}</p>
-        </div>
-
-        {/* Answer */}
-        <div className="space-y-2">
-          <Textarea
-            value={responses[currentQuestion.id] || ''}
-            onChange={(e) => handleResponseChange(e.target.value)}
-            placeholder="Nhập câu trả lời của bạn tại đây..."
-            className="min-h-[150px]"
-            disabled={isMarked}
+      {isMarked ? (
+        <PostGradingTabs 
+          partNumber={1}
+          partDetails={partDetails}
+          grading={partDetails.grading!}
+        />
+      ) : (
+        <>
+          {/* Question Stepper */}
+          <QuestionStepper
+            totalQuestions={totalQuestions}
+            currentQuestionIndex={currentQuestionIndex}
+            answeredQuestions={answeredQuestions}
+            onStepClick={setCurrentQuestionIndex}
           />
 
-          <div className="flex justify-end items-center gap-2 text-sm font-medium">
-            <span className={getWordCountColor()}>{wordCount} từ</span>
-            <span className="text-muted-foreground">(Mục tiêu: 20-40 từ)</span>
+          {/* Completion Section */}
+          {answeredQuestions.every(Boolean) && partDetails?.status !== PartStatus.MARKED && (
+            <div className="flex flex-col items-center justify-center gap-4 animate-in fade-in zoom-in-95 duration-500">
+              <div className="flex items-center gap-3 text-success font-bold text-xl">
+                <CheckCircle2 className="h-7 w-7" />
+                Bạn đã hoàn thiện tất cả câu trả lời!
+              </div>
+              <Button 
+                variant="success" 
+                size="lg" 
+                className="h-14 px-10 rounded-xl font-black text-lg shadow-xl shadow-success/20 hover:scale-[1.02] active:scale-95 transition-all"
+                onClick={handleSubmit}
+                isLoading={submitMutation.isPending || gradeMutation.isPending}
+              >
+                Chấm điểm ngay
+              </Button>
+            </div>
+          )}
+
+          {/* Current Question Card */}
+          <div className="space-y-4">
+            {/* Question */}
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-muted-foreground">
+                  Câu hỏi {currentQuestionIndex + 1} trên {totalQuestions}
+                </span>
+              </div>
+              <p className="text-lg font-semibold">{currentQuestion.questionText}</p>
+            </div>
+
+            {/* Answer */}
+            <div className="space-y-2">
+              <Textarea
+                value={responses[currentQuestion.id] || ''}
+                onChange={(e) => handleResponseChange(e.target.value)}
+                placeholder="Nhập câu trả lời của bạn tại đây..."
+                className="min-h-[150px]"
+                disabled={isMarked}
+              />
+
+              <div className="flex justify-end items-center gap-2 text-sm font-medium">
+                <span className={getWordCountColor()}>{wordCount} từ</span>
+                <span className="text-muted-foreground">(Mục tiêu: 20-40 từ)</span>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
 
-      {/* Navigation Buttons */}
-      <div className="flex justify-between items-center">
-        <div className="flex gap-2">
-          {isPending && currentQuestionIndex > 0 && (
-            <Button variant="outline" size="sm" onClick={handlePrevious}>
-              <ChevronLeft className="mr-2 h-4 w-4" />
-              Câu trước
-            </Button>
-          )}
-        </div>
-
-        <div className="flex gap-2">
-          {(isPending || isDoing || isDone || isMarked) && !isLastQuestion && (
-            <Button 
-              size="sm"
-              onClick={handleNext} 
-              disabled={!currentAnswered || submitResponseMutation.isPending} 
-              endIcon={<ArrowRight className="ml-2 h-4 w-4" />}
-            >
-              {submitResponseMutation.isPending && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          {/* Navigation Buttons */}
+          <div className="flex justify-between items-center">
+            <div className="flex gap-2">
+              {isPending && currentQuestionIndex > 0 && (
+                <Button variant="outline" size="sm" onClick={handlePrevious}>
+                  <ChevronLeft className="mr-2 h-4 w-4" />
+                  Câu trước
+                </Button>
               )}
-              Lưu & Tiếp theo
-            </Button>
-          )}
+            </div>
 
-          {(isPending || isDoing || isDone) && isLastQuestion && !answeredQuestions.every(Boolean) && (
-            <Button
-              size="sm"
-              onClick={handleSubmit}
-              disabled={!currentAnswered || submitMutation.isPending || gradeMutation.isPending}
-            >
-              {(submitMutation.isPending || gradeMutation.isPending) && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <div className="flex gap-2">
+              {(isPending || isDoing || isDone || isMarked) && !isLastQuestion && (
+                <Button 
+                  size="sm"
+                  onClick={handleNext} 
+                  disabled={!currentAnswered || submitResponseMutation.isPending} 
+                  endIcon={<ArrowRight className="ml-2 h-4 w-4" />}
+                >
+                  {submitResponseMutation.isPending && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  Lưu & Tiếp theo
+                </Button>
               )}
-              Nộp bài & Chấm điểm Part 1
-            </Button>
-          )}
 
-          {isDone && !gradeMutation.isPending && !submitMutation.isPending && (
-            <p className="text-[10px] text-muted-foreground italic absolute -bottom-6 right-0">
-               Có thể chỉnh sửa và nộp lại nếu chấm điểm lỗi
-            </p>
-          )}
+              {(isPending || isDoing || isDone) && isLastQuestion && !answeredQuestions.every(Boolean) && (
+                <Button
+                  size="sm"
+                  onClick={handleSubmit}
+                  disabled={!currentAnswered || submitMutation.isPending || gradeMutation.isPending}
+                >
+                  {(submitMutation.isPending || gradeMutation.isPending) && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  Nộp bài & Chấm điểm Part 1
+                </Button>
+              )}
 
-          {isMarked && (
-            <Button size="sm" variant="success" onClick={() => setShowGrading(true)} className="ml-2">
-              Xem kết quả
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {partDetails.grading && (
-        <GradingResultsDialog
-          open={showGrading}
-          onOpenChange={setShowGrading}
-          grading={partDetails.grading}
-          onContinue={() =>
-            router.push(`/learning/speaking/simulation/sessions/${sessionId}`)
-          }
-        />
+              {isDone && !gradeMutation.isPending && !submitMutation.isPending && (
+                <p className="text-[10px] text-muted-foreground italic absolute -bottom-6 right-0">
+                   Có thể chỉnh sửa và nộp lại nếu chấm điểm lỗi
+                </p>
+              )}
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
