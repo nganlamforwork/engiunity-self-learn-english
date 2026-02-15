@@ -61,7 +61,7 @@ export function PartProgressStepper({
       (targetStatus === PartStatus.DONE || targetStatus === PartStatus.MARKED);
 
     if (isAccessible) {
-      router.push(`/learning/speaking/simulation/sessions/${sessionId}/${targetPart}`);
+      router.push(`/learning/speaking/simulation/sessions/${sessionId}/part-${targetPart}`);
     }
   };
 

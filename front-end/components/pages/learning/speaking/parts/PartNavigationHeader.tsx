@@ -82,13 +82,13 @@ export const PartNavigationHeader: React.FC<PartNavigationHeaderProps> = ({
 
   const defaultOnPrev = () => {
     if (canGoToPrev) {
-      router.push(`/learning/speaking/simulation/sessions/${sessionId}/${partNumber - 1}`);
+      router.push(`/learning/speaking/simulation/sessions/${sessionId}/part-${partNumber - 1}`);
     }
   };
 
   const defaultOnNext = () => {
     if (canGoToNext) {
-      router.push(`/learning/speaking/simulation/sessions/${sessionId}/${partNumber + 1}`);
+      router.push(`/learning/speaking/simulation/sessions/${sessionId}/part-${partNumber + 1}`);
     }
   };
 

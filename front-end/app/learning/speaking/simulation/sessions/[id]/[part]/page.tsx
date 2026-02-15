@@ -19,22 +19,29 @@ export default function SpeakingSimulationPartPage() {
 
   // Validate part parameter and redirect if necessary
   useEffect(() => {
-    // If it's just a number (1, 2, 3), redirect to partX
+    // If it's just a number (1, 2, 3), redirect to part-X
     if (/^[1-3]$/.test(partParam)) {
-      router.replace(`/learning/speaking/simulation/sessions/${id}/part${partParam}`);
+      router.replace(`/learning/speaking/simulation/sessions/${id}/part-${partParam}`);
       return;
     }
 
-    // If it's not strictly part1, part2, or part3, redirect back to session detail
-    if (!/^part[1-3]$/.test(partParam)) {
+    // If it's the old format part1, part2, part3, redirect to part-1, etc.
+    if (/^part[1-3]$/.test(partParam)) {
+      const num = partParam.replace('part', '');
+      router.replace(`/learning/speaking/simulation/sessions/${id}/part-${num}`);
+      return;
+    }
+
+    // If it's not strictly part-1, part-2, or part-3, redirect back to session detail
+    if (!/^part-[1-3]$/.test(partParam)) {
       router.replace(`/learning/speaking/simulation/sessions/${id}`);
     }
   }, [partParam, id, router]);
 
   // Only calculate partNumber if it's in the valid format
   const partNumber = useMemo(() => {
-    if (/^part[1-3]$/.test(partParam)) {
-      return parseInt(partParam.replace('part', ''));
+    if (/^part-[1-3]$/.test(partParam)) {
+      return parseInt(partParam.replace('part-', ''));
     }
     return 1; // Default fallback while redirecting
   }, [partParam]);

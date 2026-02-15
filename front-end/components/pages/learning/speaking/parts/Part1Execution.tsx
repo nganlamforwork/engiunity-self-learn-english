@@ -5,6 +5,7 @@ import { PostGradingTabs } from '@/components/pages/learning/speaking/parts/Post
 import { QuestionStepper } from '@/components/pages/learning/speaking/parts/QuestionStepper';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { TTSButton } from '@/components/ui/tts-button';
 import {
   useGradePart,
   usePartDetails,
@@ -206,7 +207,10 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
                   Câu hỏi {currentQuestionIndex + 1} trên {totalQuestions}
                 </span>
               </div>
-              <p className="text-lg font-semibold">{currentQuestion.questionText}</p>
+              <div className="flex items-center gap-2">
+                <p className="text-lg font-semibold">{currentQuestion.questionText}</p>
+                <TTSButton text={currentQuestion.questionText} />
+              </div>
             </div>
 
             {/* Answer */}
@@ -266,7 +270,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
               )}
 
               {isDone && !gradeMutation.isPending && !submitMutation.isPending && (
-                <p className="text-[10px] text-muted-foreground italic absolute -bottom-6 right-0">
+                <p className="text-xs text-muted-foreground italic absolute -bottom-6 right-0">
                    Có thể chỉnh sửa và nộp lại nếu chấm điểm lỗi
                 </p>
               )}

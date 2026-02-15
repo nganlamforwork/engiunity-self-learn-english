@@ -64,7 +64,7 @@ export default function SpeakingSessionDetailPage() {
   const getStartRoute = () => {
     // Navigate to the next appropriate part (first non-MARKED part)
     const nextPart = getNextInProgressPart(session);
-    return `/learning/speaking/simulation/sessions/${id}/part${nextPart}`;
+    return `/learning/speaking/simulation/sessions/${id}/part-${nextPart}`;
   };
 
   return (

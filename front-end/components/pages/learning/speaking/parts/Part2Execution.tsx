@@ -5,6 +5,7 @@ import { PostGradingTabs } from '@/components/pages/learning/speaking/parts/Post
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { TTSButton } from '@/components/ui/tts-button';
 import { useGradePart, usePartDetails, useSubmitPart, useSubmitResponse } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
 import { cn } from '@/lib/utils';
@@ -172,7 +173,10 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
 
           {/* Cue Card */}
           <Card className="border-primary bg-primary/5 p-4">
-            <h3 className="mb-3 font-semibold text-primary">Topic</h3>
+            <div className="flex items-center gap-2 mb-3">
+              <h3 className="font-semibold text-primary">Topic</h3>
+              <TTSButton text={partDetails.cueCard?.instructions || ''}/>
+            </div>
             <p className="mb-4 text-base">{partDetails.cueCard?.instructions}</p>
             <div className="space-y-2">
               <p className="text-sm font-medium text-muted-foreground italic">You should say:</p>

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { Volume2, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Loader2, Volume2 } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
 
 interface TTSButtonProps {
   text: string;
@@ -93,16 +93,29 @@ export const TTSButton: React.FC<TTSButtonProps> = ({
     window.speechSynthesis.speak(utterance);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      // For keyboard events, we don't have a MouseEvent to stop propagation 
+      // but the speak function itself can be called.
+      // However, usually we want to stop propagation here too if it's nested.
+      e.stopPropagation();
+      speak(e as any);
+    }
+  };
+
   if (!isSupported) return null;
 
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={speak}
-      disabled={isSpeaking}
+      onKeyDown={handleKeyDown}
       className={cn(
-        "inline-flex items-center justify-center rounded-full p-1.5 transition-all duration-300",
+        "inline-flex items-center justify-center rounded-full p-1.5 transition-all duration-300 cursor-pointer",
         "bg-primary/5 text-primary hover:bg-primary/10 hover:scale-110 active:scale-95",
-        "disabled:opacity-70 disabled:cursor-not-allowed",
+        isSpeaking && "opacity-70 cursor-not-allowed pointer-events-none",
         className
       )}
       title="Nghe phát âm"
@@ -112,6 +125,6 @@ export const TTSButton: React.FC<TTSButtonProps> = ({
       ) : (
         <Volume2 size={size} strokeWidth={2.5} />
       )}
-    </button>
+    </div>
   );
 };

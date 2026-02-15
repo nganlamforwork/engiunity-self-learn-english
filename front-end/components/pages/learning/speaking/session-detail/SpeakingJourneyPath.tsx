@@ -16,19 +16,19 @@ const PART_METADATA = {
     title: 'Part 1',
     label: 'Introduction & Interview',
     description: 'Trả lời các câu hỏi về bản thân, gia đình, công việc...',
-    route: 'part1',
+    route: 'part-1',
   },
   2: {
     title: 'Part 2',
     label: 'Individual Long Turn',
     description: 'Nói về một chủ đề cụ thể trong vòng 2 phút dựa trên Cue Card.',
-    route: 'part2',
+    route: 'part-2',
   },
   3: {
     title: 'Part 3',
     label: 'Two-way Discussion',
     description: 'Thảo luận chuyên sâu về các vấn đề liên quan đến chủ đề ở Part 2.',
-    route: 'part3',
+    route: 'part-3',
   },
 };
 
