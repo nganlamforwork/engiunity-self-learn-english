@@ -25,6 +25,41 @@ export function usePartDetails(sessionId: string, partNumber: number) {
   });
 }
 
+// Submit individual response (progressive save)
+async function submitResponse(
+  sessionId: string,
+  request: import('@/types/speaking-simulation').SubmitResponseRequest
+): Promise<SpeakingSimulationSession> {
+  const response = await apiClient.post<SpeakingSimulationSession>(
+    `/api/v1/speaking/simulation/sessions/${sessionId}/responses`,
+    request
+  );
+  return response.data;
+}
+
+export function useSubmitResponse() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      sessionId,
+      request,
+    }: {
+      sessionId: string;
+      request: import('@/types/speaking-simulation').SubmitResponseRequest;
+    }) => submitResponse(sessionId, request),
+    onSuccess: (data, variables) => {
+      // Invalidate session and part details
+      queryClient.invalidateQueries({
+        queryKey: ['simulationSession', variables.sessionId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['partDetails', variables.sessionId, variables.request.partNumber],
+      });
+    },
+  });
+}
+
 // Submit part
 async function submitPart(
   sessionId: string,

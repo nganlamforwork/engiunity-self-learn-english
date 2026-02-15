@@ -9,6 +9,7 @@ import {
   useGradePart,
   usePartDetails,
   useSubmitPart,
+  useSubmitResponse,
 } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
 import { PartStatus } from '@/types/speaking-simulation';
@@ -24,6 +25,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
   const router = useRouter();
   const { data: session } = useSimulationSession(sessionId);
   const { data: partDetails, isLoading } = usePartDetails(sessionId, 1);
+  const submitResponseMutation = useSubmitResponse();
   const submitMutation = useSubmitPart();
   const gradeMutation = useGradePart();
 
@@ -69,9 +71,25 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
     setResponses((prev) => ({ ...prev, [currentQuestion.id]: text }));
   };
 
-  const handleNext = () => {
-    if (currentQuestionIndex < totalQuestions - 1) {
-      setCurrentQuestionIndex((prev) => prev + 1);
+  const handleNext = async () => {
+    try {
+      // Save current question's response
+      await submitResponseMutation.mutateAsync({
+        sessionId,
+        request: {
+          partNumber: 1,
+          questionId: currentQuestion.id,
+          responseText: responses[currentQuestion.id] || '',
+        },
+      });
+
+      // Move to next question
+      if (currentQuestionIndex < totalQuestions - 1) {
+        setCurrentQuestionIndex((prev) => prev + 1);
+      }
+    } catch (error) {
+      console.error('Failed to save response:', error);
+      // Error handling - could show toast notification here
     }
   };
 
@@ -82,16 +100,40 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
   };
 
   const handleSubmit = async () => {
-    const responseArray = partDetails.questions?.map((q) => ({
-      questionId: q.id,
-      responseText: responses[q.id] || '',
-    }));
+    try {
+      // Step 1: Save final question's response
+      await submitResponseMutation.mutateAsync({
+        sessionId,
+        request: {
+          partNumber: 1,
+          questionId: currentQuestion.id,
+          responseText: responses[currentQuestion.id] || '',
+        },
+      });
 
-    await submitMutation.mutateAsync({
-      sessionId,
-      partNumber: 1,
-      request: { partNumber: 1, responses: responseArray },
-    });
+      // Step 2: Submit part (mark as DONE)
+      const responseArray = partDetails.questions?.map((q) => ({
+        questionId: q.id,
+        responseText: responses[q.id] || '',
+      }));
+
+      await submitMutation.mutateAsync({
+        sessionId,
+        partNumber: 1,
+        request: { partNumber: 1, responses: responseArray },
+      });
+
+      // Step 3: Trigger grading
+      await gradeMutation.mutateAsync({
+        sessionId,
+        partNumber: 1,
+      });
+
+      setShowGrading(true);
+    } catch (error) {
+      console.error('Failed to submit and grade:', error);
+      // If grading fails but submit succeeded, user can retry grading
+    }
   };
 
   const handleGrade = async () => {
@@ -127,7 +169,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
       />
 
       {/* Question Stepper */}
-      {isPending && (
+      {(isPending || partDetails.status === PartStatus.DOING) && (
         <QuestionStepper
           totalQuestions={totalQuestions}
           currentQuestionIndex={currentQuestionIndex}
@@ -174,21 +216,28 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
         </div>
 
         <div className="flex gap-2">
-          {isPending && !isLastQuestion && (
-            <Button onClick={handleNext} disabled={!currentAnswered} endIcon={<ArrowRight className="ml-2 h-4 w-4" />}>
+          {(isPending || partDetails.status === PartStatus.DOING) && !isLastQuestion && (
+            <Button 
+              onClick={handleNext} 
+              disabled={!currentAnswered || submitResponseMutation.isPending} 
+              endIcon={<ArrowRight className="ml-2 h-4 w-4" />}
+            >
+              {submitResponseMutation.isPending && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
               Submit Question {currentQuestionIndex + 1} & Next
             </Button>
           )}
 
-          {isPending && isLastQuestion && (
+          {(isPending || partDetails.status === PartStatus.DOING) && isLastQuestion && (
             <Button
               onClick={handleSubmit}
-              disabled={!answeredQuestions.every((a) => a) || submitMutation.isPending}
+              disabled={!currentAnswered || submitMutation.isPending || gradeMutation.isPending}
             >
-              {submitMutation.isPending && (
+              {(submitMutation.isPending || gradeMutation.isPending) && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Submit Part 1
+              Submit & Grade Part 1
             </Button>
           )}
 

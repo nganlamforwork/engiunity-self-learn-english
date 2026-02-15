@@ -189,6 +189,14 @@ export interface QuestionGenerationResponse {
   totalTokens: number;
 }
 
+// Individual response submission (for progressive saves)
+export interface SubmitResponseRequest {
+  partNumber: number;
+  questionId?: string; // For Part 1 & 3, optional for Part 2
+  responseText: string;
+  preparationNotes?: string; // For Part 2 only
+}
+
 // Part submission types
 export interface SubmitPartRequest {
   partNumber: number;

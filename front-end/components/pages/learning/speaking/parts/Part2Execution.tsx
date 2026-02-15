@@ -5,7 +5,7 @@ import { PartNavigationHeader } from '@/components/pages/learning/speaking/parts
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { useGradePart, usePartDetails, useSubmitPart } from '@/hooks/features/use-part-operations';
+import { useGradePart, usePartDetails, useSubmitPart, useSubmitResponse } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
 import { PartStatus } from '@/types/speaking-simulation';
 import { Loader2, Pause, Play, RotateCcw } from 'lucide-react';
@@ -20,6 +20,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
   const router = useRouter();
   const { data: session } = useSimulationSession(sessionId);
   const { data: partDetails, isLoading } = usePartDetails(sessionId, 2);
+  const submitResponseMutation = useSubmitResponse();
   const submitMutation = useSubmitPart();
   const gradeMutation = useGradePart();
 
@@ -52,17 +53,40 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
   if (!partDetails) return null;
 
   const handleSubmit = async () => {
-    await submitMutation.mutateAsync({
-      sessionId,
-      partNumber: 2,
-      request: {
-        partNumber: 2,
-        part2Response: {
+    try {
+      // Step 1: Save response
+      await submitResponseMutation.mutateAsync({
+        sessionId,
+        request: {
+          partNumber: 2,
+          responseText: mainResponse,
           preparationNotes,
-          mainResponse,
         },
-      },
-    });
+      });
+
+      // Step 2: Submit part (mark as DONE)
+      await submitMutation.mutateAsync({
+        sessionId,
+        partNumber: 2,
+        request: {
+          partNumber: 2,
+          part2Response: {
+            preparationNotes,
+            mainResponse,
+          },
+        },
+      });
+
+      // Step 3: Trigger grading
+      await gradeMutation.mutateAsync({
+        sessionId,
+        partNumber: 2,
+      });
+
+      setShowGrading(true);
+    } catch (error) {
+      console.error('Failed to submit and grade:', error);
+    }
   };
 
   const handleGrade = async () => {
@@ -74,6 +98,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
   };
 
   const isPending = partDetails.status === PartStatus.PENDING;
+  const isDoing = partDetails.status === PartStatus.DOING;
   const isDone = partDetails.status === PartStatus.DONE;
   const isMarked = partDetails.status === PartStatus.MARKED;
   const wordCount = mainResponse.trim().split(/\s+/).filter(Boolean).length;
@@ -113,16 +138,9 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
         part3Status={session.part3Status}
       />
 
-      <Card className="p-6">
-        <h2 className="mb-4 text-lg font-semibold">Part 2: Individual Long Turn</h2>
-        <p className="text-sm text-muted-foreground">
-          You have 1 minute to prepare. You can take notes. Then speak for 1-2 minutes on the topic.
-        </p>
-      </Card>
-
       {/* Cue Card */}
-      <Card className="border-primary/50 bg-primary/5 p-6">
-        <h3 className="mb-3 font-semibold">Topic</h3>
+      <Card className="border-primary bg-primary/5 p-4">
+        <h3 className="mb-3 font-semibold text-primary">Topic</h3>
         <p className="mb-4 text-base">{partDetails.cueCard?.instructions}</p>
         <div className="space-y-2">
           <p className="text-sm font-medium">You should say:</p>
@@ -135,14 +153,8 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
       </Card>
 
       {/* Preparation Timer */}
-      <Card className="p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold">Preparation Time</h3>
-            <p className="text-sm text-muted-foreground">
-              {timeSeconds >= 0 ? 'Time remaining' : 'Overtime'}
-            </p>
-          </div>
+        <div className="flex items-center gap-2">
+          <h3 className="font-semibold">Preparation Time</h3>
           <div className="flex items-center gap-4">
             <span className={`text-3xl font-bold tabular-nums ${getTimerColor()}`}>
               {formatTime(timeSeconds)}
@@ -168,7 +180,6 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
             </div>
           </div>
         </div>
-      </Card>
 
       {/* Preparation Notes */}
       <Card className="p-6">
@@ -207,13 +218,13 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
       <div className="flex justify-end gap-3">
 
         
-        {isPending && (
+        {(isPending || isDoing) && (
           <Button
             onClick={handleSubmit}
-            disabled={!mainResponse.trim() || submitMutation.isPending}
+            disabled={!mainResponse.trim() || submitMutation.isPending || gradeMutation.isPending}
           >
-            {submitMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Submit Part 2
+            {(submitMutation.isPending || gradeMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Submit & Grade Part 2
           </Button>
         )}
 

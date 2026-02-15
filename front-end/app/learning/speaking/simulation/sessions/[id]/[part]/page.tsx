@@ -31,16 +31,6 @@ export default function SpeakingSimulationPartPage() {
       </div>
     );
   }
-
-  const getPartTitle = () => {
-    switch (partNumber) {
-      case 1: return "Part 1: Introduction & Interview";
-      case 2: return "Part 2: Individual Long Turn";
-      case 3: return "Part 3: Two-way Discussion";
-      default: return `Part ${partNumber}`;
-    }
-  };
-
   const getTopicDescription = () => {
     if (partNumber === 1) return session.part1Topic || "General Topic";
     return session.part2And3Topic || "Main Topic";

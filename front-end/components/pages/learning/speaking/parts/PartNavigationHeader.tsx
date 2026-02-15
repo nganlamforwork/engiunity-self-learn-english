@@ -36,7 +36,7 @@ const PART_METADATA = {
     title: 'Part 2', 
     label: 'Individual Long Turn', 
     icon: Mic,
-    description: 'Speak for 1-2 minutes on the given topic'
+    description: 'You have 1 minute to prepare. You can take notes. Then speak for 1-2 minutes on the topic.'
   },
   3: { 
     title: 'Part 3', 
