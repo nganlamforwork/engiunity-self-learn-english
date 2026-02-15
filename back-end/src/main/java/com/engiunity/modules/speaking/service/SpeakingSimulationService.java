@@ -76,7 +76,7 @@ public class SpeakingSimulationService {
                     .build();
             
             var aiResponse = speakingAIService.generateQuestions(userId.toString(), aiRequest);
-            content = convertToEntityContent(aiResponse.getContent());
+            content = aiResponse.getContent();
             
             // Use AI suggested name if user left it blank
             if ((request.getName() == null || request.getName().isBlank()) && aiResponse.getSuggestedName() != null) {
@@ -90,6 +90,12 @@ public class SpeakingSimulationService {
                     .build();
         }
 
+        // Metadata (source, difficulty, notes) only applies to manual or CSV imports
+        SpeakingSimulationSession.SessionMetadata metadata = request.getMetadata();
+        if (source == QuestionsSource.AI_GENERATED) {
+            metadata = null;
+        }
+
         SpeakingSimulationSession session = SpeakingSimulationSession.builder()
                 .userId(userId)
                 .config(SpeakingSimulationSession.SessionConfig.builder()
@@ -101,7 +107,7 @@ public class SpeakingSimulationService {
                         .part1Subtopic(request.getPart1Subtopic())
                         .part2And3Topic(request.getPart2And3Topic())
                         .part2And3Subtopic(request.getPart2And3Subtopic())
-                        .metadata(request.getMetadata())
+                        .metadata(metadata)
                         .build())
                 .journey(SpeakingSimulationSession.SimulationJourney.builder()
                         .currentPart(currentPart)
@@ -123,17 +129,6 @@ public class SpeakingSimulationService {
         boolean part3Empty = content.getPart3() == null || content.getPart3().getQuestions() == null || content.getPart3().getQuestions().isEmpty();
         
         return part1Empty && part2Empty && part3Empty;
-    }
-
-    /**
-     * Helper to map from DTO content to Entity content (they share the same structure mostly but mapped to inner classes)
-     */
-    private SpeakingSimulationSession.SimulationContent convertToEntityContent(SpeakingSimulationSession.SimulationContent source) {
-        // Since they are defined as public static class inside the entity and the DTO just references them, 
-        // we can actually just return it directly if they are the same classes.
-        // Looking at CreateSimulationSessionRequest.java: import com.engiunity.modules.speaking.entities.SpeakingSimulationSession.SimulationContent;
-        // They ARE the same classes.
-        return source;
     }
 
     /**
@@ -349,17 +344,17 @@ public class SpeakingSimulationService {
      */
     private void validateAITopics(CreateSimulationSessionRequest request) {
         Map<Integer, Boolean> selectedParts = request.getSelectedParts();
-        
-        if (selectedParts.getOrDefault(1, false)) {
-            if (request.getPart1Topic() == null || request.getPart1Topic().isBlank()) {
-                throw new RuntimeException("Topic for Part 1 is required for AI generation");
-            }
+        if (selectedParts == null || selectedParts.isEmpty()) {
+            throw new RuntimeException("No parts selected for AI generation");
         }
         
-        if (selectedParts.getOrDefault(2, false) || selectedParts.getOrDefault(3, false)) {
-            if (request.getPart2And3Topic() == null || request.getPart2And3Topic().isBlank()) {
-                throw new RuntimeException("Topic for Part 2 & 3 is required for AI generation");
-            }
+        if (Boolean.TRUE.equals(selectedParts.get(1)) && (request.getPart1Topic() == null || request.getPart1Topic().isBlank())) {
+            throw new RuntimeException("Topic for Part 1 is required for AI generation");
+        }
+        
+        boolean needsPart23Topic = Boolean.TRUE.equals(selectedParts.get(2)) || Boolean.TRUE.equals(selectedParts.get(3));
+        if (needsPart23Topic && (request.getPart2And3Topic() == null || request.getPart2And3Topic().isBlank())) {
+            throw new RuntimeException("Topic for Part 2 & 3 is required for AI generation");
         }
     }
 

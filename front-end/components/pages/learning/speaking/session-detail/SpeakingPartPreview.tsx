@@ -45,7 +45,7 @@ export const SpeakingPartPreview: React.FC<SpeakingPartPreviewProps> = ({ conten
               key={part.id}
               className={cn(
                 "rounded-2xl transition-all duration-300 border",
-                isExpanded ? "border-primary/30 bg-card/50 shadow-sm" : "hover:bg-muted/50 border-transparent bg-muted/20"
+                isExpanded ? "border-primary bg-card shadow-sm" : "hover:bg-muted border-transparent bg-muted/50"
               )}
             >
               <button 
@@ -53,7 +53,7 @@ export const SpeakingPartPreview: React.FC<SpeakingPartPreviewProps> = ({ conten
                 className="w-full flex items-center justify-between p-4 text-left group"
               >
                 <div className="flex items-center gap-3">
-                  <div className={cn("p-2 rounded-xl bg-background border", isExpanded ? "border-primary/20" : "border-transparent")}>
+                  <div className="p-2 rounded-xl bg-background">
                     <Icon size={18} className={part.color} />
                   </div>
                   <div>
@@ -81,22 +81,22 @@ export const SpeakingPartPreview: React.FC<SpeakingPartPreviewProps> = ({ conten
                     exit={{ height: 0, opacity: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="px-4 pb-4 pt-0">
-                      <div className="bg-background/50 rounded-xl p-4 border border-border/50 space-y-4">
+                    <div className="px-4 pb-4 pt-0 space-y-4">
+                      
                         {part.id === 2 ? (
                           <div className="space-y-3">
                             <div className="space-y-1">
-                              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Instructions</span>
-                              <p className="text-sm font-medium leading-relaxed italic text-foreground/90">
+                              <span className="text-xs text-muted-foreground">Instructions</span>
+                              <p className="text-sm font-medium leading-relaxed italic text-foreground">
                                 {content.part2.cueCard.instructions}
                               </p>
                             </div>
                             <div className="space-y-1">
-                              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">You should say:</span>
+                              <span className="text-xs text-muted-foreground">You should say:</span>
                               <ul className="space-y-1">
                                 {content.part2.cueCard.bulletPoints.map((point, i) => (
-                                  <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
-                                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary/40 shrink-0" />
+                                  <li key={i} className="text-sm flex items-start gap-2">
+                                    <span className="mt-2 w-1 h-1 rounded-full bg-primary shrink-0" />
                                     {point}
                                   </li>
                                 ))}
@@ -107,7 +107,7 @@ export const SpeakingPartPreview: React.FC<SpeakingPartPreviewProps> = ({ conten
                           <div className="space-y-3">
                             {(part.data as any)?.questions?.map((q: any, i: number) => (
                               <div key={q.id || i} className="flex gap-3 items-start">
-                                <span className="flex-shrink-0 w-5 h-5 rounded-lg bg-muted flex items-center justify-center text-[10px] font-bold text-muted-foreground mt-0.5">
+                                <span className="flex-shrink-0 w-5 h-5 rounded-lg bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground mt-0.5">
                                   {i + 1}
                                 </span>
                                 <p className="text-sm font-medium text-foreground/80 leading-snug">
@@ -117,7 +117,7 @@ export const SpeakingPartPreview: React.FC<SpeakingPartPreviewProps> = ({ conten
                             ))}
                           </div>
                         )}
-                      </div>
+                      
                     </div>
                   </motion.div>
                 )}

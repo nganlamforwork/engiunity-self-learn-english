@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { GradingMode, QuestionsSource, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { format } from 'date-fns';
-import { Brain, FileText, Globe, Layers } from 'lucide-react';
+import { FileText, Globe, Layers, Sparkles } from 'lucide-react';
 import React from 'react';
 
 interface SpeakingSessionStatsProps {
@@ -35,7 +35,7 @@ const statusMap = {
 };
 
 const sourceMap = {
-  [QuestionsSource.AI_GENERATED]: { label: 'AI Generated', icon: Brain, color: 'text-purple-500' },
+  [QuestionsSource.AI_GENERATED]: { label: 'AI Generated', icon: Sparkles, color: 'text-purple-500' },
   [QuestionsSource.MANUAL]: { label: 'Manual Entry', icon: FileText, color: 'text-blue-500' },
   [QuestionsSource.CSV_IMPORT]: { label: 'CSV Import', icon: Globe, color: 'text-orange-500' },
 };
@@ -54,21 +54,24 @@ export const SpeakingSessionStats: React.FC<SpeakingSessionStatsProps> = ({ sess
         <span className="font-medium text-foreground">{sourceInfo?.label}</span>
       </div>
       
-      <div className="hidden md:block h-4 w-[1px] bg-border" />
-
-      {/* Difficulty */}
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Layers size={16} className="text-blue-400" />
-        <span>Độ khó:</span>
-        <span className="font-bold text-foreground">{metadata?.difficulty || 'N/A'}</span>
-      </div>
+      {/* Difficulty - Only show for Manual/CSV */}
+      {questionsSource !== QuestionsSource.AI_GENERATED && (
+        <>
+          <div className="hidden md:block h-4 w-[1px] bg-border" />
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Layers size={16} className="text-blue-400" />
+            <span>Độ khó:</span>
+            <span className="font-bold text-foreground">{metadata?.difficulty || 'N/A'}</span>
+          </div>
+        </>
+      )}
 
       <div className="hidden md:block h-4 w-[1px] bg-border" />
 
       {/* Status */}
       <div className="flex items-center gap-2 text-muted-foreground">
         <span>Trạng thái:</span>
-        <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold shadow-none border", status.className)}>
+        <Badge variant="outline" rounded="full" className={cn(status.className)}>
           {status.label}
         </Badge>
       </div>
@@ -78,17 +81,22 @@ export const SpeakingSessionStats: React.FC<SpeakingSessionStatsProps> = ({ sess
       {/* Grading Mode */}
       <div className="flex items-center gap-2 text-muted-foreground">
         <span>Chế độ chấm:</span>
-        <Badge variant="secondary" className="rounded-full px-3 py-0.5 text-xs font-bold">
-          {gradingMode === GradingMode.PER_PART ? 'Từng phần' : 'Tổng kết'}
+        <Badge variant="secondary" rounded="full">
+          {gradingMode === GradingMode.PER_PART ? 'Từng phần' : 'Chấm cuối cùng'}
         </Badge>
       </div>
 
       <div className="hidden md:block h-4 w-[1px] bg-border" />
 
       {/* Date */}
-      <div className="flex flex-col text-xs text-muted-foreground leading-tight">
-        <span>Tạo: <span className="text-foreground font-medium">{format(new Date(createdAt), 'HH:mm dd/MM/yyyy')}</span></span>
-        <span>Sửa: <span className="text-foreground font-medium">{format(new Date(updatedAt), 'HH:mm dd/MM/yyyy')}</span></span>
+      <div className="flex items-center gap-2 text-muted-foreground">
+        <span>Khởi tạo lúc: <span className="text-foreground font-bold">{format(new Date(createdAt), 'HH:mm dd/MM/yyyy')}</span></span>
+      </div>
+
+      <div className="hidden md:block h-4 w-[1px] bg-border" />
+      
+      <div className="flex items-center gap-2 text-muted-foreground">
+        <span>Cập nhật lúc: <span className="text-foreground font-bold">{format(new Date(updatedAt), 'HH:mm dd/MM/yyyy')}</span></span>
       </div>
     </div>
   );

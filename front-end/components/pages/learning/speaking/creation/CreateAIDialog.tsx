@@ -30,9 +30,6 @@ const aiSchema = z.object({
   part1Subtopic: z.string().optional(),
   part2And3Topic: z.string().optional(),
   part2And3Subtopic: z.string().optional(),
-  source: z.string().optional(),
-  difficulty: z.string().optional(),
-  notes: z.string().optional(),
 }).superRefine((data, ctx) => {
   if (data.selectedParts[1] && (!data.part1Topic || data.part1Topic.trim() === "")) {
     ctx.addIssue({
@@ -72,9 +69,6 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
       part1Subtopic: "",
       part2And3Topic: "",
       part2And3Subtopic: "",
-      source: "",
-      difficulty: "Medium",
-      notes: "",
     },
   });
 
@@ -88,11 +82,7 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
       part1Subtopic: values.part1Subtopic,
       part2And3Topic: values.part2And3Topic,
       part2And3Subtopic: values.part2And3Subtopic,
-      metadata: {
-        source: values.source || "AI Generated",
-        difficulty: values.difficulty,
-        notes: values.notes,
-      },
+      metadata: {},
     };
 
     createSession(request, {

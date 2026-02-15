@@ -61,11 +61,11 @@ public class SpeakingPrompts {
 
         String partsRequested = String.join(", ", partsList);
         
-        String p1TopicStr = (part1Topic != null && !part1Topic.isEmpty()) ? part1Topic : "General everyday topics";
-        String p1SubtopicStr = (part1Subtopic != null && !part1Subtopic.isEmpty()) ? " (Specific focus: " + part1Subtopic + ")" : "";
+        String p1TopicStr = (part1Topic != null) ? part1Topic : "";
+        String p1SubtopicStr = (part1Subtopic != null && !part1Subtopic.isEmpty()) ? " (" + part1Subtopic + ")" : "";
         
-        String p23TopicStr = (part2And3Topic != null && !part2And3Topic.isEmpty()) ? part2And3Topic : "Common IELTS topics";
-        String p23SubtopicStr = (part2And3Subtopic != null && !part2And3Subtopic.isEmpty()) ? " (Specific focus: " + part2And3Subtopic + ")" : "";
+        String p23TopicStr = (part2And3Topic != null) ? part2And3Topic : "";
+        String p23SubtopicStr = (part2And3Subtopic != null && !part2And3Subtopic.isEmpty()) ? " (" + part2And3Subtopic + ")" : "";
 
         return new PromptBundle(
                 bundle.system(),

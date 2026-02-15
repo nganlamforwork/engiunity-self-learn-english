@@ -49,7 +49,7 @@ export default function SpeakingSessionDetailPage() {
   const getTopicDescription = () => {
     const parts = [];
     if (part1Topic) parts.push(`Part 1: ${part1Topic}${part1Subtopic ? ` (${part1Subtopic})` : ''}`);
-    if (part2And3Topic) parts.push(`Part 2&3: ${part2And3Topic}${part2And3Subtopic ? ` (${part2And3Subtopic})` : ''}`);
+    if (part2And3Topic) parts.push(`Part 2, 3: ${part2And3Topic}${part2And3Subtopic ? ` (${part2And3Subtopic})` : ''}`);
     return parts.join(' • ') || "Mô phỏng bài thi IELTS Speaking";
   };
 
