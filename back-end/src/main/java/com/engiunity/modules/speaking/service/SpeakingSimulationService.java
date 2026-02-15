@@ -143,15 +143,14 @@ public class SpeakingSimulationService {
      * Lists sessions with filtering and pagination using dynamic query
      */
     public Page<SpeakingSimulationSession> getSessions(Long userId, SimulationSessionFilter filter, Pageable pageable) {
-        Query query = new Query().with(pageable);
         List<Criteria> criteriaList = new ArrayList<>();
 
         // Ownership filter
         criteriaList.add(Criteria.where("userId").is(userId));
 
-        // Exclude DELETED by default unless explicitly requested
-        if (filter == null || filter.getStatus() != SessionStatus.DELETED) {
-            criteriaList.add(Criteria.where("journey.overallStatus").ne(SessionStatus.DELETED));
+        // Filter out DELETED and ARCHIVED sessions by default unless explicitly requested
+        if (filter == null || (filter.getStatus() != SessionStatus.DELETED && filter.getStatus() != SessionStatus.ARCHIVED)) {
+            criteriaList.add(Criteria.where("journey.overallStatus").nin(SessionStatus.DELETED, SessionStatus.ARCHIVED));
         }
 
         if (filter != null) {
@@ -186,10 +185,15 @@ public class SpeakingSimulationService {
             }
         }
 
-        query.addCriteria(new Criteria().andOperator(criteriaList.toArray(new Criteria[0])));
+        Criteria mainCriteria = new Criteria().andOperator(criteriaList.toArray(new Criteria[0]));
+        
+        // Count all matching documents first
+        Query countQuery = new Query(mainCriteria);
+        long total = mongoTemplate.count(countQuery, SpeakingSimulationSession.class);
 
-        long total = mongoTemplate.count(query.skip(-1).limit(-1), SpeakingSimulationSession.class);
-        List<SpeakingSimulationSession> sessions = mongoTemplate.find(query, SpeakingSimulationSession.class);
+        // Then execute the paginated find query
+        Query findQuery = new Query(mainCriteria).with(pageable);
+        List<SpeakingSimulationSession> sessions = mongoTemplate.find(findQuery, SpeakingSimulationSession.class);
 
         return new PageImpl<>(sessions, pageable, total);
     }

@@ -126,7 +126,7 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
                         key={topic.key}
                         value={`${topic.title.en} ${topic.title.vi}`}
                         onSelect={() => {
-                          onTopicChange(topic.key);
+                          onTopicChange(topic.title.en);
                           onSubtopicChange(""); // Reset subtopic
                           setOpenTopic(false);
                           setTopicSearch("");

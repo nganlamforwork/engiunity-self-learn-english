@@ -1,0 +1,97 @@
+"use client";
+
+import { SpeakingJourneyPath } from '@/components/pages/learning/speaking/session-detail/SpeakingJourneyPath';
+import { SpeakingPartPreview } from '@/components/pages/learning/speaking/session-detail/SpeakingPartPreview';
+import { SpeakingSessionStats } from '@/components/pages/learning/speaking/session-detail/SpeakingSessionStats';
+import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
+import { useSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { SessionStatus } from '@/types/speaking-simulation';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+
+export default function SpeakingSessionDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
+
+  const { data: session, isLoading, error } = useSimulationSession(id);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-8 animate-pulse max-w-4xl mx-auto">
+        <div className="h-40 bg-secondary/20 rounded-3xl w-full" />
+        <div className="space-y-6">
+            <div className="h-24 bg-secondary/10 rounded-2xl w-full" />
+            <div className="h-24 bg-secondary/10 rounded-2xl w-full" />
+            <div className="h-24 bg-secondary/10 rounded-2xl w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !session) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] text-center space-y-4">
+        <h2 className="text-2xl font-bold">Không tìm thấy phiên học</h2>
+        <p className="text-muted-foreground">Phiên học này không tồn tại hoặc đã bị xóa.</p>
+        <Link href="/learning/speaking">
+          <Button variant="outline" className="font-bold" startIcon={<ArrowLeft />}>
+            Quay lại danh sách
+          </Button>
+        </Link>
+      </div>
+    );
+  }
+
+  const { part1Topic, part2And3Topic, overallStatus, currentPart, fullContent, selectedParts } = session;
+  const mainTopic = part1Topic || part2And3Topic || "Speaking Simulation";
+  
+  // Determine text for the start button
+  const getButtonText = () => {
+    if (overallStatus === SessionStatus.NOT_STARTED) return "Bắt đầu ngay";
+    if (overallStatus === SessionStatus.COMPLETED) return "Xem lại kết quả";
+    return "Tiếp tục luyện tập";
+  };
+
+  const getStartRoute = () => {
+    // Navigate to the current part (part1, part2, or part3)
+    const partKey = `part${currentPart || 1}`;
+    return `/learning/speaking/simulation/sessions/${id}/${partKey}`;
+  };
+
+  return (
+    <div className="mx-auto space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <PageHeader
+        title={mainTopic}
+        description={part2And3Topic || "Mô phỏng bài thi IELTS Speaking"}
+        backHref="/learning/speaking"
+      >
+        <div className="flex gap-3">
+          {overallStatus !== SessionStatus.COMPLETED && (
+            <Link href={getStartRoute()}>
+              <Button size="md" className="font-bold" 
+              endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}>
+                {getButtonText()}
+              </Button>
+            </Link>
+          )}
+        </div>
+      </PageHeader>
+
+      <SpeakingSessionStats session={session} />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7">
+          {fullContent && (
+            <SpeakingPartPreview content={fullContent} selectedParts={selectedParts} />
+          )}
+        </div>
+
+        <div className="lg:col-span-5">
+          <SpeakingJourneyPath session={session} />
+        </div>
+      </div>
+    </div>
+  );
+}

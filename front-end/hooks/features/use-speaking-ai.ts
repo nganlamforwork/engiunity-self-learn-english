@@ -5,7 +5,7 @@ import {
   QuestionGenerationResponse,
   SpeakingSimulationSession,
 } from '@/types/speaking-simulation';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 const QUERY_KEY = 'speaking-simulation-sessions';
@@ -57,5 +57,20 @@ export function useCreateSimulationSession() {
         description: message,
       });
     },
+  });
+}
+/**
+ * Hook for fetching a specific session detail
+ */
+export function useSimulationSession(id: string) {
+  return useQuery({
+    queryKey: [QUERY_KEY, id],
+    queryFn: async () => {
+      const response = await apiClient.get<SpeakingSimulationSession>(
+        `/api/v1/speaking/simulation/sessions/${id}`
+      );
+      return response.data;
+    },
+    enabled: !!id,
   });
 }

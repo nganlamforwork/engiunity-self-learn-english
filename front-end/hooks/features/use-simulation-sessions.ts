@@ -1,3 +1,4 @@
+import { apiClient } from '@/lib/api-client';
 import { SpeakingSimulationSession, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
 import { useQuery } from '@tanstack/react-query';
 
@@ -14,23 +15,12 @@ async function fetchSimulationSessions(
   page: number,
   size: number
 ): Promise<PaginatedResponse> {
-  const response = await fetch(
+  const response = await apiClient.post<PaginatedResponse>(
     `/api/v1/speaking/simulation/sessions/search?page=${page}&size=${size}`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(filter),
-      credentials: 'include',
-    }
+    filter
   );
 
-  if (!response.ok) {
-    throw new Error('Failed to fetch simulation sessions');
-  }
-
-  return response.json();
+  return response.data;
 }
 
 export function useSimulationSessions(

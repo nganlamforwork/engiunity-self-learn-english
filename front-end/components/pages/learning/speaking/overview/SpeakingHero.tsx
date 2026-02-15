@@ -20,8 +20,8 @@ export function SpeakingHero() {
   const SpeakingBannerDecoration = (
     <div className="absolute inset-0 pointer-events-none overflow-hidden">
       <div className="absolute inset-0 opacity-[0.18] dark:opacity-[0.1] flex items-center justify-center">
-        <div className="flex items-center gap-1 lg:gap-2 h-64 w-full max-w-7xl justify-center px-10">
-          {[...Array(60)].map((_, i) => {
+        <div className="flex items-center gap-1 lg:gap-2 h-64 w-full max-w-7xl justify-end px-10">
+          {[...Array(40)].map((_, i) => {
             // Create a wider bell-curve distribution for heights
             // Center is at 30
             const distanceFromCenter = Math.abs(i - 30);
