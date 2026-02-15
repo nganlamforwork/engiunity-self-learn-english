@@ -156,6 +156,9 @@ public class VocabMasterySession {
             private String pos;
             private Translation definition;
             private Translation example;
+            private String topic;
+            private String subTopic;
+            private String level;
 
             public String getDefinitionEn() {
                 return definition != null ? definition.getEn() : null;

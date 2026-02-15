@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getFeatureInfo } from "@/constants/ai-usage";
+import { AI_FEATURE_GROUPS, getFeatureInfo } from "@/constants/ai-usage";
 import { useAIUsageHistory } from "@/hooks/features/use-ai-config";
 import { getPaletteStyles, PaletteColorType } from "@/lib/palette-colors";
 import { cn } from "@/lib/utils";
@@ -19,9 +19,7 @@ import Link from "next/link";
  
    const getFeaturePalette = (feature: string): PaletteColorType => {
      const info = getFeatureInfo(feature);
-     if (info.group === "CAM_METHOD") return "blue";
-     if (feature.includes("ERROR")) return "red";
-     return "orange";
+     return (AI_FEATURE_GROUPS[info.group]?.palette as PaletteColorType) || "orange";
    };
  
    return (

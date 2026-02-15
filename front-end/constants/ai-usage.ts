@@ -8,10 +8,10 @@ export interface AIFeatureInfo {
   group: AIFeatureGroup;
 }
 
-export const AI_FEATURE_GROUPS: Record<AIFeatureGroup, { label: string }> = {
-  CAM_METHOD: { label: "CAM Method (Học tập)" },
-  SPEAKING_SIMULATION: { label: "IELTS Speaking Simulation" },
-  GENERAL: { label: "Tổng quan & Khác" },
+export const AI_FEATURE_GROUPS: Record<AIFeatureGroup, { label: string; variant: string; palette: string }> = {
+  CAM_METHOD: { label: "CAM Method", variant: "orange", palette: "orange" },
+  SPEAKING_SIMULATION: { label: "IELTS Speaking Simulation", variant: "pink", palette: "pink" },
+  GENERAL: { label: "Tổng quan & Khác", variant: "secondary", palette: "slate" },
 };
 
 export const FEATURES: AIFeatureInfo[] = [

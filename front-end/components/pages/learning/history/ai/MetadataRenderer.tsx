@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
-import { getFeatureInfo } from "@/constants/ai-usage";
-import { History } from "lucide-react";
+import { AI_FEATURE_GROUPS, getFeatureInfo } from "@/constants/ai-usage";
+import { History, Info } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -8,100 +8,199 @@ interface MetadataRendererProps {
   record: any;
 }
 
+/**
+ * Registry of specialized metadata renderers based on feature group
+ */
+const RENDERERS: Record<string, React.FC<{ metadata: any }>> = {
+  CAM_METHOD: ({ metadata }) => <CamMethodMetadata metadata={metadata} />,
+  SPEAKING_SIMULATION: ({ metadata }) => <SpeakingSimulationMetadata metadata={metadata} />,
+  GENERAL: ({ metadata }) => <GeneralMetadata metadata={metadata} />,
+};
+
 export const MetadataRenderer: React.FC<MetadataRendererProps> = ({ record }) => {
   const featureInfo = getFeatureInfo(record.feature);
+  const Renderer = RENDERERS[featureInfo.group];
   
-  // Only render if it's a CAM Method or Speaking Simulation feature
-  if (featureInfo.group !== "CAM_METHOD" && featureInfo.group !== "SPEAKING_SIMULATION") return null;
-
-  const isCamMethod = featureInfo.group === "CAM_METHOD";
+  if (!Renderer || !record.metadata) return null;
 
   return (
     <div className="sm:col-span-3 space-y-3">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <History size={14} />
-        <span>Thông tin ngữ cảnh ({isCamMethod ? "CAM Method" : "Speaking Simulation"})</span>
+        <span>Thông tin ngữ cảnh ({AI_FEATURE_GROUPS[featureInfo.group].label})</span>
       </div>
-      <div className="bg-muted rounded-lg border p-4 grid grid-cols-2 sm:grid-cols-5 gap-4">
-        {(record.metadata?.id || record.metadata?.sessionId) && (
-          <div className="space-y-1 col-span-2">
-            <p className="text-xs font-semibold text-muted-foreground">Mã phiên học</p>
-            <Link 
-              href={isCamMethod 
-                ? `/learning/vocabulary/cam-method/sessions/${record.metadata.id || record.metadata.sessionId}`
-                : `/learning/speaking/simulation/sessions/${record.metadata.id || record.metadata.sessionId}`
-              }
-              title="Đi tới chi tiết phiên học"
-              className="text-sm font-semibold text-primary hover:underline font-mono"
-            >
-              {record.metadata.id || record.metadata.sessionId}
-            </Link>
+      <Renderer metadata={record.metadata} />
+    </div>
+  );
+};
+
+/**
+ * Specialized renderer for CAM_METHOD group
+ */
+const CamMethodMetadata: React.FC<{ metadata: any }> = ({ metadata }) => {
+  const sessionId = metadata.id || metadata.sessionId;
+  
+  return (
+    <div className="bg-muted rounded-xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-4">
+      {sessionId && (
+        <div className="space-y-1 col-span-2">
+          <p className="text-xs font-semibold text-muted-foreground">Mã phiên học</p>
+          <Link 
+            href={`/learning/vocabulary/cam-method/sessions/${sessionId}`}
+            title="Đi tới chi tiết phiên học"
+            className="text-sm font-semibold text-primary hover:underline font-mono"
+          >
+            {sessionId}
+          </Link>
+        </div>
+      )}
+      {metadata.topic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề</p>
+          <p className="text-sm font-semibold">{metadata.topic}</p>
+        </div>
+      )}
+      {metadata.subTopic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề phụ</p>
+          <p className="text-sm font-semibold">{metadata.subTopic}</p>
+        </div>
+      )}
+      {metadata.level && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Trình độ</p>
+          <Badge variant="brandPrimary" mode="subtle" size="sm">{metadata.level}</Badge>
+        </div>
+      )}
+      {metadata.vocabCount && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Số lượng từ</p>
+          <p className="text-sm font-semibold">{metadata.vocabCount} mục tiêu</p>
+        </div>
+      )}
+      {metadata.vocabList && (
+        <div className="sm:col-span-5 space-y-1.5 pt-2 border-t border-brand-primary/10">
+          <p className="text-xs text-muted-foreground font-semibold">Danh sách từ vựng</p>
+          <div className="flex flex-wrap gap-1.5">
+            {metadata.vocabList.split(',').map((word: string, i: number) => (
+              <Badge key={i} variant="info" mode="subtle" size="sm">
+                {word.trim()}
+              </Badge>
+            ))}
           </div>
-        )}
-        {(record.metadata?.topic || record.metadata?.part1Topic || record.metadata?.part2And3Topic) && (
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Chủ đề</p>
-            <p className="text-sm font-semibold">
-              {record.metadata.topic || record.metadata.part1Topic || record.metadata.part2And3Topic}
-            </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Specialized renderer for SPEAKING_SIMULATION group
+ */
+const SpeakingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) => {
+  const sessionId = metadata.id || metadata.sessionId;
+
+  return (
+    <div className="bg-muted rounded-xl p-4 flex flex-wrap gap-x-8 gap-y-4">
+      {sessionId && (
+        <div className="space-y-1 min-w-[200px]">
+          <p className="text-xs font-semibold text-muted-foreground">Mã phiên học</p>
+          <Link 
+            href={`/learning/speaking/simulation/sessions/${sessionId}`}
+            title="Đi tới chi tiết phiên học"
+            className="text-sm font-semibold text-primary hover:underline font-mono"
+          >
+            {sessionId}
+          </Link>
+        </div>
+      )}
+
+      {metadata.part1Topic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề (Part 1)</p>
+          <p className="text-sm font-semibold truncate max-w-[200px]" title={metadata.part1Topic}>{metadata.part1Topic}</p>
+        </div>
+      )}
+
+      {metadata.part1Subtopic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề phụ (Part 1)</p>
+          <p className="text-sm font-semibold truncate max-w-[200px]" title={metadata.part1Subtopic}>{metadata.part1Subtopic}</p>
+        </div>
+      )}
+
+      {metadata.part2And3Topic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề (Part 2 & 3)</p>
+          <p className="text-sm font-semibold truncate max-w-[200px]" title={metadata.part2And3Topic}>{metadata.part2And3Topic}</p>
+        </div>
+      )}
+
+      {metadata.part2And3Subtopic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề phụ (Part 2 & 3)</p>
+          <p className="text-sm font-semibold truncate max-w-[200px]" title={metadata.part2And3Subtopic}>{metadata.part2And3Subtopic}</p>
+        </div>
+      )}
+
+      {/* Fallbacks for generic topic/subtopic if part-specific ones are missing */}
+      {!metadata.part1Topic && !metadata.part2And3Topic && metadata.topic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề</p>
+          <p className="text-sm font-semibold truncate max-w-[200px]" title={metadata.topic}>{metadata.topic}</p>
+        </div>
+      )}
+
+      {!metadata.part1Subtopic && !metadata.part2And3Subtopic && metadata.subTopic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề phụ</p>
+          <p className="text-sm font-semibold truncate max-w-[200px]" title={metadata.subTopic}>{metadata.subTopic}</p>
+        </div>
+      )}
+
+      {metadata.partNumber && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Phần thi</p>
+          <p className="text-sm font-semibold">Part {metadata.partNumber}</p>
+        </div>
+      )}
+
+      {metadata.selectedParts && (
+        <div className="w-full space-y-1.5">
+          <p className="text-xs text-muted-foreground font-semibold">Các phần thi được chọn</p>
+          <div className="flex flex-wrap gap-1.5">
+            {(typeof metadata.selectedParts === 'string' 
+              ? metadata.selectedParts.replace(/[\[\]\s]/g, '').split(',') 
+              : Array.isArray(metadata.selectedParts) ? metadata.selectedParts : []
+            ).map((part: string | number) => (
+              <Badge key={part} variant="info" mode="subtle" size="sm">
+                Part {part}
+              </Badge>
+            ))}
           </div>
-        )}
-        {(record.metadata?.subTopic || record.metadata?.part1Subtopic || record.metadata?.part2And3Subtopic) && (
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Chủ đề phụ</p>
-            <p className="text-sm font-semibold">
-              {record.metadata.subTopic || record.metadata.part1Subtopic || record.metadata.part2And3Subtopic}
-            </p>
-          </div>
-        )}
-        {record.metadata?.level && (
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Trình độ</p>
-            <Badge variant="brandPrimary" mode="subtle" size="sm">{record.metadata.level}</Badge>
-          </div>
-        )}
-        {isCamMethod && record.metadata?.vocabCount && (
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Số lượng từ</p>
-            <p className="text-sm font-semibold">{record.metadata.vocabCount} mục tiêu</p>
-          </div>
-        )}
-        {!isCamMethod && record.metadata?.partNumber && (
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Phần thi</p>
-            <p className="text-sm font-semibold">Part {record.metadata.partNumber}</p>
-          </div>
-        )}
-        {!isCamMethod && record.metadata?.wordCount && (
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Số lượng từ</p>
-            <p className="text-sm font-semibold">{record.metadata.wordCount} từ</p>
-          </div>
-        )}
-        {!isCamMethod && record.metadata?.selectedParts && (
-          <div className="sm:col-span-5 space-y-1.5">
-            <p className="text-xs text-muted-foreground">Các phần thi được chọn</p>
-            <div className="flex flex-wrap gap-1.5">
-              {record.metadata.selectedParts.replace(/[\[\]\s]/g, '').split(',').map((part: string) => (
-                <Badge key={part} variant="outline" size="sm" className="bg-background/50">
-                  Part {part}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        )}
-        {isCamMethod && record.metadata?.vocabList && (
-          <div className="sm:col-span-5 space-y-1.5">
-            <p className="text-xs text-muted-foreground">Danh sách từ vựng</p>
-            <div className="flex flex-wrap gap-1.5">
-              {record.metadata.vocabList.split(',').map((word: string, i: number) => (
-                <Badge key={i} variant="info" mode="subtle" size="sm">
-                  {word.trim()}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * General fallback renderer
+ */
+const GeneralMetadata: React.FC<{ metadata: any }> = ({ metadata }) => {
+  return (
+    <div className="bg-muted/30 rounded-lg border p-3 flex items-start gap-3">
+      <Info size={16} className="text-muted-foreground mt-0.5" />
+      <div className="space-y-2 w-full">
+        <p className="text-xs font-semibold text-muted-foreground border-b pb-1">Chi tiết kỹ thuật</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+           {Object.entries(metadata).map(([key, value]) => (
+             <div key={key} className="text-[10px] bg-background/50 border px-2 py-1 rounded flex justify-between items-center gap-2">
+                <span className="text-muted-foreground font-medium uppercase tracking-wider">{key}</span> 
+                <span className="font-mono text-foreground truncate max-w-[150px]" title={String(value)}>{String(value)}</span>
+             </div>
+           ))}
+        </div>
       </div>
     </div>
   );

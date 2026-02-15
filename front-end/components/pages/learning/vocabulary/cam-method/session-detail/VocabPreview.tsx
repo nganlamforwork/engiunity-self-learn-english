@@ -37,10 +37,10 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
           const definition = wordObj.definition;
           const example = wordObj.example;
           
-          const defVi = typeof definition === 'object' ? definition.vi : (typeof definition === 'string' ? definition : '');
-          const defEn = typeof definition === 'object' ? definition.en : null;
-          const exVi = typeof example === 'object' ? example.vi : null;
-          const exEn = typeof example === 'object' ? example.en : (typeof example === 'string' ? example : null);
+          const defVi = (definition && typeof definition === 'object') ? (definition as any).vi : (typeof definition === 'string' ? definition : '');
+          const defEn = (definition && typeof definition === 'object') ? (definition as any).en : null;
+          const exVi = (example && typeof example === 'object') ? (example as any).vi : null;
+          const exEn = (example && typeof example === 'object') ? (example as any).en : (typeof example === 'string' ? example : null);
 
           return (
             <div 
