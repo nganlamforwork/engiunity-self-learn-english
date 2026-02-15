@@ -128,7 +128,7 @@ export function CEFRLinearProgress({
                     className="py-1 px-2 bg-background/95 backdrop-blur-sm shadow-md"
                     style={{ borderColor: `${mColor}40` }}
                   >
-                    <p className="text-[10px] font-bold" style={{ color: mColor }}>{m.label}</p>
+                    <p className="text-xs font-bold" style={{ color: mColor }}>{m.label}</p>
                   </TooltipContent>
                 </Tooltip>
               );

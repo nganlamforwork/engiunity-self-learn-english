@@ -151,12 +151,12 @@ function CriterionAccordionItem({ value, title, score, feedback, strengths, impr
           </div>
         </div>
       </AccordionTrigger>
-      <AccordionContent className="pb-6">
-        <div className="space-y-4 pt-1">
-          <div className="sm:hidden mb-4">
+      <AccordionContent>
+        <div className="space-y-2">
+          <div className="sm:hidden">
             <CEFRLinearProgress value={score} max={9} milestones={CEFR_MILESTONES} />
           </div>
-          <p className="text-muted-foreground leading-relaxed italic text-sm">"{feedback}"</p>
+          <p className="text-muted-foreground italic text-sm">"{feedback}"</p>
           
           <div className="grid sm:grid-cols-2 gap-6 pt-2">
             {strengths.length > 0 && (
@@ -166,7 +166,7 @@ function CriterionAccordionItem({ value, title, score, feedback, strengths, impr
                 </p>
                 <ul className="space-y-1.5 pl-1">
                   {strengths.map((strength, idx) => (
-                    <li key={idx} className="text-sm text-foreground leading-snug flex items-start gap-2">
+                    <li key={idx} className="text-sm text-foreground flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-success shrink-0" />
                       {strength}
                     </li>
@@ -182,8 +182,8 @@ function CriterionAccordionItem({ value, title, score, feedback, strengths, impr
                 </p>
                 <ul className="space-y-1.5 pl-1">
                   {improvements.map((improvement, idx) => (
-                    <li key={idx} className="text-sm text-foreground/80 leading-snug flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary/60 shrink-0" />
+                    <li key={idx} className="text-sm text-foreground flex items-start gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
                       {improvement}
                     </li>
                   ))}
