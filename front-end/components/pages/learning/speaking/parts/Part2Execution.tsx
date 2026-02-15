@@ -9,7 +9,7 @@ import { useGradePart, usePartDetails, useSubmitPart, useSubmitResponse } from '
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
 import { cn } from '@/lib/utils';
 import { PartStatus } from '@/types/speaking-simulation';
-import { Loader2, PanelLeftClose, PanelLeftOpen, Pause, PenLine, Play, RotateCcw, StickyNote } from 'lucide-react';
+import { CheckCircle, Loader2, PanelLeftClose, PanelLeftOpen, Pause, PenLine, Play, RotateCcw, StickyNote } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PartSkippedView } from './PartSkippedView';
@@ -89,8 +89,8 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
       });
 
       setShowGrading(true);
-    } catch (error) {
-      console.error('Failed to submit and grade:', error);
+    } catch (err) {
+      // Error is handled by hooks
     }
   };
 
@@ -142,6 +142,25 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
         part2Status={session.part2Status}
         part3Status={session.part3Status}
       />
+
+      {/* Completion Section */}
+      {mainResponse.trim() !== '' && partDetails?.status !== PartStatus.MARKED && (
+        <div className="flex flex-col items-center justify-center gap-4 animate-in fade-in zoom-in-95 duration-500">
+          <div className="flex items-center gap-3 text-success font-bold text-xl">
+            <CheckCircle className="h-7 w-7" />
+            Bạn đã hoàn thiện phần trả lời!
+          </div>
+          <Button 
+            variant="success" 
+            size="lg" 
+            className="h-14 px-10 rounded-xl font-black text-lg shadow-xl shadow-success/20 hover:scale-[1.02] active:scale-95 transition-all"
+            onClick={handleSubmit}
+            isLoading={submitMutation.isPending || gradeMutation.isPending}
+          >
+            Chấm điểm ngay
+          </Button>
+        </div>
+      )}
 
       {/* Cue Card */}
       <Card className="border-primary bg-primary/5 p-4">
@@ -233,7 +252,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
                 onChange={(e) => setPreparationNotes(e.target.value)}
                 placeholder="Take notes here..."
                 className="min-h-[300px] font-mono text-sm resize-none bg-transparent border-none focus-visible:ring-0 p-0 placeholder:text-amber-900/20 dark:placeholder:text-amber-100/20 leading-relaxed"
-                disabled={isDone || isMarked}
+                disabled={isMarked}
               />
             </div>
           </Card>
@@ -244,7 +263,12 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
           <div className="p-4 border-b bg-muted/20 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <PenLine className="h-4 w-4 text-primary" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Đáp án của bạn</h3>
+              <h3 className="font-bold text-xs uppercase tracking-wider text-muted-foreground mr-2">Đáp án của bạn</h3>
+              {mainResponse.trim().split(/\s+/).filter(Boolean).length >= 150 && (
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 animate-in fade-in slide-in-from-right-2 hidden sm:inline">
+                  ✨ Bạn đã hoàn tất phần trả lời, hãy nộp bài ngay!
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -258,7 +282,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
               onChange={(e) => setMainResponse(e.target.value)}
               placeholder="Bắt đầu viết đáp án của bạn tại đây..."
               className="min-h-[400px] text-xl md:text-2xl font-serif leading-[1.8] focus-visible:ring-0 ring-offset-0 border-none px-0 py-0 resize-none transition-all placeholder:text-muted-foreground/20"
-              disabled={isDone || isMarked}
+              disabled={isMarked}
             />
 
             <div className="mt-8 flex justify-between items-center border-t pt-6">
@@ -290,7 +314,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
       </div>
 
       <div className="flex justify-end gap-3">
-        {(isPending || isDoing) && (
+        {(isPending || isDoing || isDone) && mainResponse.trim() === '' && (
           <Button
             size="sm"
             onClick={handleSubmit}
@@ -301,25 +325,20 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
           </Button>
         )}
 
-        {isDone && (
-          <Button
-            size="sm"
-            onClick={handleGrade}
-            disabled={gradeMutation.isPending}
-          >
-            {gradeMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Chấm điểm phần này
-          </Button>
-        )}
-
         {isMarked && (
           <Button
             size="sm"
             variant="success"
             onClick={() => setShowGrading(true)}
           >
-            Xem kết quả chấm bài
+            Xem kết quả
           </Button>
+        )}
+
+        {isDone && !gradeMutation.isPending && !submitMutation.isPending && (
+          <p className="text-[10px] text-muted-foreground italic mt-2 text-right w-full">
+            Có thể chỉnh sửa và nộp lại nếu chấm điểm lỗi
+          </p>
         )}
       </div>
 

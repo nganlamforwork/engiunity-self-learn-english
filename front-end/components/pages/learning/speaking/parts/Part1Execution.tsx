@@ -13,7 +13,7 @@ import {
 } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
 import { PartStatus } from '@/types/speaking-simulation';
-import { ArrowRight, ChevronLeft, Loader2 } from 'lucide-react';
+import { ArrowRight, CheckCircle, ChevronLeft, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PartSkippedView } from './PartSkippedView';
@@ -61,6 +61,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
   const totalQuestions = partDetails.questions.length;
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
   const isPending = partDetails.status === PartStatus.PENDING;
+  const isDoing = partDetails.status === PartStatus.DOING;
   const isDone = partDetails.status === PartStatus.DONE;
   const isMarked = partDetails.status === PartStatus.MARKED;
 
@@ -91,8 +92,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
         setCurrentQuestionIndex((prev) => prev + 1);
       }
     } catch (error) {
-      console.error('Failed to save response:', error);
-      // Error handling - could show toast notification here
+      // Error is handled by hooks
     }
   };
 
@@ -134,8 +134,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
 
       setShowGrading(true);
     } catch (error) {
-      console.error('Failed to submit and grade:', error);
-      // If grading fails but submit succeeded, user can retry grading
+      // Error is handled by useGradePart / useSubmitPart hooks
     }
   };
 
@@ -172,21 +171,41 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
       />
 
       {/* Question Stepper */}
-      {(isPending || partDetails.status === PartStatus.DOING) && (
-        <QuestionStepper
-          totalQuestions={totalQuestions}
-          currentQuestionIndex={currentQuestionIndex}
-          answeredQuestions={answeredQuestions}
-        />
+      <QuestionStepper
+        totalQuestions={totalQuestions}
+        currentQuestionIndex={currentQuestionIndex}
+        answeredQuestions={answeredQuestions}
+        onStepClick={setCurrentQuestionIndex}
+      />
+
+      {/* Completion Section */}
+      {answeredQuestions.every(Boolean) && partDetails?.status !== PartStatus.MARKED && (
+        <div className="flex flex-col items-center justify-center gap-4 animate-in fade-in zoom-in-95 duration-500">
+          <div className="flex items-center gap-3 text-success font-bold text-xl">
+            <CheckCircle className="h-7 w-7" />
+            Bạn đã hoàn thiện tất cả câu trả lời!
+          </div>
+          <Button 
+            variant="success" 
+            size="lg" 
+            onClick={handleSubmit}
+            isLoading={submitMutation.isPending || gradeMutation.isPending}
+          >
+            Chấm điểm ngay
+          </Button>
+        </div>
       )}
 
       {/* Current Question Card */}
       <div className="space-y-4">
         {/* Question */}
-        <div>
-          <span className="text-sm font-medium text-muted-foreground">
-            Câu hỏi {currentQuestionIndex + 1} trên {totalQuestions}
-          </span>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-muted-foreground">
+              Câu hỏi {currentQuestionIndex + 1} trên {totalQuestions}
+            </span>
+            {/* Completion message removed from here to be centered below */}
+          </div>
           <p className="text-lg font-semibold">{currentQuestion.questionText}</p>
         </div>
 
@@ -197,7 +216,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
             onChange={(e) => handleResponseChange(e.target.value)}
             placeholder="Nhập câu trả lời của bạn tại đây..."
             className="min-h-[150px]"
-            disabled={isDone || isMarked}
+            disabled={isMarked}
           />
 
           <div className="flex justify-end items-center gap-2 text-sm font-medium">
@@ -219,7 +238,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
         </div>
 
         <div className="flex gap-2">
-          {(isPending || partDetails.status === PartStatus.DOING) && !isLastQuestion && (
+          {(isPending || isDoing || isDone || isMarked) && !isLastQuestion && (
             <Button 
               size="sm"
               onClick={handleNext} 
@@ -229,11 +248,11 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
               {submitResponseMutation.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Lưu câu {currentQuestionIndex + 1} & Tiếp theo
+              Lưu & Tiếp theo
             </Button>
           )}
 
-          {(isPending || partDetails.status === PartStatus.DOING) && isLastQuestion && (
+          {(isPending || isDoing || isDone) && isLastQuestion && !answeredQuestions.every(Boolean) && (
             <Button
               size="sm"
               onClick={handleSubmit}
@@ -246,18 +265,15 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
             </Button>
           )}
 
-          {isDone && (
-            <Button size="sm" onClick={handleGrade} disabled={gradeMutation.isPending}>
-              {gradeMutation.isPending && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
-              Chấm điểm phần này
-            </Button>
+          {isDone && !gradeMutation.isPending && !submitMutation.isPending && (
+            <p className="text-[10px] text-muted-foreground italic absolute -bottom-6 right-0">
+               Có thể chỉnh sửa và nộp lại nếu chấm điểm lỗi
+            </p>
           )}
 
           {isMarked && (
-            <Button size="sm" variant="success" onClick={() => setShowGrading(true)}>
-              Xem kết quả chấm bài
+            <Button size="sm" variant="success" onClick={() => setShowGrading(true)} className="ml-2">
+              Xem kết quả
             </Button>
           )}
         </div>

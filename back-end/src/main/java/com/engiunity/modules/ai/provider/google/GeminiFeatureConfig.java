@@ -77,6 +77,28 @@ public class GeminiFeatureConfig {
                             GeminiModel.FLASH_LITE_2_5.getValue(),
                             GeminiModel.FLASH_LATEST.getValue(),
                             GeminiModel.PRO_LATEST.getValue()))
+                    .build(),
+            AIFeature.SPEAKING_GRADING_PER_PART, FeatureModelConfig.builder()
+                    .recommendedModel(GeminiModel.FLASH_2_5.getValue())
+                    .allowedModels(List.of(
+                            GeminiModel.FLASH_2_5.getValue(),
+                            GeminiModel.PRO_2_5.getValue(),
+                            GeminiModel.PRO_1_5.getValue(),
+                            GeminiModel.FLASH_2_0.getValue(),
+                            GeminiModel.FLASH_LITE_2_5.getValue(),
+                            GeminiModel.FLASH_LATEST.getValue(),
+                            GeminiModel.PRO_LATEST.getValue()))
+                    .build(),
+            AIFeature.SPEAKING_GRADING_FINAL, FeatureModelConfig.builder()
+                    .recommendedModel(GeminiModel.FLASH_2_5.getValue())
+                    .allowedModels(List.of(
+                            GeminiModel.FLASH_2_5.getValue(),
+                            GeminiModel.PRO_2_5.getValue(),
+                            GeminiModel.PRO_1_5.getValue(),
+                            GeminiModel.FLASH_2_0.getValue(),
+                            GeminiModel.FLASH_LITE_2_5.getValue(),
+                            GeminiModel.FLASH_LATEST.getValue(),
+                            GeminiModel.PRO_LATEST.getValue()))
                     .build()
     );
 }

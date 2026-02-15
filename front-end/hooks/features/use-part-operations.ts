@@ -5,6 +5,8 @@ import {
   SubmitPartRequest,
 } from '@/types/speaking-simulation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { toast } from 'sonner';
 
 // Fetch part details
 async function fetchPartDetails(
@@ -57,6 +59,10 @@ export function useSubmitResponse() {
         queryKey: ['partDetails', variables.sessionId, variables.request.partNumber],
       });
     },
+    onError: (error: AxiosError<{ message?: string }>) => {
+      const message = error.response?.data?.message || 'Không thể lưu câu trả lời. Vui lòng thử lại.';
+      toast.error(message);
+    },
   });
 }
 
@@ -96,6 +102,10 @@ export function useSubmitPart() {
       });
       queryClient.invalidateQueries({ queryKey: ['simulationSessions'] });
     },
+    onError: (error: AxiosError<{ message?: string }>) => {
+      const message = error.response?.data?.message || 'Không thể nộp bài. Vui lòng thử lại.';
+      toast.error(message);
+    },
   });
 }
 
@@ -119,6 +129,10 @@ export function useSubmitAndGradeAll() {
         queryKey: ['simulationSession', sessionId],
       });
       queryClient.invalidateQueries({ queryKey: ['simulationSessions'] });
+    },
+    onError: (error: AxiosError<{ message?: string }>) => {
+      const message = error.response?.data?.message || 'Không thể nộp và chấm điểm tất cả. Vui lòng thử lại.';
+      toast.error(message);
     },
   });
 }
@@ -153,6 +167,10 @@ export function useGradePart() {
         queryKey: ['partDetails', variables.sessionId, variables.partNumber],
       });
       queryClient.invalidateQueries({ queryKey: ['simulationSessions'] });
+    },
+    onError: (error: AxiosError<{ message?: string }>) => {
+      const message = error.response?.data?.message || 'Không thể chấm điểm part này. Vui lòng thử lại.';
+      toast.error(message);
     },
   });
 }
