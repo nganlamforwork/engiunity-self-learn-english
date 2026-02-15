@@ -24,19 +24,19 @@ interface SessionCardProps {
 const statusMap = {
   [SessionStatus.NEW]: { 
     label: 'Mới', 
-    className: 'bg-blue-500/10 text-blue-600 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-900/30' 
+    className: 'bg-info/10 text-info border-info/20 dark:bg-info/20 dark:text-info/40 dark:border-info/30' 
   },
   [SessionStatus.LEARNING]: { 
     label: 'Đang học', 
-    className: 'bg-orange-500/10 text-orange-600 border-orange-200 dark:bg-orange-500/20 dark:text-orange-400 dark:border-orange-900/30' 
+    className: 'bg-warning/10 text-warning border-warning/20 dark:bg-warning/20 dark:text-warning/40 dark:border-warning/30' 
   },
   [SessionStatus.COMPLETED]: { 
     label: 'Hoàn thành', 
-    className: 'bg-emerald-500/10 text-emerald-600 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-900/30' 
+    className: 'bg-success/10 text-success border-success/20 dark:bg-success/20 dark:text-success/40 dark:border-success/30' 
   },
   [SessionStatus.ARCHIVED]: { 
     label: 'Lưu trữ', 
-    className: 'bg-slate-500/10 text-slate-600 border-slate-200 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-800' 
+    className: 'bg-muted/10 text-muted border-muted/20 dark:bg-muted/20 dark:text-muted/40 dark:border-muted/30' 
   },
   [SessionStatus.DELETED]: { 
     label: 'Đã xóa', 
@@ -191,7 +191,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
             <Button 
               variant="outline" 
               size="sm" 
-              className="flex-1 font-bold border-emerald-200 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+              className="flex-1 font-bold border-success/20 text-success hover:bg-success/10 dark:border-success/30 dark:text-success/40 dark:hover:bg-success/10"
               onClick={() => unarchiveSession(id)}
               disabled={isUnarchiving}
               startIcon={<RotateCw className={cn(isUnarchiving && "animate-spin")} />}

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { TTSButton } from '@/components/ui/tts-button';
-import { useGradePart, usePartDetails, useSubmitPart, useSubmitResponse } from '@/hooks/features/use-part-operations';
+import { useGradePart, usePartDetails, useSubmitAndGradeAll, useSubmitPart, useSubmitResponse } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
 import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
@@ -27,6 +27,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
   const submitResponseMutation = useSubmitResponse();
   const submitMutation = useSubmitPart();
   const gradeMutation = useGradePart();
+  const submitAndGradeAllMutation = useSubmitAndGradeAll();
 
   const [preparationNotes, setPreparationNotes] = useState('');
   const [mainResponse, setMainResponse] = useState('');
@@ -98,7 +99,9 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
         if (nextPart) {
           router.push(getPartPath(sessionId, nextPart));
         } else {
-          router.push(`/learning/speaking/simulation/sessions/${sessionId}`);
+          // This is the last selected part, trigger overall grading
+          await submitAndGradeAllMutation.mutateAsync(sessionId);
+          router.push(`/learning/speaking/simulation/sessions/${sessionId}/result`);
         }
       }
     } catch (err) {
@@ -122,8 +125,8 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
   const getWordCountColor = () => {
     if (wordCount === 0) return 'text-muted-foreground';
     if (wordCount < 150) return 'text-destructive';
-    if (wordCount < 100) return 'text-yellow-500';
-    if (wordCount <= 250) return 'text-emerald-500';
+    if (wordCount < 100) return 'text-warning';
+    if (wordCount <= 250) return 'text-success';
     return 'text-muted-foreground';
   };
 
@@ -317,8 +320,8 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
                 size="sm"
                 variant={wordCount >= 100 ? "success" : "brandPrimary"}
                 onClick={handleSubmit}
-                disabled={wordCount < 100 || !mainResponse.trim() || submitMutation.isPending || gradeMutation.isPending}
-                startIcon={(submitMutation.isPending || gradeMutation.isPending) ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : wordCount < 100 ? <AlertCircle /> : <Send />}
+                disabled={wordCount < 100 || !mainResponse.trim() || submitMutation.isPending || gradeMutation.isPending || submitAndGradeAllMutation.isPending}
+                startIcon={(submitMutation.isPending || gradeMutation.isPending || submitAndGradeAllMutation.isPending) ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : wordCount < 100 ? <AlertCircle /> : <Send />}
               >
                 {session?.gradingMode === 'PER_PART' ? 'Nộp bài & Chấm điểm Part 2' : 'Hoàn thành Part 2'}
               </Button>

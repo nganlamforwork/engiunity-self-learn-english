@@ -198,7 +198,7 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
             <Button 
               variant="outline" 
               size="sm" 
-              className="flex-1 font-bold border-emerald-200 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+              className="flex-1 font-bold border-success text-success hover:bg-success/50 dark:border-success/30 dark:text-success/40 dark:hover:bg-success/10"
               onClick={() => unarchiveSession(id)}
               disabled={isUnarchiving}
               startIcon={<RotateCw className={cn(isUnarchiving && "animate-spin")} />}

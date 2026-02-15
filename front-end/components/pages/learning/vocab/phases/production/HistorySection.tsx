@@ -48,9 +48,9 @@ export const HistorySection: React.FC<HistorySectionProps> = ({ history }) => {
                                         {/* Prominent Score */}
                                         <div className={cn(
                                             "text-lg font-black",
-                                            attempt.aiEvaluation?.score! >= 80 ? "text-emerald-600" :
-                                            attempt.aiEvaluation?.score! >= 50 ? "text-amber-600" :
-                                            "text-red-600"
+                                            attempt.aiEvaluation?.score! >= 80 ? "text-success" :
+                                            attempt.aiEvaluation?.score! >= 50 ? "text-warning" :
+                                            "text-destructive"
                                         )}>
                                             {attempt.aiEvaluation?.score} điểm
                                         </div>

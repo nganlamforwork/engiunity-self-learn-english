@@ -32,23 +32,23 @@ interface SimulationSessionTableViewProps {
 const statusMap = {
   [SessionStatus.NEW]: { 
     label: 'Mới', 
-    className: 'bg-blue-500/10 text-blue-500 border-blue-500/20' 
+    className: 'bg-info/10 text-info border-info/20' 
   },
   [SessionStatus.IN_PROGRESS]: { 
     label: 'Đang luyện tập', 
-    className: 'bg-orange-500/10 text-orange-500 border-orange-500/20' 
+    className: 'bg-warning/10 text-warning border-warning/20' 
   },
   [SessionStatus.PARTIALLY_COMPLETED]: { 
     label: 'Cần chấm điểm', 
-    className: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' 
+    className: 'bg-warning/10 text-warning border-warning/20' 
   },
   [SessionStatus.COMPLETED]: { 
     label: 'Hoàn thành', 
-    className: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
+    className: 'bg-success/10 text-success border-success/20' 
   },
   [SessionStatus.ARCHIVED]: { 
     label: 'Lưu trữ', 
-    className: 'bg-slate-500/10 text-slate-500 border-slate-500/20' 
+    className: 'bg-muted/10 text-muted border-muted/20' 
   },
   [SessionStatus.DELETED]: { 
     label: 'Đã xóa', 
@@ -62,8 +62,8 @@ const gradingModeLabels = {
 };
 
 const sourceLabels = {
-  [QuestionsSource.AI_GENERATED]: { label: 'AI Generated', className: 'text-blue-600 bg-blue-50 dark:bg-blue-500/10' },
-  [QuestionsSource.MANUAL]: { label: 'Thủ công', className: 'text-amber-600 bg-amber-50 dark:bg-amber-500/10' },
+  [QuestionsSource.AI_GENERATED]: { label: 'AI Generated', className: 'text-info bg-info/10 dark:bg-info/10' },
+  [QuestionsSource.MANUAL]: { label: 'Thủ công', className: 'text-warning bg-warning/10 dark:bg-warning/10' },
   [QuestionsSource.CSV_IMPORT]: { label: 'Import CSV', className: 'text-purple-600 bg-purple-50 dark:bg-purple-500/10' },
 };
 
@@ -169,7 +169,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="h-8 w-8 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                        className="h-8 w-8 text-success hover:bg-success/50 dark:text-success/40 dark:hover:bg-success/10"
                         onClick={() => unarchiveSession(id)}
                         disabled={isUnarchiving}
                         title="Phục hồi"

@@ -31,19 +31,19 @@ interface SessionTableViewProps {
 const statusMap = {
   [SessionStatus.NEW]: { 
     label: 'Mới', 
-    className: 'bg-blue-500/10 text-blue-500 border-blue-500/20' 
+    className: 'bg-info/10 text-info border-info/20' 
   },
   [SessionStatus.LEARNING]: { 
     label: 'Đang học', 
-    className: 'bg-orange-500/10 text-orange-500 border-orange-500/20' 
+    className: 'bg-warning/10 text-warning border-warning/20' 
   },
   [SessionStatus.COMPLETED]: { 
     label: 'Hoàn thành', 
-    className: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
+    className: 'bg-success/10 text-success border-success/20' 
   },
   [SessionStatus.ARCHIVED]: { 
     label: 'Lưu trữ', 
-    className: 'bg-slate-500/10 text-slate-500 border-slate-500/20' 
+    className: 'bg-muted/10 text-muted border-muted/20' 
   },
   [SessionStatus.DELETED]: { 
     label: 'Đã xóa', 
@@ -133,7 +133,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="h-8 w-8 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                        className="h-8 w-8 text-success hover:bg-success/10 dark:text-success/40 dark:hover:bg-success/10"
                         onClick={() => unarchiveSession(id)}
                         disabled={isUnarchiving}
                         title="Phục hồi"

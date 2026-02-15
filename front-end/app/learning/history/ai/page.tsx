@@ -563,7 +563,7 @@ export default function AIUsageHistoryPage() {
                 {selectedRecord.cost > 0 && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Chi phí ước tính</p>
-                    <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                    <p className="text-sm font-bold text-success">
                       ${selectedRecord.cost.toFixed(6)}
                     </p>
                   </div>

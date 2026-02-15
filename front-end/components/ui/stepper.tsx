@@ -160,7 +160,7 @@ export const Stepper: React.FC<StepperProps> = ({
                   <motion.div 
                     initial={false}
                     animate={{ width: isCompleted ? "100%" : "0%" }}
-                    className="h-full bg-emerald-500 transition-all duration-700"
+                    className="h-full bg-success transition-all duration-700"
                   />
                 </div>
               )}

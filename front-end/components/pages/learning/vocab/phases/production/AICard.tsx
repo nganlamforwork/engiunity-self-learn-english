@@ -14,10 +14,10 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
     <div className="space-y-4 p-6">
         <div className="space-y-3">
             <h4 className="flex items-center gap-2 text-sm font-bold text-muted-foreground px-1">
-                <Sparkles size={14} className="text-emerald-500" /> Nhận xét tổng quan
+                <Sparkles size={14} className="text-success" /> Nhận xét tổng quan
             </h4>
             <div className="relative">
-                <div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500/30 rounded-full" />
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-success/30 rounded-full" />
                 <p className="text-sm leading-relaxed text-foreground/80 pl-5 py-1">
                     {lastAttempt.aiEvaluation?.overallFeedback}
                 </p>
@@ -36,7 +36,7 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                             ))}
                         </ul>
                     ) : (
-                        <div className="flex items-center gap-2 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-sm italic text-emerald-600 dark:text-emerald-400">
+                        <div className="flex items-center gap-2 p-4 bg-success/10 border border-success/20 rounded-xl text-sm italic text-success dark:text-success/40">
                             <CheckCircle2 size={16} /> <span>Không phát hiện lỗi ngữ pháp nghiêm trọng.</span>
                         </div>
                     )}

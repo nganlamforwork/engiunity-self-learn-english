@@ -58,7 +58,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                     className={cn(
                       "p-3 rounded-xl border transition-all duration-300",
                       isUsed 
-                        ? "bg-emerald-500/5 border-emerald-500/20 dark:bg-emerald-500/10 dark:border-emerald-500/30" 
+                        ? "bg-success/5 border-success/20 dark:bg-success/10 dark:border-success/30" 
                         : "bg-muted"
                     )}
                   >
@@ -67,7 +67,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                         <div className="flex items-center gap-2">
                           <span className={cn(
                             "font-bold text-sm",
-                            isUsed ? "text-emerald-600 dark:text-emerald-400" : "text-foreground/70"
+                            isUsed ? "text-success dark:text-success/40" : "text-foreground/70"
                           )}>
                             {word.word}
                           </span>
@@ -78,7 +78,7 @@ export const VocabularyList: React.FC<VocabularyListProps> = ({
                         </div>
                         <p className="text-xs text-muted-foreground line-clamp-1">{word.definition.vi}</p>
                       </div>
-                      {isUsed && <CheckCircle2 size={16} className="text-emerald-500 min-w-5" />}
+                      {isUsed && <CheckCircle2 size={16} className="text-success min-w-5" />}
                     </div>
                   </div>
                 );

@@ -9,6 +9,7 @@ import { TTSButton } from '@/components/ui/tts-button';
 import {
   useGradePart,
   usePartDetails,
+  useSubmitAndGradeAll,
   useSubmitPart,
   useSubmitResponse,
 } from '@/hooks/features/use-part-operations';
@@ -31,6 +32,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
   const submitResponseMutation = useSubmitResponse();
   const submitMutation = useSubmitPart();
   const gradeMutation = useGradePart();
+  const submitAndGradeAllMutation = useSubmitAndGradeAll();
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<Record<string, string>>({});
@@ -144,7 +146,9 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
         if (nextPart) {
           router.push(getPartPath(sessionId, nextPart));
         } else {
-          router.push(`/learning/speaking/simulation/sessions/${sessionId}`);
+          // This is the last selected part, trigger overall grading
+          await submitAndGradeAllMutation.mutateAsync(sessionId);
+          router.push(`/learning/speaking/simulation/sessions/${sessionId}/result`);
         }
       }
     } catch (error) {
@@ -167,8 +171,8 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
   const getWordCountColor = () => {
     if (wordCount === 0) return 'text-muted-foreground';
     if (wordCount < 30) return 'text-destructive';
-    if (wordCount < 50) return 'text-yellow-500';
-    if (wordCount <= 80) return 'text-emerald-500';
+    if (wordCount < 50) return 'text-warning';
+    if (wordCount <= 80) return 'text-success';
     return 'text-muted-foreground';
   };
 
@@ -217,9 +221,9 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
                 size="lg" 
                 className="h-14 px-10 rounded-xl font-black text-lg shadow-xl shadow-success/20 hover:scale-[1.02] active:scale-95 transition-all"
                 onClick={handleSubmit}
-                isLoading={submitMutation.isPending || gradeMutation.isPending}
+                isLoading={submitMutation.isPending || gradeMutation.isPending || submitAndGradeAllMutation.isPending}
               >
-                Chấm điểm ngay
+                {session?.gradingMode === 'PER_PART' ? 'Chấm điểm ngay' : 'Hoàn thành Part 3'}
               </Button>
             </div>
           )}
@@ -286,12 +290,12 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
                 <Button
                   size="sm"
                   onClick={handleSubmit}
-                  disabled={!currentAnswered || submitMutation.isPending || gradeMutation.isPending}
+                  disabled={!currentAnswered || submitMutation.isPending || gradeMutation.isPending || submitAndGradeAllMutation.isPending}
                 >
-                  {(submitMutation.isPending || gradeMutation.isPending) && (
+                  {(submitMutation.isPending || gradeMutation.isPending || submitAndGradeAllMutation.isPending) && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Nộp bài & Chấm điểm Part 3
+                  Nộp bài & {session?.gradingMode === 'PER_PART' ? 'Chấm điểm' : 'Hoàn thành'} Part 3
                 </Button>
               )}
 

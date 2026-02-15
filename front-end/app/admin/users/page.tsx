@@ -6,68 +6,7 @@ import {
   AvatarImage
 } from "@/components/ui/avatar";
 
-import { useEffect, useState, useMemo } from "react";
-import { 
-  useAdminUsers, 
-  useCreateUser, 
-  useUpdateUser, 
-  useDeleteUser,
-  useAdminUser
-} from "@/hooks/features/use-admin-users";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { 
-  MoreHorizontal, 
-  Trash2, 
-  Mail, 
-  Calendar as CalendarIcon, 
-  Shield, 
-  Activity, 
-  Search, 
-  Plus, 
-  RotateCcw,
-  CheckCircle2,
-  XCircle,
-  Filter,
-  Eye,
-  Settings,
-  RefreshCw
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
+import { CopyButton } from "@/components/copy-button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -79,12 +18,24 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { cn } from "@/lib/utils";
-import { CopyButton } from "@/components/copy-button";
-import { toast } from "sonner";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Form,
   FormControl,
@@ -93,6 +44,53 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  useAdminUser,
+  useAdminUsers,
+  useCreateUser,
+  useDeleteUser,
+  useUpdateUser
+} from "@/hooks/features/use-admin-users";
+import { cn } from "@/lib/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { format } from "date-fns";
+import {
+  Activity,
+  Calendar as CalendarIcon,
+  CheckCircle2,
+  Filter,
+  Mail,
+  MoreHorizontal,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Settings,
+  Shield,
+  Trash2,
+  XCircle
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 const userSchema = z.object({
   name: z.string().min(2, "Tên hiển thị phải có ít nhất 2 ký tự"),
@@ -470,7 +468,7 @@ export default function UserManagementPage() {
                         Đã xóa
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 gap-1 rounded-md">
+                      <Badge variant="outline" className="bg-success/10 text-success border-success/20 dark:bg-success/20 dark:text-success/40 dark:border-success/30 gap-1 rounded-md">
                         <CheckCircle2 className="h-3 w-3" />
                         Hoạt động
                       </Badge>
