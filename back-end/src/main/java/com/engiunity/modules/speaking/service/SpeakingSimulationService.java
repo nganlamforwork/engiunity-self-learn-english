@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Service layer for Speaking Simulation sessions.
@@ -64,10 +65,12 @@ public class SpeakingSimulationService {
 
         // Initialize content container
         SpeakingSimulationSession.SimulationContent content = request.getContent();
+        String id = UUID.randomUUID().toString();
 
         if (source == QuestionsSource.AI_GENERATED && (content == null || isContentEmpty(content))) {
             log.info("Generating questions via AI for session");
             var aiRequest = QuestionGenerationRequest.builder()
+                    .id(id)
                     .selectedParts(request.getSelectedParts())
                     .part1Topic(request.getPart1Topic())
                     .part1Subtopic(request.getPart1Subtopic())
@@ -97,6 +100,7 @@ public class SpeakingSimulationService {
         }
 
         SpeakingSimulationSession session = SpeakingSimulationSession.builder()
+                .id(id)
                 .userId(userId)
                 .config(SpeakingSimulationSession.SessionConfig.builder()
                         .name(request.getName())
@@ -134,8 +138,8 @@ public class SpeakingSimulationService {
     /**
      * Retrieves a session by ID with ownership verification
      */
-    public SpeakingSimulationSession getSessionById(String sessionId, Long userId) {
-        SpeakingSimulationSession session = sessionRepository.findById(sessionId)
+    public SpeakingSimulationSession getSessionById(String id, Long userId) {
+        SpeakingSimulationSession session = sessionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
 
         if (!session.getUserId().equals(userId)) {
@@ -208,9 +212,9 @@ public class SpeakingSimulationService {
     /**
      * Submits a response to a specific question or cue card
      */
-    public SpeakingSimulationSession submitResponse(String sessionId, Long userId, SubmitResponseRequest request) {
-        log.info("Submitting response for session: {}, part: {}", sessionId, request.getPartNumber());
-        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+    public SpeakingSimulationSession submitResponse(String id, Long userId, SubmitResponseRequest request) {
+        log.info("Submitting response for session: {}, part: {}", id, request.getPartNumber());
+        SpeakingSimulationSession session = getSessionById(id, userId);
         SpeakingSimulationSession.SimulationContent content = session.getContent();
         SpeakingSimulationSession.SimulationJourney journey = session.getJourney();
 
@@ -276,8 +280,8 @@ public class SpeakingSimulationService {
     /**
      * Archives a session
      */
-    public SpeakingSimulationSession archiveSession(String sessionId, Long userId) {
-        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+    public SpeakingSimulationSession archiveSession(String id, Long userId) {
+        SpeakingSimulationSession session = getSessionById(id, userId);
         
         session.getJourney().setOverallStatus(SessionStatus.ARCHIVED);
         session.setArchivedAt(System.currentTimeMillis());
@@ -289,8 +293,8 @@ public class SpeakingSimulationService {
     /**
      * Unarchives a session, restoring it to appropriate active status
      */
-    public SpeakingSimulationSession unarchiveSession(String sessionId, Long userId) {
-        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+    public SpeakingSimulationSession unarchiveSession(String id, Long userId) {
+        SpeakingSimulationSession session = getSessionById(id, userId);
 
         if (session.getJourney().getOverallStatus() != SessionStatus.ARCHIVED) {
             throw new RuntimeException("Only archived sessions can be unarchived");
@@ -308,8 +312,8 @@ public class SpeakingSimulationService {
     /**
      * Soft deletes a session (only archived sessions can be deleted)
      */
-    public void deleteSession(String sessionId, Long userId) {
-        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+    public void deleteSession(String id, Long userId) {
+        SpeakingSimulationSession session = getSessionById(id, userId);
 
         if (session.getJourney().getOverallStatus() != SessionStatus.ARCHIVED) {
             throw new RuntimeException("Only archived sessions can be deleted");
@@ -455,9 +459,9 @@ public class SpeakingSimulationService {
     /**
      * Submits all responses for a specific part (NO auto-grading).
      */
-    public SpeakingSimulationSession submitPart(String sessionId, Long userId, com.engiunity.modules.speaking.dtos.SubmitPartRequest request) {
-        log.info("Submitting Part {} for session: {}", request.getPartNumber(), sessionId);
-        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+    public SpeakingSimulationSession submitPart(String id, Long userId, com.engiunity.modules.speaking.dtos.SubmitPartRequest request) {
+        log.info("Submitting Part {} for session: {}", request.getPartNumber(), id);
+        SpeakingSimulationSession session = getSessionById(id, userId);
         
         Integer partNumber = request.getPartNumber();
         long now = System.currentTimeMillis();
@@ -482,9 +486,9 @@ public class SpeakingSimulationService {
     /**
      * Manually grade a specific part (PER_PART mode).
      */
-    public SpeakingSimulationSession gradePartManually(String sessionId, Long userId, Integer partNumber) {
-        log.info("Manually grading Part {} for session: {}", partNumber, sessionId);
-        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+    public SpeakingSimulationSession gradePartManually(String id, Long userId, Integer partNumber) {
+        log.info("Manually grading Part {} for session: {}", partNumber, id);
+        SpeakingSimulationSession session = getSessionById(id, userId);
         
         // Verify part is DONE (not already MARKED)
         PartStatus status = getPartStatus(session, partNumber);
@@ -505,9 +509,9 @@ public class SpeakingSimulationService {
     /**
      * Submits and grades all parts together (FINAL mode only).
      */
-    public SpeakingSimulationSession submitAndGradeAll(String sessionId, Long userId) {
-        log.info("Submitting and grading all parts for session: {}", sessionId);
-        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+    public SpeakingSimulationSession submitAndGradeAll(String id, Long userId) {
+        log.info("Submitting and grading all parts for session: {}", id);
+        SpeakingSimulationSession session = getSessionById(id, userId);
         
         if (session.getConfig().getGradingMode() != GradingMode.FINAL) {
             throw new RuntimeException("This endpoint is only for FINAL grading mode");
@@ -526,8 +530,8 @@ public class SpeakingSimulationService {
     /**
      * Gets details for a specific part including questions and current responses.
      */
-    public com.engiunity.modules.speaking.dtos.PartDetailsResponse getPartDetails(String sessionId, Long userId, Integer partNumber) {
-        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+    public com.engiunity.modules.speaking.dtos.PartDetailsResponse getPartDetails(String id, Long userId, Integer partNumber) {
+        SpeakingSimulationSession session = getSessionById(id, userId);
         SpeakingSimulationSession.SimulationContent content = session.getContent();
         
         com.engiunity.modules.speaking.dtos.PartDetailsResponse.PartDetailsResponseBuilder builder = 
@@ -557,8 +561,8 @@ public class SpeakingSimulationService {
     /**
      * Gets overall session summary with all parts grading.
      */
-    public com.engiunity.modules.speaking.dtos.SessionSummaryResponse getSessionSummary(String sessionId, Long userId) {
-        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+    public com.engiunity.modules.speaking.dtos.SessionSummaryResponse getSessionSummary(String id, Long userId) {
+        SpeakingSimulationSession session = getSessionById(id, userId);
         SpeakingSimulationSession.SimulationContent content = session.getContent();
         SpeakingSimulationSession.SimulationJourney.PartStates partStates = session.getJourney().getPartStates();
         
@@ -587,7 +591,7 @@ public class SpeakingSimulationService {
         }
         
         return com.engiunity.modules.speaking.dtos.SessionSummaryResponse.builder()
-                .sessionId(session.getId())
+                .id(session.getId())
                 .gradingMode(session.getConfig().getGradingMode())
                 .overallBand(overallBand)
                 .part1(com.engiunity.modules.speaking.dtos.SessionSummaryResponse.PartSummary.builder()
@@ -668,8 +672,16 @@ public class SpeakingSimulationService {
         String topic = partNumber == 1 ? session.getConfig().getPart1Topic() : session.getConfig().getPart2And3Topic();
         String questionsAndResponses = formatQuestionsAndResponses(session, partNumber);
         
+        List<Integer> selectedParts = session.getConfig().getSelectedParts().entrySet().stream()
+                .filter(Map.Entry::getValue)
+                .map(Map.Entry::getKey)
+                .sorted()
+                .toList();
+
         SpeakingSimulationSession.SimulationContent.PartGrading grading = speakingAIService.gradePartPerPart(
                 session.getUserId().toString(),
+                session.getId(),
+                selectedParts,
                 partNumber,
                 topic,
                 questionsAndResponses
@@ -695,10 +707,18 @@ public class SpeakingSimulationService {
         String part2CueCard = formatPart2CueCard(session);
         String part2Response = session.getContent().getPart2().getMainResponse();
         String part3QA = formatQuestionsAndResponses(session, 3);
+
+        List<Integer> selectedParts = session.getConfig().getSelectedParts().entrySet().stream()
+                .filter(Map.Entry::getValue)
+                .map(Map.Entry::getKey)
+                .sorted()
+                .toList();
         
         Map<Integer, SpeakingSimulationSession.SimulationContent.PartGrading> gradingMap = 
                 speakingAIService.gradeAllPartsFinal(
                         session.getUserId().toString(),
+                        session.getId(),
+                        selectedParts,
                         session.getConfig().getPart1Topic(),
                         session.getConfig().getPart2And3Topic(),
                         part1QA,

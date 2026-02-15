@@ -57,7 +57,8 @@ public class SpeakingAIService {
                 .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.JSON)
                 .metadata(Map.of(
-                        "selectedParts", request.getSelectedParts().toString(),
+                        "id", request.getId() != null ? request.getId() : "",
+                        "selectedParts", request.getSelectedParts().keySet().toString(),
                         "part1Topic", request.getPart1Topic() != null ? request.getPart1Topic() : "",
                         "part2And3Topic", request.getPart2And3Topic() != null ? request.getPart2And3Topic() : ""
                 ))
@@ -181,6 +182,8 @@ public class SpeakingAIService {
      */
     public SimulationContent.PartGrading gradePartPerPart(
             String userId,
+            String id,
+            List<Integer> selectedParts,
             Integer partNumber,
             String topic,
             String questionsAndResponses) {
@@ -199,6 +202,8 @@ public class SpeakingAIService {
                 .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.JSON)
                 .metadata(Map.of(
+                        "id", id != null ? id : "",
+                        "selectedParts", selectedParts != null ? selectedParts.toString() : "[]",
                         "partNumber", String.valueOf(partNumber),
                         "topic", topic != null ? topic : ""
                 ))
@@ -230,6 +235,8 @@ public class SpeakingAIService {
      */
     public Map<Integer, SimulationContent.PartGrading> gradeAllPartsFinal(
             String userId,
+            String id,
+            List<Integer> selectedParts,
             String part1Topic,
             String part2And3Topic,
             String part1QuestionsAndResponses,
@@ -254,6 +261,8 @@ public class SpeakingAIService {
                 .prompt(bundle.user())
                 .responseFormat(AIResponseFormat.JSON)
                 .metadata(Map.of(
+                        "id", id != null ? id : "",
+                        "selectedParts", selectedParts != null ? selectedParts.toString() : "[]",
                         "part1Topic", part1Topic != null ? part1Topic : "",
                         "part2And3Topic", part2And3Topic != null ? part2And3Topic : ""
                 ))

@@ -1,5 +1,5 @@
 
-export type AIFeatureGroup = "CAM_METHOD" | "GENERAL";
+export type AIFeatureGroup = "CAM_METHOD" | "SPEAKING_SIMULATION" | "GENERAL";
 
 export interface AIFeatureInfo {
   value: string;
@@ -10,6 +10,7 @@ export interface AIFeatureInfo {
 
 export const AI_FEATURE_GROUPS: Record<AIFeatureGroup, { label: string }> = {
   CAM_METHOD: { label: "CAM Method (Học tập)" },
+  SPEAKING_SIMULATION: { label: "IELTS Speaking Simulation" },
   GENERAL: { label: "Tổng quan & Khác" },
 };
 
@@ -49,6 +50,24 @@ export const FEATURES: AIFeatureInfo[] = [
     label: "Đánh giá phát âm", 
     description: "Phân tích và phản hồi về độ chính xác khi phát âm các từ vựng mục tiêu từ dữ liệu ghi âm của bạn.",
     group: "GENERAL"
+  },
+  { 
+    value: "SPEAKING_QUESTION_GEN", 
+    label: "Tạo câu hỏi Speaking", 
+    description: "Tự động tạo các câu hỏi IELTS Speaking bám sát chủ đề cho các phần thi mà người dùng chọn (Part 1, 2, 3).",
+    group: "SPEAKING_SIMULATION"
+  },
+  { 
+    value: "SPEAKING_GRADING_PER_PART", 
+    label: "Chấm điểm từng phần", 
+    description: "Đánh giá và phản hồi chi tiết ngay sau khi hoàn thành từng phần thi Speaking.",
+    group: "SPEAKING_SIMULATION"
+  },
+  { 
+    value: "SPEAKING_GRADING_FINAL", 
+    label: "Chấm điểm tổng quát", 
+    description: "Đánh giá toàn diện cả bài thi Speaking sau khi hoàn thành tất cả các phần.",
+    group: "SPEAKING_SIMULATION"
   },
 ];
 

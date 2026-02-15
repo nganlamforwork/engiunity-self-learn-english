@@ -46,25 +46,25 @@ public class SpeakingSimulationController {
     /**
      * Get a specific session by ID
      */
-    @GetMapping("/{sessionId}")
+    @GetMapping("/{id}")
     public ResponseEntity<SimulationSessionResponse> getSession(
             @CurrentUser User user,
-            @PathVariable String sessionId) {
-        log.info("Getting simulation session: {} for user: {}", sessionId, user.getId());
-        SpeakingSimulationSession session = simulationService.getSessionById(sessionId, user.getId());
+            @PathVariable String id) {
+        log.info("Getting simulation session: {} for user: {}", id, user.getId());
+        SpeakingSimulationSession session = simulationService.getSessionById(id, user.getId());
         return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
     }
 
     /**
      * Submit a response to a question or cue card
      */
-    @PostMapping("/{sessionId}/responses")
+    @PostMapping("/{id}/responses")
     public ResponseEntity<SimulationSessionResponse> submitResponse(
             @CurrentUser User user,
-            @PathVariable String sessionId,
+            @PathVariable String id,
             @RequestBody SubmitResponseRequest request) {
-        log.info("Submitting response for session: {} by user: {}", sessionId, user.getId());
-        SpeakingSimulationSession session = simulationService.submitResponse(sessionId, user.getId(), request);
+        log.info("Submitting response for session: {} by user: {}", id, user.getId());
+        SpeakingSimulationSession session = simulationService.submitResponse(id, user.getId(), request);
         return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
     }
 
@@ -88,105 +88,105 @@ public class SpeakingSimulationController {
     /**
      * Archive a session
      */
-    @PostMapping("/{sessionId}/archive")
+    @PostMapping("/{id}/archive")
     public ResponseEntity<SimulationSessionResponse> archiveSession(
             @CurrentUser User user,
-            @PathVariable String sessionId) {
-        log.info("Archiving simulation session: {} for user: {}", sessionId, user.getId());
-        SpeakingSimulationSession session = simulationService.archiveSession(sessionId, user.getId());
+            @PathVariable String id) {
+        log.info("Archiving simulation session: {} for user: {}", id, user.getId());
+        SpeakingSimulationSession session = simulationService.archiveSession(id, user.getId());
         return ResponseEntity.ok(speakingMapper.toResponse(session));
     }
 
     /**
      * Unarchive a session
      */
-    @PostMapping("/{sessionId}/unarchive")
+    @PostMapping("/{id}/unarchive")
     public ResponseEntity<SimulationSessionResponse> unarchiveSession(
             @CurrentUser User user,
-            @PathVariable String sessionId) {
-        log.info("Unarchiving simulation session: {} for user: {}", sessionId, user.getId());
-        SpeakingSimulationSession session = simulationService.unarchiveSession(sessionId, user.getId());
+            @PathVariable String id) {
+        log.info("Unarchiving simulation session: {} for user: {}", id, user.getId());
+        SpeakingSimulationSession session = simulationService.unarchiveSession(id, user.getId());
         return ResponseEntity.ok(speakingMapper.toResponse(session));
     }
 
     /**
      * Soft delete a session
      */
-    @DeleteMapping("/{sessionId}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteSession(
             @CurrentUser User user,
-            @PathVariable String sessionId) {
-        log.info("Deleting simulation session: {} for user: {}", sessionId, user.getId());
-        simulationService.deleteSession(sessionId, user.getId());
+            @PathVariable String id) {
+        log.info("Deleting simulation session: {} for user: {}", id, user.getId());
+        simulationService.deleteSession(id, user.getId());
         return ResponseEntity.noContent().build();
     }
 
     /**
      * Submit all responses for a specific part (auto-grades if PER_PART mode)
      */
-    @PostMapping("/{sessionId}/parts/{partNum}/submit")
+    @PostMapping("/{id}/parts/{partNum}/submit")
     public ResponseEntity<SimulationSessionResponse> submitPart(
-            @PathVariable String sessionId,
+            @PathVariable String id,
             @PathVariable Integer partNum,
             @RequestBody com.engiunity.modules.speaking.dtos.SubmitPartRequest request,
             @CurrentUser User user) {
         
         request.setPartNumber(partNum);
-        SpeakingSimulationSession session = simulationService.submitPart(sessionId, user.getId(), request);
+        SpeakingSimulationSession session = simulationService.submitPart(id, user.getId(), request);
         return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
     }
 
     /**
      * Submit and grade all parts (FINAL mode only)
      */
-    @PostMapping("/{sessionId}/submit-all")
+    @PostMapping("/{id}/submit-all")
     public ResponseEntity<SimulationSessionResponse> submitAndGradeAll(
-            @PathVariable String sessionId,
+            @PathVariable String id,
             @CurrentUser User user) {
         
-        SpeakingSimulationSession session = simulationService.submitAndGradeAll(sessionId, user.getId());
+        SpeakingSimulationSession session = simulationService.submitAndGradeAll(id, user.getId());
         return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
     }
 
     /**
      * Get details for a specific part
      */
-    @GetMapping("/{sessionId}/parts/{partNum}")
+    @GetMapping("/{id}/parts/{partNum}")
     public ResponseEntity<com.engiunity.modules.speaking.dtos.PartDetailsResponse> getPartDetails(
-            @PathVariable String sessionId,
+            @PathVariable String id,
             @PathVariable Integer partNum,
             @CurrentUser User user) {
         
         com.engiunity.modules.speaking.dtos.PartDetailsResponse response = 
-                simulationService.getPartDetails(sessionId, user.getId(), partNum);
+                simulationService.getPartDetails(id, user.getId(), partNum);
         return ResponseEntity.ok(response);
     }
 
     /**
      * Manually grade a specific part (PER_PART mode)
      */
-    @PostMapping("/{sessionId}/parts/{partNum}/grade")
+    @PostMapping("/{id}/parts/{partNum}/grade")
     public ResponseEntity<SimulationSessionResponse> gradePart(
-            @PathVariable String sessionId,
+            @PathVariable String id,
             @PathVariable Integer partNum,
             @CurrentUser User user) {
         
-        log.info("Manually grading Part {} for session: {} by user: {}", partNum, sessionId, user.getId());
-        SpeakingSimulationSession session = simulationService.gradePartManually(sessionId, user.getId(), partNum);
+        log.info("Manually grading Part {} for session: {} by user: {}", partNum, id, user.getId());
+        SpeakingSimulationSession session = simulationService.gradePartManually(id, user.getId(), partNum);
         return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
     }
 
     /**
      * Get overall session summary with all parts grading
      */
-    @GetMapping("/{sessionId}/summary")
+    @GetMapping("/{id}/summary")
     public ResponseEntity<com.engiunity.modules.speaking.dtos.SessionSummaryResponse> getSessionSummary(
-            @PathVariable String sessionId,
+            @PathVariable String id,
             @CurrentUser User user) {
         
-        log.info("Getting session summary for: {} by user: {}", sessionId, user.getId());
+        log.info("Getting session summary for: {} by user: {}", id, user.getId());
         com.engiunity.modules.speaking.dtos.SessionSummaryResponse summary = 
-                simulationService.getSessionSummary(sessionId, user.getId());
+                simulationService.getSessionSummary(id, user.getId());
         return ResponseEntity.ok(summary);
     }
 

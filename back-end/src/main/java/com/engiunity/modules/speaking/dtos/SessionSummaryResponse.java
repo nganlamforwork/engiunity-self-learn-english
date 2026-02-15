@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SessionSummaryResponse {
-    private String sessionId;
+    private String id;
     private GradingMode gradingMode;
     private Double overallBand;
     

@@ -215,7 +215,7 @@ export default function AIUsageHistoryPage() {
               <SelectItem value="all">Tất cả tính năng</SelectItem>
               {Object.entries(AI_FEATURE_GROUPS).map(([groupId, group]) => (
                 <SelectGroup key={groupId}>
-                  <SelectLabel className="px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wider bg-muted/50">
+                  <SelectLabel className="px-2 py-1.5 text-xs italic text-muted-foreground bg-muted">
                     {group.label}
                   </SelectLabel>
                   {FEATURES.filter(f => f.group === groupId).map(f => (

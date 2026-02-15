@@ -12,6 +12,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 public class QuestionGenerationRequest {
+    private String id;
     private Map<Integer, Boolean> selectedParts; // Which parts to generate (1, 2, 3)
     
     // Part 1 configuration
