@@ -21,6 +21,7 @@ public class SimulationSessionFilter {
     private String topic; // Searches in both part1Topic and part2And3Topic
     private GradingMode gradingMode;
     private QuestionsSource questionsSource;
+    private Integer part;
     
     // Date range
     private Long createdFrom;

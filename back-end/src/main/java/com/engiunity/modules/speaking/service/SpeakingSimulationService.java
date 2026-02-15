@@ -191,6 +191,11 @@ public class SpeakingSimulationService {
                 criteriaList.add(Criteria.where("config.questionsSource").is(filter.getQuestionsSource()));
             }
 
+            // Part filter (checks if the specific part is selected)
+            if (filter.getPart() != null) {
+                criteriaList.add(Criteria.where("config.selectedParts." + filter.getPart()).is(true));
+            }
+
             // Date range filters
             if (filter.getCreatedFrom() != null && filter.getCreatedTo() != null) {
                 criteriaList.add(Criteria.where("createdAt").gte(filter.getCreatedFrom()).lte(filter.getCreatedTo()));

@@ -4,8 +4,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from '@/lib/constants/speaking-simulation';
 import { cn } from '@/lib/utils';
-import { GradingMode, QuestionsSource, SessionStatus, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
+import { SessionStatus, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Filter, Search, X } from 'lucide-react';
 import React, { useState } from 'react';
@@ -77,11 +78,12 @@ export const SimulationSessionFilters: React.FC<SimulationSessionFiltersProps> =
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Tất cả nguồn</SelectItem>
-              <SelectItem value={QuestionsSource.AI_GENERATED}>AI Generated</SelectItem>
-              <SelectItem value={QuestionsSource.MANUAL}>Thủ công</SelectItem>
-              <SelectItem value={QuestionsSource.CSV_IMPORT}>Import CSV</SelectItem>
+              {Object.entries(SPEAKING_SOURCE_LABELS).map(([value, info]) => (
+                <SelectItem key={value} value={value}>{info.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
+
           {/* Status Filter */}
           <Select 
             value={localFilters.status || 'all'} 
@@ -92,11 +94,12 @@ export const SimulationSessionFilters: React.FC<SimulationSessionFiltersProps> =
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Tất cả trạng thái</SelectItem>
-              <SelectItem value={SessionStatus.NEW}>Mới</SelectItem>
-              <SelectItem value={SessionStatus.IN_PROGRESS}>Đang luyện tập</SelectItem>
-              <SelectItem value={SessionStatus.PARTIALLY_COMPLETED}>Cần chấm điểm</SelectItem>
-              <SelectItem value={SessionStatus.COMPLETED}>Hoàn thành</SelectItem>
-              <SelectItem value={SessionStatus.ARCHIVED}>Lưu trữ</SelectItem>
+              {Object.entries(SPEAKING_SESSION_STATUS_MAP)
+                .filter(([value]) => value !== SessionStatus.DELETED)
+                .map(([value, info]) => (
+                  <SelectItem key={value} value={value}>{info.label}</SelectItem>
+                ))
+              }
             </SelectContent>
           </Select>
 
@@ -187,8 +190,9 @@ export const SimulationSessionFilters: React.FC<SimulationSessionFiltersProps> =
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tất cả</SelectItem>
-                    <SelectItem value={GradingMode.PER_PART}>Chấm từng Part</SelectItem>
-                    <SelectItem value={GradingMode.FINAL}>Chấm cuối bài</SelectItem>
+                    {Object.entries(SPEAKING_GRADING_MODE_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -205,9 +209,9 @@ export const SimulationSessionFilters: React.FC<SimulationSessionFiltersProps> =
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tất cả Parts</SelectItem>
-                    <SelectItem value="1">Part 1 Only</SelectItem>
-                    <SelectItem value="2">Part 2 Only</SelectItem>
-                    <SelectItem value="3">Part 3 Only</SelectItem>
+                    <SelectItem value="1">Bao gồm Part 1</SelectItem>
+                    <SelectItem value="2">Bao gồm Part 2</SelectItem>
+                    <SelectItem value="3">Bao gồm Part 3</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

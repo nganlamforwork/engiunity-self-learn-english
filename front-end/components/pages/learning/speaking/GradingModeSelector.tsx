@@ -1,5 +1,6 @@
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { SPEAKING_GRADING_MODE_LABELS } from '@/lib/constants/speaking-simulation';
 import { GradingMode } from '@/types/speaking-simulation';
 import { CheckCircle2, Zap } from 'lucide-react';
 import React from 'react';
@@ -27,7 +28,7 @@ export const GradingModeSelector: React.FC<GradingModeSelectorProps> = ({ value,
             >
               <div className="flex items-center gap-2 mb-2">
                 <CheckCircle2 className="h-5 w-5 text-success" />
-                <span className="text-sm font-semibold">Chấm từng Part</span>
+                <span className="text-sm font-semibold">{SPEAKING_GRADING_MODE_LABELS[GradingMode.PER_PART]}</span>
               </div>
               <span className="text-xs text-muted-foreground leading-relaxed">
                 AI chấm điểm và đưa feedback ngay sau mỗi Part.
@@ -52,7 +53,7 @@ export const GradingModeSelector: React.FC<GradingModeSelectorProps> = ({ value,
             >
               <div className="flex items-center gap-2 mb-2">
                 <CheckCircle2 className="h-5 w-5 text-success" />
-                <span className="text-sm font-semibold">Chấm cuối cùng</span>
+                <span className="text-sm font-semibold">{SPEAKING_GRADING_MODE_LABELS[GradingMode.FINAL]}</span>
               </div>
               <span className="text-xs text-muted-foreground leading-relaxed">
                 Hoàn thành tất cả Parts trước khi nhận kết quả.
