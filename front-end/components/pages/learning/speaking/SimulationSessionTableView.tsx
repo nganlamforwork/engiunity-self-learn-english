@@ -1,5 +1,13 @@
+"use client";
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
 import {
   Table,
   TableBody,
@@ -8,10 +16,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { cn } from '@/lib/utils';
 import { GradingMode, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
-import { formatDistanceToNow } from 'date-fns';
-import { vi } from 'date-fns/locale';
-import { Eye } from 'lucide-react';
+import { format } from 'date-fns';
+import { Archive, ArrowRight, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
@@ -19,27 +28,42 @@ interface SimulationSessionTableViewProps {
   sessions: SpeakingSimulationSession[];
 }
 
-export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProps> = ({ sessions }) => {
-  const getStatusBadge = (status: SessionStatus) => {
-    const variants: Record<SessionStatus, { variant: any; label: string }> = {
-      [SessionStatus.NOT_STARTED]: { variant: 'secondary', label: 'Chưa bắt đầu' },
-      [SessionStatus.IN_PROGRESS]: { variant: 'info', label: 'Đang làm' },
-      [SessionStatus.PARTIALLY_COMPLETED]: { variant: 'warning', label: 'Làm một phần' },
-      [SessionStatus.COMPLETED]: { variant: 'success', label: 'Hoàn thành' },
-      [SessionStatus.ARCHIVED]: { variant: 'default', label: 'Lưu trữ' },
-      [SessionStatus.DELETED]: { variant: 'default', label: 'Đã xóa' },
-    };
-    const config = variants[status];
-    return <Badge variant={config.variant}>{config.label}</Badge>;
-  };
+const statusMap = {
+  [SessionStatus.NEW]: { 
+    label: 'Mới', 
+    className: 'bg-blue-500/10 text-blue-500 border-blue-500/20' 
+  },
+  [SessionStatus.IN_PROGRESS]: { 
+    label: 'Đang luyện tập', 
+    className: 'bg-orange-500/10 text-orange-500 border-orange-500/20' 
+  },
+  [SessionStatus.PARTIALLY_COMPLETED]: { 
+    label: 'Cần chấm điểm', 
+    className: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' 
+  },
+  [SessionStatus.COMPLETED]: { 
+    label: 'Hoàn thành', 
+    className: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
+  },
+  [SessionStatus.ARCHIVED]: { 
+    label: 'Lưu trữ', 
+    className: 'bg-slate-500/10 text-slate-500 border-slate-500/20' 
+  },
+  [SessionStatus.DELETED]: { 
+    label: 'Đã xóa', 
+    className: 'bg-destructive/10 text-destructive border-destructive/20' 
+  },
+};
 
-  const getGradingModeBadge = (mode: GradingMode) => {
-    return mode === GradingMode.PER_PART ? (
-      <Badge variant="secondary">Chấm từng Part</Badge>
-    ) : (
-      <Badge variant="secondary">Chấm cuối</Badge>
-    );
-  };
+const gradingModeLabels = {
+  [GradingMode.PER_PART]: 'Từng Part',
+  [GradingMode.FINAL]: 'Chấm cuối'
+};
+
+export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProps> = ({ sessions }) => {
+  const { mutate: archiveSession, isPending: isArchiving } = useArchiveSimulationSession();
+  const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSimulationSession();
+  const { mutate: deleteSession, isPending: isDeleting } = useDeleteSimulationSession();
 
   const getPartsDisplay = (selectedParts: Record<number, boolean>) => {
     const parts = Object.entries(selectedParts)
@@ -50,61 +74,152 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
   };
 
   return (
-    <div className="rounded-lg border border-border overflow-hidden">
+    <div className="rounded-xl border border-border overflow-hidden shadow-sm bg-card">
       <Table>
         <TableHeader>
-          <TableRow>
-            <TableHead>Chủ đề</TableHead>
-            <TableHead>Parts</TableHead>
-            <TableHead>Chế độ</TableHead>
-            <TableHead>Trạng thái</TableHead>
-            <TableHead>Điểm</TableHead>
-            <TableHead>Ngày tạo</TableHead>
-            <TableHead className="text-right">Hành động</TableHead>
+          <TableRow className="bg-secondary/50 hover:bg-secondary/50">
+            <TableHead className="font-bold py-4">Chủ đề</TableHead>
+            <TableHead className="font-bold">Cấu trúc</TableHead>
+            <TableHead className="font-bold">Trạng thái</TableHead>
+            <TableHead className="font-bold">Overall</TableHead>
+            <TableHead className="font-bold">Cập nhật lúc</TableHead>
+            <TableHead className="text-right font-bold pr-6">Thao tác</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {sessions.map((session) => (
-            <TableRow key={session.id}>
-              <TableCell className="font-medium">
-                <div className="flex flex-col gap-1">
-                  <span>
-                    {session.part1Topic || session.part2And3Topic || 'General Practice'}
-                  </span>
-                  {session.metadata?.source && (
-                    <span className="text-xs text-muted-foreground">
-                      {session.metadata.source}
+          {sessions.map((session) => {
+            const { id, overallStatus, currentPart, createdAt, updatedAt, overallBand, selectedParts, gradingMode } = session;
+            const status = statusMap[overallStatus];
+            const isArchived = overallStatus === SessionStatus.ARCHIVED;
+            const isDeleted = overallStatus === SessionStatus.DELETED;
+            const isCompleted = overallStatus === SessionStatus.COMPLETED;
+
+            const overviewUrl = `/learning/speaking/simulation/sessions/${id}`;
+            const continueUrl = `/learning/speaking/simulation/sessions/${id}/part${currentPart || 1}`;
+
+            const topicInfo = session.part1Topic 
+              ? `${session.part1Topic}${session.part1Subtopic ? ` (${session.part1Subtopic})` : ''}`
+              : session.part2And3Topic 
+                ? `${session.part2And3Topic}${session.part2And3Subtopic ? ` (${session.part2And3Subtopic})` : ''}`
+                : 'Mô phỏng bài thi Speaking';
+
+            return (
+              <TableRow key={id} className={cn("transition-colors", (isArchived || isDeleted) && "opacity-75 grayscale-[0.2]")}>
+                <TableCell className="py-4 font-medium">
+                  <div className="flex flex-col">
+                    <span className="font-bold text-base truncate max-w-[280px]">
+                      {session.name || topicInfo}
                     </span>
+                    {session.name && (
+                      <span className="text-xs text-muted-foreground font-normal italic truncate max-w-[280px]">
+                        {topicInfo}
+                      </span>
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-sm font-bold text-foreground">
+                      {getPartsDisplay(selectedParts)}
+                    </span>
+                    <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-tight">
+                      {gradingModeLabels[gradingMode]}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold shadow-none border", status.className)}>
+                    {status.label}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  {overallBand ? (
+                    <div className="flex items-center gap-1.5">
+                       <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center font-black text-primary text-sm">
+                        {overallBand.toFixed(1)}
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="text-muted-foreground text-xs font-bold italic">Chưa có</span>
                   )}
-                </div>
-              </TableCell>
-              <TableCell>
-                <span className="text-sm">{getPartsDisplay(session.selectedParts)}</span>
-              </TableCell>
-              <TableCell>{getGradingModeBadge(session.gradingMode)}</TableCell>
-              <TableCell>{getStatusBadge(session.overallStatus)}</TableCell>
-              <TableCell>
-                {session.overallBand ? (
-                  <span className="font-semibold text-primary">{session.overallBand.toFixed(1)}</span>
-                ) : (
-                  <span className="text-muted-foreground">-</span>
-                )}
-              </TableCell>
-              <TableCell className="text-sm text-muted-foreground">
-                {formatDistanceToNow(new Date(session.createdAt), { addSuffix: true, locale: vi })}
-              </TableCell>
-              <TableCell className="text-right">
-                <div className="flex items-center justify-end gap-2">
-                  <Link href={`/learning/speaking/simulation/sessions/${session.id}`}>
-                    <Button variant="ghost" size="sm" className="gap-2">
-                      <Eye size={16} />
-                      Xem
-                    </Button>
-                  </Link>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
+                </TableCell>
+                <TableCell className="text-muted-foreground font-medium text-xs whitespace-nowrap">
+                   {format(new Date(updatedAt || createdAt), 'HH:mm dd/MM/yyyy')}
+                </TableCell>
+                <TableCell className="text-right pr-6">
+                  <div className="flex items-center justify-end gap-1">
+                    {isArchived ? (
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                        onClick={() => unarchiveSession(id)}
+                        disabled={isUnarchiving}
+                        title="Phục hồi"
+                      >
+                        <RotateCw size={16} className={cn(isUnarchiving && "animate-spin")} />
+                      </Button>
+                    ) : (
+                      <>
+                        <Link href={overviewUrl} title="Xem tổng quan">
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <LayoutDashboard size={16} />
+                          </Button>
+                        </Link>
+                        {!isArchived && !isDeleted && (
+                          <Link href={continueUrl} title={isCompleted ? "Xem lại" : "Luyện tập"}>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/10">
+                              <ArrowRight size={16} />
+                            </Button>
+                          </Link>
+                        )}
+                      </>
+                    )}
+
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                          <MoreVertical size={16} />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-48">
+                        {!isArchived && !isDeleted && (
+                          <DropdownMenuItem 
+                            className="gap-2 cursor-pointer" 
+                            onClick={() => archiveSession(id)}
+                            disabled={isArchiving}
+                          >
+                            <Archive size={14} className="text-slate-500" />
+                            Lưu trữ
+                          </DropdownMenuItem>
+                        )}
+                        {isArchived && (
+                          <>
+                            <DropdownMenuItem 
+                              className="gap-2 cursor-pointer" 
+                              onClick={() => unarchiveSession(id)}
+                              disabled={isUnarchiving}
+                            >
+                              <RotateCw size={14} className="text-foreground" />
+                              Bỏ lưu trữ
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              className="gap-2 cursor-pointer text-destructive focus:text-destructive" 
+                              onClick={() => deleteSession(id)}
+                              disabled={isDeleting}
+                            >
+                              <Trash2 size={14} />
+                              Xoá vĩnh viễn
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>

@@ -48,7 +48,7 @@ const statusMap = {
 };
 
 export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
-  const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, overallBand } = session;
+  const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, overallBand, currentPart } = session;
   
   const status = statusMap[overallStatus];
   const isCompleted = overallStatus === SessionStatus.COMPLETED;
@@ -66,6 +66,7 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
   };
 
   const overviewUrl = `/learning/speaking/simulation/sessions/${id}`;
+  const continueUrl = `/learning/speaking/simulation/sessions/${id}/part${currentPart || 1}`;
 
   // Helper to format topic/subtopic string
   const getTopicInfo = () => {
@@ -211,14 +212,27 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
             </Button>
           </>
         ) : (
-          <Link href={overviewUrl} className="w-full">
-            <Button 
-              className="w-full font-bold group"
-              endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}
-            >
-              {isCompleted ? "Xem kết quả" : "Tiếp tục luyện tập"}
-            </Button>
-          </Link>
+          <>
+            <Link href={overviewUrl} className="flex-1">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="w-full font-bold"
+                startIcon={<Award size={16} />}
+              >
+                Tổng quan
+              </Button>
+            </Link>
+            <Link href={continueUrl} className="flex-1">
+              <Button 
+                size="sm" 
+                className="w-full font-bold group"
+                endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}
+              >
+                {isCompleted ? "Xem lại" : "Luyện tập"}
+              </Button>
+            </Link>
+          </>
         )}
       </CardFooter>
     </Card>
