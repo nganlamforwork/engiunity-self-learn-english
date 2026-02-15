@@ -55,12 +55,12 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
   }));
 
   return (
-    <div className="space-y-2">
-      <h4 className="text-xs font-bold text-primary">{label}</h4>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div className="p-4 rounded-xl border bg-card">
+      <h4 className="text-sm font-bold text-primary">{label}</h4>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-0">
         {/* Main Topic Selection */}
-        <div className="space-y-2">
-          <label className="text-xs font-semibold text-foreground/70">Chủ đề chính</label>
+        <div >
+          <label className="text-xs font-semibold text-foreground">Chủ đề chính</label>
           <Popover open={openTopic} onOpenChange={setOpenTopic}>
             <PopoverTrigger asChild>
               <Button
@@ -153,8 +153,8 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
         </div>
 
         {/* Subtopic Selection */}
-        <div className="space-y-2">
-          <label className="text-xs font-semibold text-foreground/70">Chủ đề con / Từ khóa</label>
+        <div>
+          <label className="text-xs font-semibold text-foreground">Chủ đề con / Từ khóa</label>
           <Popover open={openSubtopic} onOpenChange={setOpenSubtopic}>
             <PopoverTrigger asChild>
               <Button
@@ -247,7 +247,7 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
         </div>
       </div>
 
-      <div className="flex gap-2 items-start">
+      <div className="flex gap-2 items-start mt-2">
         <Info className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />
         <p className="text-xs text-muted-foreground leading-relaxed">
           <strong>Lưu ý:</strong> Chọn chủ đề cụ thể giúp AI tạo bộ câu hỏi sát thực tế và đa dạng hơn.

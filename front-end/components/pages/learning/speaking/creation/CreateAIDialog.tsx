@@ -86,7 +86,7 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[800px] max-h-[90vh] flex flex-col p-4 overflow-hidden">
+      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col p-4 overflow-hidden">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles size={20} className="text-primary" />
@@ -100,26 +100,30 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
         <div className="flex-1 overflow-hidden flex flex-col min-h-0">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="h-full flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto min-h-0 pr-2 space-y-4">
-                <div className="p-4 rounded-xl border bg-card space-y-2">
-                  <h3 className="text-sm font-bold text-primary">
-                    1. Cấu hình bài thi
-                  </h3>
-                  <div className="space-y-4">
-                    <PartSelector
-                      selectedParts={form.watch("selectedParts")}
-                      onChange={(parts) => form.setValue("selectedParts", parts)}
-                    />
+              <div className="flex-1 overflow-y-auto min-h-0 pr-2 space-y-4">          
+                <div className="space-y-2">
+                <h3 className="text-sm font-bold text-primary">
+                  1. Các phần muốn luyện tập
+                </h3>
+                <PartSelector
+                  selectedParts={form.watch("selectedParts")}
+                  onChange={(parts) => form.setValue("selectedParts", parts)}
+                />      
+                </div>      
+                <div className="space-y-2">
+                    <h3 className="text-sm font-bold text-primary">
+                    2. Chế độ đánh giá
+                    </h3>
                     <GradingModeSelector
-                      value={form.watch("gradingMode")}
-                      onChange={(mode) => form.setValue("gradingMode", mode)}
+                    value={form.watch("gradingMode")}
+                    onChange={(mode) => form.setValue("gradingMode", mode)}
                     />
-                  </div>
                 </div>
-                <div className="p-4 rounded-xl border bg-card space-y-2">
-                  <h3 className="text-sm font-bold text-primary">2. Chủ đề AI</h3>
-                  <div className="space-y-4">
-                    {form.watch("selectedParts")[1] && (
+                <div className="space-y-2">
+                   <h3 className="text-sm font-bold text-primary">
+                  3. Chủ đề luyện nói
+                </h3>
+                {form.watch("selectedParts")[1] && (
                       <TopicSelector 
                         label="Part 1"
                         topicValue={form.watch("part1Topic")}
@@ -137,9 +141,9 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
                         onSubtopicChange={(val: string) => form.setValue("part2And3Subtopic", val)}
                       />
                     )}
-                  </div>
                 </div>
-              </div>
+                
+                </div>
 
               <div className="flex justify-end gap-3 pt-4 mt-4 border-t bg-background">
                 <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>

@@ -16,14 +16,15 @@ import {
   FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Separator } from '@/components/ui/separator';
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateSimulationSession } from '@/hooks/features/use-speaking-ai';
 import { CreateSpeakingSimulationSessionRequest, GradingMode, QuestionsSource } from '@/types/speaking-simulation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, FileText, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileText, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, UseFormReturn } from 'react-hook-form';
 import * as z from 'zod';
 import { GradingModeSelector } from '../GradingModeSelector';
 import { PartSelector } from '../PartSelector';
@@ -132,7 +133,7 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[800px] max-h-[90vh] flex flex-col p-4 overflow-hidden">
+      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col p-4 overflow-hidden">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText size={20} className="text-primary" />
@@ -146,169 +147,24 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
         <div className="flex-1 overflow-hidden flex flex-col min-h-0">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="h-full flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto min-h-0 pr-2 space-y-6 pb-2">
-                {step === 1 && (
-                  <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-                    <div className="p-4 rounded-xl border bg-card space-y-2">
-                      <h3 className="text-sm font-bold text-primary">1. Cấu hình bài thi</h3>
-                      <div className="space-y-4">
-                        <PartSelector
-                          selectedParts={form.watch("selectedParts")}
-                          onChange={(parts) => form.setValue("selectedParts", parts)}
-                        />
-                        <GradingModeSelector
-                          value={form.watch("gradingMode")}
-                          onChange={(mode) => form.setValue("gradingMode", mode)}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-xl border bg-card space-y-2">
-                      <h3 className="text-sm font-bold text-primary">2. Thông tin bổ sung</h3>
-                      <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                          control={form.control}
-                          name="source"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Nguồn</FormLabel>
-                              <FormControl>
-                                <Input {...field} placeholder="VD: Cambridge 17..." />
-                              </FormControl>
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="difficulty"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Độ khó</FormLabel>
-                              <FormControl>
-                                <Input {...field} placeholder="Medium" />
-                              </FormControl>
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="notes"
-                          render={({ field }) => (
-                            <FormItem className="col-span-2">
-                              <FormLabel>Ghi chú</FormLabel>
-                              <FormControl>
-                                <Textarea {...field} placeholder="Ghi chú cá nhân..." rows={3} />
-                              </FormControl>
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
+              <div className="flex-1 overflow-y-auto min-h-0 pr-2 space-y-2 pb-2">
+                {step === 1 && <Step1Config form={form} />}
                 {step === 2 && (
-                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                    {form.watch("selectedParts")[1] && (
-                      <div className="p-4 rounded-xl border bg-card/50 space-y-4">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-sm font-bold text-primary">Part 1: Introduction & Interview</h3>
-                          <Button type="button" variant="outline" size="sm" onClick={() => appendPart1({ questionText: "" })}>
-                            <Plus size={16} className="mr-2" /> Thêm câu hỏi
-                          </Button>
-                        </div>
-                        <div className="space-y-3">
-                          {part1Fields.map((field, index) => (
-                            <div key={field.id} className="flex gap-2">
-                              <FormField
-                                control={form.control}
-                                name={`manualContent.part1.${index}.questionText`}
-                                render={({ field }) => (
-                                  <FormItem className="flex-1">
-                                    <FormControl>
-                                      <Input {...field} placeholder={`Câu hỏi ${index + 1}`} />
-                                    </FormControl>
-                                  </FormItem>
-                                )}
-                              />
-                              {part1Fields.length > 1 && (
-                                <Button type="button" variant="ghost" size="icon" onClick={() => removePart1(index)} className="text-destructive">
-                                  <Trash2 size={18} />
-                                </Button>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {form.watch("selectedParts")[2] && (
-                      <div className="p-4 rounded-xl border bg-card/50 space-y-4">
-                        <h3 className="text-sm font-bold text-primary">Part 2: Individual Long Turn (Cue Card)</h3>
-                        <div className="space-y-4">
-                          <FormField
-                            control={form.control}
-                            name="manualContent.part2.cueCard.instructions"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Chủ đề/Yêu cầu (You should say:)</FormLabel>
-                                <FormControl>
-                                  <Textarea {...field} placeholder="Describe a place you visited..." />
-                                </FormControl>
-                              </FormItem>
-                            )}
-                          />
-                          <div className="space-y-2">
-                            <FormLabel>Các ý gợi ý (Bullet Points - Mỗi dòng 1 ý)</FormLabel>
-                            <Textarea 
-                              placeholder="Ý 1&#10;Ý 2&#10;Ý 3"
-                              value={form.watch("manualContent.part2.cueCard.bulletPoints")?.join("\n") || ""}
-                              onChange={(e) => form.setValue("manualContent.part2.cueCard.bulletPoints", e.target.value.split("\n"))}
-                              rows={4}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {form.watch("selectedParts")[3] && (
-                      <div className="p-4 rounded-xl border bg-card/50 space-y-4">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-sm font-bold text-primary">Part 3: Two-way Discussion</h3>
-                          <Button type="button" variant="outline" size="sm" onClick={() => appendPart3({ questionText: "" })}>
-                            <Plus size={16} className="mr-2" /> Thêm câu hỏi
-                          </Button>
-                        </div>
-                        <div className="space-y-3">
-                          {part3Fields.map((field, index) => (
-                            <div key={field.id} className="flex gap-2">
-                              <FormField
-                                control={form.control}
-                                name={`manualContent.part3.${index}.questionText`}
-                                render={({ field }) => (
-                                  <FormItem className="flex-1">
-                                    <FormControl>
-                                      <Input {...field} placeholder={`Câu hỏi thảo luận ${index + 1}`} />
-                                    </FormControl>
-                                  </FormItem>
-                                )}
-                              />
-                              {part3Fields.length > 1 && (
-                                <Button type="button" variant="ghost" size="icon" onClick={() => removePart3(index)} className="text-destructive">
-                                  <Trash2 size={18} />
-                                </Button>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <Step2ManualEntry 
+                    form={form}
+                    part1Fields={part1Fields}
+                    appendPart1={appendPart1}
+                    removePart1={removePart1}
+                    part3Fields={part3Fields}
+                    appendPart3={appendPart3}
+                    removePart3={removePart3}
+                  />
                 )}
               </div>
 
               <div className="flex justify-end gap-3 pt-4 mt-2 border-t bg-background">
-                <Button type="button" variant="ghost" onClick={step === 1 ? () => onOpenChange(false) : () => setStep(1)}>
+                <Button type="button" variant="ghost" onClick={step === 1 ? () => onOpenChange(false) : () => setStep(1)} startIcon={step === 2 && <ArrowLeft size={14} />}
+                >
                   {step === 1 ? "Hủy bỏ" : "Quay lại"}
                 </Button>
                 <Button type="submit" className="group" isLoading={isPending} disabled={isPending}>
@@ -326,3 +182,192 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
     </Dialog>
   );
 };
+
+interface StepProps {
+  form: UseFormReturn<ManualValues>;
+}
+
+const Step1Config: React.FC<StepProps> = ({ form }) => (
+  <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+    <div className="space-y-2">
+      <h3 className="text-sm font-bold text-primary">1. Các phần muốn luyện tập</h3>
+      <PartSelector
+        selectedParts={form.watch("selectedParts")}
+        onChange={(parts) => form.setValue("selectedParts", parts)}
+      />
+    </div>
+
+    <div className="space-y-2">
+      <h3 className="text-sm font-bold text-primary">2. Chế độ đánh giá</h3>
+      <GradingModeSelector
+        value={form.watch("gradingMode")}
+        onChange={(mode) => form.setValue("gradingMode", mode)}
+      />
+    </div>
+
+    <div className="space-y-2">
+      <h3 className="text-sm font-bold text-primary">3. Thông tin bổ sung</h3>
+      <div className="grid grid-cols-2 gap-4">
+        <FormField
+          control={form.control}
+          name="source"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nguồn</FormLabel>
+              <FormControl>
+                <Input {...field} placeholder="VD: Cambridge 17..." />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="difficulty"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Độ khó</FormLabel>
+              <FormControl>
+                <Input {...field} placeholder="Medium" />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="notes"
+          render={({ field }) => (
+            <FormItem className="col-span-2">
+              <FormLabel>Ghi chú</FormLabel>
+              <FormControl>
+                <Textarea {...field} placeholder="Ghi chú cá nhân..." rows={3} />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+      </div>
+    </div>
+  </div>
+);
+
+interface Step2Props extends StepProps {
+  part1Fields: any[];
+  appendPart1: (value: any) => void;
+  removePart1: (index: number) => void;
+  part3Fields: any[];
+  appendPart3: (value: any) => void;
+  removePart3: (index: number) => void;
+}
+
+const Step2ManualEntry: React.FC<Step2Props> = ({ 
+  form, 
+  part1Fields, appendPart1, removePart1,
+  part3Fields, appendPart3, removePart3
+}) => (
+  <div className="space-y-4">
+    {form.watch("selectedParts")[1] && (
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-primary">Part 1: Introduction & Interview</h3>
+          <Button type="button" variant="ghost" size="xs" onClick={() => appendPart1({ questionText: "" })} startIcon={<Plus size={14} />}>
+            Thêm câu hỏi
+          </Button>
+        </div>
+        <div className="space-y-2">
+          {part1Fields.map((field, index) => (
+            <div key={field.id} className="flex gap-2">
+              <FormField
+                control={form.control}
+                name={`manualContent.part1.${index}.questionText`}
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormControl>
+                      <Input {...field} placeholder={`Câu hỏi ${index + 1}`} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              {part1Fields.length >= 1 && (
+                <Button type="button" variant="destructive" mode="subtle" size="icon" onClick={() => removePart1(index)}>
+                  <Trash2 size={18} />
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {form.watch("selectedParts")[1] && form.watch("selectedParts")[2] && <Separator />}
+
+    {form.watch("selectedParts")[2] && (
+      <div className="space-y-2">
+        <h3 className="text-sm font-bold text-primary">Part 2: Individual Long Turn (Cue Card)</h3>
+        <FormField
+            control={form.control}
+            name="manualContent.part2.cueCard.instructions"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Chủ đề/Yêu cầu (You should say:)</FormLabel>
+                <FormControl>
+                  <Textarea {...field} placeholder="Describe a place you visited..." />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        <FormField
+            control={form.control}
+            name="manualContent.part2.cueCard.bulletPoints"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Các ý gợi ý (Bullet Points - Mỗi dòng 1 ý)</FormLabel>
+                <FormControl>
+                  <Textarea 
+                    {...field} 
+                    value={Array.isArray(field.value) ? field.value.join('\n') : field.value}
+                    onChange={(e) => field.onChange(e.target.value.split('\n'))}
+                    placeholder={`Gợi ý 1\nGợi ý 2\nGợi ý 3`} 
+                    rows={4}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+      </div>
+    )}
+
+    {(form.watch("selectedParts")[1] || form.watch("selectedParts")[2]) && form.watch("selectedParts")[3] && <Separator />}
+
+    {form.watch("selectedParts")[3] && (
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-primary">Part 3: Two-way Discussion</h3>
+          <Button type="button" variant="ghost" size="xs" startIcon={<Plus size={14} />} onClick={() => appendPart3({ questionText: "" })}>
+            Thêm câu hỏi
+          </Button>
+        </div>
+        <div className="space-y-2">
+          {part3Fields.map((field, index) => (
+            <div key={field.id} className="flex gap-2">
+              <FormField
+                control={form.control}
+                name={`manualContent.part3.${index}.questionText`}
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormControl>
+                      <Input {...field} placeholder={`Câu hỏi thảo luận ${index + 1}`} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              {part3Fields.length >= 1 && (
+                <Button type="button" variant="destructive" mode="subtle" size="icon" onClick={() => removePart3(index)}>
+                  <Trash2 size={18} />
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+);

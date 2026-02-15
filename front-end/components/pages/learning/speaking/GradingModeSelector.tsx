@@ -30,11 +30,11 @@ export const GradingModeSelector: React.FC<GradingModeSelectorProps> = ({ value,
                 <span className="text-sm font-semibold">Chấm từng Part</span>
               </div>
               <span className="text-xs text-muted-foreground leading-relaxed">
-                AI chấm điểm và đưa feedback ngay sau mỗi Part. Phù hợp cho học tập và cải thiện dần.
+                AI chấm điểm và đưa feedback ngay sau mỗi Part.
               </span>
               <div className="mt-2 flex items-center gap-1.5 text-xs text-success font-medium">
                 <Zap className="h-3.5 w-3.5" />
-                <span>Học tập hiệu quả</span>
+                <span>Phù hợp cho học tập và cải thiện dần.</span>
               </div>
             </Label>
           </div>
@@ -55,7 +55,7 @@ export const GradingModeSelector: React.FC<GradingModeSelectorProps> = ({ value,
                 <span className="text-sm font-semibold">Chấm cuối cùng</span>
               </div>
               <span className="text-xs text-muted-foreground leading-relaxed">
-                Hoàn thành tất cả Parts trước khi nhận kết quả. Mô phỏng bài thi thực tế.
+                Hoàn thành tất cả Parts trước khi nhận kết quả.
               </span>
               <div className="mt-2 flex items-center gap-1.5 text-xs text-success font-medium">
                 <Zap className="h-3.5 w-3.5" />

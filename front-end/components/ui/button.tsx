@@ -144,9 +144,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {!isLoading && startIcon && <span className="mr-2">{startIcon}</span>}
+        {!isLoading && startIcon && <span >{startIcon}</span>}
         {children}
-        {!isLoading && endIcon && <span className="ml-2">{endIcon}</span>}
+        {!isLoading && endIcon && <span>{endIcon}</span>}
       </Comp>
     );
   }
