@@ -115,6 +115,7 @@ export const SimulationSessionFilters: React.FC<SimulationSessionFiltersProps> =
                   <Button 
                     variant="success"
                     size="icon"
+                    mode="subtle"
                     onClick={handleSearch}
                     title="Gửi bộ lọc"
                     className="h-10 w-10 shrink-0 shadow-sm"

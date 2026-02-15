@@ -8,9 +8,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { TTSButton } from '@/components/ui/tts-button';
 import { useGradePart, usePartDetails, useSubmitPart, useSubmitResponse } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
+import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
 import { PartStatus } from '@/types/speaking-simulation';
-import { AlertCircle, Loader2, PanelLeftClose, PanelLeftOpen, Pause, PenLine, Play, RotateCcw, Send, StickyNote } from 'lucide-react';
+import { AlertCircle, ArrowRight, Loader2, PanelLeftClose, PanelLeftOpen, Pause, PenLine, Play, RotateCcw, Send, StickyNote } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PartSkippedView } from './PartSkippedView';
@@ -82,11 +83,24 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
         },
       });
 
-      // Step 3: Trigger grading
-      await gradeMutation.mutateAsync({
-        sessionId,
-        partNumber: 2,
-      });
+      // Step 3: Conditionally trigger grading based on mode
+      const isPerPartMode = session?.gradingMode === 'PER_PART';
+      
+      if (isPerPartMode) {
+        // PER_PART mode: Grade immediately
+        await gradeMutation.mutateAsync({
+          sessionId,
+          partNumber: 2,
+        });
+      } else {
+        // FINAL mode: Check for next part to execute
+        const nextPart = getNextPartToExecute(session, 2);
+        if (nextPart) {
+          router.push(getPartPath(sessionId, nextPart));
+        } else {
+          router.push(`/learning/speaking/simulation/sessions/${sessionId}`);
+        }
+      }
     } catch (err) {
       // Error is handled by hooks
     }
@@ -282,15 +296,33 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
           </div>
 
           <div className="flex justify-end gap-3">
-            <Button
+            {isDone || isMarked ? (
+              <Button
+                size="sm"
+                variant="brandPrimary"
+                onClick={() => {
+                  const nextPart = getNextPartToExecute(session, 2);
+                  if (nextPart) {
+                    router.push(getPartPath(sessionId, nextPart));
+                  } else {
+                    router.push(`/learning/speaking/simulation/sessions/${sessionId}`);
+                  }
+                }}
+                endIcon={<ArrowRight className="ml-2 h-4 w-4" />}
+              >
+                Tiếp theo
+              </Button>
+            ) : (
+              <Button
                 size="sm"
                 variant={wordCount >= 100 ? "success" : "brandPrimary"}
                 onClick={handleSubmit}
                 disabled={wordCount < 100 || !mainResponse.trim() || submitMutation.isPending || gradeMutation.isPending}
                 startIcon={(submitMutation.isPending || gradeMutation.isPending) ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : wordCount < 100 ? <AlertCircle /> : <Send />}
               >
-                Nộp bài & Chấm điểm Part 2
+                {session?.gradingMode === 'PER_PART' ? 'Nộp bài & Chấm điểm Part 2' : 'Hoàn thành Part 2'}
               </Button>
+            )}
           </div>
         </>
       )}

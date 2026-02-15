@@ -13,6 +13,7 @@ import {
   useSubmitResponse,
 } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
+import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { PartStatus } from '@/types/speaking-simulation';
 import { ArrowRight, CheckCircle2, ChevronLeft, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -127,13 +128,25 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
         request: { partNumber: 1, responses: responseArray },
       });
 
-      // Step 3: Trigger grading
-      await gradeMutation.mutateAsync({
-        sessionId,
-        partNumber: 1,
-      });
-
-      setShowGrading(true);
+      // Step 3: Conditionally trigger grading based on mode
+      const isPerPartMode = session?.gradingMode === 'PER_PART';
+      
+      if (isPerPartMode) {
+        // PER_PART mode: Grade immediately
+        await gradeMutation.mutateAsync({
+          sessionId,
+          partNumber: 1,
+        });
+        setShowGrading(true);
+      } else {
+        // FINAL mode: Check for next part to execute
+        const nextPart = getNextPartToExecute(session, 1);
+        if (nextPart) {
+          router.push(getPartPath(sessionId, nextPart));
+        } else {
+          router.push(`/learning/speaking/simulation/sessions/${sessionId}`);
+        }
+      }
     } catch (error) {
       // Error is handled by useGradePart / useSubmitPart hooks
     }
@@ -193,7 +206,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
                 onClick={handleSubmit}
                 isLoading={submitMutation.isPending || gradeMutation.isPending}
               >
-                Chấm điểm ngay
+                {session?.gradingMode === 'PER_PART' ? 'Chấm điểm ngay' : 'Hoàn thành Part 1'}
               </Button>
             </div>
           )}
@@ -242,11 +255,11 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
             </div>
 
             <div className="flex gap-2">
-              {(isPending || isDoing || isDone || isMarked) && !isLastQuestion && (
+              {(isPending || isDoing) && !isLastQuestion && (
                 <Button 
                   size="sm"
                   onClick={handleNext} 
-                  disabled={!currentAnswered || submitResponseMutation.isPending} 
+                  disabled={(!currentAnswered && !isDone && !isMarked) || submitResponseMutation.isPending} 
                   endIcon={<ArrowRight className="ml-2 h-4 w-4" />}
                 >
                   {submitResponseMutation.isPending && (

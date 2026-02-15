@@ -13,6 +13,7 @@ import {
   useSubmitResponse,
 } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
+import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { PartStatus } from '@/types/speaking-simulation';
 import { ArrowRight, CheckCircle2, ChevronLeft, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -127,13 +128,25 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
         request: { partNumber: 3, responses: responseArray },
       });
 
-      // Step 3: Trigger grading
-      await gradeMutation.mutateAsync({
-        sessionId,
-        partNumber: 3,
-      });
-
-      setShowGrading(true);
+      // Step 3: Conditionally trigger grading based on mode
+      const isPerPartMode = session?.gradingMode === 'PER_PART';
+      
+      if (isPerPartMode) {
+        // PER_PART mode: Grade immediately
+        await gradeMutation.mutateAsync({
+          sessionId,
+          partNumber: 3,
+        });
+        setShowGrading(true);
+      } else {
+        // FINAL mode: Check for next part to execute
+        const nextPart = getNextPartToExecute(session, 3);
+        if (nextPart) {
+          router.push(getPartPath(sessionId, nextPart));
+        } else {
+          router.push(`/learning/speaking/simulation/sessions/${sessionId}`);
+        }
+      }
     } catch (error) {
       // Error is handled by hooks
     }
@@ -258,14 +271,14 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
               {(isPending || isDoing || isDone || isMarked) && !isLastQuestion && (
                 <Button 
                   size="sm"
-                  onClick={handleNext} 
-                  disabled={!currentAnswered || submitResponseMutation.isPending} 
+                  onClick={isDone || isMarked ? handleNext : handleNext} 
+                  disabled={(!currentAnswered && !isDone && !isMarked) || submitResponseMutation.isPending} 
                   endIcon={<ArrowRight className="ml-2 h-4 w-4" />}
                 >
                   {submitResponseMutation.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Lưu & Tiếp theo
+                  {isDone || isMarked ? 'Tiếp theo' : 'Lưu & Tiếp theo'}
                 </Button>
               )}
 

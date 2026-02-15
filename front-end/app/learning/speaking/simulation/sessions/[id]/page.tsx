@@ -1,5 +1,6 @@
 "use client";
 
+import { FinalGradingSection } from '@/components/pages/learning/speaking/session-detail/FinalGradingSection';
 import { SpeakingJourneyPath } from '@/components/pages/learning/speaking/session-detail/SpeakingJourneyPath';
 import { SpeakingPartPreview } from '@/components/pages/learning/speaking/session-detail/SpeakingPartPreview';
 import { SpeakingSessionStats } from '@/components/pages/learning/speaking/session-detail/SpeakingSessionStats';
@@ -92,6 +93,8 @@ export default function SpeakingSessionDetailPage() {
 
       <SpeakingSessionStats session={session} />
 
+      <FinalGradingSection session={session} />
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7">
           {fullContent && (
@@ -101,7 +104,7 @@ export default function SpeakingSessionDetailPage() {
 
         <div className="lg:col-span-5 space-y-6">
           {session.overallBand && (
-            <div className="flex flex-col items-center justify-center nimate-in fade-in slide-in-from-bottom-2 duration-700 delay-200">
+            <div className="flex flex-col items-center justify-center animate-in fade-in slide-in-from-bottom-2 duration-700 delay-200">
                <h3 className="font-bold text-lg mb-4 text-center">Overall Band Score</h3>
                <CircularProgress 
                  value={session.overallBand} 

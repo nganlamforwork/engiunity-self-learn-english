@@ -490,6 +490,14 @@ public class SpeakingSimulationService {
         log.info("Manually grading Part {} for session: {}", partNumber, id);
         SpeakingSimulationSession session = getSessionById(id, userId);
         
+        // Validate grading mode - cannot grade individual parts in FINAL mode
+        if (session.getConfig().getGradingMode() == GradingMode.FINAL) {
+            throw new IllegalStateException(
+                "Cannot grade individual parts when gradingMode is FINAL. " +
+                "Please use submitAndGradeAll endpoint to grade all parts together."
+            );
+        }
+        
         // Verify part is DONE (not already MARKED)
         PartStatus status = getPartStatus(session, partNumber);
         if (status != PartStatus.DONE) {
