@@ -25,6 +25,7 @@ interface TopicSelectorProps {
   subtopicValue?: string;
   onTopicChange: (value: string) => void;
   onSubtopicChange: (value: string) => void;
+  error?: string;
 }
 
 export const TopicSelector: React.FC<TopicSelectorProps> = ({
@@ -32,7 +33,8 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
   topicValue,
   subtopicValue,
   onTopicChange,
-  onSubtopicChange
+  onSubtopicChange,
+  error
 }) => {
   const [openTopic, setOpenTopic] = useState(false);
   const [openSubtopic, setOpenSubtopic] = useState(false);
@@ -55,12 +57,15 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
   }));
 
   return (
-    <div className="p-4 rounded-xl border bg-card">
+    <div className={cn("p-2 rounded-lg border bg-card transition-colors space-y-2", error && "border-destructive/50")}>
       <h4 className="text-sm font-bold text-primary">{label}</h4>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-0">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start mt-0">
         {/* Main Topic Selection */}
-        <div >
-          <label className="text-xs font-semibold text-foreground">Chủ đề chính</label>
+        <div className="space-y-1 relative">
+          <label className="text-xs font-semibold text-foreground flex items-center gap-1 h-5">
+            Chủ đề chính
+            <span className="text-destructive">*</span>
+          </label>
           <Popover open={openTopic} onOpenChange={setOpenTopic}>
             <PopoverTrigger asChild>
               <Button
@@ -68,7 +73,7 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
                 role="combobox"
                 aria-expanded={openTopic}
                 className={cn(
-                  "w-full justify-between h-auto py-2.5 px-3 text-xs font-normal border-muted-foreground/20 hover:border-primary/50 transition-colors",
+                  "w-full justify-between h-auto py-2 px-3 text-xs font-normal border-muted-foreground/20 hover:border-primary/50 transition-colors",
                   !topicValue && "text-muted-foreground"
                 )}
               >
@@ -150,11 +155,12 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
               </Command>
             </PopoverContent>
           </Popover>
+          {error && <p className="text-[10px] text-destructive absolute bottom-0 left-0 font-medium line-clamp-1">{error}</p>}
         </div>
 
         {/* Subtopic Selection */}
-        <div>
-          <label className="text-xs font-semibold text-foreground">Chủ đề con / Từ khóa</label>
+        <div className="space-y-1">
+          <label className="text-xs font-semibold text-foreground flex items-center h-5">Chủ đề con / Từ khóa</label>
           <Popover open={openSubtopic} onOpenChange={setOpenSubtopic}>
             <PopoverTrigger asChild>
               <Button
@@ -162,7 +168,7 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
                 role="combobox"
                 aria-expanded={openSubtopic}
                 className={cn(
-                  "w-full justify-between h-auto py-2.5 px-3 text-xs font-normal border-muted-foreground/20 hover:border-primary/50 transition-colors",
+                  "w-full justify-between h-auto py-2 px-3 text-xs font-normal border-muted-foreground/20 hover:border-primary/50 transition-colors",
                   !subtopicValue && "text-muted-foreground"
                 )}
               >
@@ -247,7 +253,7 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
         </div>
       </div>
 
-      <div className="flex gap-2 items-start mt-2">
+      <div className="flex gap-2 items-start">
         <Info className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />
         <p className="text-xs text-muted-foreground leading-relaxed">
           <strong>Lưu ý:</strong> Chọn chủ đề cụ thể giúp AI tạo bộ câu hỏi sát thực tế và đa dạng hơn.

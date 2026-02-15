@@ -33,6 +33,21 @@ const aiSchema = z.object({
   source: z.string().optional(),
   difficulty: z.string().optional(),
   notes: z.string().optional(),
+}).superRefine((data, ctx) => {
+  if (data.selectedParts[1] && (!data.part1Topic || data.part1Topic.trim() === "")) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Vui lòng chọn chủ đề cho Part 1",
+      path: ["part1Topic"],
+    });
+  }
+  if ((data.selectedParts[2] || data.selectedParts[3]) && (!data.part2And3Topic || data.part2And3Topic.trim() === "")) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Vui lòng chọn chủ đề cho Part 2 & 3",
+      path: ["part2And3Topic"],
+    });
+  }
 });
 
 type AIFormValues = z.infer<typeof aiSchema>;
@@ -151,6 +166,7 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
                         subtopicValue={form.watch("part1Subtopic")}
                         onTopicChange={(val: string) => form.setValue("part1Topic", val)}
                         onSubtopicChange={(val: string) => form.setValue("part1Subtopic", val)}
+                        error={form.formState.errors.part1Topic?.message}
                       />
                     )}
                     {(form.watch("selectedParts")[2] || form.watch("selectedParts")[3]) && (
@@ -160,6 +176,7 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
                         subtopicValue={form.watch("part2And3Subtopic")}
                         onTopicChange={(val: string) => form.setValue("part2And3Topic", val)}
                         onSubtopicChange={(val: string) => form.setValue("part2And3Subtopic", val)}
+                        error={form.formState.errors.part2And3Topic?.message}
                       />
                     )}
                 </div>

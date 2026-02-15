@@ -12,24 +12,24 @@ interface SpeakingSessionStatsProps {
 }
 
 const statusMap = {
-  [SessionStatus.NOT_STARTED]: { 
-    label: 'Chưa bắt đầu', 
-    className: 'bg-slate-500/10 text-slate-600 border-slate-200 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-800' 
+  [SessionStatus.NEW]: { 
+    label: 'Mới', 
+    className: 'bg-blue-500/10 text-blue-600 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-900/30' 
   },
   [SessionStatus.IN_PROGRESS]: { 
-    label: 'Đang thực hiện', 
+    label: 'Đang luyện tập', 
     className: 'bg-orange-500/10 text-orange-600 border-orange-200 dark:bg-orange-500/20 dark:text-orange-400 dark:border-orange-900/30' 
   },
   [SessionStatus.PARTIALLY_COMPLETED]: { 
-    label: 'Hoàn thành một phần', 
-    className: 'bg-blue-500/10 text-blue-600 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-900/30' 
+    label: 'Cần chấm điểm', 
+    className: 'bg-amber-500/10 text-amber-600 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-900/30' 
   },
   [SessionStatus.COMPLETED]: { 
-    label: 'Đã hoàn thành', 
+    label: 'Hoàn thành', 
     className: 'bg-emerald-500/10 text-emerald-600 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-900/30' 
   },
   [SessionStatus.ARCHIVED]: { 
-    label: 'Đã lưu trữ', 
+    label: 'Lưu trữ', 
     className: 'bg-slate-500/10 text-slate-600 border-slate-200 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-800' 
   },
 };
@@ -42,7 +42,7 @@ const sourceMap = {
 
 export const SpeakingSessionStats: React.FC<SpeakingSessionStatsProps> = ({ session }) => {
   const { overallStatus, questionsSource, gradingMode, metadata, createdAt, updatedAt } = session;
-  const status = statusMap[overallStatus as keyof typeof statusMap] || statusMap[SessionStatus.NOT_STARTED];
+  const status = statusMap[overallStatus as keyof typeof statusMap] || statusMap[SessionStatus.NEW];
   const sourceInfo = sourceMap[questionsSource as keyof typeof sourceMap];
   const SourceIcon = sourceInfo?.icon || FileText;
 

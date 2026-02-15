@@ -5,6 +5,11 @@ package com.engiunity.modules.speaking.enums;
  */
 public enum SessionStatus {
     /**
+     * Session is newly created and no part has been started yet
+     */
+    NEW,
+
+    /**
      * Session is in progress - at least one part is pending or being worked on
      */
     IN_PROGRESS,

@@ -2,9 +2,7 @@ package com.engiunity.modules.speaking.controller;
 
 import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.common.annotations.RequireRole;
-import com.engiunity.modules.speaking.dtos.CreateSimulationSessionRequest;
-import com.engiunity.modules.speaking.dtos.SimulationSessionFilter;
-import com.engiunity.modules.speaking.dtos.SimulationSessionResponse;
+import com.engiunity.modules.speaking.dtos.*;
 import com.engiunity.modules.speaking.entities.SpeakingSimulationSession;
 import com.engiunity.modules.speaking.mapper.SpeakingMapper;
 import com.engiunity.modules.speaking.service.SpeakingSimulationService;
@@ -54,6 +52,19 @@ public class SpeakingSimulationController {
             @PathVariable String sessionId) {
         log.info("Getting simulation session: {} for user: {}", sessionId, user.getId());
         SpeakingSimulationSession session = simulationService.getSessionById(sessionId, user.getId());
+        return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
+    }
+
+    /**
+     * Submit a response to a question or cue card
+     */
+    @PostMapping("/{sessionId}/responses")
+    public ResponseEntity<SimulationSessionResponse> submitResponse(
+            @CurrentUser User user,
+            @PathVariable String sessionId,
+            @RequestBody SubmitResponseRequest request) {
+        log.info("Submitting response for session: {} by user: {}", sessionId, user.getId());
+        SpeakingSimulationSession session = simulationService.submitResponse(sessionId, user.getId(), request);
         return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
     }
 

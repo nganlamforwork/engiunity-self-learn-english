@@ -55,7 +55,7 @@ export default function SpeakingSessionDetailPage() {
 
   // Determine text for the start button
   const getButtonText = () => {
-    if (overallStatus === SessionStatus.NOT_STARTED) return "Bắt đầu ngay";
+    if (overallStatus === SessionStatus.NEW) return "Bắt đầu ngay";
     if (overallStatus === SessionStatus.COMPLETED) return "Xem lại kết quả";
     return "Tiếp tục luyện tập";
   };

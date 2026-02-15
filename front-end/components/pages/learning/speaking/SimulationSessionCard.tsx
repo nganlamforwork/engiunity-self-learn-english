@@ -21,17 +21,17 @@ interface SimulationSessionCardProps {
 }
 
 const statusMap = {
-  [SessionStatus.NOT_STARTED]: { 
-    label: 'Chưa bắt đầu', 
-    className: 'bg-slate-500/10 text-slate-600 border-slate-200 dark:bg-slate-500/20 dark:text-slate-400 dark:border-slate-800' 
+  [SessionStatus.NEW]: { 
+    label: 'Mới', 
+    className: 'bg-blue-500/10 text-blue-600 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-900/30' 
   },
   [SessionStatus.IN_PROGRESS]: { 
-    label: 'Đang làm', 
-    className: 'bg-blue-500/10 text-blue-600 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-900/30' 
+    label: 'Đang luyện tập', 
+    className: 'bg-orange-500/10 text-orange-600 border-orange-200 dark:bg-orange-500/20 dark:text-orange-400 dark:border-orange-900/30' 
   },
   [SessionStatus.PARTIALLY_COMPLETED]: { 
     label: 'Cần chấm điểm', 
-    className: 'bg-orange-500/10 text-orange-600 border-orange-200 dark:bg-orange-500/20 dark:text-orange-400 dark:border-orange-900/30' 
+    className: 'bg-amber-500/10 text-amber-600 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-900/30' 
   },
   [SessionStatus.COMPLETED]: { 
     label: 'Hoàn thành', 
@@ -89,11 +89,11 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
     <Card className={cn("group overflow-hidden transition-all hover:shadow-xl", (isArchived || isDeleted) && "opacity-75 grayscale-[0.5]")}>
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-4">
         <div className="space-y-1 pr-8">
-          <CardTitle className="text-xl font-bold capitalize line-clamp-1">
+          <CardTitle className="text-xl font-bold capitalize">
             {name || getTopicInfo()}
           </CardTitle>
           {name && (
-            <p className="text-xs text-muted-foreground line-clamp-1">
+            <p className="text-xs text-muted-foreground">
               {getTopicInfo()}
             </p>
           )}
@@ -140,7 +140,7 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold shadow-none border", status.className)}>
+          <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold shadow-none border whitespace-nowrap", status.className)}>
             {status.label}
           </Badge>
         </div>

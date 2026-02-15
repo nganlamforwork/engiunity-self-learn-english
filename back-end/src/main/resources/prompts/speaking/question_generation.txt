@@ -11,7 +11,6 @@ Requirements:
 1. Part 1 (Introduction & Interview):
    - Generate exactly 8 questions.
    - Questions should be simple, personal, and conversational.
-   - Topics should feel natural (e.g., studies, hometown, hobbies).
 2. Part 2 (Individual Long Turn):
    - Generate 1 Cue Card topic.
    - Include clear instructions ("Describe a...") and 4-5 bullet points ("You should say:").

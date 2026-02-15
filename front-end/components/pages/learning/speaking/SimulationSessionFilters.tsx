@@ -64,8 +64,8 @@ export const SimulationSessionFilters: React.FC<SimulationSessionFiltersProps> =
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Tất cả trạng thái</SelectItem>
-          <SelectItem value={SessionStatus.NOT_STARTED}>Chưa bắt đầu</SelectItem>
-          <SelectItem value={SessionStatus.IN_PROGRESS}>Đang làm</SelectItem>
+          <SelectItem value={SessionStatus.NEW}>Mới</SelectItem>
+          <SelectItem value={SessionStatus.IN_PROGRESS}>Đang luyện tập</SelectItem>
           <SelectItem value={SessionStatus.COMPLETED}>Hoàn thành</SelectItem>
           <SelectItem value={SessionStatus.ARCHIVED}>Lưu trữ</SelectItem>
         </SelectContent>

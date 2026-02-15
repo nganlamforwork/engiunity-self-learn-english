@@ -3,6 +3,7 @@ package com.engiunity.modules.speaking.service;
 import com.engiunity.modules.speaking.dtos.CreateSimulationSessionRequest;
 import com.engiunity.modules.speaking.dtos.QuestionGenerationRequest;
 import com.engiunity.modules.speaking.dtos.SimulationSessionFilter;
+import com.engiunity.modules.speaking.dtos.SubmitResponseRequest;
 import com.engiunity.modules.speaking.enums.QuestionsSource;
 import com.engiunity.modules.speaking.entities.SpeakingSimulationSession;
 import com.engiunity.modules.speaking.enums.GradingMode;
@@ -45,6 +46,16 @@ public class SpeakingSimulationService {
         // Validate part selection (Part 3 requires Part 2)
         validatePartSelection(request.getSelectedParts());
 
+        // Handle content generation based on source
+        QuestionsSource source = request.getQuestionsSource() != null 
+                ? request.getQuestionsSource() 
+                : QuestionsSource.AI_GENERATED;
+
+        // Validate topics for AI generation
+        if (source == QuestionsSource.AI_GENERATED) {
+            validateAITopics(request);
+        }
+
         // Initialize part states based on selection
         var partStates = initializePartStates(request.getSelectedParts());
 
@@ -53,11 +64,6 @@ public class SpeakingSimulationService {
 
         // Initialize content container
         SpeakingSimulationSession.SimulationContent content = request.getContent();
-
-        // Handle content generation based on source
-        QuestionsSource source = request.getQuestionsSource() != null 
-                ? request.getQuestionsSource() 
-                : QuestionsSource.AI_GENERATED;
 
         if (source == QuestionsSource.AI_GENERATED && (content == null || isContentEmpty(content))) {
             log.info("Generating questions via AI for session");
@@ -99,7 +105,7 @@ public class SpeakingSimulationService {
                         .build())
                 .journey(SpeakingSimulationSession.SimulationJourney.builder()
                         .currentPart(currentPart)
-                        .overallStatus(SessionStatus.IN_PROGRESS)
+                        .overallStatus(calculateSessionStatus(partStates, content))
                         .partStates(partStates)
                         .build())
                 .content(content)
@@ -205,6 +211,74 @@ public class SpeakingSimulationService {
     }
 
     /**
+     * Submits a response to a specific question or cue card
+     */
+    public SpeakingSimulationSession submitResponse(String sessionId, Long userId, SubmitResponseRequest request) {
+        log.info("Submitting response for session: {}, part: {}", sessionId, request.getPartNumber());
+        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+        SpeakingSimulationSession.SimulationContent content = session.getContent();
+        SpeakingSimulationSession.SimulationJourney journey = session.getJourney();
+
+        int partNumber = request.getPartNumber();
+        long now = System.currentTimeMillis();
+
+        if (partNumber == 1) {
+            SpeakingSimulationSession.SimulationContent.Response response = SpeakingSimulationSession.SimulationContent.Response.builder()
+                    .questionId(request.getQuestionId())
+                    .responseText(request.getResponseText())
+                    .wordCount(countWords(request.getResponseText()))
+                    .submittedAt(now)
+                    .build();
+            
+            // Remove old response for the same question if exists, then add new one
+            content.getPart1().getResponses().removeIf(r -> r.getQuestionId().equals(request.getQuestionId()));
+            content.getPart1().getResponses().add(response);
+            
+            // Update part status to DOING if it was PENDING
+            if (journey.getPartStates().getPart1().getStatus() == PartStatus.PENDING) {
+                journey.getPartStates().getPart1().setStatus(PartStatus.DOING);
+                journey.getPartStates().getPart1().setStartedAt(now);
+            }
+        } else if (partNumber == 2) {
+            content.getPart2().setMainResponse(request.getResponseText());
+            content.getPart2().setWordCount(countWords(request.getResponseText()));
+            
+            if (journey.getPartStates().getPart2().getStatus() == PartStatus.PENDING) {
+                journey.getPartStates().getPart2().setStatus(PartStatus.DOING);
+                journey.getPartStates().getPart2().setStartedAt(now);
+            }
+        } else if (partNumber == 3) {
+            SpeakingSimulationSession.SimulationContent.Response response = SpeakingSimulationSession.SimulationContent.Response.builder()
+                    .questionId(request.getQuestionId())
+                    .responseText(request.getResponseText())
+                    .wordCount(countWords(request.getResponseText()))
+                    .submittedAt(now)
+                    .build();
+            
+            content.getPart3().getResponses().removeIf(r -> r.getQuestionId().equals(request.getQuestionId()));
+            content.getPart3().getResponses().add(response);
+            
+            if (journey.getPartStates().getPart3().getStatus() == PartStatus.PENDING) {
+                journey.getPartStates().getPart3().setStatus(PartStatus.DOING);
+                journey.getPartStates().getPart3().setStartedAt(now);
+            }
+        } else {
+            throw new RuntimeException("Invalid part number: " + partNumber);
+        }
+
+        // Recalculate status - will move from NEW to IN_PROGRESS if this is the first response
+        journey.setOverallStatus(calculateSessionStatus(journey.getPartStates(), content));
+        session.setUpdatedAt(now);
+
+        return sessionRepository.save(session);
+    }
+
+    private int countWords(String text) {
+        if (text == null || text.isBlank()) return 0;
+        return text.trim().split("\\s+").length;
+    }
+
+    /**
      * Archives a session
      */
     public SpeakingSimulationSession archiveSession(String sessionId, Long userId) {
@@ -227,8 +301,8 @@ public class SpeakingSimulationService {
             throw new RuntimeException("Only archived sessions can be unarchived");
         }
 
-        // Recalculate status based on part states
-        SessionStatus newStatus = calculateSessionStatus(session.getJourney().getPartStates());
+        // Recalculate status based on part states and content
+        SessionStatus newStatus = calculateSessionStatus(session.getJourney().getPartStates(), session.getContent());
         session.getJourney().setOverallStatus(newStatus);
         session.setArchivedAt(null);
         session.setUpdatedAt(System.currentTimeMillis());
@@ -271,6 +345,25 @@ public class SpeakingSimulationService {
     }
 
     /**
+     * Validates topics for AI generation
+     */
+    private void validateAITopics(CreateSimulationSessionRequest request) {
+        Map<Integer, Boolean> selectedParts = request.getSelectedParts();
+        
+        if (selectedParts.getOrDefault(1, false)) {
+            if (request.getPart1Topic() == null || request.getPart1Topic().isBlank()) {
+                throw new RuntimeException("Topic for Part 1 is required for AI generation");
+            }
+        }
+        
+        if (selectedParts.getOrDefault(2, false) || selectedParts.getOrDefault(3, false)) {
+            if (request.getPart2And3Topic() == null || request.getPart2And3Topic().isBlank()) {
+                throw new RuntimeException("Topic for Part 2 & 3 is required for AI generation");
+            }
+        }
+    }
+
+    /**
      * Initializes part states based on user selection
      */
     private SpeakingSimulationSession.SimulationJourney.PartStates initializePartStates(Map<Integer, Boolean> selectedParts) {
@@ -304,9 +397,11 @@ public class SpeakingSimulationService {
     }
 
     /**
-     * Calculates overall session status based on part states
+     * Calculates overall session status based on part states and existing responses
      */
-    private SessionStatus calculateSessionStatus(SpeakingSimulationSession.SimulationJourney.PartStates partStates) {
+    private SessionStatus calculateSessionStatus(
+            SpeakingSimulationSession.SimulationJourney.PartStates partStates,
+            SpeakingSimulationSession.SimulationContent content) {
         List<PartStatus> activePartStatuses = new ArrayList<>();
 
         if (!partStates.getPart1().getStatus().equals(PartStatus.BYPASSED)) {
@@ -319,7 +414,12 @@ public class SpeakingSimulationService {
             activePartStatuses.add(partStates.getPart3().getStatus());
         }
 
-        // Check if any part is still in progress
+        // A session is NEW only if it has NO responses yet
+        if (!hasAnyResponse(content)) {
+            return SessionStatus.NEW;
+        }
+
+        // Check if any part is still in progress (PENDING or DOING)
         boolean hasInProgress = activePartStatuses.stream()
                 .anyMatch(status -> status == PartStatus.PENDING || status == PartStatus.DOING);
 
@@ -345,5 +445,15 @@ public class SpeakingSimulationService {
 
         // Mixed state (some marked, some done) - still in progress
         return SessionStatus.IN_PROGRESS;
+    }
+
+    private boolean hasAnyResponse(SpeakingSimulationSession.SimulationContent content) {
+        if (content == null) return false;
+        
+        boolean hasPart1Response = content.getPart1() != null && content.getPart1().getResponses() != null && !content.getPart1().getResponses().isEmpty();
+        boolean hasPart2Response = content.getPart2() != null && content.getPart2().getMainResponse() != null && !content.getPart2().getMainResponse().isBlank();
+        boolean hasPart3Response = content.getPart3() != null && content.getPart3().getResponses() != null && !content.getPart3().getResponses().isEmpty();
+        
+        return hasPart1Response || hasPart2Response || hasPart3Response;
     }
 }
