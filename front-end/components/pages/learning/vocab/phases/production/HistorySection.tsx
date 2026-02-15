@@ -26,7 +26,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({ history }) => {
                 collapsible 
                 value={expandedItem} 
                 onValueChange={setExpandedItem}
-                className="space-y-3"
+                className="w-full"
             >
                 {[...history].reverse().map((attempt: VocabProductionHistory, index: number) => {
                     const itemId = `item-${index}`;
@@ -35,9 +35,8 @@ export const HistorySection: React.FC<HistorySectionProps> = ({ history }) => {
                         <AccordionItem 
                             key={attempt.id || index} 
                             value={itemId}
-                            className="rounded-xl border"
                         >
-                            <AccordionTrigger className="hover:no-underline p-0 px-5 py-4">
+                            <AccordionTrigger>
                                 <div className="flex items-center justify-between w-full pr-4">
                                     <div className="flex items-center gap-4">
                                         {/* Horizontal Attempt Counter */}
@@ -75,7 +74,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({ history }) => {
                                     </div>
                                 </div>
                             </AccordionTrigger>
-                            <AccordionContent className="p-0 border-t border-border/40">
+                            <AccordionContent className="border-t border-border/40">
                                 <AICard lastAttempt={attempt} />
                             </AccordionContent>
                         </AccordionItem>

@@ -35,7 +35,7 @@ export const CEFRBadge: React.FC<CEFRBadgeProps> = ({
 
   return (
     <span className={cn(
-      "inline-flex items-center justify-center font-bold border rounded-lg transition-colors whitespace-nowrap",
+      "inline-flex items-center justify-center font-bold border rounded-md transition-colors whitespace-nowrap",
       size === 'sm' && "text-xs px-1.5 py-0",
       size === 'md' && "text-xs px-2 py-0.5",
       size === 'lg' && "text-sm px-3 py-1",

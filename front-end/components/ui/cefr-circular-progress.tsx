@@ -1,11 +1,13 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useTheme } from "next-themes";
 import React from "react";
 
 interface Milestone {
   value: number;
   color: string;
+  darkColor?: string;
   label?: string;
 }
 
@@ -29,12 +31,12 @@ const sizes = {
 };
 
 export const CEFR_MILESTONES: Milestone[] = [
-  { value: 1.0, color: "#06b6d4", label: "A1" }, // Beginner (Cyan)
-  { value: 3.0, color: "#3b82f6", label: "A2" }, // Elementary (Blue)
-  { value: 4.0, color: "#f59e0b", label: "B1" }, // Intermediate (Amber)
-  { value: 5.5, color: "#f97316", label: "B2" }, // Upper Intermediate (Orange)
-  { value: 7.0, color: "#10b981", label: "C1" }, // Advanced (Emerald)
-  { value: 8.5, color: "#f43f5e", label: "C2" }, // Proficiency (Rose)
+  { value: 1.0, color: "#06b6d4", darkColor: "#0891b2", label: "A1" }, // Beginner (Cyan 600)
+  { value: 3.0, color: "#3b82f6", darkColor: "#2563eb", label: "A2" }, // Elementary (Blue 600)
+  { value: 4.0, color: "#f59e0b", darkColor: "#d97706", label: "B1" }, // Intermediate (Amber 600)
+  { value: 5.5, color: "#f97316", darkColor: "#ea580c", label: "B2" }, // Upper Intermediate (Orange 600)
+  { value: 7.0, color: "#10b981", darkColor: "#059669", label: "C1" }, // Advanced (Emerald 600)
+  { value: 8.5, color: "#f43f5e", darkColor: "#e11d48", label: "C2" }, // Proficiency (Rose 600)
 ];
 
 export function CircularProgress({
@@ -61,12 +63,15 @@ export function CircularProgress({
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
   const offset = circumference - (percentage / 100) * circumference;
 
-  // Find active color based on milestone
+  const { resolvedTheme } = useTheme();
+
+  // Find active color based on milestone and theme
   const getActiveColor = () => {
     if (milestones.length === 0) return "currentColor";
     const sorted = [...milestones].sort((a, b) => b.value - a.value);
     const active = sorted.find((m) => value >= m.value);
-    return active ? active.color : sorted[sorted.length - 1].color;
+    const m = active || sorted[sorted.length - 1];
+    return (resolvedTheme === 'dark' && m.darkColor) ? m.darkColor : m.color;
   };
 
   const activeColor = getActiveColor();
@@ -189,9 +194,12 @@ export function CircularProgress({
                 <div className="flex items-center justify-center h-full w-full">
                   <span className={cn(
                     "text-xs font-bold rounded-full px-1.5 h-5 flex items-center justify-center border transition-all duration-700",
-                    !isReached && "bg-muted text-muted-foreground"
+                    isReached ? "bg-background shadow-lg" : "bg-muted text-muted-foreground"
                   )}
-                  style={isReached ? { color: m.color, borderColor: `${m.color}40` } : {}}
+                  style={isReached ? { 
+                    color: (resolvedTheme === 'dark' && m.darkColor) ? m.darkColor : m.color, 
+                    borderColor: `${(resolvedTheme === 'dark' && m.darkColor) ? m.darkColor : m.color}40` 
+                  } : {}}
                   >
                     {m.label}
                   </span>
