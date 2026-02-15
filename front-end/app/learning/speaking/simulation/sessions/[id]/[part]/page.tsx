@@ -9,13 +9,35 @@ import { LoadingBlock } from '@/components/ui/loading-block';
 import { PageHeader } from '@/components/ui/page-header';
 import { useSimulationSession } from '@/hooks/features/use-speaking-ai';
 import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useMemo } from 'react';
 
 export default function SpeakingSimulationPartPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
-  const partParam = params.part as string; // 'part1', 'part2', or 'part3'
-  const partNumber = parseInt(partParam.replace('part', '')) || 1;
+  const partParam = params.part as string; 
+
+  // Validate part parameter and redirect if necessary
+  useEffect(() => {
+    // If it's just a number (1, 2, 3), redirect to partX
+    if (/^[1-3]$/.test(partParam)) {
+      router.replace(`/learning/speaking/simulation/sessions/${id}/part${partParam}`);
+      return;
+    }
+
+    // If it's not strictly part1, part2, or part3, redirect back to session detail
+    if (!/^part[1-3]$/.test(partParam)) {
+      router.replace(`/learning/speaking/simulation/sessions/${id}`);
+    }
+  }, [partParam, id, router]);
+
+  // Only calculate partNumber if it's in the valid format
+  const partNumber = useMemo(() => {
+    if (/^part[1-3]$/.test(partParam)) {
+      return parseInt(partParam.replace('part', ''));
+    }
+    return 1; // Default fallback while redirecting
+  }, [partParam]);
 
   const { data: session, isLoading, error } = useSimulationSession(id);
 

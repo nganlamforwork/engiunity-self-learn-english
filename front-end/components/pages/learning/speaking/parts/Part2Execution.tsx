@@ -175,7 +175,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
             <h3 className="mb-3 font-semibold text-primary">Topic</h3>
             <p className="mb-4 text-base">{partDetails.cueCard?.instructions}</p>
             <div className="space-y-2">
-              <p className="text-sm font-medium">You should say:</p>
+              <p className="text-sm font-medium text-muted-foreground italic">You should say:</p>
               <ul className="space-y-1 pl-5">
                 {partDetails.cueCard?.bulletPoints.map((bullet, idx) => (
                   <li key={idx} className="list-disc text-sm">{bullet}</li>

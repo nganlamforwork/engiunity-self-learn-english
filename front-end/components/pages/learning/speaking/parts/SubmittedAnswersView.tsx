@@ -33,7 +33,7 @@ export function SubmittedAnswersView({
               <div className="space-y-4 pt-1">
                 <p className="text-base leading-relaxed text-foreground">{partDetails.cueCard?.instructions}</p>
                 <div className="space-y-2 bg-primary p-4 rounded-xl border border-primary">
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">You should say:</p>
+                  <p className="text-xs font-medium text-muted-foreground italic">You should say:</p>
                   <ul className="space-y-1.5 pl-5">
                     {partDetails.cueCard?.bulletPoints.map((bullet: string, idx: number) => (
                       <li key={idx} className="list-disc text-sm text-foreground">{bullet}</li>
