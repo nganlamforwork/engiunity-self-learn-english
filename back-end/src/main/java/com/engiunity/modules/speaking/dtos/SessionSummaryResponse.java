@@ -1,0 +1,36 @@
+package com.engiunity.modules.speaking.dtos;
+
+import com.engiunity.modules.speaking.entities.SpeakingSimulationSession;
+import com.engiunity.modules.speaking.enums.GradingMode;
+import com.engiunity.modules.speaking.enums.PartStatus;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * Response DTO for session summary with all parts grading
+ */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class SessionSummaryResponse {
+    private String sessionId;
+    private GradingMode gradingMode;
+    private Double overallBand;
+    
+    private PartSummary part1;
+    private PartSummary part2;
+    private PartSummary part3;
+    
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PartSummary {
+        private Integer partNumber;
+        private PartStatus status;
+        private SpeakingSimulationSession.SimulationContent.PartGrading grading;
+    }
+}

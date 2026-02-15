@@ -189,3 +189,43 @@ export interface QuestionGenerationResponse {
   totalTokens: number;
 }
 
+// Part submission types
+export interface SubmitPartRequest {
+  partNumber: number;
+  responses?: Array<{
+    questionId: string;
+    responseText: string;
+  }>;
+  part2Response?: {
+    preparationNotes?: string;
+    mainResponse: string;
+  };
+}
+
+export interface PartDetailsResponse {
+  partNumber: number;
+  status: PartStatus;
+  questions?: Question[];
+  cueCard?: CueCard;
+  currentResponses?: QuestionResponse[];
+  preparationNotes?: string;
+  mainResponse?: string;
+  wordCount?: number;
+  grading?: PartGrading;
+}
+
+// Session summary types
+export interface SessionSummaryResponse {
+  sessionId: string;
+  gradingMode: GradingMode;
+  overallBand?: number;
+  part1: PartSummary;
+  part2: PartSummary;
+  part3: PartSummary;
+}
+
+export interface PartSummary {
+  partNumber: number;
+  status: PartStatus;
+  grading?: PartGrading;
+}

@@ -1,5 +1,9 @@
 "use client";
 
+import { Part1Execution } from '@/components/pages/learning/speaking/parts/Part1Execution';
+import { Part2Execution } from '@/components/pages/learning/speaking/parts/Part2Execution';
+import { Part3Execution } from '@/components/pages/learning/speaking/parts/Part3Execution';
+import { PartProgressStepper } from '@/components/pages/learning/speaking/parts/PartProgressStepper';
 import { Button } from '@/components/ui/button';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { PageHeader } from '@/components/ui/page-header';
@@ -42,14 +46,44 @@ export default function SpeakingSimulationPartPage() {
     return session.part2And3Topic || "Main Topic";
   };
 
+  const renderPartExecution = () => {
+    switch (partNumber) {
+      case 1:
+        return <Part1Execution sessionId={id} />;
+      case 2:
+        return <Part2Execution sessionId={id} />;
+      case 3:
+        return <Part3Execution sessionId={id} />;
+      default:
+        return (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">Invalid part number</p>
+          </div>
+        );
+    }
+  };
+
   return (
-    <div className="mx-auto">
+    <div className="container mx-auto">
       <PageHeader
-        title={getPartTitle()}
+        title={session.name}
         description={getTopicDescription()}
         backHref={`/learning/speaking/simulation/sessions/${id}`}
-      />
+      >
+        <div className="hidden lg:block min-w-[500px]">
+          <PartProgressStepper
+            sessionId={id}
+            currentPart={partNumber}
+            part1Status={session.part1Status}
+            part2Status={session.part2Status}
+            part3Status={session.part3Status}
+          />
+        </div>
+      </PageHeader>
 
+      <div className="mt-6">
+        {renderPartExecution()}
+      </div>
     </div>
   );
 }

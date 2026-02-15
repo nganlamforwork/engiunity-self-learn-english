@@ -27,4 +27,8 @@ public enum AIFeature {
      */
 
     SPEAKING_QUESTION_GEN, // Generates IELTS Speaking questions (Parts 1-3)
+
+    SPEAKING_GRADING_PER_PART, // Grades a single part immediately (PER_PART mode)
+
+    SPEAKING_GRADING_FINAL, // Grades all parts in one call (FINAL mode)
 }

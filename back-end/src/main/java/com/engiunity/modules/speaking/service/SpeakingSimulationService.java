@@ -451,4 +451,322 @@ public class SpeakingSimulationService {
         
         return hasPart1Response || hasPart2Response || hasPart3Response;
     }
+
+    /**
+     * Submits all responses for a specific part (NO auto-grading).
+     */
+    public SpeakingSimulationSession submitPart(String sessionId, Long userId, com.engiunity.modules.speaking.dtos.SubmitPartRequest request) {
+        log.info("Submitting Part {} for session: {}", request.getPartNumber(), sessionId);
+        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+        
+        Integer partNumber = request.getPartNumber();
+        long now = System.currentTimeMillis();
+        
+        // Save all responses for the part
+        if (partNumber == 1 || partNumber == 3) {
+            saveQAResponses(session, partNumber, request.getResponses(), now);
+        } else if (partNumber == 2) {
+            savePart2Response(session, request.getPart2Response(), now);
+        }
+        
+        // Update part status to DONE (user must manually grade)
+        updatePartStatus(session, partNumber, PartStatus.DONE, now);
+        
+        // Update session status
+        session.getJourney().setOverallStatus(calculateSessionStatus(session.getJourney().getPartStates(), session.getContent()));
+        session.setUpdatedAt(now);
+        
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Manually grade a specific part (PER_PART mode).
+     */
+    public SpeakingSimulationSession gradePartManually(String sessionId, Long userId, Integer partNumber) {
+        log.info("Manually grading Part {} for session: {}", partNumber, sessionId);
+        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+        
+        // Verify part is DONE (not already MARKED)
+        PartStatus status = getPartStatus(session, partNumber);
+        if (status != PartStatus.DONE) {
+            throw new RuntimeException("Part must be submitted (DONE) before grading. Current status: " + status);
+        }
+        
+        // Grade the part
+        gradePart(session, partNumber);
+        
+        // Update session status
+        session.getJourney().setOverallStatus(calculateSessionStatus(session.getJourney().getPartStates(), session.getContent()));
+        session.setUpdatedAt(System.currentTimeMillis());
+        
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Submits and grades all parts together (FINAL mode only).
+     */
+    public SpeakingSimulationSession submitAndGradeAll(String sessionId, Long userId) {
+        log.info("Submitting and grading all parts for session: {}", sessionId);
+        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+        
+        if (session.getConfig().getGradingMode() != GradingMode.FINAL) {
+            throw new RuntimeException("This endpoint is only for FINAL grading mode");
+        }
+        
+        // Grade all parts in a single AI call
+        gradeAllParts(session);
+        
+        // Update session status to COMPLETED
+        session.getJourney().setOverallStatus(SessionStatus.COMPLETED);
+        session.setUpdatedAt(System.currentTimeMillis());
+        
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Gets details for a specific part including questions and current responses.
+     */
+    public com.engiunity.modules.speaking.dtos.PartDetailsResponse getPartDetails(String sessionId, Long userId, Integer partNumber) {
+        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+        SpeakingSimulationSession.SimulationContent content = session.getContent();
+        
+        com.engiunity.modules.speaking.dtos.PartDetailsResponse.PartDetailsResponseBuilder builder = 
+                com.engiunity.modules.speaking.dtos.PartDetailsResponse.builder()
+                .partNumber(partNumber)
+                .status(getPartStatus(session, partNumber));
+        
+        if (partNumber == 1) {
+            builder.questions(content.getPart1().getQuestions())
+                   .currentResponses(content.getPart1().getResponses())
+                   .grading(content.getPart1().getGrading());
+        } else if (partNumber == 2) {
+            builder.cueCard(content.getPart2().getCueCard())
+                   .preparationNotes(content.getPart2().getPreparationNotes())
+                   .mainResponse(content.getPart2().getMainResponse())
+                   .wordCount(content.getPart2().getWordCount())
+                   .grading(content.getPart2().getGrading());
+        } else if (partNumber == 3) {
+            builder.questions(content.getPart3().getQuestions())
+                   .currentResponses(content.getPart3().getResponses())
+                   .grading(content.getPart3().getGrading());
+        }
+        
+        return builder.build();
+    }
+
+    /**
+     * Gets overall session summary with all parts grading.
+     */
+    public com.engiunity.modules.speaking.dtos.SessionSummaryResponse getSessionSummary(String sessionId, Long userId) {
+        SpeakingSimulationSession session = getSessionById(sessionId, userId);
+        SpeakingSimulationSession.SimulationContent content = session.getContent();
+        SpeakingSimulationSession.SimulationJourney.PartStates partStates = session.getJourney().getPartStates();
+        
+        // Calculate overall band (average of marked parts)
+        Double overallBand = null;
+        double sum = 0;
+        int count = 0;
+        
+        if (content.getPart1().getGrading() != null) {
+            sum += content.getPart1().getGrading().getOverallBand();
+            count++;
+        }
+        if (content.getPart2().getGrading() != null) {
+            sum += content.getPart2().getGrading().getOverallBand();
+            count++;
+        }
+        if (content.getPart3().getGrading() != null) {
+            sum += content.getPart3().getGrading().getOverallBand();
+            count++;
+        }
+        
+        if (count > 0) {
+            overallBand = sum / count;
+            // Round to 0.5
+            overallBand = Math.round(overallBand * 2) / 2.0;
+        }
+        
+        return com.engiunity.modules.speaking.dtos.SessionSummaryResponse.builder()
+                .sessionId(session.getId())
+                .gradingMode(session.getConfig().getGradingMode())
+                .overallBand(overallBand)
+                .part1(com.engiunity.modules.speaking.dtos.SessionSummaryResponse.PartSummary.builder()
+                        .partNumber(1)
+                        .status(partStates.getPart1().getStatus())
+                        .grading(content.getPart1().getGrading())
+                        .build())
+                .part2(com.engiunity.modules.speaking.dtos.SessionSummaryResponse.PartSummary.builder()
+                        .partNumber(2)
+                        .status(partStates.getPart2().getStatus())
+                        .grading(content.getPart2().getGrading())
+                        .build())
+                .part3(com.engiunity.modules.speaking.dtos.SessionSummaryResponse.PartSummary.builder()
+                        .partNumber(3)
+                        .status(partStates.getPart3().getStatus())
+                        .grading(content.getPart3().getGrading())
+                        .build())
+                .build();
+    }
+
+    // Helper methods
+    
+    private void saveQAResponses(SpeakingSimulationSession session, Integer partNumber, 
+                                  List<com.engiunity.modules.speaking.dtos.SubmitPartRequest.QuestionResponse> responses, long now) {
+        if (responses == null) return;
+        
+        List<SpeakingSimulationSession.SimulationContent.Response> convertedResponses = new ArrayList<>();
+        for (var qr : responses) {
+            convertedResponses.add(SpeakingSimulationSession.SimulationContent.Response.builder()
+                    .questionId(qr.getQuestionId())
+                    .responseText(qr.getResponseText())
+                    .wordCount(countWords(qr.getResponseText()))
+                    .submittedAt(now)
+                    .build());
+        }
+        
+        if (partNumber == 1) {
+            session.getContent().getPart1().setResponses(convertedResponses);
+        } else if (partNumber == 3) {
+            session.getContent().getPart3().setResponses(convertedResponses);
+        }
+    }
+    
+    private void savePart2Response(SpeakingSimulationSession session, 
+                                    com.engiunity.modules.speaking.dtos.SubmitPartRequest.Part2Response part2Response, long now) {
+        if (part2Response == null) return;
+        
+        session.getContent().getPart2().setPreparationNotes(part2Response.getPreparationNotes());
+        session.getContent().getPart2().setMainResponse(part2Response.getMainResponse());
+        session.getContent().getPart2().setWordCount(countWords(part2Response.getMainResponse()));
+    }
+    
+    private void updatePartStatus(SpeakingSimulationSession session, Integer partNumber, PartStatus status, long now) {
+        SpeakingSimulationSession.SimulationJourney.PartState partState = getPartState(session, partNumber);
+        partState.setStatus(status);
+        
+        if (status == PartStatus.DONE) {
+            partState.setSubmittedAt(now);
+        } else if (status == PartStatus.MARKED) {
+            partState.setGradedAt(now);
+        }
+    }
+    
+    private PartStatus getPartStatus(SpeakingSimulationSession session, Integer partNumber) {
+        return getPartState(session, partNumber).getStatus();
+    }
+    
+    private SpeakingSimulationSession.SimulationJourney.PartState getPartState(SpeakingSimulationSession session, Integer partNumber) {
+        if (partNumber == 1) return session.getJourney().getPartStates().getPart1();
+        if (partNumber == 2) return session.getJourney().getPartStates().getPart2();
+        if (partNumber == 3) return session.getJourney().getPartStates().getPart3();
+        throw new RuntimeException("Invalid part number: " + partNumber);
+    }
+    
+    private void gradePart(SpeakingSimulationSession session, Integer partNumber) {
+        log.info("Grading Part {} using PER_PART mode", partNumber);
+        
+        String topic = partNumber == 1 ? session.getConfig().getPart1Topic() : session.getConfig().getPart2And3Topic();
+        String questionsAndResponses = formatQuestionsAndResponses(session, partNumber);
+        
+        SpeakingSimulationSession.SimulationContent.PartGrading grading = speakingAIService.gradePartPerPart(
+                session.getUserId().toString(),
+                partNumber,
+                topic,
+                questionsAndResponses
+        );
+        
+        // Save grading result
+        if (partNumber == 1) {
+            session.getContent().getPart1().setGrading(grading);
+        } else if (partNumber == 2) {
+            session.getContent().getPart2().setGrading(grading);
+        } else if (partNumber == 3) {
+            session.getContent().getPart3().setGrading(grading);
+        }
+        
+        // Update part status to MARKED
+        updatePartStatus(session, partNumber, PartStatus.MARKED, System.currentTimeMillis());
+    }
+    
+    private void gradeAllParts(SpeakingSimulationSession session) {
+        log.info("Grading all parts using FINAL mode");
+        
+        String part1QA = formatQuestionsAndResponses(session, 1);
+        String part2CueCard = formatPart2CueCard(session);
+        String part2Response = session.getContent().getPart2().getMainResponse();
+        String part3QA = formatQuestionsAndResponses(session, 3);
+        
+        Map<Integer, SpeakingSimulationSession.SimulationContent.PartGrading> gradingMap = 
+                speakingAIService.gradeAllPartsFinal(
+                        session.getUserId().toString(),
+                        session.getConfig().getPart1Topic(),
+                        session.getConfig().getPart2And3Topic(),
+                        part1QA,
+                        part2CueCard,
+                        part2Response,
+                        part3QA
+                );
+        
+        // Save grading results
+        long now = System.currentTimeMillis();
+        if (gradingMap.containsKey(1)) {
+            session.getContent().getPart1().setGrading(gradingMap.get(1));
+            updatePartStatus(session, 1, PartStatus.MARKED, now);
+        }
+        if (gradingMap.containsKey(2)) {
+            session.getContent().getPart2().setGrading(gradingMap.get(2));
+            updatePartStatus(session, 2, PartStatus.MARKED, now);
+        }
+        if (gradingMap.containsKey(3)) {
+            session.getContent().getPart3().setGrading(gradingMap.get(3));
+            updatePartStatus(session, 3, PartStatus.MARKED, now);
+        }
+    }
+    
+    private String formatQuestionsAndResponses(SpeakingSimulationSession session, Integer partNumber) {
+        StringBuilder sb = new StringBuilder();
+        
+        if (partNumber == 1 || partNumber == 3) {
+            List<SpeakingSimulationSession.SimulationContent.Question> questions;
+            List<SpeakingSimulationSession.SimulationContent.Response> responses;
+            
+            if (partNumber == 1) {
+                questions = session.getContent().getPart1().getQuestions();
+                responses = session.getContent().getPart1().getResponses();
+            } else {
+                questions = session.getContent().getPart3().getQuestions();
+                responses = session.getContent().getPart3().getResponses();
+            }
+            
+            for (var question : questions) {
+                sb.append("Q: ").append(question.getQuestionText()).append("\n");
+                
+                // Find matching response
+                var response = responses.stream()
+                        .filter(r -> r.getQuestionId().equals(question.getId()))
+                        .findFirst()
+                        .orElse(null);
+                
+                if (response != null) {
+                    sb.append("A: ").append(response.getResponseText()).append("\n\n");
+                } else {
+                    sb.append("A: [No response]\n\n");
+                }
+            }
+        }
+        
+        return sb.toString();
+    }
+    
+    private String formatPart2CueCard(SpeakingSimulationSession session) {
+        var cueCard = session.getContent().getPart2().getCueCard();
+        if (cueCard == null) return "";
+        
+        StringBuilder sb = new StringBuilder();
+        sb.append(cueCard.getInstructions()).append("\n");
+        for (String bullet : cueCard.getBulletPoints()) {
+            sb.append("• ").append(bullet).append("\n");
+        }
+        return sb.toString();
+    }
 }

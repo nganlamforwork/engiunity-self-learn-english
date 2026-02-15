@@ -19,6 +19,8 @@ public class SpeakingPrompts {
     private final AIPromptLoader promptLoader;
 
     private static final String PATH_QUESTION_GEN = "prompts/speaking/question_generation.txt";
+    private static final String PATH_GRADING_PER_PART = "prompts/speaking/grading_per_part.txt";
+    private static final String PATH_GRADING_FINAL = "prompts/speaking/grading_final.txt";
 
     /**
      * Data class to hold a split AI prompt (System + User).
@@ -73,6 +75,51 @@ public class SpeakingPrompts {
                         .replace("{parts}", partsRequested)
                         .replace("{part1Topic}", p1TopicStr + p1SubtopicStr)
                         .replace("{part2And3Topic}", p23TopicStr + p23SubtopicStr)
+        );
+    }
+
+    /**
+     * Prompt for grading a single part (PER_PART mode).
+     */
+    public PromptBundle getGradingPerPartPrompt(
+            Integer partNumber,
+            String topic,
+            String questionsAndResponses) {
+        
+        PromptBundle bundle = loadAndSplit(PATH_GRADING_PER_PART);
+        
+        return new PromptBundle(
+                bundle.system()
+                        .replace("{partNumber}", String.valueOf(partNumber)),
+                bundle.user()
+                        .replace("{partNumber}", String.valueOf(partNumber))
+                        .replace("{topic}", topic != null ? topic : "")
+                        .replace("{questionsAndResponses}", questionsAndResponses)
+        );
+    }
+
+    /**
+     * Prompt for grading all parts together (FINAL mode).
+     */
+    public PromptBundle getGradingFinalPrompt(
+            String part1Topic,
+            String part2And3Topic,
+            String part1QuestionsAndResponses,
+            String part2CueCard,
+            String part2Response,
+            String part3QuestionsAndResponses) {
+        
+        PromptBundle bundle = loadAndSplit(PATH_GRADING_FINAL);
+        
+        return new PromptBundle(
+                bundle.system(),
+                bundle.user()
+                        .replace("{part1Topic}", part1Topic != null ? part1Topic : "")
+                        .replace("{part2And3Topic}", part2And3Topic != null ? part2And3Topic : "")
+                        .replace("{part1QuestionsAndResponses}", part1QuestionsAndResponses)
+                        .replace("{part2CueCard}", part2CueCard)
+                        .replace("{part2Response}", part2Response)
+                        .replace("{part3QuestionsAndResponses}", part3QuestionsAndResponses)
         );
     }
 }

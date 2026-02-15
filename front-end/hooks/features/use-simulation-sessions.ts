@@ -34,3 +34,21 @@ export function useSimulationSessions(
     staleTime: 30000, // 30 seconds
   });
 }
+
+// Fetch individual session
+async function fetchSimulationSession(
+  sessionId: string
+): Promise<SpeakingSimulationSession> {
+  const response = await apiClient.get<SpeakingSimulationSession>(
+    `/api/v1/speaking/simulation/sessions/${sessionId}`
+  );
+  return response.data;
+}
+
+export function useSimulationSession(sessionId: string) {
+  return useQuery({
+    queryKey: ['simulationSession', sessionId],
+    queryFn: () => fetchSimulationSession(sessionId),
+    enabled: !!sessionId,
+  });
+}

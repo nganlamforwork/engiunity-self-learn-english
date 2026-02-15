@@ -169,4 +169,201 @@ public class SpeakingAIService {
                 .responses(new ArrayList<>())
                 .build();
     }
+
+    /**
+     * Grades a single part using AI (PER_PART mode).
+     *
+     * @param userId User ID for AI usage tracking
+     * @param partNumber Part number (1, 2, or 3)
+     * @param topic Topic for this part
+     * @param questionsAndResponses Formatted string of questions and user responses
+     * @return PartGrading object with scores and feedback
+     */
+    public SimulationContent.PartGrading gradePartPerPart(
+            String userId,
+            Integer partNumber,
+            String topic,
+            String questionsAndResponses) {
+        
+        log.info("Grading Part {} for user: {} using PER_PART mode", partNumber, userId);
+
+        SpeakingPrompts.PromptBundle bundle = speakingPrompts.getGradingPerPartPrompt(
+                partNumber,
+                topic,
+                questionsAndResponses
+        );
+
+        AIRequest aiRequest = AIRequest.builder()
+                .feature(AIFeature.SPEAKING_GRADING_PER_PART)
+                .systemInstruction(bundle.system())
+                .prompt(bundle.user())
+                .responseFormat(AIResponseFormat.JSON)
+                .metadata(Map.of(
+                        "partNumber", String.valueOf(partNumber),
+                        "topic", topic != null ? topic : ""
+                ))
+                .build();
+
+        AIResponse aiResponse = aiOrchestrator.generateContent(userId, aiRequest);
+        String cleanedContent = aiResponseValidator.cleanJsonResponse(aiResponse.getContent());
+
+        try {
+            JsonNode root = objectMapper.readTree(cleanedContent);
+            return parsePartGrading(root);
+        } catch (Exception e) {
+            log.error("Failed to parse grading response for Part {}: {}", partNumber, cleanedContent, e);
+            throw new RuntimeException("AI grading failed for Part " + partNumber, e);
+        }
+    }
+
+    /**
+     * Grades all parts together using AI (FINAL mode).
+     *
+     * @param userId User ID for AI usage tracking
+     * @param part1Topic Part 1 topic
+     * @param part2And3Topic Part 2 & 3 topic
+     * @param part1QuestionsAndResponses Formatted Part 1 Q&A
+     * @param part2CueCard Part 2 cue card description
+     * @param part2Response Part 2 user response
+     * @param part3QuestionsAndResponses Formatted Part 3 Q&A
+     * @return Map of part number to PartGrading
+     */
+    public Map<Integer, SimulationContent.PartGrading> gradeAllPartsFinal(
+            String userId,
+            String part1Topic,
+            String part2And3Topic,
+            String part1QuestionsAndResponses,
+            String part2CueCard,
+            String part2Response,
+            String part3QuestionsAndResponses) {
+        
+        log.info("Grading all parts for user: {} using FINAL mode", userId);
+
+        SpeakingPrompts.PromptBundle bundle = speakingPrompts.getGradingFinalPrompt(
+                part1Topic,
+                part2And3Topic,
+                part1QuestionsAndResponses,
+                part2CueCard,
+                part2Response,
+                part3QuestionsAndResponses
+        );
+
+        AIRequest aiRequest = AIRequest.builder()
+                .feature(AIFeature.SPEAKING_GRADING_FINAL)
+                .systemInstruction(bundle.system())
+                .prompt(bundle.user())
+                .responseFormat(AIResponseFormat.JSON)
+                .metadata(Map.of(
+                        "part1Topic", part1Topic != null ? part1Topic : "",
+                        "part2And3Topic", part2And3Topic != null ? part2And3Topic : ""
+                ))
+                .build();
+
+        AIResponse aiResponse = aiOrchestrator.generateContent(userId, aiRequest);
+        String cleanedContent = aiResponseValidator.cleanJsonResponse(aiResponse.getContent());
+
+        try {
+            JsonNode root = objectMapper.readTree(cleanedContent);
+            Map<Integer, SimulationContent.PartGrading> gradingMap = new HashMap<>();
+            
+            JsonNode partsNode = root.get("parts");
+            if (partsNode != null) {
+                for (int i = 1; i <= 3; i++) {
+                    String partKey = String.valueOf(i);
+                    if (partsNode.has(partKey)) {
+                        SimulationContent.PartGrading grading = parsePartGrading(partsNode.get(partKey));
+                        gradingMap.put(i, grading);
+                    }
+                }
+            }
+            
+            return gradingMap;
+        } catch (Exception e) {
+            log.error("Failed to parse final grading response: {}", cleanedContent, e);
+            throw new RuntimeException("AI grading failed for final assessment", e);
+        }
+    }
+
+    /**
+     * Parses a PartGrading object from JSON.
+     */
+    private SimulationContent.PartGrading parsePartGrading(JsonNode node) throws JsonProcessingException {
+        SimulationContent.PartGrading.PartGradingBuilder builder = SimulationContent.PartGrading.builder();
+        
+        if (node.has("partNumber")) {
+            builder.partNumber(node.get("partNumber").asInt());
+        }
+        
+        if (node.has("overallBand")) {
+            builder.overallBand(node.get("overallBand").asDouble());
+        }
+        
+        if (node.has("criteria")) {
+            builder.criteria(parseCriteriaScores(node.get("criteria")));
+        }
+        
+        if (node.has("vietnameseDetection")) {
+            builder.vietnameseDetection(parseVietnameseDetection(node.get("vietnameseDetection")));
+        }
+        
+        if (node.has("generalFeedback")) {
+            builder.generalFeedback(node.get("generalFeedback").asText());
+        }
+        
+        builder.gradedAt(System.currentTimeMillis());
+        
+        return builder.build();
+    }
+
+    private SimulationContent.CriteriaScores parseCriteriaScores(JsonNode node) {
+        return SimulationContent.CriteriaScores.builder()
+                .fluencyCoherence(parseCriterionScore(node.get("fluencyCoherence")))
+                .lexicalResource(parseCriterionScore(node.get("lexicalResource")))
+                .grammar(parseCriterionScore(node.get("grammar")))
+                .build();
+    }
+
+    private SimulationContent.CriterionScore parseCriterionScore(JsonNode node) {
+        if (node == null) return null;
+        
+        List<String> strengths = new ArrayList<>();
+        if (node.has("strengths") && node.get("strengths").isArray()) {
+            for (JsonNode strength : node.get("strengths")) {
+                strengths.add(strength.asText());
+            }
+        }
+        
+        List<String> improvements = new ArrayList<>();
+        if (node.has("improvements") && node.get("improvements").isArray()) {
+            for (JsonNode improvement : node.get("improvements")) {
+                improvements.add(improvement.asText());
+            }
+        }
+        
+        return SimulationContent.CriterionScore.builder()
+                .score(node.has("score") ? node.get("score").asDouble() : 0.0)
+                .feedback(node.has("feedback") ? node.get("feedback").asText() : "")
+                .strengths(strengths)
+                .improvements(improvements)
+                .build();
+    }
+
+    private SimulationContent.VietnameseDetection parseVietnameseDetection(JsonNode node) {
+        if (node == null) return null;
+        
+        List<String> vietnameseWords = new ArrayList<>();
+        if (node.has("vietnameseWords") && node.get("vietnameseWords").isArray()) {
+            for (JsonNode word : node.get("vietnameseWords")) {
+                vietnameseWords.add(word.asText());
+            }
+        }
+        
+        return SimulationContent.VietnameseDetection.builder()
+                .vietnameseWords(vietnameseWords)
+                .vietnameseWordCount(node.has("vietnameseWordCount") ? node.get("vietnameseWordCount").asInt() : 0)
+                .totalWords(node.has("totalWords") ? node.get("totalWords").asInt() : 0)
+                .penaltyApplied(node.has("penaltyApplied") ? node.get("penaltyApplied").asDouble() : 0.0)
+                .feedback(node.has("feedback") ? node.get("feedback").asText() : "")
+                .build();
+    }
 }

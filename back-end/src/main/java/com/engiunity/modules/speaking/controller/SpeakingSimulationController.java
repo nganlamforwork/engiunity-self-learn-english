@@ -122,6 +122,75 @@ public class SpeakingSimulationController {
     }
 
     /**
+     * Submit all responses for a specific part (auto-grades if PER_PART mode)
+     */
+    @PostMapping("/{sessionId}/parts/{partNum}/submit")
+    public ResponseEntity<SimulationSessionResponse> submitPart(
+            @PathVariable String sessionId,
+            @PathVariable Integer partNum,
+            @RequestBody com.engiunity.modules.speaking.dtos.SubmitPartRequest request,
+            @CurrentUser User user) {
+        
+        request.setPartNumber(partNum);
+        SpeakingSimulationSession session = simulationService.submitPart(sessionId, user.getId(), request);
+        return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
+    }
+
+    /**
+     * Submit and grade all parts (FINAL mode only)
+     */
+    @PostMapping("/{sessionId}/submit-all")
+    public ResponseEntity<SimulationSessionResponse> submitAndGradeAll(
+            @PathVariable String sessionId,
+            @CurrentUser User user) {
+        
+        SpeakingSimulationSession session = simulationService.submitAndGradeAll(sessionId, user.getId());
+        return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
+    }
+
+    /**
+     * Get details for a specific part
+     */
+    @GetMapping("/{sessionId}/parts/{partNum}")
+    public ResponseEntity<com.engiunity.modules.speaking.dtos.PartDetailsResponse> getPartDetails(
+            @PathVariable String sessionId,
+            @PathVariable Integer partNum,
+            @CurrentUser User user) {
+        
+        com.engiunity.modules.speaking.dtos.PartDetailsResponse response = 
+                simulationService.getPartDetails(sessionId, user.getId(), partNum);
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Manually grade a specific part (PER_PART mode)
+     */
+    @PostMapping("/{sessionId}/parts/{partNum}/grade")
+    public ResponseEntity<SimulationSessionResponse> gradePart(
+            @PathVariable String sessionId,
+            @PathVariable Integer partNum,
+            @CurrentUser User user) {
+        
+        log.info("Manually grading Part {} for session: {} by user: {}", partNum, sessionId, user.getId());
+        SpeakingSimulationSession session = simulationService.gradePartManually(sessionId, user.getId(), partNum);
+        return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
+    }
+
+    /**
+     * Get overall session summary with all parts grading
+     */
+    @GetMapping("/{sessionId}/summary")
+    public ResponseEntity<com.engiunity.modules.speaking.dtos.SessionSummaryResponse> getSessionSummary(
+            @PathVariable String sessionId,
+            @CurrentUser User user) {
+        
+        log.info("Getting session summary for: {} by user: {}", sessionId, user.getId());
+        com.engiunity.modules.speaking.dtos.SessionSummaryResponse summary = 
+                simulationService.getSessionSummary(sessionId, user.getId());
+        return ResponseEntity.ok(summary);
+    }
+
+    /**
      * Download CSV template for manual question import
      */
     @GetMapping("/templates/csv")

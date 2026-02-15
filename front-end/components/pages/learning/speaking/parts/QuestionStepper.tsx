@@ -1,0 +1,69 @@
+'use client';
+
+import { cn } from '@/lib/utils';
+import { CheckCircle2 } from 'lucide-react';
+
+interface QuestionStepperProps {
+  totalQuestions: number;
+  currentQuestionIndex: number;
+  answeredQuestions: boolean[];
+}
+
+export function QuestionStepper({
+  totalQuestions,
+  currentQuestionIndex,
+  answeredQuestions,
+}: QuestionStepperProps) {
+  return (
+    <div className="w-full mb-6">
+      <div className="flex items-center justify-center gap-2">
+        {Array.from({ length: totalQuestions }).map((_, i) => {
+          const isCompleted = answeredQuestions[i];
+          const isCurrent = i === currentQuestionIndex;
+          const isFuture = i > currentQuestionIndex;
+
+          return (
+            <div
+              key={i}
+              className={cn(
+                'flex items-center gap-2',
+                i < totalQuestions - 1 && 'after:content-[\"\"] after:w-8 after:h-0.5 after:rounded-full after:transition-colors after:duration-300',
+                isCompleted ? 'after:bg-emerald-500' : 'after:bg-muted/40'
+              )}
+            >
+              {/* Question indicator */}
+              <div
+                className={cn(
+                  'relative flex items-center justify-center w-9 h-9 rounded-lg font-semibold text-sm transition-all duration-300 border-2',
+                  isCompleted
+                    ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm'
+                    : isCurrent
+                      ? 'bg-primary border-primary text-white shadow-md shadow-primary/20 scale-110'
+                      : 'bg-background border-border text-muted-foreground/50'
+                )}
+              >
+                {isCompleted ? (
+                  <CheckCircle2 size={18} strokeWidth={2.5} />
+                ) : (
+                  <span>{i + 1}</span>
+                )}
+                
+                {/* Pulse ring for current question */}
+                {isCurrent && (
+                  <span className="absolute inset-0 rounded-lg border-2 border-primary animate-ping opacity-20" />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      
+      {/* Question counter */}
+      <div className="text-center mt-3">
+        <p className="text-sm font-medium text-muted-foreground">
+          Question <span className="text-primary font-bold">{currentQuestionIndex + 1}</span> of {totalQuestions}
+        </p>
+      </div>
+    </div>
+  );
+}
