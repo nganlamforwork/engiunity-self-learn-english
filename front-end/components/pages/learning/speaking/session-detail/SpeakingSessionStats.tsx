@@ -1,49 +1,21 @@
 "use client";
 
 import { Badge } from '@/components/ui/badge';
+import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from '@/lib/constants/speaking-simulation';
 import { cn } from '@/lib/utils';
-import { GradingMode, QuestionsSource, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
+import { QuestionsSource, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { format } from 'date-fns';
-import { FileText, Globe, Layers, Sparkles } from 'lucide-react';
+import { FileText, Layers } from 'lucide-react';
 import React from 'react';
 
 interface SpeakingSessionStatsProps {
   session: SpeakingSimulationSession;
 }
 
-const statusMap = {
-  [SessionStatus.NEW]: { 
-    label: 'Mới', 
-    className: 'bg-info/10 text-info border-info/20 dark:bg-info/20 dark:text-info/40 dark:border-info/30' 
-  },
-  [SessionStatus.IN_PROGRESS]: { 
-    label: 'Đang luyện tập', 
-    className: 'bg-warning/10 text-warning border-warning/20 dark:bg-warning/20 dark:text-warning/40 dark:border-warning/30' 
-  },
-  [SessionStatus.PARTIALLY_COMPLETED]: { 
-    label: 'Cần chấm điểm', 
-    className: 'bg-warning/10 text-warning border-warning/20 dark:bg-warning/20 dark:text-warning/40 dark:border-warning/30' 
-  },
-  [SessionStatus.COMPLETED]: { 
-    label: 'Hoàn thành', 
-    className: 'bg-success/10 text-success border-success/20 dark:bg-success/20 dark:text-success/40 dark:border-success/30' 
-  },
-  [SessionStatus.ARCHIVED]: { 
-    label: 'Lưu trữ', 
-    className: 'bg-muted/10 text-muted border-muted/20 dark:bg-muted/20 dark:text-muted/40 dark:border-muted/30' 
-  },
-};
-
-const sourceMap = {
-  [QuestionsSource.AI_GENERATED]: { label: 'AI Generated', icon: Sparkles, color: 'text-purple-500' },
-  [QuestionsSource.MANUAL]: { label: 'Manual Entry', icon: FileText, color: 'text-info' },
-  [QuestionsSource.CSV_IMPORT]: { label: 'CSV Import', icon: Globe, color: 'text-warning' },
-};
-
 export const SpeakingSessionStats: React.FC<SpeakingSessionStatsProps> = ({ session }) => {
   const { overallStatus, questionsSource, gradingMode, metadata, createdAt, updatedAt } = session;
-  const status = statusMap[overallStatus as keyof typeof statusMap] || statusMap[SessionStatus.NEW];
-  const sourceInfo = sourceMap[questionsSource as keyof typeof sourceMap];
+  const status = SPEAKING_SESSION_STATUS_MAP[overallStatus as keyof typeof SPEAKING_SESSION_STATUS_MAP] || SPEAKING_SESSION_STATUS_MAP[SessionStatus.NEW];
+  const sourceInfo = SPEAKING_SOURCE_LABELS[questionsSource];
   const SourceIcon = sourceInfo?.icon || FileText;
 
   return (
@@ -82,7 +54,7 @@ export const SpeakingSessionStats: React.FC<SpeakingSessionStatsProps> = ({ sess
       <div className="flex items-center gap-2 text-muted-foreground">
         <span>Chế độ chấm:</span>
         <Badge variant="secondary" rounded="full">
-          {gradingMode === GradingMode.PER_PART ? 'Từng phần' : 'Chấm cuối cùng'}
+          {SPEAKING_GRADING_MODE_LABELS[gradingMode]}
         </Badge>
       </div>
 

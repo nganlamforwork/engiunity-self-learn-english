@@ -11,9 +11,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-ai";
 import { getIELTSBandInfo } from "@/lib/constants/ielts-mapping";
+import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP } from "@/lib/constants/speaking-simulation";
 import { getNextInProgressPart } from "@/lib/speaking-utils";
 import { cn } from "@/lib/utils";
-import { GradingMode, SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
+import { SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
 import { format } from "date-fns";
 import { Archive, ArrowRight, Award, Clock, LayoutDashboard, MoreVertical, RotateCw, Target, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -22,37 +23,10 @@ interface SimulationSessionCardProps {
   session: SpeakingSimulationSession;
 }
 
-const statusMap = {
-  [SessionStatus.NEW]: { 
-    label: 'Mới', 
-    className: 'bg-info/10 text-info border-info/20 dark:bg-info/20 dark:text-info/40 dark:border-info/30' 
-  },
-  [SessionStatus.IN_PROGRESS]: { 
-    label: 'Đang luyện tập', 
-    className: 'bg-warning/10 text-warning border-warning/20 dark:bg-warning/20 dark:text-warning/40 dark:border-warning/30' 
-  },
-  [SessionStatus.PARTIALLY_COMPLETED]: { 
-    label: 'Cần chấm điểm', 
-    className: 'bg-warning/10 text-warning border-warning/20 dark:bg-warning/20 dark:text-warning/40 dark:border-warning/30' 
-  },
-  [SessionStatus.COMPLETED]: { 
-    label: 'Hoàn thành', 
-    className: 'bg-success/10 text-success border-success/20 dark:bg-success/20 dark:text-success/40 dark:border-success/30' 
-  },
-  [SessionStatus.ARCHIVED]: { 
-    label: 'Lưu trữ', 
-    className: 'bg-muted/10 text-muted border-muted/20 dark:bg-muted/20 dark:text-muted/40 dark:border-muted/30' 
-  },
-  [SessionStatus.DELETED]: { 
-    label: 'Đã xóa', 
-    className: 'bg-destructive/10 text-destructive border-destructive/20 dark:bg-destructive/20 dark:text-destructive/40 dark:border-destructive/30' 
-  },
-};
-
-export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
+export const SimulationSessionCard = ({ session }: SimulationSessionCardProps) => {
   const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, overallBand, currentPart } = session;
   
-  const status = statusMap[overallStatus];
+  const status = SPEAKING_SESSION_STATUS_MAP[overallStatus];
   const isCompleted = overallStatus === SessionStatus.COMPLETED;
   const isArchived = overallStatus === SessionStatus.ARCHIVED;
   const isDeleted = overallStatus === SessionStatus.DELETED;
@@ -61,11 +35,6 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSimulationSession();
   const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSimulationSession();
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSimulationSession();
-
-  const gradingModeLabels: Record<GradingMode, string> = {
-    [GradingMode.PER_PART]: "Chấm từng Part",
-    [GradingMode.FINAL]: "Chấm cuối cùng",
-  };
 
   const overviewUrl = `/learning/speaking/simulation/sessions/${id}`;
   const nextPart = getNextInProgressPart(session);
@@ -172,7 +141,7 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
           <div className="flex flex-col gap-1.5 text-xs text-muted-foreground font-medium">
             <div className="flex items-center gap-1.5">
               <Target size={12} className="text-primary" />
-              <span>{gradingModeLabels[gradingMode]}</span>
+              <span>{SPEAKING_GRADING_MODE_LABELS[gradingMode]}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Clock size={12} className="text-primary" />

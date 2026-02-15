@@ -17,9 +17,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
+import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from '@/lib/constants/speaking-simulation';
 import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
-import { GradingMode, QuestionsSource, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
+import { SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { format } from 'date-fns';
 import { Archive, ArrowRight, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
@@ -28,44 +30,6 @@ import React from 'react';
 interface SimulationSessionTableViewProps {
   sessions: SpeakingSimulationSession[];
 }
-
-const statusMap = {
-  [SessionStatus.NEW]: { 
-    label: 'Mới', 
-    className: 'bg-info/10 text-info border-info/20' 
-  },
-  [SessionStatus.IN_PROGRESS]: { 
-    label: 'Đang luyện tập', 
-    className: 'bg-warning/10 text-warning border-warning/20' 
-  },
-  [SessionStatus.PARTIALLY_COMPLETED]: { 
-    label: 'Cần chấm điểm', 
-    className: 'bg-warning/10 text-warning border-warning/20' 
-  },
-  [SessionStatus.COMPLETED]: { 
-    label: 'Hoàn thành', 
-    className: 'bg-success/10 text-success border-success/20' 
-  },
-  [SessionStatus.ARCHIVED]: { 
-    label: 'Lưu trữ', 
-    className: 'bg-muted/10 text-muted border-muted/20' 
-  },
-  [SessionStatus.DELETED]: { 
-    label: 'Đã xóa', 
-    className: 'bg-destructive/10 text-destructive border-destructive/20' 
-  },
-};
-
-const gradingModeLabels = {
-  [GradingMode.PER_PART]: 'Từng Part',
-  [GradingMode.FINAL]: 'Chấm cuối'
-};
-
-const sourceLabels = {
-  [QuestionsSource.AI_GENERATED]: { label: 'AI Generated', className: 'text-info bg-info/10 dark:bg-info/10' },
-  [QuestionsSource.MANUAL]: { label: 'Thủ công', className: 'text-warning bg-warning/10 dark:bg-warning/10' },
-  [QuestionsSource.CSV_IMPORT]: { label: 'Import CSV', className: 'text-purple-600 bg-purple-50 dark:bg-purple-500/10' },
-};
 
 export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProps> = ({ sessions }) => {
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSimulationSession();
@@ -98,7 +62,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
         <TableBody>
           {sessions.map((session) => {
             const { id, overallStatus, currentPart, createdAt, updatedAt, overallBand, selectedParts, gradingMode } = session;
-            const status = statusMap[overallStatus];
+            const status = SPEAKING_SESSION_STATUS_MAP[overallStatus];
             const isArchived = overallStatus === SessionStatus.ARCHIVED;
             const isDeleted = overallStatus === SessionStatus.DELETED;
             const isCompleted = overallStatus === SessionStatus.COMPLETED;
@@ -134,12 +98,12 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                 </TableCell>
                 <TableCell className="px-2 text-center">
                   <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
-                    {gradingModeLabels[gradingMode]}
+                    {SPEAKING_GRADING_MODE_LABELS[gradingMode]}
                   </span>
                 </TableCell>
                 <TableCell className="px-2 text-center">
-                  <Badge variant="secondary" className={sourceLabels[session.questionsSource].className}>
-                    {sourceLabels[session.questionsSource].label}
+                  <Badge variant="secondary" className={SPEAKING_SOURCE_LABELS[session.questionsSource].className}>
+                    {SPEAKING_SOURCE_LABELS[session.questionsSource].label}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-center">
@@ -150,13 +114,13 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                 <TableCell>
                   {overallBand ? (
                     <div className="flex items-center justify-center">
-                       <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center font-black text-primary text-sm">
+                       <div className={cn("font-bold text-md", getIELTSBandInfo(overallBand).colorClass)}>
                         {overallBand.toFixed(1)}
                       </div>
                     </div>
                   ) : (
                     <div className="text-center">
-                      <span className="text-muted-foreground text-xs font-bold italic opacity-60">Chưa chấm</span>
+                      <span className="text-muted-foreground text-xs font-medium italic">Chưa chấm</span>
                     </div>
                   )}
                 </TableCell>
