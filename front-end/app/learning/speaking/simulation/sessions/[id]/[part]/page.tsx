@@ -1,12 +1,9 @@
 "use client";
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { PageHeader } from '@/components/ui/page-header';
 import { useSimulationSession } from '@/hooks/features/use-speaking-ai';
-import { Mic } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 
 export default function SpeakingSimulationPartPage() {
@@ -46,41 +43,13 @@ export default function SpeakingSimulationPartPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-20">
+    <div className="mx-auto">
       <PageHeader
         title={getPartTitle()}
         description={getTopicDescription()}
         backHref={`/learning/speaking/simulation/sessions/${id}`}
       />
 
-      <Card className="border-primary/20 bg-primary/5">
-        <CardContent className="p-8 text-center space-y-6">
-          <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-            <Mic className="text-primary" size={32} />
-          </div>
-          <div className="space-y-2">
-            <h3 className="text-xl font-bold">Sẵn sàng luyện tập?</h3>
-            <p className="text-muted-foreground">
-              Bạn đang chuẩn bị bắt đầu <strong>{getPartTitle()}</strong>. 
-              Hãy đảm bảo microphone hoạt động tốt và ở trong môi trường yên tĩnh.
-            </p>
-          </div>
-          <div className="flex justify-center gap-4">
-            <Button size="lg" className="rounded-full px-8 font-bold">
-              Bắt đầu ngay
-            </Button>
-            <Button variant="outline" size="lg" className="rounded-full px-8 font-bold" onClick={() => router.back()}>
-              Quay lại
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-      
-      <div className="text-center">
-        <Badge variant="outline" className="text-xs text-muted-foreground uppercase tracking-widest px-4 py-1">
-          Coming Soon: Full AI Simulation Experience
-        </Badge>
-      </div>
     </div>
   );
 }

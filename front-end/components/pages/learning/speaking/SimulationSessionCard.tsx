@@ -13,7 +13,7 @@ import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSi
 import { cn } from "@/lib/utils";
 import { GradingMode, SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
 import { format } from "date-fns";
-import { Archive, ArrowRight, Award, Clock, MoreVertical, RotateCw, Target, Trash2 } from "lucide-react";
+import { Archive, ArrowRight, Award, Clock, LayoutDashboard, MoreVertical, RotateCw, Target, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 interface SimulationSessionCardProps {
@@ -218,7 +218,7 @@ export function SimulationSessionCard({ session }: SimulationSessionCardProps) {
                 variant="outline" 
                 size="sm" 
                 className="w-full font-bold"
-                startIcon={<Award size={16} />}
+                startIcon={<LayoutDashboard size={16} />}
               >
                 Tổng quan
               </Button>
