@@ -4,7 +4,6 @@ import { GradingResultsDialog } from '@/components/pages/learning/speaking/parts
 import { PartNavigationHeader } from '@/components/pages/learning/speaking/parts/PartNavigationHeader';
 import { QuestionStepper } from '@/components/pages/learning/speaking/parts/QuestionStepper';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import {
   useGradePart,
@@ -13,7 +12,7 @@ import {
 } from '@/hooks/features/use-part-operations';
 import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
 import { PartStatus } from '@/types/speaking-simulation';
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -83,7 +82,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
   };
 
   const handleSubmit = async () => {
-    const responseArray = partDetails.questions.map((q) => ({
+    const responseArray = partDetails.questions?.map((q) => ({
       questionId: q.id,
       responseText: responses[q.id] || '',
     }));
@@ -107,8 +106,16 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
     ? responses[currentQuestion.id].trim().split(/\s+/).filter(Boolean).length
     : 0;
 
+  const getWordCountColor = () => {
+    if (wordCount === 0) return 'text-muted-foreground';
+    if (wordCount < 30) return 'text-destructive';
+    if (wordCount < 50) return 'text-yellow-500';
+    if (wordCount <= 80) return 'text-emerald-500';
+    return 'text-muted-foreground';
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Part Navigation Header */}
       <PartNavigationHeader
         partNumber={3}
@@ -129,29 +136,31 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
       )}
 
       {/* Current Question Card */}
-      <Card className="p-6">
-        <div className="mb-4">
+      <div className="space-y-4">
+        {/* Question */}
+        <div>
           <span className="text-sm font-medium text-muted-foreground">
             Question {currentQuestionIndex + 1} of {totalQuestions}
           </span>
-          <p className="mt-2 text-lg font-semibold">{currentQuestion.questionText}</p>
+          <p className="text-lg font-semibold">{currentQuestion.questionText}</p>
         </div>
 
-        <Textarea
-          value={responses[currentQuestion.id] || ''}
-          onChange={(e) => handleResponseChange(e.target.value)}
-          placeholder="Type your answer here..."
-          className="min-h-[200px]"
-          disabled={isDone || isMarked}
-        />
+        {/* Answer */}
+        <div className="space-y-2">
+          <Textarea
+            value={responses[currentQuestion.id] || ''}
+            onChange={(e) => handleResponseChange(e.target.value)}
+            placeholder="Type your answer here..."
+            className="min-h-[200px]"
+            disabled={isDone || isMarked}
+          />
 
-        <div className="mt-3 flex justify-between items-center text-sm text-muted-foreground">
-          <span>{wordCount} words</span>
-          <span className={wordCount >= 50 && wordCount <= 80 ? 'text-emerald-600' : ''}>
-            Target: 50-80 words
-          </span>
+          <div className="flex justify-end items-center gap-2 text-sm font-medium">
+            <span className={getWordCountColor()}>{wordCount} words</span>
+            <span className="text-muted-foreground">(Target: 50-80 words)</span>
+          </div>
         </div>
-      </Card>
+      </div>
 
       {/* Navigation Buttons */}
       <div className="flex justify-between items-center">
@@ -168,9 +177,8 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
 
         <div className="flex gap-2">
           {isPending && !isLastQuestion && (
-            <Button onClick={handleNext} disabled={!currentAnswered}>
-              Next
-              <ChevronRight className="ml-2 h-4 w-4" />
+            <Button onClick={handleNext} disabled={!currentAnswered} endIcon={<ArrowRight className="ml-2 h-4 w-4" />}>
+              Submit Question {currentQuestionIndex + 1} & Next
             </Button>
           )}
 

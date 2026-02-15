@@ -78,6 +78,14 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
   const isMarked = partDetails.status === PartStatus.MARKED;
   const wordCount = mainResponse.trim().split(/\s+/).filter(Boolean).length;
 
+  const getWordCountColor = () => {
+    if (wordCount === 0) return 'text-muted-foreground';
+    if (wordCount < 150) return 'text-destructive';
+    if (wordCount < 200) return 'text-yellow-500';
+    if (wordCount <= 300) return 'text-emerald-500';
+    return 'text-muted-foreground';
+  };
+
   // Timer color logic
   const getTimerColor = () => {
     if (timeSeconds >= 0) return 'text-primary';
@@ -190,11 +198,9 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
           className="min-h-[250px]"
           disabled={isDone || isMarked}
         />
-        <div className="mt-2 flex justify-between text-sm text-muted-foreground">
-          <span>{wordCount} words</span>
-          <span className={wordCount >= 200 && wordCount <= 300 ? 'text-emerald-600' : ''}>
-            Target: 200-300 words
-          </span>
+        <div className="mt-2 flex justify-end items-center gap-2 text-sm font-medium">
+          <span className={getWordCountColor()}>{wordCount} words</span>
+          <span className="text-muted-foreground">(Target: 200-300 words)</span>
         </div>
       </Card>
 

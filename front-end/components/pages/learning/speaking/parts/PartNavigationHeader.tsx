@@ -26,9 +26,24 @@ interface PartNavigationHeaderProps {
 }
 
 const PART_METADATA = {
-  1: { title: 'Part 1', label: 'Introduction & Interview', icon: MessageSquare },
-  2: { title: 'Part 2', label: 'Individual Long Turn', icon: Mic },
-  3: { title: 'Part 3', label: 'Two-way Discussion', icon: Users },
+  1: { 
+    title: 'Part 1', 
+    label: 'Introduction & Interview', 
+    icon: MessageSquare,
+    description: 'Answer questions about yourself and familiar topics'
+  },
+  2: { 
+    title: 'Part 2', 
+    label: 'Individual Long Turn', 
+    icon: Mic,
+    description: 'Speak for 1-2 minutes on the given topic'
+  },
+  3: { 
+    title: 'Part 3', 
+    label: 'Two-way Discussion', 
+    icon: Users,
+    description: 'Discuss abstract ideas and issues'
+  },
 };
 
 export const PartNavigationHeader: React.FC<PartNavigationHeaderProps> = ({
@@ -79,19 +94,19 @@ export const PartNavigationHeader: React.FC<PartNavigationHeaderProps> = ({
   return (
     <div className="flex items-center justify-between border-b pb-4 mb-6">
       <div className="flex items-center gap-4">
+        {/* Left part: icon, title, description */}
         <div className="bg-primary/5 p-2.5 rounded-xl text-primary border border-primary/10">
           <Icon size={20} />
         </div>
         <div className="space-y-0.5">
           <h2 className="text-base font-bold tracking-tight">{metadata.title}: {metadata.label}</h2>
           <p className="text-xs text-muted-foreground font-medium">
-            {partNumber === 1 && 'Answer questions about yourself and familiar topics'}
-            {partNumber === 2 && 'Speak for 1-2 minutes on the given topic'}
-            {partNumber === 3 && 'Discuss abstract ideas and issues'}
+            {metadata.description}
           </p>
         </div>
       </div>
 
+      {/* Right part: prev, next buttons */}
       <div className="flex items-center gap-3">
         {partNumber > 1 && (
           <Button
