@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-ai";
+import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-sessions";
 import { getIELTSBandInfo } from "@/lib/constants/ielts-mapping";
 import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from "@/lib/constants/speaking-simulation";
 import { getNextInProgressPart } from "@/lib/speaking-utils";

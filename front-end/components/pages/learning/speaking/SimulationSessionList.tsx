@@ -17,7 +17,7 @@ import { SimulationSessionCard } from '@/components/pages/learning/speaking/Simu
 import { SimulationSessionFilters } from '@/components/pages/learning/speaking/SimulationSessionFilters';
 import { SimulationSessionTableView } from '@/components/pages/learning/speaking/SimulationSessionTableView';
 import { SessionPagination } from '@/components/shared/SessionPagination';
-import { useSimulationSessions } from '@/hooks/features/use-simulation-sessions';
+import { useSimulationSessions } from '@/hooks/features/use-speaking-sessions';
 import { SessionStatus, SpeakingSimulationSession, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
 
 type ViewMode = 'grid' | 'list';

@@ -6,14 +6,7 @@ import { QuestionStepper } from '@/components/pages/learning/speaking/parts/Ques
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { TTSButton } from '@/components/ui/tts-button';
-import {
-  useGradePart,
-  usePartDetails,
-  useSubmitAndGradeAll,
-  useSubmitPart,
-  useSubmitResponse,
-} from '@/hooks/features/use-part-operations';
-import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
+import { useGradePart, usePartDetails, useSimulationSession, useSubmitAndGradeAll, useSubmitPart, useSubmitResponse } from '@/hooks/features/use-speaking-sessions';
 import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { PartStatus } from '@/types/speaking-simulation';
 import { ArrowRight, CheckCircle2, ChevronLeft, Loader2 } from 'lucide-react';

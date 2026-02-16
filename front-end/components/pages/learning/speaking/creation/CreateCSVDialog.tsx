@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useCreateSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { useCreateSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import { CreateSpeakingSimulationSessionRequest, GradingMode, QuestionsSource, SpeakingSimulationContent } from '@/types/speaking-simulation';

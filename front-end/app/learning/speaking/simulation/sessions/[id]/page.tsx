@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import { CEFR_MILESTONES, CircularProgress } from '@/components/ui/cefr-circular-progress';
 import { PageHeader } from '@/components/ui/page-header';
-import { useSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { useSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';

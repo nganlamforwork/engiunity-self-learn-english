@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { CEFR_MILESTONES } from '@/components/ui/cefr-circular-progress';
 import { CEFRLinearProgress } from '@/components/ui/cefr-linear-progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { useSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { cn } from '@/lib/utils';
 import { Award, Loader2 } from 'lucide-react';

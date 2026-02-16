@@ -9,11 +9,11 @@ import { TTSButton } from '@/components/ui/tts-button';
 import {
   useGradePart,
   usePartDetails,
+  useSimulationSession,
   useSubmitAndGradeAll,
   useSubmitPart,
   useSubmitResponse,
-} from '@/hooks/features/use-part-operations';
-import { useSimulationSession } from '@/hooks/features/use-simulation-sessions';
+} from '@/hooks/features/use-speaking-sessions';
 import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { PartStatus } from '@/types/speaking-simulation';
 import { ArrowRight, CheckCircle2, ChevronLeft, Loader2 } from 'lucide-react';

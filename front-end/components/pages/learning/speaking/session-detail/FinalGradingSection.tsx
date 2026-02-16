@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useSubmitAndGradeAll } from '@/hooks/features/use-part-operations';
+import { useSubmitAndGradeAll } from '@/hooks/features/use-speaking-sessions';
 import { GradingMode, PartStatus, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { CheckCircle2, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';

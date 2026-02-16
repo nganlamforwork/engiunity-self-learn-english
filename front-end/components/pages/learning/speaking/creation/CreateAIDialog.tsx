@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useCreateSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { useCreateSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { CreateSpeakingSimulationSessionRequest, GradingMode, QuestionsSource } from '@/types/speaking-simulation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Sparkles } from 'lucide-react';

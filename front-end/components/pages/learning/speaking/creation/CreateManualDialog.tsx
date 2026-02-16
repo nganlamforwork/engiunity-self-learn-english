@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from "@/components/ui/textarea";
-import { useCreateSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { useCreateSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { CreateSpeakingSimulationSessionRequest, GradingMode, QuestionsSource, SpeakingDifficulty } from '@/types/speaking-simulation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, ArrowRight, FileText, Plus, Trash2 } from 'lucide-react';

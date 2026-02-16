@@ -8,7 +8,7 @@ import { SessionFinalResults } from '@/components/pages/learning/speaking/Sessio
 import { Button } from '@/components/ui/button';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { PageHeader } from '@/components/ui/page-header';
-import { useSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { useSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 

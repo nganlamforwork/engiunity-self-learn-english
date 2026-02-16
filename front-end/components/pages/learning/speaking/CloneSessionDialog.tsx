@@ -19,7 +19,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useCloneSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { useCloneSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { GradingMode, SpeakingDifficulty, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Copy } from 'lucide-react';

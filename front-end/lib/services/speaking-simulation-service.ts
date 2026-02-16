@@ -1,13 +1,161 @@
 import { apiClient } from '@/lib/api-client';
 import { formatCSVCell } from '@/lib/utils';
-import { SpeakingSimulationSession } from '@/types/speaking-simulation';
+import {
+    CreateSpeakingSimulationSessionRequest,
+    PartDetailsResponse,
+    QuestionGenerationRequest,
+    QuestionGenerationResponse,
+    SessionSummaryResponse,
+    SpeakingSimulationSession,
+    SpeakingSimulationSessionFilter,
+    SubmitPartRequest,
+    SubmitResponseRequest
+} from '@/types/speaking-simulation';
+
+interface PaginatedSessionsResponse {
+  content: SpeakingSimulationSession[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
 
 export const speakingSimulationService = {
+  /**
+   * List/Search simulation sessions with filters and pagination.
+   */
+  searchSessions: async (
+    filter: SpeakingSimulationSessionFilter,
+    page: number,
+    size: number
+  ): Promise<PaginatedSessionsResponse> => {
+    const response = await apiClient.post<PaginatedSessionsResponse>(
+      `/api/v1/speaking/simulation/sessions/search?page=${page}&size=${size}`,
+      filter
+    );
+    return response.data;
+  },
+
   /**
    * Fetches full session details.
    */
   getSessionDetails: async (id: string): Promise<SpeakingSimulationSession> => {
     const response = await apiClient.get<SpeakingSimulationSession>(`/api/v1/speaking/simulation/sessions/${id}`);
+    return response.data;
+  },
+
+  /**
+   * Generate AI questions for a new session.
+   */
+  generateQuestions: async (request: QuestionGenerationRequest): Promise<QuestionGenerationResponse> => {
+    const response = await apiClient.post<QuestionGenerationResponse>(
+      '/api/v1/speaking/simulation/questions/generate',
+      request
+    );
+    return response.data;
+  },
+
+  /**
+   * Create a new simulation session.
+   */
+  createSession: async (request: CreateSpeakingSimulationSessionRequest): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>('/api/v1/speaking/simulation/sessions', request);
+    return response.data;
+  },
+
+  /**
+   * Archive a session.
+   */
+  archiveSession: async (id: string): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>(`/api/v1/speaking/simulation/sessions/${id}/archive`);
+    return response.data;
+  },
+
+  /**
+   * Unarchive a session.
+   */
+  unarchiveSession: async (id: string): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>(`/api/v1/speaking/simulation/sessions/${id}/unarchive`);
+    return response.data;
+  },
+
+  /**
+   * Clone an existing session.
+   */
+  cloneSession: async (id: string, name: string, gradingMode: string): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>(
+      `/api/v1/speaking/simulation/sessions/${id}/clone`,
+      { name, gradingMode }
+    );
+    return response.data;
+  },
+
+  /**
+   * Delete a session (permanently).
+   */
+  deleteSession: async (id: string): Promise<void> => {
+    await apiClient.delete(`/api/v1/speaking/simulation/sessions/${id}`);
+  },
+
+  /**
+   * Fetch specific part details.
+   */
+  getPartDetails: async (sessionId: string, partNumber: number): Promise<PartDetailsResponse> => {
+    const response = await apiClient.get<PartDetailsResponse>(
+      `/api/v1/speaking/simulation/sessions/${sessionId}/parts/${partNumber}`
+    );
+    return response.data;
+  },
+
+  /**
+   * Submit an individual response (progressive save).
+   */
+  submitResponse: async (sessionId: string, request: SubmitResponseRequest): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>(
+      `/api/v1/speaking/simulation/sessions/${sessionId}/responses`,
+      request
+    );
+    return response.data;
+  },
+
+  /**
+   * Submit a full part.
+   */
+  submitPart: async (sessionId: string, partNumber: number, request: SubmitPartRequest): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>(
+      `/api/v1/speaking/simulation/sessions/${sessionId}/parts/${partNumber}/submit`,
+      request
+    );
+    return response.data;
+  },
+
+  /**
+   * Submit and grade all (FINAL mode).
+   */
+  submitAndGradeAll: async (sessionId: string): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>(
+      `/api/v1/speaking/simulation/sessions/${sessionId}/submit-all`
+    );
+    return response.data;
+  },
+
+  /**
+   * Grade a part manually (PER_PART mode).
+   */
+  gradePart: async (sessionId: string, partNumber: number): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>(
+      `/api/v1/speaking/simulation/sessions/${sessionId}/parts/${partNumber}/grade`
+    );
+    return response.data;
+  },
+
+  /**
+   * Fetch session summary details.
+   */
+  getSessionSummary: async (sessionId: string): Promise<SessionSummaryResponse> => {
+    const response = await apiClient.get<SessionSummaryResponse>(
+      `/api/v1/speaking/simulation/sessions/${sessionId}/summary`
+    );
     return response.data;
   },
 
