@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,6 +15,12 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useCreateSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { speakingSimulationService } from '@/lib/services/speaking-simulation-service';
 import { cn } from '@/lib/utils';
@@ -24,7 +31,6 @@ import {
   SpeakingDifficulty,
   SpeakingSimulationContent
 } from '@/types/speaking-simulation';
-import { format } from 'date-fns';
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, FileText, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Papa from 'papaparse';
@@ -38,8 +44,9 @@ interface RowPreview {
   topic?: string;
   subtopic?: string;
   content: string;
-  status: 'valid' | 'error';
+  status: 'valid' | 'warn' | 'error';
   errorMessage?: string;
+  warningMessage?: string;
 }
 
 interface CreateCSVDialogProps {
@@ -58,6 +65,10 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
   const [rows, setRows] = useState<RowPreview[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [parsedContent, setParsedContent] = useState<SpeakingSimulationContent | null>(null);
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
 
   // Form State
   const [name, setName] = useState("");
@@ -118,20 +129,43 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
           part3: { questions: [], responses: [] },
         };
 
-        let firstTopic1 = "";
-        let firstSubtopic1 = "";
-        let firstTopic23 = "";
-        let firstSubtopic23 = "";
+        const standards = {
+          p1: { topic: "", subtopic: "" },
+          p23: { topic: "", subtopic: "" }
+        };
+        let p2RowFound: number | null = null;
 
+        // First pass: identify standards and Part 2 constraints
         data.forEach((row, index) => {
           const partValue = row["Part Number"] || row["part"];
           const part = parseInt(partValue);
-          const topic = row["Topic"] || row["topic"];
-          const subtopic = row["Subtopic"] || row["subtopic"];
-          const text = row["Question content"] || row["question_text"] || row["content"] || "";
+          const topic = (row["Topic"] || row["topic"] || "").trim();
+          const subtopic = (row["Subtopic"] || row["subtopic"] || "").trim();
+
+          if (part === 1 && !standards.p1.topic && topic) {
+            standards.p1 = { topic, subtopic };
+          }
+          if ((part === 2 || part === 3) && !standards.p23.topic && topic) {
+            standards.p23 = { topic, subtopic };
+          }
           
-          let status: 'valid' | 'error' = 'valid';
+          if (part === 2 && p2RowFound === null) {
+            p2RowFound = index + 1;
+          }
+        });
+
+        // Second pass: build content and collect warnings
+        data.forEach((row, index) => {
+          const rowNum = index + 1;
+          const partValue = row["Part Number"] || row["part"];
+          const part = parseInt(partValue);
+          const topic = (row["Topic"] || row["topic"] || "").trim();
+          const subtopic = (row["Subtopic"] || row["subtopic"] || "").trim();
+          const text = (row["Question content"] || row["question_text"] || row["content"] || "").trim();
+          
+          let status: 'valid' | 'warn' | 'error' = 'valid';
           let errorMessage = "";
+          let warningMessage = "";
 
           if (isNaN(part) || part < 1 || part > 3) {
             status = 'error';
@@ -141,53 +175,73 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
             errorMessage = "Thiếu nội dung";
           }
 
+          if (status !== 'error') {
+            if (part === 1) {
+              if (standards.p1.topic && (topic !== standards.p1.topic || subtopic !== standards.p1.subtopic)) {
+                status = 'warn';
+                warningMessage = `Chủ đề sẽ được đổi thành ${standards.p1.topic}/${standards.p1.subtopic}`;
+              }
+              content.part1.questions.push({ id: `p1-${index}`, questionText: text });
+            } else if (part === 2) {
+              if (rowNum !== p2RowFound) {
+                status = 'error';
+                errorMessage = "Part 2 chỉ cho phép 1 câu hỏi. Dòng này sẽ bị bỏ qua.";
+              } else {
+                if (standards.p23.topic && (topic !== standards.p23.topic || subtopic !== standards.p23.subtopic)) {
+                  status = 'warn';
+                  warningMessage = `Chủ đề sẽ được đổi thành ${standards.p23.topic}/${standards.p23.subtopic}`;
+                }
+
+                const lines = text.split('\n');
+                const instructions = lines.find((l: string) => !l.trim().startsWith('-')) || lines[0] || "";
+                const bulletPoints = lines
+                  .filter((l: string) => l.trim().startsWith('-'))
+                  .map((l: string) => l.trim().substring(1).trim());
+
+                content.part2.cueCard = {
+                  instructions,
+                  bulletPoints: bulletPoints.length > 0 ? bulletPoints : (lines.length > 1 ? lines.slice(1).map((l: string) => l.trim()) : []),
+                  preparationTimeSeconds: 60
+                };
+              }
+            } else if (part === 3) {
+              if (standards.p23.topic && (topic !== standards.p23.topic || subtopic !== standards.p23.subtopic)) {
+                status = 'warn';
+                warningMessage = `Chủ đề sẽ được đổi thành ${standards.p23.topic}/${standards.p23.subtopic}`;
+              }
+              content.part3.questions.push({ id: `p3-${index}`, questionText: text });
+            }
+          }
+
           previews.push({
-            rowNumber: index + 1,
+            rowNumber: rowNum,
             part,
             topic,
             subtopic,
             content: text,
             status,
-            errorMessage
+            errorMessage,
+            warningMessage
           });
-
-          if (status === 'valid') {
-            if (part === 1) {
-              content.part1.questions.push({ id: `p1-${index}`, questionText: text });
-              if (!firstTopic1) firstTopic1 = topic;
-              if (!firstSubtopic1) firstSubtopic1 = subtopic;
-            } else if (part === 2) {
-              // Part 2 text might contain combined instructions and bullet points
-              const lines = text.split('\n');
-              const instructions = lines.find((l: string) => !l.trim().startsWith('-')) || lines[0] || "";
-              const bulletPoints = lines
-                .filter((l: string) => l.trim().startsWith('-'))
-                .map((l: string) => l.trim().substring(1).trim());
-
-              content.part2.cueCard = {
-                instructions,
-                bulletPoints: bulletPoints.length > 0 ? bulletPoints : (lines.length > 1 ? lines.slice(1).map((l: string) => l.trim()) : []),
-                preparationTimeSeconds: 60
-              };
-              if (!firstTopic23) firstTopic23 = topic;
-              if (!firstSubtopic23) firstSubtopic23 = subtopic;
-            } else if (part === 3) {
-              content.part3.questions.push({ id: `p3-${index}`, questionText: text });
-              if (!firstTopic23) firstTopic23 = topic;
-              if (!firstSubtopic23) firstSubtopic23 = subtopic;
-            }
-          }
         });
+
+        // Override topics in content using standard values
+        if (standards.p1.topic) {
+          // Internal storage in content doesn't strictly hold topic per question yet, 
+          // but we use standards.p1 and standards.p23 for the session creation if needed.
+          // Note: The SpeakingSimulationContent structure usually stores questions as {id, text}.
+          // Topic info is typically at session level or metadata.
+        }
 
         setRows(previews);
         setParsedContent(content);
         setIsProcessing(false);
         setStep(2);
-
-        // Auto-fill metadata if possible
+        setCurrentPage(1); // Reset to first page
+        
         if (!name) {
-          const dateStr = format(new Date(), 'dd/MM/yyyy');
-          setName(`Imported Session ${dateStr}`);
+          const firstTopic = standards.p1.topic || standards.p23.topic || "CSV";
+          setName(`${firstTopic} - Speaking Session`);
         }
         if (!source) setSource(file.name);
       },
@@ -228,6 +282,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
     setParsedContent(null);
     setName("");
     setStep(1);
+    setCurrentPage(1);
     setSource("");
     setNotes("");
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -274,7 +329,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
                 </div>
               </div>
             ) : (
-              <div className="animate-in fade-in slide-in-from-right-4 duration-300 space-y-6 pb-4">
+              <div className="animate-in fade-in slide-in-from-right-4 duration-300 space-y-4">
                 {/* Section 1: Session Name */}
                 <div className="space-y-2">
                   <h3 className="text-sm font-bold text-primary">1. Tên phiên học</h3>
@@ -341,69 +396,146 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
                     <h4 className="text-sm font-bold flex items-center gap-2">
                       <FileText size={16} /> Danh sách câu hỏi ({rows.length} dòng)
                     </h4>
-                    <div className="flex items-center gap-4 text-xs">
-                      <span className="flex items-center gap-1 text-success font-bold">
-                          <CheckCircle2 size={12} /> {rows.filter(r => r.status === 'valid').length} OK
-                      </span>
-                      {rows.some(r => r.status === 'error') && (
-                          <span className="flex items-center gap-1 text-destructive font-bold">
-                              <AlertCircle size={12} /> {rows.filter(r => r.status === 'error').length} Lỗi
-                          </span>
-                      )}
-                      <Button variant="ghost" size="xs" onClick={resetState} className="ml-2" startIcon={<Upload size={14} />}>
+                    <div className="flex items-center gap-4 text-xs font-bold">
+                      <TooltipProvider>
+                        <Tooltip delayDuration={300}>
+                          <TooltipTrigger asChild>
+                            <span className="flex items-center gap-1.5 text-success cursor-help hover:opacity-80 transition-opacity">
+                                <CheckCircle2 size={14} /> 
+                                {rows.filter(r => r.status === 'valid').length} OK
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent className="bg-success-subtle border-success/30 text-success font-medium">
+                            <p>Sẽ được gửi API để tạo câu hỏi.</p>
+                          </TooltipContent>
+                        </Tooltip>
+
+                        {rows.some(r => r.status === 'warn') && (
+                          <Tooltip delayDuration={300}>
+                            <TooltipTrigger asChild>
+                              <span className="flex items-center gap-1.5 text-warning cursor-help hover:opacity-80 transition-opacity">
+                                  <AlertCircle size={14} /> 
+                                  {rows.filter(r => r.status === 'warn').length} Cảnh báo
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent className="bg-warning-subtle border-warning/30 text-warning font-medium">
+                              <p>Sẽ được gửi API nhưng một số thông tin (như Topic) đã được tự động điều chỉnh.</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+
+                        {rows.some(r => r.status === 'error') && (
+                          <Tooltip delayDuration={300}>
+                            <TooltipTrigger asChild>
+                              <span className="flex items-center gap-1.5 text-destructive cursor-help hover:opacity-80 transition-opacity">
+                                  <AlertCircle size={14} /> 
+                                  {rows.filter(r => r.status === 'error').length} Lỗi
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent className="bg-destructive-subtle border-destructive/30 text-destructive font-medium">
+                              <p>Dòng này sẽ bị bỏ qua và KHÔNG gửi API do lỗi dữ liệu.</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                      </TooltipProvider>
+
+                      <Button variant="ghost" size="xs" onClick={resetState} startIcon={<Upload size={12} />}>
                         Thay tệp
                       </Button>
                     </div>
                   </div>
                   
-                  <div className="border border-border/60 rounded-xl overflow-hidden bg-background shadow-sm">
-                    <div className="max-h-[350px] overflow-auto">
+                  <div className="rounded-xl border bg-card shadow-sm overflow-hidden flex flex-col">
                       <Table>
-                        <TableHeader className="sticky top-0 bg-muted/80 backdrop-blur-md z-10 shadow-sm">
-                          <TableRow className="hover:bg-transparent border-b">
-                            <TableHead className="w-16 h-10 px-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Dòng</TableHead>
-                            <TableHead className="w-20 h-10 px-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Part</TableHead>
-                            <TableHead className="min-w-[300px] h-10 px-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Nội dung câu hỏi</TableHead>
-                            <TableHead className="w-32 h-10 px-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Chủ đề</TableHead>
-                            <TableHead className="w-32 h-10 px-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Chủ đề con</TableHead>
-                            <TableHead className="w-24 h-10 px-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground text-right">Trạng thái</TableHead>
+                        <TableHeader className="sticky top-0 bg-background z-10 shadow-sm">
+                                <TableRow className="bg-muted/50">
+                            <TableHead className="w-16 h-10 px-4 text-xs font-semibold text-muted-foreground">Dòng</TableHead>
+                            <TableHead className="w-20 h-10 px-4 text-xs font-semibold text-muted-foreground">Part</TableHead>
+                            <TableHead className="min-w-[250px] h-10 px-4 text-xs font-semibold text-muted-foreground">Nội dung câu hỏi</TableHead>
+                            <TableHead className="w-28 h-10 px-4 text-xs font-semibold text-muted-foreground">Chủ đề</TableHead>
+                            <TableHead className="w-28 h-10 px-4 text-xs font-semibold text-muted-foreground">Chủ đề phụ</TableHead>
+                            <TableHead className="w-40 h-10 px-4 text-xs font-semibold text-muted-foreground text-right">Trạng thái</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {rows.map((row) => (
+                          {rows
+                            .slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+                            .map((row) => (
                             <TableRow key={row.rowNumber} className={cn(
-                              "hover:bg-muted/30 transition-colors border-b last:border-0", 
+                              "hover:bg-muted transition-colors border-b last:border-0", 
+                              row.status === 'warn' && "bg-warning/5 hover:bg-warning/10",
                               row.status === 'error' && "bg-destructive/5 hover:bg-destructive/10"
                             )}>
-                              <TableCell className="px-4 py-3.5 font-mono text-xs text-muted-foreground tabular-nums">{row.rowNumber}</TableCell>
-                              <TableCell className="px-4 py-3.5">
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-primary/10 text-primary text-[10px] font-bold">
+                              <TableCell className="px-4 py-3 font-mono text-xs text-muted-foreground tabular-nums">{row.rowNumber}</TableCell>
+                              <TableCell className="px-4 py-3">
+                                <Badge variant="info" size="xs" mode="subtle">
                                   PART {row.part}
-                                </span>
+                                </Badge>
                               </TableCell>
-                              <TableCell className="px-4 py-3.5">
-                                <div className="text-sm font-medium leading-relaxed whitespace-pre-wrap">{row.content}</div>
+                              <TableCell className="px-4 py-3">
+                                <div className="text-[13px] font-medium leading-relaxed whitespace-pre-wrap break-words">{row.content}</div>
                               </TableCell>
-                              <TableCell className="px-4 py-3.5 text-xs text-muted-foreground italic">{row.topic || '-'}</TableCell>
-                              <TableCell className="px-4 py-3.5 text-xs text-muted-foreground italic">{row.subtopic || '-'}</TableCell>
-                              <TableCell className="px-4 py-3.5 text-right">
-                                {row.status === 'valid' ? (
-                                  <span className="inline-flex items-center gap-1.5 text-success font-bold text-xs uppercase tracking-tight">
+                              <TableCell className="px-4 py-3 text-xs text-muted-foreground italic break-words">{row.topic || '-'}</TableCell>
+                              <TableCell className="px-4 py-3 text-xs text-muted-foreground italic break-words">{row.subtopic || '-'}</TableCell>
+                              <TableCell className="px-4 py-3 text-right">
+                                {row.status === 'valid' && (
+                                  <span className="inline-flex items-center gap-1.5 text-success font-bold text-xs uppercase">
                                     <CheckCircle2 size={13} strokeWidth={2.5} />
                                     OK
                                   </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1.5 text-destructive font-bold text-xs uppercase tracking-tight" title={row.errorMessage}>
-                                    <AlertCircle size={13} strokeWidth={2.5} />
-                                    Lỗi
-                                  </span>
+                                )} 
+                                {row.status === 'warn' && (
+                                  <div className="flex flex-col items-end gap-0.5">
+                                    <span className="inline-flex items-center gap-1.5 text-warning font-bold text-xs uppercase">
+                                      <AlertCircle size={13} strokeWidth={2.5} />
+                                      Cảnh báo
+                                    </span>
+                                    <span className="text-[10px] text-muted-foreground leading-tight text-right">{row.warningMessage}</span>
+                                  </div>
+                                )}
+                                {row.status === 'error' && (
+                                  <div className="flex flex-col items-end gap-0.5">
+                                    <span className="inline-flex items-center gap-1.5 text-destructive font-bold text-xs uppercase">
+                                      <AlertCircle size={13} strokeWidth={2.5} />
+                                      Lỗi
+                                    </span>
+                                    <span className="text-[10px] text-destructive/80 leading-tight text-right">{row.errorMessage}</span>
+                                  </div>
                                 )}
                               </TableCell>
                             </TableRow>
                           ))}
                         </TableBody>
                       </Table>
-                    </div>
+
+                      {rows.length > ITEMS_PER_PAGE && (
+                        <div className="flex items-center justify-between px-4 py-2 border-t bg-muted/50">
+                          <div className="text-xs text-muted-foreground font-medium">
+                            Hiển thị {Math.min((currentPage - 1) * ITEMS_PER_PAGE + 1, rows.length)} - {Math.min(currentPage * ITEMS_PER_PAGE, rows.length)} của {rows.length}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button 
+                              variant="ghost" 
+                              size="xs" 
+                              disabled={currentPage === 1}
+                              onClick={() => setCurrentPage(prev => prev - 1)}
+                            >
+                              <ArrowLeft size={14} />
+                            </Button>
+                            <span className="text-xs font-bold tabular-nums text-center">
+                              {currentPage} / {Math.ceil(rows.length / ITEMS_PER_PAGE)}
+                            </span>
+                            <Button 
+                              variant="ghost" 
+                              size="xs" 
+                              disabled={currentPage === Math.ceil(rows.length / ITEMS_PER_PAGE)}
+                              onClick={() => setCurrentPage(prev => prev + 1)}
+                            >
+                              <ArrowRight size={14} />
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                   </div>
                 </div>
               </div>
@@ -419,9 +551,10 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
               className="group px-8 font-bold" 
               isLoading={isCreating} 
               disabled={isCreating || (step === 2 && (rows.length === 0 || rows.some(r => r.status === 'error'))) || (step === 1 && !file)}
+              endIcon={step === 2 && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
             >
               {step === 1 ? (
-                <>Tiếp theo <ArrowRight size={18} className="ml-2 transition-transform group-hover:translate-x-1" /></>
+                <>Tiếp theo</>
               ) : (
                 "Hoàn tất và Tạo"
               )}

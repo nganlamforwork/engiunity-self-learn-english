@@ -87,6 +87,7 @@ export default {
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+          subtle: "hsl(var(--palette-red))",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -111,14 +112,17 @@ export default {
         success: {
           DEFAULT: "#16a34a", // green-600
           foreground: "#ffffff",
+          subtle: "hsl(var(--success-subtle))",
         },
         warning: {
           DEFAULT: "#f59e0b", // amber-500
           foreground: "#ffffff",
+          subtle: "hsl(var(--warning-subtle))",
         },
         info: {
           DEFAULT: "#2563eb", // blue-600
           foreground: "#ffffff",
+          subtle: "hsl(var(--info-subtle))",
         },
         orange: {
           50: '#fff7ed',

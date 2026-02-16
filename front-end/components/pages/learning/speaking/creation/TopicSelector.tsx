@@ -160,7 +160,7 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
 
         {/* Subtopic Selection */}
         <div className="space-y-1">
-          <label className="text-xs font-semibold text-foreground flex items-center h-5">Chủ đề con / Từ khóa</label>
+          <label className="text-xs font-semibold text-foreground flex items-center h-5">Chủ đề phụ / Từ khóa</label>
           <Popover open={openSubtopic} onOpenChange={setOpenSubtopic}>
             <PopoverTrigger asChild>
               <Button

@@ -346,7 +346,7 @@ export const ImportWordbookDialog: React.FC<{
                                     <TableHead className="w-24">Loại từ</TableHead>
                                     <TableHead className="w-24">Phiên âm</TableHead>
                                     <TableHead className="w-24">Chủ đề</TableHead>
-                                    <TableHead className="w-24">Chủ đề con</TableHead>
+                                    <TableHead className="w-24">Chủ đề phụ</TableHead>
                                     <TableHead className="w-24">Cấp độ</TableHead>
                                     <TableHead>Định nghĩa (En)</TableHead>
                                     <TableHead>Định nghĩa (Vi)</TableHead>
