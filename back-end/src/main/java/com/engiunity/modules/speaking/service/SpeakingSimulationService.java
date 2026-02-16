@@ -1,5 +1,6 @@
 package com.engiunity.modules.speaking.service;
 
+import com.engiunity.modules.speaking.dtos.CloneSimulationSessionRequest;
 import com.engiunity.modules.speaking.dtos.CreateSimulationSessionRequest;
 import com.engiunity.modules.speaking.dtos.QuestionGenerationRequest;
 import com.engiunity.modules.speaking.dtos.SimulationSessionFilter;
@@ -147,6 +148,74 @@ public class SpeakingSimulationService {
         }
 
         return session;
+    }
+
+    /**
+     * Clones an existing speaking simulation session
+     */
+    public SpeakingSimulationSession cloneSession(String originalId, Long userId, CloneSimulationSessionRequest request) {
+        log.info("Cloning speaking simulation session: {} for user: {}", originalId, userId);
+
+        // Load original session
+        SpeakingSimulationSession original = getSessionById(originalId, userId);
+
+        // Reset part states based on original selection
+        var partStates = initializePartStates(original.getConfig().getSelectedParts());
+
+        // Determine current part (first non-bypassed part)
+        Integer currentPart = determineCurrentPart(original.getConfig().getSelectedParts());
+
+        // Construct new content (only copy questions/cue card)
+        SpeakingSimulationSession.SimulationContent originalContent = original.getContent();
+        SpeakingSimulationSession.SimulationContent newContent = SpeakingSimulationSession.SimulationContent.builder()
+                .part1(SpeakingSimulationSession.SimulationContent.Part1Content.builder()
+                        .questions(new ArrayList<>(originalContent.getPart1().getQuestions()))
+                        .responses(new ArrayList<>())
+                        .build())
+                .part2(SpeakingSimulationSession.SimulationContent.Part2Content.builder()
+                        .cueCard(originalContent.getPart2().getCueCard())
+                        .preparationNotes(null)
+                        .mainResponse(null)
+                        .wordCount(null)
+                        .build())
+                .part3(SpeakingSimulationSession.SimulationContent.Part3Content.builder()
+                        .questions(new ArrayList<>(originalContent.getPart3().getQuestions()))
+                        .responses(new ArrayList<>())
+                        .build())
+                .build();
+
+        String newId = UUID.randomUUID().toString();
+
+        SpeakingSimulationSession clonedSession = SpeakingSimulationSession.builder()
+                .id(newId)
+                .userId(userId)
+                .config(SpeakingSimulationSession.SessionConfig.builder()
+                        .name(request.getName())
+                        .gradingMode(request.getGradingMode())
+                        .selectedParts(original.getConfig().getSelectedParts())
+                        .questionsSource(QuestionsSource.MANUAL) // Force to MANUAL for clones
+                        .part1Topic(original.getConfig().getPart1Topic())
+                        .part1Subtopic(original.getConfig().getPart1Subtopic())
+                        .part2And3Topic(original.getConfig().getPart2And3Topic())
+                        .part2And3Subtopic(original.getConfig().getPart2And3Subtopic())
+                        .metadata(SpeakingSimulationSession.SessionMetadata.builder()
+                                .source(request.getSource())
+                                .difficulty(request.getDifficulty())
+                                .notes(request.getNotes())
+                                .clonedFrom(originalId)
+                                .build())
+                        .build())
+                .journey(SpeakingSimulationSession.SimulationJourney.builder()
+                        .currentPart(currentPart)
+                        .overallStatus(calculateSessionStatus(partStates, newContent))
+                        .partStates(partStates)
+                        .build())
+                .content(newContent)
+                .createdAt(System.currentTimeMillis())
+                .updatedAt(System.currentTimeMillis())
+                .build();
+
+        return sessionRepository.save(clonedSession);
     }
 
     /**

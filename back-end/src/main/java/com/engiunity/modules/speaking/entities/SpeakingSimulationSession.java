@@ -3,6 +3,7 @@ package com.engiunity.modules.speaking.entities;
 import com.engiunity.modules.speaking.enums.GradingMode;
 import com.engiunity.modules.speaking.enums.PartStatus;
 import com.engiunity.modules.speaking.enums.SessionStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,6 +28,10 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SpeakingSimulationSession {
+
+    public enum Difficulty {
+        NONE, EASY, MEDIUM, HARD
+    }
 
     @Id
     private String id;
@@ -88,8 +93,11 @@ public class SpeakingSimulationSession {
     @AllArgsConstructor
     public static class SessionMetadata {
         private String source; // e.g., "Cambridge 17", "AI Generated"
-        private String difficulty; // Easy, Medium, Hard
+        private Difficulty difficulty;
         private String notes;
+
+        @JsonIgnore
+        private String clonedFrom; // Reference to original session ID
     }
 
     /**

@@ -16,10 +16,17 @@ import {
   FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateSimulationSession } from '@/hooks/features/use-speaking-ai';
-import { CreateSpeakingSimulationSessionRequest, GradingMode, QuestionsSource } from '@/types/speaking-simulation';
+import { CreateSpeakingSimulationSessionRequest, GradingMode, QuestionsSource, SpeakingDifficulty } from '@/types/speaking-simulation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, ArrowRight, FileText, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -34,7 +41,7 @@ const manualSchema = z.object({
   gradingMode: z.nativeEnum(GradingMode),
   selectedParts: z.record(z.boolean()),
   source: z.string().optional(),
-  difficulty: z.string().optional(),
+  difficulty: z.nativeEnum(SpeakingDifficulty),
   notes: z.string().optional(),
   manualContent: z.object({
     part1: z.array(z.object({ questionText: z.string() })).optional(),
@@ -69,7 +76,7 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
       gradingMode: GradingMode.PER_PART,
       selectedParts: { 1: true, 2: true, 3: true },
       source: "",
-      difficulty: "Medium",
+      difficulty: SpeakingDifficulty.NONE,
       notes: "",
       manualContent: {
         part1: [{ questionText: "" }],
@@ -244,9 +251,19 @@ const Step1Config: React.FC<StepProps> = ({ form }) => (
           render={({ field }) => (
             <FormItem>
               <FormLabel>Độ khó</FormLabel>
-              <FormControl>
-                <Input {...field} placeholder="Medium" />
-              </FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Chọn độ khó" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value={SpeakingDifficulty.NONE}>Không chọn</SelectItem>
+                  <SelectItem value={SpeakingDifficulty.EASY}>Easy (Dễ)</SelectItem>
+                  <SelectItem value={SpeakingDifficulty.MEDIUM}>Medium (Trung bình)</SelectItem>
+                  <SelectItem value={SpeakingDifficulty.HARD}>Hard (Khó)</SelectItem>
+                </SelectContent>
+              </Select>
             </FormItem>
           )}
         />

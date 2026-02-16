@@ -65,7 +65,8 @@ const badgeVariants = cva(
       },
       size: {
         default: "px-2.5 py-0.5 text-xs",
-        sm: "px-1.5 py-0 text-[10px]",
+        xs: "px-1 py-0 text-[10px]",
+        sm: "px-2.5 py-0.5 text-xs",
         md: "px-2 py-0.5 text-sm",
         lg: "px-3 py-1 text-sm",
       },
@@ -201,9 +202,9 @@ export interface BadgeProps
   endIcon?: React.ReactNode;
 }
 
-function Badge({ className, variant, rounded, mode, startIcon, endIcon, children, ...props }: BadgeProps) {
+function Badge({ className, variant, rounded, size, mode, startIcon, endIcon, children, ...props }: BadgeProps) {
   return (
-    <div className={cn(badgeVariants({ variant, rounded, mode }), className)} {...props}>
+    <div className={cn(badgeVariants({ variant, rounded, size, mode }), className)} {...props}>
       {startIcon && <span className="mr-1.5 flex items-center">{startIcon}</span>}
       {children}
       {endIcon && <span className="ml-1.5 flex items-center">{endIcon}</span>}

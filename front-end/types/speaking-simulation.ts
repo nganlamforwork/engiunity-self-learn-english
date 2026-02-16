@@ -28,7 +28,7 @@ export enum QuestionsSource {
 
 export interface SessionMetadata {
   source?: string;
-  difficulty?: string;
+  difficulty?: SpeakingDifficulty | string; // Keep string for compatibility if needed, but prefer enum
   notes?: string;
 }
 
@@ -172,6 +172,21 @@ export interface CreateSpeakingSimulationSessionRequest {
   part2And3Topic?: string;
   part2And3Subtopic?: string;
   metadata?: SessionMetadata;
+}
+
+export enum SpeakingDifficulty {
+  NONE = 'NONE',
+  EASY = 'EASY',
+  MEDIUM = 'MEDIUM',
+  HARD = 'HARD',
+}
+
+export interface CloneSimulationSessionRequest {
+  name: string;
+  gradingMode: GradingMode;
+  difficulty?: SpeakingDifficulty;
+  source?: string;
+  notes?: string;
 }
 
 export interface QuestionGenerationRequest {

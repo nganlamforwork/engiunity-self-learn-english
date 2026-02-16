@@ -98,6 +98,19 @@ public class SpeakingSimulationController {
     }
 
     /**
+     * Clone an existing session
+     */
+    @PostMapping("/{id}/clone")
+    public ResponseEntity<SimulationSessionResponse> cloneSession(
+            @CurrentUser User user,
+            @PathVariable String id,
+            @RequestBody CloneSimulationSessionRequest request) {
+        log.info("Cloning simulation session: {} for user: {}", id, user.getId());
+        SpeakingSimulationSession session = simulationService.cloneSession(id, user.getId(), request);
+        return ResponseEntity.ok(speakingMapper.toResponse(session));
+    }
+
+    /**
      * Unarchive a session
      */
     @PostMapping("/{id}/unarchive")

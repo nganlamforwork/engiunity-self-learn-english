@@ -20,11 +20,11 @@ export const SPEAKING_SESSION_STATUS_MAP = {
   },
   [SessionStatus.ARCHIVED]: { 
     label: 'Lưu trữ', 
-    className: 'bg-muted/10 text-muted border-muted/20 dark:bg-muted/20 dark:text-muted/40 dark:border-muted/30' 
+    className: 'bg-muted/20 text-muted-foreground border-muted/30 dark:bg-muted/20 dark:text-muted-foreground dark:border-muted/30' 
   },
   [SessionStatus.DELETED]: { 
     label: 'Đã xóa', 
-    className: 'bg-destructive/10 text-destructive border-destructive/20 dark:bg-destructive/20 dark:text-destructive/40 dark:border-destructive/30' 
+    className: 'bg-destructive/10 text-destructive border-destructive/20 dark:bg-destructive/10 dark:text-destructive dark:border-destructive/20' 
   },
 };
 

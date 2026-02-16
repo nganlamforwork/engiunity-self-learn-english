@@ -11,13 +11,14 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LayoutGrid, List } from 'lucide-react';
 
+import { CloneSessionDialog } from '@/components/pages/learning/speaking/CloneSessionDialog';
 import { CreateSessionDialog } from '@/components/pages/learning/speaking/CreateSessionDialog';
 import { SimulationSessionCard } from '@/components/pages/learning/speaking/SimulationSessionCard';
 import { SimulationSessionFilters } from '@/components/pages/learning/speaking/SimulationSessionFilters';
 import { SimulationSessionTableView } from '@/components/pages/learning/speaking/SimulationSessionTableView';
 import { SessionPagination } from '@/components/pages/learning/vocab/SessionPagination';
 import { useSimulationSessions } from '@/hooks/features/use-simulation-sessions';
-import { SessionStatus, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
+import { SessionStatus, SpeakingSimulationSession, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
 
 type ViewMode = 'grid' | 'list';
 type TabMode = 'active' | 'archived';
@@ -28,6 +29,15 @@ export const SimulationSessionList: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<TabMode>('active');
   const [page, setPage] = useState(0);
   const pageSize = 12;
+
+  // Clone Session State
+  const [cloneDialogOpen, setCloneDialogOpen] = useState(false);
+  const [selectedSessionForClone, setSelectedSessionForClone] = useState<SpeakingSimulationSession | null>(null);
+
+  const handleClone = (session: SpeakingSimulationSession) => {
+    setSelectedSessionForClone(session);
+    setCloneDialogOpen(true);
+  };
 
   // Compute effective filters based on current tab
   const effectiveFilters = {
@@ -141,11 +151,18 @@ export const SimulationSessionList: React.FC = () => {
             {viewMode === 'grid' ? (
               <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 sm:grid-cols-1">
                 {sessions.map((session) => (
-                  <SimulationSessionCard key={session.id} session={session} />
+                  <SimulationSessionCard 
+                    key={session.id} 
+                    session={session} 
+                    onClone={() => handleClone(session)}
+                  />
                 ))}
               </div>
             ) : (
-              <SimulationSessionTableView sessions={sessions} />
+              <SimulationSessionTableView 
+                sessions={sessions} 
+                onClone={handleClone}
+              />
             )}
 
             {/* Pagination */}
@@ -175,6 +192,12 @@ export const SimulationSessionList: React.FC = () => {
           />
         )}
       </div>
+
+      <CloneSessionDialog 
+        session={selectedSessionForClone}
+        open={cloneDialogOpen}
+        onOpenChange={setCloneDialogOpen}
+      />
     </div>
   );
 };

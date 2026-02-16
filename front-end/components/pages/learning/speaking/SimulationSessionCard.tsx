@@ -16,15 +16,16 @@ import { getNextInProgressPart } from "@/lib/speaking-utils";
 import { cn } from "@/lib/utils";
 import { SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
 import { format } from "date-fns";
-import { Archive, ArrowRight, Award, Clock, LayoutDashboard, MoreVertical, RotateCw, Target, Trash2 } from "lucide-react";
+import { Archive, ArrowRight, Award, Clock, Copy, LayoutDashboard, MoreVertical, RotateCw, Target, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 interface SimulationSessionCardProps {
   session: SpeakingSimulationSession;
+  onClone?: () => void;
 }
 
-export const SimulationSessionCard = ({ session }: SimulationSessionCardProps) => {
-  const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, overallBand, currentPart } = session;
+export const SimulationSessionCard = ({ session, onClone }: SimulationSessionCardProps) => {
+  const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, overallBand, currentPart, selectedParts } = session;
   
   const status = SPEAKING_SESSION_STATUS_MAP[overallStatus];
   const sourceInfo = SPEAKING_SOURCE_LABELS[session.questionsSource];
@@ -61,7 +62,7 @@ export const SimulationSessionCard = ({ session }: SimulationSessionCardProps) =
   };
 
   return (
-    <Card className={cn("group overflow-hidden transition-all hover:shadow-xl flex flex-col h-full", (isArchived || isDeleted) && "opacity-75 grayscale-[0.5]")}>
+    <Card className={cn("group overflow-hidden transition-all hover:shadow-xl flex flex-col h-full", (isArchived || isDeleted) && "opacity-80")}>
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-4">
         <div className="space-y-1 pr-8">
           <CardTitle className="text-xl font-bold capitalize line-clamp-2">
@@ -82,6 +83,15 @@ export const SimulationSessionCard = ({ session }: SimulationSessionCardProps) =
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
+              {!isDeleted && (
+                <DropdownMenuItem 
+                  className="gap-2 cursor-pointer" 
+                  onClick={onClone}
+                >
+                  <Copy size={14} />
+                  Nhân bản
+                </DropdownMenuItem>
+              )}
               {!isArchived && !isDeleted && (
                 <DropdownMenuItem 
                   className="gap-2 cursor-pointer" 
@@ -141,6 +151,21 @@ export const SimulationSessionCard = ({ session }: SimulationSessionCardProps) =
         {/* Metadata & Score */}
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1.5 text-xs text-muted-foreground font-medium">
+            <div className="flex flex-wrap gap-1 mb-0.5">
+              {selectedParts && Object.entries(selectedParts)
+                .filter(([_, active]) => active)
+                .map(([partNum]) => (
+                  <Badge 
+                    key={partNum} 
+                    variant="info" 
+                    size="xs"
+                    mode="subtle"
+                  >
+                    Part {partNum}
+                  </Badge>
+                ))
+              }
+            </div>
             <div className="flex items-center gap-1.5">
               <SourceIcon size={12} className={sourceInfo?.color || "text-primary"} />
               <span>Nguồn: <span className="text-foreground">{sourceInfo?.label}</span></span>

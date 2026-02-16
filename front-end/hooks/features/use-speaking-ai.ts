@@ -118,6 +118,35 @@ export function useUnarchiveSimulationSession() {
 }
 
 /**
+ * Hook for cloning a session
+ */
+export function useCloneSimulationSession() {
+  const queryClient = useQueryClient();
+
+  return useMutation<SpeakingSimulationSession, Error, { id: string; request: { name: string; gradingMode: string } }>({
+    mutationFn: async ({ id, request }) => {
+      const response = await apiClient.post<SpeakingSimulationSession>(
+        `/api/v1/speaking/simulation/sessions/${id}/clone`,
+        request
+      );
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['simulationSessions'] });
+      toast.success('Session Cloned', {
+        description: 'New session has been created from the existing one.',
+      });
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.message || 'Failed to clone session';
+      toast.error('Clone Failed', {
+        description: message,
+      });
+    },
+  });
+}
+
+/**
  * Hook for deleting a session
  */
 export function useDeleteSimulationSession() {

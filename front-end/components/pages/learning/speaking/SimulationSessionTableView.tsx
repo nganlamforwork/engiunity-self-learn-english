@@ -23,15 +23,16 @@ import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
 import { SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { format } from 'date-fns';
-import { Archive, ArrowRight, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
+import { Archive, ArrowRight, Copy, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
 interface SimulationSessionTableViewProps {
   sessions: SpeakingSimulationSession[];
+  onClone?: (session: SpeakingSimulationSession) => void;
 }
 
-export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProps> = ({ sessions }) => {
+export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProps> = ({ sessions, onClone }) => {
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSimulationSession();
   const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSimulationSession();
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSimulationSession();
@@ -50,6 +51,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
         <TableHeader>
           <TableRow className="bg-secondary/50 hover:bg-secondary/50">
             <TableHead className="font-bold py-4">Chủ đề</TableHead>
+            <TableHead className="font-bold px-2 text-center">Tiến độ</TableHead>
             <TableHead className="font-bold px-2 text-center">Cấu trúc</TableHead>
             <TableHead className="font-bold px-2 text-center">Cách chấm</TableHead>
             <TableHead className="font-bold px-2 text-center">Hình thức</TableHead>
@@ -78,7 +80,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                 : 'Mô phỏng bài thi Speaking';
 
             return (
-              <TableRow key={id} className={cn("transition-colors", (isArchived || isDeleted) && "opacity-75 grayscale-[0.2]")}>
+              <TableRow key={id} className={cn("transition-colors", (isArchived || isDeleted) && "opacity-80")}>
                 <TableCell className="py-4 font-medium">
                   <div className="flex flex-col">
                     <span className="font-bold text-base truncate max-w-[280px]">
@@ -91,10 +93,23 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                     )}
                   </div>
                 </TableCell>
-                <TableCell className="px-2 text-center">
-                  <span className="text-sm font-medium text-foreground">
-                    {getPartsDisplay(selectedParts)}
-                  </span>
+                <TableCell className="px-2 text-center text-sm">
+                  {session.completedParts}/{session.totalActiveParts} phần
+                </TableCell>
+                <TableCell className="px-2 text-center space-x-2">
+                  {selectedParts && Object.entries(selectedParts)
+                .filter(([_, active]) => active)
+                .map(([partNum]) => (
+                  <Badge 
+                    key={partNum} 
+                    variant="info" 
+                    size="xs"
+                    mode="subtle"
+                  >
+                    Part {partNum}
+                  </Badge>
+                ))
+              }
                 </TableCell>
                 <TableCell className="px-2 text-center">
                   <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
@@ -164,6 +179,15 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48">
+                        {!isDeleted && (
+                          <DropdownMenuItem 
+                            className="gap-2 cursor-pointer" 
+                            onClick={() => onClone?.(session)}
+                          >
+                            <Copy size={14} className="text-slate-500" />
+                            Nhân bản
+                          </DropdownMenuItem>
+                        )}
                         {!isArchived && !isDeleted && (
                           <DropdownMenuItem 
                             className="gap-2 cursor-pointer" 
