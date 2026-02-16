@@ -16,7 +16,7 @@ import { CreateSessionDialog } from '@/components/pages/learning/speaking/Create
 import { SimulationSessionCard } from '@/components/pages/learning/speaking/SimulationSessionCard';
 import { SimulationSessionFilters } from '@/components/pages/learning/speaking/SimulationSessionFilters';
 import { SimulationSessionTableView } from '@/components/pages/learning/speaking/SimulationSessionTableView';
-import { SessionPagination } from '@/components/pages/learning/vocab/SessionPagination';
+import { SessionPagination } from '@/components/shared/SessionPagination';
 import { useSimulationSessions } from '@/hooks/features/use-simulation-sessions';
 import { SessionStatus, SpeakingSimulationSession, SpeakingSimulationSessionFilter } from '@/types/speaking-simulation';
 
@@ -165,14 +165,11 @@ export const SimulationSessionList: React.FC = () => {
               />
             )}
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <SessionPagination
-                currentPage={page}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-              />
-            )}
+            <SessionPagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
           </div>
         ) : (
           <EmptyState

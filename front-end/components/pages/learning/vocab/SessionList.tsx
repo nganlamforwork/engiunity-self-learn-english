@@ -10,10 +10,10 @@ import { SessionCard } from './SessionCard';
 
 import { PageHeader } from '@/components/ui/page-header';
 
+import { SessionPagination } from '@/components/shared/SessionPagination';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LayoutGrid, List } from 'lucide-react';
 import { SessionFilters } from './SessionFilters';
-import { SessionPagination } from './SessionPagination';
 import { SessionTableView } from './SessionTableView';
 
 import { useVocabSessions } from '@/hooks/features/use-vocab-sessions';
