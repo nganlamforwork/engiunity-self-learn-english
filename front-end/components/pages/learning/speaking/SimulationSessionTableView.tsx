@@ -16,14 +16,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSimulationSession } from '@/hooks/features/use-speaking-ai';
+import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from '@/hooks/features/use-speaking-ai';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from '@/lib/constants/speaking-simulation';
 import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
 import { SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { format } from 'date-fns';
-import { Archive, ArrowRight, Copy, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
+import { Archive, ArrowRight, Copy, FileDown, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
@@ -36,6 +36,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSimulationSession();
   const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSimulationSession();
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSimulationSession();
+  const { exportSession, isExporting } = useExportSimulationSession();
 
   const getPartsDisplay = (selectedParts: Record<number, boolean>) => {
     const parts = Object.entries(selectedParts)
@@ -186,6 +187,16 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                           >
                             <Copy size={14} className="text-slate-500" />
                             Nhân bản
+                          </DropdownMenuItem>
+                        )}
+                        {!isDeleted && (
+                          <DropdownMenuItem 
+                            className="gap-2 cursor-pointer" 
+                            onClick={() => exportSession(session)}
+                            disabled={isExporting}
+                          >
+                            <FileDown size={14} />
+                            Xuất CSV
                           </DropdownMenuItem>
                         )}
                         {!isArchived && !isDeleted && (

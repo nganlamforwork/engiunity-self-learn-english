@@ -1,4 +1,6 @@
 import { apiClient } from '@/lib/api-client';
+import { speakingSimulationService } from '@/lib/services/speaking-simulation-service';
+import { normalizeString } from '@/lib/utils';
 import {
   CreateSpeakingSimulationSessionRequest,
   QuestionGenerationRequest,
@@ -6,9 +8,9 @@ import {
   SpeakingSimulationSession,
 } from '@/types/speaking-simulation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { useState } from 'react';
 import { toast } from 'sonner';
-
-// No local QUERY_KEY needed, using shared keys for consistency
 
 /**
  * Hook for generating AI questions
@@ -59,6 +61,7 @@ export function useCreateSimulationSession() {
     },
   });
 }
+
 /**
  * Hook for fetching a specific session detail
  */
@@ -162,4 +165,52 @@ export function useDeleteSimulationSession() {
       toast.success('Session Deleted');
     },
   });
+}
+
+/**
+ * Hook for exporting a session to CSV
+ */
+export function useExportSimulationSession() {
+  const [isExporting, setIsExporting] = useState(false);
+
+  const exportSession = async (session: SpeakingSimulationSession) => {
+    setIsExporting(true);
+    try {
+      // 1. Fetch full details (which include fullContent)
+      const fullSession = await speakingSimulationService.getSessionDetails(session.id);
+      
+      // 2. Generate CSV Blob
+      const blob = speakingSimulationService.generateCsvBlob(fullSession);
+      
+      if (!blob) {
+        toast.error("Không tìm thấy nội dung để xuất CSV.");
+        return;
+      }
+
+      // 3. Trigger download
+      const sessionName = fullSession.name || "speaking-session";
+      const dateSuffix = format(new Date(), 'ddMMyy');
+      const filename = `${normalizeString(sessionName)}_${dateSuffix}.csv`;
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      
+      // Cleanup
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      
+      toast.success(`Đã xuất file: ${filename}`);
+    } catch (error) {
+      console.error("Export failed:", error);
+      toast.error("Có lỗi xảy ra khi xuất dữ liệu.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  return { exportSession, isExporting };
 }

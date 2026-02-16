@@ -9,14 +9,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { useArchiveSimulationSession, useDeleteSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-ai";
+import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-ai";
 import { getIELTSBandInfo } from "@/lib/constants/ielts-mapping";
 import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from "@/lib/constants/speaking-simulation";
 import { getNextInProgressPart } from "@/lib/speaking-utils";
 import { cn } from "@/lib/utils";
 import { SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
 import { format } from "date-fns";
-import { Archive, ArrowRight, Award, Clock, Copy, LayoutDashboard, MoreVertical, RotateCw, Target, Trash2 } from "lucide-react";
+import { Archive, ArrowRight, Award, Clock, Copy, FileDown, LayoutDashboard, MoreVertical, RotateCw, Target, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 interface SimulationSessionCardProps {
@@ -38,6 +38,7 @@ export const SimulationSessionCard = ({ session, onClone }: SimulationSessionCar
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSimulationSession();
   const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSimulationSession();
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSimulationSession();
+  const { exportSession, isExporting } = useExportSimulationSession();
 
   const overviewUrl = `/learning/speaking/simulation/sessions/${id}`;
   const nextPart = getNextInProgressPart(session);
@@ -90,6 +91,16 @@ export const SimulationSessionCard = ({ session, onClone }: SimulationSessionCar
                 >
                   <Copy size={14} />
                   Nhân bản
+                </DropdownMenuItem>
+              )}
+              {!isDeleted && (
+                <DropdownMenuItem 
+                  className="gap-2 cursor-pointer" 
+                  onClick={() => exportSession(session)}
+                  disabled={isExporting}
+                >
+                  <FileDown size={14} />
+                  Xuất CSV
                 </DropdownMenuItem>
               )}
               {!isArchived && !isDeleted && (

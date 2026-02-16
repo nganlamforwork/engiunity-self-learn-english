@@ -35,3 +35,22 @@ export function formatCSVCell(value: any): string {
   }
   return str;
 }
+
+/**
+ * Normalizes a string by removing accent marks/diacritics and non-alphanumeric characters,
+ * converting to lowercase and replacing spaces with hyphens.
+ * Useful for generating clean filenames.
+ */
+export function normalizeString(str: string): string {
+  if (!str) return "";
+  
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // Remove diacritics
+    .toLowerCase()
+    .replace(/[đĐ]/g, "d") // Handle specific Vietnamese character
+    .replace(/[^a-z0-9\s-]/g, "") // Remove non-alphanumeric except spaces and hyphens
+    .trim()
+    .replace(/\s+/g, "-") // Replace spaces with hyphens
+    .replace(/-+/g, "-"); // Collapse multiple hyphens
+}
