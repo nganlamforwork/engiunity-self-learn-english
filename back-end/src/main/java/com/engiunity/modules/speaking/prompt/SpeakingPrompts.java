@@ -102,6 +102,7 @@ public class SpeakingPrompts {
      * Prompt for grading all parts together (FINAL mode).
      */
     public PromptBundle getGradingFinalPrompt(
+            List<Integer> selectedParts,
             String part1Topic,
             String part2And3Topic,
             String part1QuestionsAndResponses,
@@ -111,9 +112,14 @@ public class SpeakingPrompts {
         
         PromptBundle bundle = loadAndSplit(PATH_GRADING_FINAL);
         
+        String partsRequested = selectedParts.stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining(", "));
+
         return new PromptBundle(
                 bundle.system(),
                 bundle.user()
+                        .replace("{selectedParts}", partsRequested)
                         .replace("{part1Topic}", part1Topic != null ? part1Topic : "")
                         .replace("{part2And3Topic}", part2And3Topic != null ? part2And3Topic : "")
                         .replace("{part1QuestionsAndResponses}", part1QuestionsAndResponses)

@@ -247,6 +247,7 @@ public class SpeakingAIService {
         log.info("Grading all parts for user: {} using FINAL mode", userId);
 
         SpeakingPrompts.PromptBundle bundle = speakingPrompts.getGradingFinalPrompt(
+                selectedParts,
                 part1Topic,
                 part2And3Topic,
                 part1QuestionsAndResponses,

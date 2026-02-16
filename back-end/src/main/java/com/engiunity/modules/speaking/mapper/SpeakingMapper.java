@@ -54,15 +54,18 @@ public class SpeakingMapper {
             double sum = 0;
             int count = 0;
 
-            if (session.getContent().getPart1().getGrading() != null) {
+            if (!partStates.getPart1().getStatus().equals(PartStatus.BYPASSED) && 
+                session.getContent().getPart1().getGrading() != null) {
                 sum += session.getContent().getPart1().getGrading().getOverallBand();
                 count++;
             }
-            if (session.getContent().getPart2().getGrading() != null) {
+            if (!partStates.getPart2().getStatus().equals(PartStatus.BYPASSED) && 
+                session.getContent().getPart2().getGrading() != null) {
                 sum += session.getContent().getPart2().getGrading().getOverallBand();
                 count++;
             }
-            if (session.getContent().getPart3().getGrading() != null) {
+            if (!partStates.getPart3().getStatus().equals(PartStatus.BYPASSED) && 
+                session.getContent().getPart3().getGrading() != null) {
                 sum += session.getContent().getPart3().getGrading().getOverallBand();
                 count++;
             }

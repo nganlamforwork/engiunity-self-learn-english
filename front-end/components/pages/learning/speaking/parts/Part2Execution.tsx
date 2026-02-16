@@ -37,6 +37,15 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
   const [isRunning, setIsRunning] = useState(false);
 
   useEffect(() => {
+    if (partDetails?.preparationNotes) {
+      setPreparationNotes(partDetails.preparationNotes);
+    }
+    if (partDetails?.mainResponse) {
+      setMainResponse(partDetails.mainResponse);
+    }
+  }, [partDetails?.preparationNotes, partDetails?.mainResponse]);
+
+  useEffect(() => {
     if (!isRunning) return;
 
     const interval = setInterval(() => {

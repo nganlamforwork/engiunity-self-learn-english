@@ -193,12 +193,12 @@ public class SpeakingSimulationController {
      * Get overall session summary with all parts grading
      */
     @GetMapping("/{id}/summary")
-    public ResponseEntity<com.engiunity.modules.speaking.dtos.SessionSummaryResponse> getSessionSummary(
+    public ResponseEntity<SessionSummaryResponse> getSessionSummary(
             @PathVariable String id,
             @CurrentUser User user) {
         
         log.info("Getting session summary for: {} by user: {}", id, user.getId());
-        com.engiunity.modules.speaking.dtos.SessionSummaryResponse summary = 
+        SessionSummaryResponse summary =
                 simulationService.getSessionSummary(id, user.getId());
         return ResponseEntity.ok(summary);
     }

@@ -34,8 +34,8 @@ export function PartProgressStepper({
   const partStatuses = [part1Status, part2Status, part3Status];
 
   const getStepStatus = (partNum: number, status: PartStatus): StepStatus => {
-    if (status === PartStatus.MARKED) return 'completed';
-    if (status === PartStatus.DONE || status === PartStatus.DOING) return 'active';
+    if (status === PartStatus.MARKED || status === PartStatus.DONE) return 'completed';
+    if (status === PartStatus.DOING) return 'active';
     return 'future';
   };
 
@@ -55,7 +55,6 @@ export function PartProgressStepper({
   }
 
   const steps = [1, 2, 3, 4]
-    .filter((partNum) => partNum === 4 || partStatuses[partNum - 1] !== PartStatus.BYPASSED)
     .map((partNum) => ({
       id: partNum,
       ...PART_METADATA[partNum as 1 | 2 | 3 | 4],

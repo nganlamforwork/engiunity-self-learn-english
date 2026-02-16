@@ -1,10 +1,6 @@
 package com.engiunity.modules.speaking.service;
 
-import com.engiunity.modules.speaking.dtos.CloneSimulationSessionRequest;
-import com.engiunity.modules.speaking.dtos.CreateSimulationSessionRequest;
-import com.engiunity.modules.speaking.dtos.QuestionGenerationRequest;
-import com.engiunity.modules.speaking.dtos.SimulationSessionFilter;
-import com.engiunity.modules.speaking.dtos.SubmitResponseRequest;
+import com.engiunity.modules.speaking.dtos.*;
 import com.engiunity.modules.speaking.enums.QuestionsSource;
 import com.engiunity.modules.speaking.entities.SpeakingSimulationSession;
 import com.engiunity.modules.speaking.enums.GradingMode;
@@ -648,7 +644,7 @@ public class SpeakingSimulationService {
     /**
      * Gets overall session summary with all parts grading.
      */
-    public com.engiunity.modules.speaking.dtos.SessionSummaryResponse getSessionSummary(String id, Long userId) {
+    public SessionSummaryResponse getSessionSummary(String id, Long userId) {
         SpeakingSimulationSession session = getSessionById(id, userId);
         SpeakingSimulationSession.SimulationContent content = session.getContent();
         SpeakingSimulationSession.SimulationJourney.PartStates partStates = session.getJourney().getPartStates();
@@ -658,15 +654,15 @@ public class SpeakingSimulationService {
         double sum = 0;
         int count = 0;
         
-        if (content.getPart1().getGrading() != null) {
+        if (partStates.getPart1().getStatus() != PartStatus.BYPASSED && content.getPart1().getGrading() != null) {
             sum += content.getPart1().getGrading().getOverallBand();
             count++;
         }
-        if (content.getPart2().getGrading() != null) {
+        if (partStates.getPart2().getStatus() != PartStatus.BYPASSED && content.getPart2().getGrading() != null) {
             sum += content.getPart2().getGrading().getOverallBand();
             count++;
         }
-        if (content.getPart3().getGrading() != null) {
+        if (partStates.getPart3().getStatus() != PartStatus.BYPASSED && content.getPart3().getGrading() != null) {
             sum += content.getPart3().getGrading().getOverallBand();
             count++;
         }
@@ -677,21 +673,21 @@ public class SpeakingSimulationService {
             overallBand = Math.round(overallBand * 2) / 2.0;
         }
         
-        return com.engiunity.modules.speaking.dtos.SessionSummaryResponse.builder()
+        return SessionSummaryResponse.builder()
                 .id(session.getId())
                 .gradingMode(session.getConfig().getGradingMode())
                 .overallBand(overallBand)
-                .part1(com.engiunity.modules.speaking.dtos.SessionSummaryResponse.PartSummary.builder()
+                .part1(SessionSummaryResponse.PartSummary.builder()
                         .partNumber(1)
                         .status(partStates.getPart1().getStatus())
                         .grading(content.getPart1().getGrading())
                         .build())
-                .part2(com.engiunity.modules.speaking.dtos.SessionSummaryResponse.PartSummary.builder()
+                .part2(SessionSummaryResponse.PartSummary.builder()
                         .partNumber(2)
                         .status(partStates.getPart2().getStatus())
                         .grading(content.getPart2().getGrading())
                         .build())
-                .part3(com.engiunity.modules.speaking.dtos.SessionSummaryResponse.PartSummary.builder()
+                .part3(SessionSummaryResponse.PartSummary.builder()
                         .partNumber(3)
                         .status(partStates.getPart3().getStatus())
                         .grading(content.getPart3().getGrading())

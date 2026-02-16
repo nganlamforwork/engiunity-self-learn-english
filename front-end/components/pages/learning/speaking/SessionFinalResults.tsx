@@ -8,7 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { cn } from '@/lib/utils';
-import { Award, Loader2 } from 'lucide-react';
+import { PartStatus } from '@/types/speaking-simulation';
+import { Award, Info, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface SessionFinalResultsProps {
@@ -118,34 +119,49 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
             
             <Tabs defaultValue="part1" className="w-full">
                 <TabsList className="flex flex-wrap h-auto gap-2 bg-transparent justify-center mb-4">
-                    <TabsTrigger value="part1" disabled={!session.fullContent?.part1} className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>
-                    <TabsTrigger value="part2" disabled={!session.fullContent?.part2} className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>
-                    <TabsTrigger value="part3" disabled={!session.fullContent?.part3} className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>
+                    <TabsTrigger value="part1" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>
+                    <TabsTrigger value="part2" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>
+                    <TabsTrigger value="part3" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>
                 </TabsList>
                 
                 <TabsContent value="part1">
-                    {session.fullContent?.part1 && (
+                    {session.part1Status === PartStatus.BYPASSED ? (
+                        <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed rounded-2xl bg-muted italic text-muted-foreground">
+                            <Info className="h-6 w-6 mb-2" />
+                            Phần này không được chọn trong buổi luyện tập này.
+                        </div>
+                    ) : session.fullContent?.part1 && (
                          <SubmittedAnswersView 
                             partNumber={1} 
                             partDetails={{
                                 ...session.fullContent.part1,
-                                currentResponses: session.fullContent.part1.responses // Map responses to currentResponses
+                                currentResponses: session.fullContent.part1.responses
                             }} 
                         />
                     )}
                 </TabsContent>
                 <TabsContent value="part2">
-                    {session.fullContent?.part2 && (
+                    {session.part2Status === PartStatus.BYPASSED ? (
+                        <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed rounded-2xl bg-muted/30 italic text-muted-foreground">
+                            <Info className="h-6 w-6 mb-2" />
+                            Phần này không được chọn trong buổi luyện tập này.
+                        </div>
+                    ) : session.fullContent?.part2 && (
                          <SubmittedAnswersView partNumber={2} partDetails={{...session.fullContent.part2}} />
                     )}
                 </TabsContent>
                 <TabsContent value="part3">
-                    {session.fullContent?.part3 && (
+                    {session.part3Status === PartStatus.BYPASSED ? (
+                        <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed rounded-2xl bg-muted/30 italic text-muted-foreground">
+                            <Info className="h-6 w-6 mb-2" />
+                            Phần này không được chọn trong buổi luyện tập này.
+                        </div>
+                    ) : session.fullContent?.part3 && (
                          <SubmittedAnswersView 
                             partNumber={3} 
                             partDetails={{
                                 ...session.fullContent.part3,
-                                currentResponses: session.fullContent.part3.responses // Map responses to currentResponses
+                                currentResponses: session.fullContent.part3.responses
                             }} 
                         />
                     )}

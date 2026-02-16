@@ -1,5 +1,5 @@
 import { GradingMode, QuestionsSource, SessionStatus } from "@/types/speaking-simulation";
-import { FileText, Globe, Sparkles } from "lucide-react";
+import { FileText, Sparkles, Upload } from "lucide-react";
 
 export const SPEAKING_SESSION_STATUS_MAP = {
   [SessionStatus.NEW]: { 
@@ -48,8 +48,8 @@ export const SPEAKING_SOURCE_LABELS = {
   },
   [QuestionsSource.CSV_IMPORT]: { 
     label: 'Import CSV', 
-    icon: Globe, 
-    className: 'text-purple-600 bg-purple-50 dark:bg-purple-500/10',
-    color: 'text-warning' 
+    icon: Upload, 
+    className: 'text-success bg-success/10 dark:bg-success/10',
+    color: 'text-success' 
   },
 };
