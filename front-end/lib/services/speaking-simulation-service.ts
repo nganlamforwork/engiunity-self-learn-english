@@ -216,5 +216,25 @@ export const speakingSimulationService = {
       .join("\n");
 
     return new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  },
+
+  /**
+   * Logic to generate a sample CSV template for import.
+   */
+  generateImportTemplateBlob: (): Blob => {
+    const rows: string[][] = [
+      ["Topic", "Subtopic", "Part Number", "Question content"],
+      ["Daily Life", "Morning Routine", "1", "What is the first thing you do when you wake up?"],
+      ["Daily Life", "Morning Routine", "1", "How do you usually feel in the morning?"],
+      ["A Memorable Trip", "Travel Experience", "2", "Describe a trip you took that you remember well.\nYou should say:\n- Where you went\n- When you went\n- Who you went with\nAnd explain why you remember it so well."],
+      ["Travel", "Importance of Tourism", "3", "Why do you think tourism is important for some countries?"],
+      ["Travel", "Impact of Tourism", "3", "Are there any negative effects of tourism on local cultures?"],
+    ];
+
+    const csvContent = '\uFEFF' + rows
+      .map(row => row.map(cell => formatCSVCell(cell)).join(","))
+      .join("\n");
+
+    return new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   }
 };
