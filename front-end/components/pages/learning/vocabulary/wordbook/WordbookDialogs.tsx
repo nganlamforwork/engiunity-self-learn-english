@@ -214,7 +214,7 @@ export function WordbookDialogs({
       <Dialog open={!!discoveryWord} onOpenChange={(open) => !open && setDiscoveryWord(null)}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
+            <DialogTitle>
               <BookOpenText size={22} className="text-primary" />
               Nguồn gốc từ vựng: <span className="text-primary">{discoveryWord?.word}</span>
             </DialogTitle>
@@ -285,7 +285,7 @@ export function WordbookDialogs({
       <Dialog open={!!reviewHistoryWord} onOpenChange={(open) => !open && setReviewHistoryWord(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
+            <DialogTitle>
               <HistoryIcon size={22} className="text-primary" />
               Lịch sử ôn tập: <span className="text-primary">{reviewHistoryWord?.word}</span>
             </DialogTitle>

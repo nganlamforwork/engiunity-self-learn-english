@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { AIModel } from "@/hooks/features/use-ai-config";
-import { Search, ChevronLeft, ChevronRight, Cpu } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ChevronLeft, ChevronRight, Cpu, Search } from "lucide-react";
+import { useMemo, useState } from "react";
 
 interface ModelListDialogProps {
   models: AIModel[];
@@ -43,7 +43,7 @@ export function ModelListDialog({ models, open, onOpenChange }: ModelListDialogP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[700px] max-h-[85vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle>
             <Cpu className="h-5 w-5 text-primary" />
             Danh sách Models ({models.length})
           </DialogTitle>

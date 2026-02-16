@@ -69,7 +69,7 @@ export function ExportWordbookDialog({ open, onOpenChange }: ExportWordbookDialo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle>
             <FileDown className="text-primary" size={20} />
             Xuất dữ liệu Wordbook
           </DialogTitle>

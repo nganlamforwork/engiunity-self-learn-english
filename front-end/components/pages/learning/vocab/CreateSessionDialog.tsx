@@ -123,7 +123,7 @@ export const CreateSessionDialog: React.FC = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[700px]">
         <DialogHeader>
-          <DialogTitle className="text-xl">Thiết lập phiên học</DialogTitle>
+          <DialogTitle>Thiết lập phiên học</DialogTitle>
           <DialogDescription>
             Nhập chủ đề hoặc chọn từ gợi ý IELTS để cá nhân hóa nội dung học.
           </DialogDescription>

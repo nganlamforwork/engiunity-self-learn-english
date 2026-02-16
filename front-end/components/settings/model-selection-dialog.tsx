@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { AIKey, AIModel } from "@/hooks/features/use-ai-config";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -11,8 +10,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
-import { Search, Cpu, CheckCircle2, ShieldCheck } from "lucide-react";
+import { AIKey, AIModel } from "@/hooks/features/use-ai-config";
+import { CheckCircle2, Cpu, Search, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 
 interface ModelSelectionDialogProps {
   open: boolean;
@@ -56,7 +56,7 @@ export function ModelSelectionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px] p-0 overflow-hidden gap-0">
         <DialogHeader className="p-6 pb-0">
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle>
             <Cpu className="h-5 w-5 text-primary" />
             Chọn Model AI
           </DialogTitle>

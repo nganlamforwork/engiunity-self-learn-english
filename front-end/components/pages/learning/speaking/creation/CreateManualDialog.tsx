@@ -143,9 +143,9 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col p-4 overflow-hidden">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle >
             <FileText size={20} className="text-primary" />
             Tạo phiên học thủ công
           </DialogTitle>

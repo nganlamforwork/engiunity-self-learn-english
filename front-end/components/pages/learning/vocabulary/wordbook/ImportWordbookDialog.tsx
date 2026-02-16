@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -246,15 +247,18 @@ export const ImportWordbookDialog: React.FC<{
       if (!val && !isSubmitting) resetState();
       onOpenChange(val);
     }}>
-      <DialogContent className="max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
+      <DialogContent className={cn(
+        "max-h-[90vh] flex flex-col transition-all duration-500 ease-in-out overflow-hidden p-6",
+        !file ? "max-w-xl" : "max-w-6xl"
+      )}>
         <DialogHeader >
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle>
             <Upload size={20} className="text-primary" />
             Nhập từ vựng từ CSV
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex-1 min-h-0 ">
+        <DialogBody>
           {!file ? (
             <div className="space-y-4">
               <div className="flex items-center justify-center gap-2 text-sm">
@@ -294,7 +298,7 @@ export const ImportWordbookDialog: React.FC<{
               </div>
             </div>
           ) : (
-            <div className="space-y-6 flex flex-col h-full">
+            <div className="space-y-4 flex flex-col h-full">
               <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border flex-shrink-0">
                 <div className="flex items-center gap-3">
                     <CheckCircle2 size={24} className="text-success"/>
@@ -394,7 +398,7 @@ export const ImportWordbookDialog: React.FC<{
               </div>
             </div>
           )}
-        </div>
+        </DialogBody>
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
