@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { cn } from '@/lib/utils';
-import { PartStatus } from '@/types/speaking-simulation';
+import { GradingMode, PartStatus } from '@/types/speaking-simulation';
 import { Award, Info, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -51,18 +51,54 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
 
         <TabsContent value="overview" className="space-y-4">
            {/* Overall Band if possible, or just Part breakdowns */}
-           {session.overallBand && (
+           {session.gradingSummary?.overallBand && (
              <Card>
                <CardContent className="flex items-center justify-between p-4">
                  <div className="space-y-1">
                    <h3 className="font-bold text-lg">Overall Band Score</h3>
-                   <p className="text-sm text-muted-foreground">Điểm trung bình cộng của 3 phần thi</p>
+                   <p className="text-sm text-muted-foreground">Điểm trung bình cộng của các phần thi đã thực hiện</p>
                  </div>
-                 <div className={cn("flex items-center gap-2 font-black text-4xl", getIELTSBandInfo(session.overallBand).colorClass)}>
+                 <div className={cn("flex items-center gap-2 font-black text-4xl truncate shrink-0", getIELTSBandInfo(session.gradingSummary.overallBand).colorClass)}>
                    <Award className="h-8 w-8" />
-                   <span>{session.overallBand.toFixed(1)}</span>
+                   <span>{session.gradingSummary.overallBand.toFixed(1)}</span>
                  </div>
                </CardContent>
+
+               {session.gradingMode === GradingMode.FINAL && session.gradingSummary ? (
+                 <CardContent className="border-t pt-4 space-y-4">
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <div className="space-y-1 p-3 rounded-xl bg-success-subtle border border-success">
+                       <div className="text-xs font-medium text-success">Mạnh nhất</div>
+                       <div className="font-semibold text-success">{session.gradingSummary.strongestCriterion}</div>
+                     </div>
+                     <div className="space-y-1 p-3 rounded-xl bg-warning-subtle border border-warning">
+                       <div className="text-xs font-medium text-warning">Cần cải thiện nhất</div>
+                       <div className="font-semibold text-warning">{session.gradingSummary.weakestCriterion}</div>
+                     </div>
+                   </div>
+                   
+                   <div className="space-y-2">
+                      <h4 className="text-sm font-bold flex items-center gap-2">
+                         <Info className="h-4 w-4 text-primary" />
+                         Ưu tiên cải thiện
+                      </h4>
+                      <ul className="space-y-2 list-disc list-outside ml-5">
+                         {session.gradingSummary.improvementPriorities.map((item: string, i: number) => (
+                           <li key={i} className="text-sm text-muted-foreground">
+                             {item}
+                           </li>
+                         ))}
+                      </ul>
+                   </div>
+                 </CardContent>
+               ) : session.gradingMode === GradingMode.PER_PART && (
+                 <CardContent className="border-t pt-4">
+                   <div className="flex items-center gap-2 text-sm text-muted-foreground italic">
+                       <Info className="h-4 w-4 shrink-0" />
+                       <span>Đánh giá tổng quát chỉ khả dụng trong chế độ <b>Chấm cuối cùng</b>. Bạn đã chọn chế độ <b>Chấm từng phần</b> cho buổi này.</span>
+                   </div>
+                 </CardContent>
+               )}
              </Card>
            )}
            

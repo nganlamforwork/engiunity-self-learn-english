@@ -4,10 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-sessions";
 import { getIELTSBandInfo } from "@/lib/constants/ielts-mapping";
@@ -25,7 +25,7 @@ interface SimulationSessionCardProps {
 }
 
 export const SimulationSessionCard = ({ session, onClone }: SimulationSessionCardProps) => {
-  const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, overallBand, currentPart, selectedParts } = session;
+  const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, gradingSummary, currentPart, selectedParts } = session;
   
   const status = SPEAKING_SESSION_STATUS_MAP[overallStatus];
   const sourceInfo = SPEAKING_SOURCE_LABELS[session.questionsSource];
@@ -42,7 +42,9 @@ export const SimulationSessionCard = ({ session, onClone }: SimulationSessionCar
 
   const overviewUrl = `/learning/speaking/simulation/sessions/${id}`;
   const nextPart = getNextInProgressPart(session);
-  const continueUrl = `/learning/speaking/simulation/sessions/${id}/part${nextPart}`;
+  const continueUrl = isCompleted 
+    ? `/learning/speaking/simulation/sessions/${id}/result`
+    : `/learning/speaking/simulation/sessions/${id}/part-${nextPart}`;
 
   // Helper to format topic/subtopic string
   const getTopicInfo = () => {
@@ -191,12 +193,12 @@ export const SimulationSessionCard = ({ session, onClone }: SimulationSessionCar
             </div>
           </div>
 
-          {isCompleted && overallBand && (
+          {isCompleted && gradingSummary?.overallBand && (
             <div className="flex flex-col items-end">
               <span className="text-xs text-muted-foreground">Overall Band</span>
-              <div className={cn("flex items-center gap-1 font-black text-xl", getIELTSBandInfo(overallBand).colorClass)}>
+              <div className={cn("flex items-center gap-1 font-black text-xl", getIELTSBandInfo(gradingSummary.overallBand).colorClass)}>
                 <Award size={20} />
-                <span>{overallBand.toFixed(1)}</span>
+                <span>{gradingSummary.overallBand.toFixed(1)}</span>
               </div>
             </div>
           )}
@@ -245,7 +247,7 @@ export const SimulationSessionCard = ({ session, onClone }: SimulationSessionCar
                 className="w-full font-bold group"
                 endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}
               >
-                {isCompleted ? "Xem lại" : "Luyện tập"}
+                {isCompleted ? "Xem kết quả" : "Luyện tập"}
               </Button>
             </Link>
           </>

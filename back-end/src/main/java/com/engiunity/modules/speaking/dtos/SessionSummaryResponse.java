@@ -18,11 +18,12 @@ import lombok.NoArgsConstructor;
 public class SessionSummaryResponse {
     private String id;
     private GradingMode gradingMode;
-    private Double overallBand;
     
     private PartSummary part1;
     private PartSummary part2;
     private PartSummary part3;
+    
+    private SpeakingSimulationSession.GradingSummary gradingSummary;
     
     @Data
     @Builder

@@ -48,33 +48,8 @@ public class SpeakingMapper {
             }
         }
 
-        // Calculate overall band (average of completed parts)
-        Double overallBand = null;
         if (completedParts > 0) {
-            double sum = 0;
-            int count = 0;
-
-            if (!partStates.getPart1().getStatus().equals(PartStatus.BYPASSED) && 
-                session.getContent().getPart1().getGrading() != null) {
-                sum += session.getContent().getPart1().getGrading().getOverallBand();
-                count++;
-            }
-            if (!partStates.getPart2().getStatus().equals(PartStatus.BYPASSED) && 
-                session.getContent().getPart2().getGrading() != null) {
-                sum += session.getContent().getPart2().getGrading().getOverallBand();
-                count++;
-            }
-            if (!partStates.getPart3().getStatus().equals(PartStatus.BYPASSED) && 
-                session.getContent().getPart3().getGrading() != null) {
-                sum += session.getContent().getPart3().getGrading().getOverallBand();
-                count++;
-            }
-
-            if (count > 0) {
-                overallBand = sum / count;
-                // Round to 0.5
-                overallBand = Math.round(overallBand * 2) / 2.0;
-            }
+            // Logic handled by gradingSummary in entity now
         }
 
         return SimulationSessionResponse.builder()
@@ -96,7 +71,7 @@ public class SpeakingMapper {
                 .part3Status(partStates.getPart3().getStatus())
                 .completedParts(completedParts)
                 .totalActiveParts(totalActiveParts)
-                .overallBand(overallBand)
+                .gradingSummary(session.getGradingSummary())
                 .createdAt(session.getCreatedAt())
                 .updatedAt(session.getUpdatedAt())
                 .archivedAt(session.getArchivedAt())

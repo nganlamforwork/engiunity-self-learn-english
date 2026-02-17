@@ -54,6 +54,11 @@ public class SpeakingSimulationSession {
      */
     private SimulationContent content;
 
+    /**
+     * Session-wide summary for FINAL grading mode
+     */
+    private GradingSummary gradingSummary;
+
     // Soft Delete & Archive
     private Long archivedAt;
     private Long deletedAt;
@@ -143,6 +148,18 @@ public class SpeakingSimulationSession {
             private Long submittedAt;
             private Long gradedAt;
         }
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class GradingSummary {
+        private Double overallBand;
+        private String strongestCriterion;
+        private String weakestCriterion;
+        @Builder.Default
+        private List<String> improvementPriorities = new ArrayList<>();
     }
 
     /**
@@ -251,7 +268,6 @@ public class SpeakingSimulationSession {
         @NoArgsConstructor
         @AllArgsConstructor
         public static class PartGrading {
-            private Integer partNumber; // 1, 2, or 3
             private Double overallBand; // 0-9 scale
             
             private CriteriaScores criteria;

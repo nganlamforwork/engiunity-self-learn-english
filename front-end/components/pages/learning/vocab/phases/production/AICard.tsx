@@ -27,11 +27,10 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                 <h4 className="text-sm font-bold text-primary"> Lưu ý ngữ pháp</h4>
                 <div className="space-y-2">
                     {lastAttempt.aiEvaluation?.grammarNotes?.length! > 0 ? (
-                        <ul className="space-y-1.5">
+                        <ul className="space-y-1.5 list-disc list-outside ml-5">
                             {lastAttempt.aiEvaluation?.grammarNotes?.map((note: string, i: number) => (
-                                <li key={i} className="text-muted-foreground flex gap-2">
-                                    <span className="text-primary font-bold">•</span>
-                                    <span>{note}</span>
+                                <li key={i} className="text-muted-foreground">
+                                    {note}
                                 </li>
                             ))}
                         </ul>
@@ -78,11 +77,10 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
 
                         <div>
                             <h5 className="text-xs font-bold text-primary mb-2">Điểm hay từ bài mẫu:</h5>
-                            <ul className="space-y-1.5">
+                            <ul className="space-y-1.5 list-disc list-outside ml-5">
                                 {lastAttempt.aiEvaluation?.refinedVersion?.improvements.map((improvement: string, i: number) => (
-                                    <li key={i} className="text-xs text-muted-foreground flex gap-2">
-                                        <span className="text-primary font-bold">•</span>
-                                        <span>{improvement}</span>
+                                    <li key={i} className="text-xs text-muted-foreground">
+                                        {improvement}
                                     </li>
                                 ))}
                             </ul>

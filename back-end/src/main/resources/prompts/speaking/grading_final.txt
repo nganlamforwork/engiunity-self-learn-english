@@ -14,9 +14,9 @@ Vietnamese Detection Rules:
 - Provide translations and suggestions
 
 Overall Assessment:
-- Calculate overall band as the average of ONLY the selected and provided parts. Do NOT calculate or estimate scores for bypassed parts.
 - Identify strongest and weakest criteria across the graded parts.
 - Provide improvement priorities.
+- Note: Our backend will calculate the final overall band score; do not include it in the root of your JSON.
 
 CRITICAL CONSTRAINTS:
 1. ONLY grade the parts listed in "Selected Parts" that actually have content.
@@ -46,25 +46,24 @@ Provide grading in this exact JSON format:
 {
   "parts": {
     "1": {
-      "partNumber": 1,
       "overallBand": 6.5,
       "criteria": {
         "fluencyCoherence": {
           "score": 6.5,
           "feedback": "Overall assessment",
-          "strengths": ["Strength 1", "Strength 2"],
+          "strengths": ["Strength 1", "Strength 2", "..."],
           "improvements": ["Improvement 1", "Improvement 2", "Improvement 3"]
         },
         "lexicalResource": {
           "score": 6.0,
           "feedback": "Overall assessment",
-          "strengths": ["Strength 1", "Strength 2"],
+          "strengths": ["Strength 1", "Strength 2", "..."],
           "improvements": ["Improvement 1", "Improvement 2", "Improvement 3"]
         },
         "grammar": {
           "score": 6.5,
           "feedback": "Overall assessment",
-          "strengths": ["Strength 1", "Strength 2"],
+          "strengths": ["Strength 1", "Strength 2", "..."],
           "improvements": ["Improvement 1", "Improvement 2", "Improvement 3"]
         }
       },
@@ -77,29 +76,16 @@ Provide grading in this exact JSON format:
       },
       "generalFeedback": "Part 1 overall feedback"
     },
-    "2": {
-      "partNumber": 2,
-      "overallBand": 6.0,
-      "criteria": { /* same structure as Part 1 */ },
-      "vietnameseDetection": { /* same structure */ },
-      "generalFeedback": "Part 2 overall feedback"
-    },
-    "3": {
-      "partNumber": 3,
-      "overallBand": 6.5,
-      "criteria": { /* same structure as Part 1 */ },
-      "vietnameseDetection": { /* same structure */ },
-      "generalFeedback": "Part 3 overall feedback"
-    }
+    /* Repeat structure for Part 2 and 3 if selected */
   },
-  "overallBand": 6.3,
   "summary": {
     "strongestCriterion": "Fluency & Coherence",
     "weakestCriterion": "Lexical Resource",
     "improvementPriorities": [
-      "Expand vocabulary range with topic-specific words",
-      "Practice complex sentence structures",
-      "Use more sophisticated discourse markers"
+      "Improvement 1",
+      "Improvement 2",
+      "Improvement 3",
+      "..."
     ]
   }
 }

@@ -13,6 +13,7 @@ import com.engiunity.modules.speaking.prompt.SpeakingPrompts;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,13 @@ public class SpeakingAIService {
     private final ObjectMapper objectMapper;
     private final SpeakingPrompts speakingPrompts;
     private final AIResponseValidator aiResponseValidator;
+
+    @lombok.Value
+    @Builder
+    public static class FinalGradingResult {
+        Map<Integer, SimulationContent.PartGrading> parts;
+        GradingSummary summary;
+    }
 
     /**
      * Generates IELTS Speaking questions for selected parts using AI.
@@ -224,16 +232,9 @@ public class SpeakingAIService {
     /**
      * Grades all parts together using AI (FINAL mode).
      *
-     * @param userId User ID for AI usage tracking
-     * @param part1Topic Part 1 topic
-     * @param part2And3Topic Part 2 & 3 topic
-     * @param part1QuestionsAndResponses Formatted Part 1 Q&A
-     * @param part2CueCard Part 2 cue card description
-     * @param part2Response Part 2 user response
-     * @param part3QuestionsAndResponses Formatted Part 3 Q&A
-     * @return Map of part number to PartGrading
+     * @return FinalGradingResult containing per-part results and overall summary
      */
-    public Map<Integer, SimulationContent.PartGrading> gradeAllPartsFinal(
+    public FinalGradingResult gradeAllPartsFinal(
             String userId,
             String id,
             List<Integer> selectedParts,
@@ -286,8 +287,28 @@ public class SpeakingAIService {
                     }
                 }
             }
+
+            GradingSummary summary = null;
+            if (root.has("summary")) {
+                JsonNode summaryNode = root.get("summary");
+                List<String> improvements = new ArrayList<>();
+                if (summaryNode.has("improvementPriorities") && summaryNode.get("improvementPriorities").isArray()) {
+                    for (JsonNode imp : summaryNode.get("improvementPriorities")) {
+                        improvements.add(imp.asText());
+                    }
+                }
+                
+                summary = GradingSummary.builder()
+                        .strongestCriterion(summaryNode.has("strongestCriterion") ? summaryNode.get("strongestCriterion").asText() : null)
+                        .weakestCriterion(summaryNode.has("weakestCriterion") ? summaryNode.get("weakestCriterion").asText() : null)
+                        .improvementPriorities(improvements)
+                        .build();
+            }
             
-            return gradingMap;
+            return FinalGradingResult.builder()
+                    .parts(gradingMap)
+                    .summary(summary)
+                    .build();
         } catch (Exception e) {
             log.error("Failed to parse final grading response: {}", cleanedContent, e);
             throw new RuntimeException("AI grading failed for final assessment", e);
@@ -300,9 +321,7 @@ public class SpeakingAIService {
     private SimulationContent.PartGrading parsePartGrading(JsonNode node) throws JsonProcessingException {
         SimulationContent.PartGrading.PartGradingBuilder builder = SimulationContent.PartGrading.builder();
         
-        if (node.has("partNumber")) {
-            builder.partNumber(node.get("partNumber").asInt());
-        }
+        // partNumber is no longer stored in PartGrading but we accept it from AI for debugging
         
         if (node.has("overallBand")) {
             builder.overallBand(node.get("overallBand").asDouble());

@@ -649,34 +649,12 @@ public class SpeakingSimulationService {
         SpeakingSimulationSession.SimulationContent content = session.getContent();
         SpeakingSimulationSession.SimulationJourney.PartStates partStates = session.getJourney().getPartStates();
         
-        // Calculate overall band (average of marked parts)
-        Double overallBand = null;
-        double sum = 0;
-        int count = 0;
-        
-        if (partStates.getPart1().getStatus() != PartStatus.BYPASSED && content.getPart1().getGrading() != null) {
-            sum += content.getPart1().getGrading().getOverallBand();
-            count++;
-        }
-        if (partStates.getPart2().getStatus() != PartStatus.BYPASSED && content.getPart2().getGrading() != null) {
-            sum += content.getPart2().getGrading().getOverallBand();
-            count++;
-        }
-        if (partStates.getPart3().getStatus() != PartStatus.BYPASSED && content.getPart3().getGrading() != null) {
-            sum += content.getPart3().getGrading().getOverallBand();
-            count++;
-        }
-        
-        if (count > 0) {
-            overallBand = sum / count;
-            // Round to 0.5
-            overallBand = Math.round(overallBand * 2) / 2.0;
-        }
+        // Get persistent overall band and summary
+        Double overallBand = session.getGradingSummary() != null ? session.getGradingSummary().getOverallBand() : null;
         
         return SessionSummaryResponse.builder()
                 .id(session.getId())
                 .gradingMode(session.getConfig().getGradingMode())
-                .overallBand(overallBand)
                 .part1(SessionSummaryResponse.PartSummary.builder()
                         .partNumber(1)
                         .status(partStates.getPart1().getStatus())
@@ -692,6 +670,7 @@ public class SpeakingSimulationService {
                         .status(partStates.getPart3().getStatus())
                         .grading(content.getPart3().getGrading())
                         .build())
+                .gradingSummary(session.getGradingSummary())
                 .build();
     }
 
@@ -789,6 +768,9 @@ public class SpeakingSimulationService {
         
         // Update part status to MARKED
         updatePartStatus(session, partNumber, PartStatus.MARKED, System.currentTimeMillis());
+
+        // Calculate and set persistent overallBand
+        updateGradingSummary(session);
     }
     
     private void gradeAllParts(SpeakingSimulationSession session) {
@@ -805,7 +787,7 @@ public class SpeakingSimulationService {
                 .sorted()
                 .toList();
         
-        Map<Integer, SpeakingSimulationSession.SimulationContent.PartGrading> gradingMap = 
+        SpeakingAIService.FinalGradingResult result = 
                 speakingAIService.gradeAllPartsFinal(
                         session.getUserId().toString(),
                         session.getId(),
@@ -817,6 +799,11 @@ public class SpeakingSimulationService {
                         part2Response,
                         part3QA
                 );
+        
+        Map<Integer, SpeakingSimulationSession.SimulationContent.PartGrading> gradingMap = result.getParts();
+        
+        // Save session-wide summary
+        session.setGradingSummary(result.getSummary());
         
         // Save grading results
         long now = System.currentTimeMillis();
@@ -831,6 +818,44 @@ public class SpeakingSimulationService {
         if (gradingMap.containsKey(3)) {
             session.getContent().getPart3().setGrading(gradingMap.get(3));
             updatePartStatus(session, 3, PartStatus.MARKED, now);
+        }
+
+        // Calculate and set persistent overallBand
+        updateGradingSummary(session);
+    }
+
+    private void updateGradingSummary(SpeakingSimulationSession session) {
+        SpeakingSimulationSession.GradingSummary summary = session.getGradingSummary();
+        if (summary == null) {
+            summary = SpeakingSimulationSession.GradingSummary.builder().build();
+            session.setGradingSummary(summary);
+        }
+
+        var partStates = session.getJourney().getPartStates();
+        double sum = 0;
+        int count = 0;
+
+        if (!partStates.getPart1().getStatus().equals(PartStatus.BYPASSED) &&
+            session.getContent().getPart1().getGrading() != null) {
+            sum += session.getContent().getPart1().getGrading().getOverallBand();
+            count++;
+        }
+        if (!partStates.getPart2().getStatus().equals(PartStatus.BYPASSED) &&
+            session.getContent().getPart2().getGrading() != null) {
+            sum += session.getContent().getPart2().getGrading().getOverallBand();
+            count++;
+        }
+        if (!partStates.getPart3().getStatus().equals(PartStatus.BYPASSED) &&
+            session.getContent().getPart3().getGrading() != null) {
+            sum += session.getContent().getPart3().getGrading().getOverallBand();
+            count++;
+        }
+
+        if (count > 0) {
+            double overallBand = sum / count;
+            // Round to 0.5
+            overallBand = Math.round(overallBand * 2) / 2.0;
+            summary.setOverallBand(overallBand);
         }
     }
     

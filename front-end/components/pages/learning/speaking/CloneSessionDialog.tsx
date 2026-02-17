@@ -90,7 +90,7 @@ export const CloneSessionDialog: React.FC<CloneSessionDialogProps> = ({ session,
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             <Copy size={20} className="text-primary" />

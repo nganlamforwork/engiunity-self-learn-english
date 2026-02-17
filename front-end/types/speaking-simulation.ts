@@ -72,7 +72,6 @@ export interface VietnameseDetection {
 }
 
 export interface PartGrading {
-  partNumber: number;
   overallBand: number;
   criteria: CriteriaScores;
   vietnameseDetection: VietnameseDetection;
@@ -133,14 +132,21 @@ export interface SpeakingSimulationSession {
   // Progress
   completedParts: number;
   totalActiveParts: number;
-  overallBand?: number;
   
   // Timestamps
   createdAt: number;
   updatedAt: number;
   archivedAt?: number;
   
+  gradingSummary?: GradingSummary;
   fullContent?: SpeakingSimulationContent; // Fully typed content
+}
+
+export interface GradingSummary {
+  overallBand: number;
+  strongestCriterion?: string;
+  weakestCriterion?: string;
+  improvementPriorities: string[];
 }
 
 export interface SpeakingSimulationSessionFilter {
@@ -242,10 +248,10 @@ export interface PartDetailsResponse {
 export interface SessionSummaryResponse {
   sessionId: string;
   gradingMode: GradingMode;
-  overallBand?: number;
   part1: PartSummary;
   part2: PartSummary;
   part3: PartSummary;
+  gradingSummary?: GradingSummary;
 }
 
 export interface PartSummary {

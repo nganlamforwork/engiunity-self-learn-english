@@ -9,7 +9,7 @@ import { TTSButton } from '@/components/ui/tts-button';
 import { useGradePart, usePartDetails, useSimulationSession, useSubmitAndGradeAll, useSubmitPart, useSubmitResponse } from '@/hooks/features/use-speaking-sessions';
 import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
-import { PartStatus } from '@/types/speaking-simulation';
+import { GradingMode, PartStatus } from '@/types/speaking-simulation';
 import { AlertCircle, ArrowRight, Loader2, PanelLeftClose, PanelLeftOpen, Pause, PenLine, Play, RotateCcw, Send, StickyNote } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -31,6 +31,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
   const [preparationNotes, setPreparationNotes] = useState('');
   const [mainResponse, setMainResponse] = useState('');
   const [isNotesCollapsed, setIsNotesCollapsed] = useState(false);
+  const [isGrading, setIsGrading] = useState(false);
 
   // Timer state
   const [timeSeconds, setTimeSeconds] = useState(60);
@@ -69,6 +70,10 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
 
   const handleSubmit = async () => {
     try {
+      if (session?.gradingMode === GradingMode.PER_PART) {
+        setIsGrading(true);
+      }
+      
       // Step 1: Save response
       await submitResponseMutation.mutateAsync({
         sessionId,
@@ -114,6 +119,8 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
       }
     } catch (err) {
       // Error is handled by hooks
+    } finally {
+      setIsGrading(false);
     }
   };
 
@@ -165,7 +172,15 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
         part3Status={session.part3Status}
       />
 
-      {isMarked && partDetails.grading ? (
+      {isGrading ? (
+        <div className="flex flex-col items-center justify-center py-24 space-y-4 animate-in fade-in duration-500">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <div className="text-center space-y-2">
+            <h3 className="text-xl font-bold text-primary">Đang chấm điểm Part 2...</h3>
+            <p className="text-muted-foreground text-sm">Hệ thống AI đang phân tích bài nói của bạn. Vui lòng đợi trong giây lát.</p>
+          </div>
+        </div>
+      ) : isMarked && partDetails.grading ? (
         <PostGradingTabs 
           partNumber={2}
           partDetails={partDetails}

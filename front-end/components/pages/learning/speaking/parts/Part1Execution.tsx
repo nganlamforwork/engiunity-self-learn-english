@@ -15,7 +15,7 @@ import {
   useSubmitResponse,
 } from '@/hooks/features/use-speaking-sessions';
 import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
-import { PartStatus } from '@/types/speaking-simulation';
+import { GradingMode, PartStatus } from '@/types/speaking-simulation';
 import { ArrowRight, CheckCircle2, ChevronLeft, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -36,6 +36,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<Record<string, string>>({});
+  const [isGrading, setIsGrading] = useState(false);
   const [, setShowGrading] = useState(false);
 
   // Initialize responses from existing data
@@ -108,6 +109,10 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
 
   const handleSubmit = async () => {
     try {
+      if (session?.gradingMode === GradingMode.PER_PART) {
+        setIsGrading(true);
+      }
+      
       // Step 1: Save final question's response
       await submitResponseMutation.mutateAsync({
         sessionId,
@@ -153,6 +158,8 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
       }
     } catch (error) {
       // Error is handled by useGradePart / useSubmitPart hooks
+    } finally {
+      setIsGrading(false);
     }
   };
 
@@ -180,7 +187,15 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
         part3Status={session.part3Status}
       />
 
-      {isMarked ? (
+      {isGrading ? (
+        <div className="flex flex-col items-center justify-center py-24 space-y-4 animate-in fade-in duration-500">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <div className="text-center space-y-2">
+            <h3 className="text-xl font-bold text-primary">Đang chấm điểm Part 1...</h3>
+            <p className="text-muted-foreground text-sm">Hệ thống AI đang phân tích bài nói của bạn. Vui lòng đợi trong giây lát.</p>
+          </div>
+        </div>
+      ) : isMarked ? (
         <PostGradingTabs 
           partNumber={1}
           partDetails={partDetails}

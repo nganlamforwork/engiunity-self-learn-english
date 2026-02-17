@@ -58,7 +58,7 @@ export function GradingResultsView({
       {/* General Feedback section - Below Card, Above Accordion */}
       {grading.generalFeedback && (
       <div className="space-y-4">
-        <h3 className="font-bold text-xl px-1 text-primary">General Feedback</h3>
+        <h3 className="font-bold text-xl text-primary">General Feedback</h3>
         <p className="text-foreground text-sm md:text-base leading-relaxed">{grading.generalFeedback}</p>
       </div>
       )}
@@ -83,7 +83,7 @@ export function GradingResultsView({
 
       {/* Criteria Breakdown with Accordion */}
       <div className="space-y-4">
-        <h3 className="font-bold text-xl px-1 text-primary">Criteria Breakdown</h3>
+        <h3 className="font-bold text-xl text-primary">Criteria Breakdown</h3>
         <Accordion type="single" collapsible className="w-full">
           <CriterionAccordionItem 
             value="fluency"
@@ -164,10 +164,9 @@ function CriterionAccordionItem({ value, title, score, feedback, strengths, impr
                 <p className="flex items-center gap-2 text-sm font-bold text-success">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Điểm mạnh
                 </p>
-                <ul className="space-y-1.5 pl-1">
+                <ul className="space-y-1.5 list-disc list-outside ml-5">
                   {strengths.map((strength, idx) => (
-                    <li key={idx} className="text-sm text-foreground flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-success shrink-0" />
+                    <li key={idx} className="text-sm text-foreground">
                       {strength}
                     </li>
                   ))}
@@ -180,10 +179,9 @@ function CriterionAccordionItem({ value, title, score, feedback, strengths, impr
                 <p className="flex items-center gap-2 text-sm font-bold text-primary">
                   <TrendingUp className="h-3.5 w-3.5" /> Cần cải thiện
                 </p>
-                <ul className="space-y-1.5 pl-1">
+                <ul className="space-y-1.5 list-disc list-outside ml-5">
                   {improvements.map((improvement, idx) => (
-                    <li key={idx} className="text-sm text-foreground flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                    <li key={idx} className="text-sm text-foreground">
                       {improvement}
                     </li>
                   ))}

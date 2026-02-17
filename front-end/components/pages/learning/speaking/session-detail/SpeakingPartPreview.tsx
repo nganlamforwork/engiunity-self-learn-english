@@ -93,10 +93,9 @@ export const SpeakingPartPreview: React.FC<SpeakingPartPreviewProps> = ({ conten
                             </div>
                             <div className="space-y-1">
                               <span className="text-xs font-medium text-muted-foreground italic">You should say:</span>
-                              <ul className="space-y-1">
+                              <ul className="space-y-1 list-disc list-outside ml-5">
                                 {content.part2.cueCard.bulletPoints.map((point, i) => (
-                                  <li key={i} className="text-sm flex items-start gap-2">
-                                    <span className="mt-2 w-1 h-1 rounded-full bg-primary shrink-0" />
+                                  <li key={i} className="text-sm">
                                     {point}
                                   </li>
                                 ))}

@@ -48,7 +48,7 @@ public class SimulationSessionResponse {
     // Progress summary
     private Integer completedParts; // How many parts are MARKED
     private Integer totalActiveParts; // How many parts are not BYPASSED
-    private Double overallBand; // Overall score if completed
+    private SpeakingSimulationSession.GradingSummary gradingSummary;
     
     // Timestamps
     private Long createdAt;

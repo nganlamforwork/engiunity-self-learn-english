@@ -67,6 +67,9 @@ export default function SpeakingSessionDetailPage() {
   };
 
   const getStartRoute = () => {
+    if (overallStatus === SessionStatus.COMPLETED) {
+      return `/learning/speaking/simulation/sessions/${id}/result`;
+    }
     // Navigate to the next appropriate part (first non-MARKED part)
     const nextPart = getNextInProgressPart(session);
     return `/learning/speaking/simulation/sessions/${id}/part-${nextPart}`;
@@ -80,14 +83,12 @@ export default function SpeakingSessionDetailPage() {
         backHref="/learning/speaking/simulation/sessions"
       >
         <div className="flex gap-3">
-          {overallStatus !== SessionStatus.COMPLETED && (
-            <Link href={getStartRoute()}>
-              <Button size="md" className="font-bold" 
-              endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}>
-                {getButtonText()}
-              </Button>
-            </Link>
-          )}
+          <Link href={getStartRoute()}>
+            <Button size="md" className="font-bold" 
+            endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}>
+              {getButtonText()}
+            </Button>
+          </Link>
         </div>
       </PageHeader>
 
@@ -103,20 +104,20 @@ export default function SpeakingSessionDetailPage() {
         </div>
 
         <div className="lg:col-span-5 space-y-6">
-          {session.overallBand && (
+          {session.gradingSummary?.overallBand && (
             <div className="flex flex-col items-center justify-center animate-in fade-in slide-in-from-bottom-2 duration-700 delay-200">
                <h3 className="font-bold text-lg mb-4 text-center">Overall Band Score</h3>
                <CircularProgress 
-                 value={session.overallBand} 
+                 value={session.gradingSummary.overallBand} 
                  max={9} 
                  size="xl" 
                  milestones={CEFR_MILESTONES}
                >
-                 <div className={cn("text-5xl font-bold", getIELTSBandInfo(session.overallBand).colorClass)}>
-                   {session.overallBand.toFixed(1)}
+                 <div className={cn("text-5xl font-bold", getIELTSBandInfo(session.gradingSummary.overallBand).colorClass)}>
+                   {session.gradingSummary.overallBand.toFixed(1)}
                  </div>
                </CircularProgress>
-                 <CEFRBadge level={getIELTSBandInfo(session.overallBand).cefr} mode="full" size="lg" className="mt-4"/>
+                 <CEFRBadge level={getIELTSBandInfo(session.gradingSummary.overallBand).cefr} mode="full" size="lg" className="mt-4"/>
             </div>
           )}
           <SpeakingJourneyPath session={session} />

@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { TTSButton } from '@/components/ui/tts-button';
 import { useGradePart, usePartDetails, useSimulationSession, useSubmitAndGradeAll, useSubmitPart, useSubmitResponse } from '@/hooks/features/use-speaking-sessions';
 import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
-import { PartStatus } from '@/types/speaking-simulation';
+import { GradingMode, PartStatus } from '@/types/speaking-simulation';
 import { ArrowRight, CheckCircle2, ChevronLeft, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -29,6 +29,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<Record<string, string>>({});
+  const [isGrading, setIsGrading] = useState(false);
   const [showGrading, setShowGrading] = useState(false);
 
   // Initialize responses from existing data
@@ -101,6 +102,10 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
 
   const handleSubmit = async () => {
     try {
+      if (session?.gradingMode === GradingMode.PER_PART) {
+        setIsGrading(true);
+      }
+      
       // Step 1: Save final question's response
       await submitResponseMutation.mutateAsync({
         sessionId,
@@ -124,7 +129,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
       });
 
       // Step 3: Conditionally trigger grading based on mode
-      const isPerPartMode = session?.gradingMode === 'PER_PART';
+      const isPerPartMode = session?.gradingMode === GradingMode.PER_PART;
       
       if (isPerPartMode) {
         // PER_PART mode: Grade immediately
@@ -146,6 +151,8 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
       }
     } catch (error) {
       // Error is handled by hooks
+    } finally {
+      setIsGrading(false);
     }
   };
 
@@ -184,7 +191,15 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
         nextIcon={isMarked ? <ArrowRight className="h-4 w-4" /> : undefined}
       />
 
-      {isMarked ? (
+      {isGrading ? (
+        <div className="flex flex-col items-center justify-center py-24 space-y-4 animate-in fade-in duration-500">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <div className="text-center space-y-2">
+            <h3 className="text-xl font-bold text-primary">Đang chấm điểm Part 3...</h3>
+            <p className="text-muted-foreground text-sm">Hệ thống AI đang phân tích bài nói của bạn. Vui lòng đợi trong giây lát.</p>
+          </div>
+        </div>
+      ) : isMarked ? (
         <div className="space-y-6">
           <PostGradingTabs 
             partNumber={3}

@@ -3,33 +3,33 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogBody,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useCreateSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { speakingSimulationService } from '@/lib/services/speaking-simulation-service';
 import { cn } from '@/lib/utils';
 import {
-  CreateSpeakingSimulationSessionRequest,
-  GradingMode,
-  QuestionsSource,
-  SpeakingDifficulty,
-  SpeakingSimulationContent
+    CreateSpeakingSimulationSessionRequest,
+    GradingMode,
+    QuestionsSource,
+    SpeakingDifficulty,
+    SpeakingSimulationContent
 } from '@/types/speaking-simulation';
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, FileText, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -65,6 +65,10 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
   const [rows, setRows] = useState<RowPreview[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [parsedContent, setParsedContent] = useState<SpeakingSimulationContent | null>(null);
+  const [standards, setStandards] = useState({
+    p1: { topic: "", subtopic: "" },
+    p23: { topic: "", subtopic: "" }
+  });
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -235,6 +239,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
 
         setRows(previews);
         setParsedContent(content);
+        setStandards(standards);
         setIsProcessing(false);
         setStep(2);
         setCurrentPage(1); // Reset to first page
@@ -261,6 +266,10 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
       },
       questionsSource: QuestionsSource.CSV_IMPORT,
       content: parsedContent,
+      part1Topic: standards.p1.topic,
+      part1Subtopic: standards.p1.subtopic,
+      part2And3Topic: standards.p23.topic,
+      part2And3Subtopic: standards.p23.subtopic,
       metadata: {
         source: source || "CSV Import",
         difficulty,
@@ -280,6 +289,10 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
     setFile(null);
     setRows([]);
     setParsedContent(null);
+    setStandards({
+      p1: { topic: "", subtopic: "" },
+      p23: { topic: "", subtopic: "" }
+    });
     setName("");
     setStep(1);
     setCurrentPage(1);

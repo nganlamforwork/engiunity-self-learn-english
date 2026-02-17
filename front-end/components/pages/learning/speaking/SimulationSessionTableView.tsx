@@ -3,18 +3,18 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
 } from '@/components/ui/table';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
@@ -64,7 +64,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
         </TableHeader>
         <TableBody>
           {sessions.map((session) => {
-            const { id, overallStatus, currentPart, createdAt, updatedAt, overallBand, selectedParts, gradingMode } = session;
+            const { id, overallStatus, currentPart, createdAt, updatedAt, gradingSummary, selectedParts, gradingMode } = session;
             const status = SPEAKING_SESSION_STATUS_MAP[overallStatus];
             const isArchived = overallStatus === SessionStatus.ARCHIVED;
             const isDeleted = overallStatus === SessionStatus.DELETED;
@@ -72,7 +72,9 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
 
             const overviewUrl = `/learning/speaking/simulation/sessions/${id}`;
             const nextPart = getNextInProgressPart(session);
-            const continueUrl = `/learning/speaking/simulation/sessions/${id}/part${nextPart}`;
+            const continueUrl = isCompleted 
+              ? `/learning/speaking/simulation/sessions/${id}/result`
+              : `/learning/speaking/simulation/sessions/${id}/part-${nextPart}`;
 
             const topicInfo = session.part1Topic 
               ? `${session.part1Topic}${session.part1Subtopic ? ` (${session.part1Subtopic})` : ''}`
@@ -128,10 +130,10 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  {overallBand ? (
+                  {gradingSummary?.overallBand ? (
                     <div className="flex items-center justify-center">
-                       <div className={cn("font-bold text-md", getIELTSBandInfo(overallBand).colorClass)}>
-                        {overallBand.toFixed(1)}
+                       <div className={cn("font-bold text-md", getIELTSBandInfo(gradingSummary.overallBand).colorClass)}>
+                        {gradingSummary.overallBand.toFixed(1)}
                       </div>
                     </div>
                   ) : (
