@@ -31,6 +31,13 @@ const aiSchema = z.object({
   part2And3Topic: z.string().optional(),
   part2And3Subtopic: z.string().optional(),
 }).superRefine((data, ctx) => {
+  if (!Object.values(data.selectedParts).some(v => v)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Vui lòng chọn ít nhất 1 phần",
+      path: ["selectedParts"],
+    });
+  }
   if (data.selectedParts[1] && (!data.part1Topic || data.part1Topic.trim() === "")) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -128,14 +135,19 @@ export const CreateAIDialog: React.FC<CreateAIDialogProps> = ({ open, onOpenChan
                 </div>
 
                 <div className="space-y-2">
-                <h3 className="text-sm font-bold text-primary">
-                  2. Các phần muốn luyện tập
+                <h3 className="text-sm font-bold text-primary flex items-center gap-1">
+                  2. Các phần muốn luyện tập <span className="text-destructive">*</span>
                 </h3>
                 <PartSelector
                   selectedParts={form.watch("selectedParts")}
-                  onChange={(parts) => form.setValue("selectedParts", parts)}
-                />      
-                </div>      
+                  onChange={(parts) => form.setValue("selectedParts", parts, { shouldValidate: true })}
+                />
+                {form.formState.errors.selectedParts && (
+                  <p className="text-xs font-medium text-destructive mt-1">
+                    {form.formState.errors.selectedParts.message as unknown as string}
+                  </p>
+                )}
+                </div>
                 <div className="space-y-2">
                     <h3 className="text-sm font-bold text-primary">
                     3. Chế độ đánh giá

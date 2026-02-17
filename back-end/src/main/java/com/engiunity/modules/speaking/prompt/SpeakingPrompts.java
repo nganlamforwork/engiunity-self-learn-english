@@ -94,7 +94,7 @@ public class SpeakingPrompts {
                 bundle.user()
                         .replace("{partNumber}", String.valueOf(partNumber))
                         .replace("{topic}", topic != null ? topic : "")
-                        .replace("{questionsAndResponses}", questionsAndResponses)
+                        .replace("{questionsAndResponses}", questionsAndResponses != null ? questionsAndResponses : "")
         );
     }
 
@@ -122,10 +122,10 @@ public class SpeakingPrompts {
                         .replace("{selectedParts}", partsRequested)
                         .replace("{part1Topic}", part1Topic != null ? part1Topic : "")
                         .replace("{part2And3Topic}", part2And3Topic != null ? part2And3Topic : "")
-                        .replace("{part1QuestionsAndResponses}", part1QuestionsAndResponses)
-                        .replace("{part2CueCard}", part2CueCard)
-                        .replace("{part2Response}", part2Response)
-                        .replace("{part3QuestionsAndResponses}", part3QuestionsAndResponses)
+                        .replace("{part1QuestionsAndResponses}", part1QuestionsAndResponses != null ? part1QuestionsAndResponses : "")
+                        .replace("{part2CueCard}", part2CueCard != null ? part2CueCard : "")
+                        .replace("{part2Response}", part2Response != null ? part2Response : "")
+                        .replace("{part3QuestionsAndResponses}", part3QuestionsAndResponses != null ? part3QuestionsAndResponses : "")
         );
     }
 }

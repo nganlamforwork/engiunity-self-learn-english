@@ -14,6 +14,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
@@ -54,6 +55,14 @@ const manualSchema = z.object({
     }).optional(),
     part3: z.array(z.object({ questionText: z.string() })).optional(),
   }),
+}).superRefine((data, ctx) => {
+  if (!Object.values(data.selectedParts).some(v => v)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Vui lòng chọn ít nhất 1 phần",
+      path: ["selectedParts"],
+    });
+  }
 });
 
 type ManualValues = z.infer<typeof manualSchema>;
@@ -143,7 +152,7 @@ export const CreateManualDialog: React.FC<CreateManualDialogProps> = ({ open, on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col p-4 overflow-hidden">
         <DialogHeader>
           <DialogTitle >
             <FileText size={20} className="text-primary" />
@@ -200,7 +209,7 @@ interface StepProps {
 const Step1Config: React.FC<StepProps> = ({ form }) => (
     <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
       <div className="space-y-2">
-        <h3 className="text-sm font-bold text-primary">1. Tên phiên học</h3>
+        <h3 className="text-sm font-bold text-primary flex items-center gap-1">1. Tên phiên học <span className="text-destructive">*</span></h3>
         <FormField
           control={form.control}
           name="name"
@@ -209,17 +218,23 @@ const Step1Config: React.FC<StepProps> = ({ form }) => (
               <FormControl>
                 <Input {...field} placeholder="VD: IELTS Mock Test 01..." />
               </FormControl>
+              <FormMessage className="text-xs font-medium" />
             </FormItem>
           )}
         />
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-bold text-primary">2. Các phần muốn luyện tập</h3>
+        <h3 className="text-sm font-bold text-primary flex items-center gap-1">2. Các phần muốn luyện tập <span className="text-destructive">*</span></h3>
         <PartSelector
           selectedParts={form.watch("selectedParts")}
-          onChange={(parts) => form.setValue("selectedParts", parts)}
+          onChange={(parts) => form.setValue("selectedParts", parts, { shouldValidate: true })}
         />
+        {form.formState.errors.selectedParts && (
+          <p className="text-xs font-medium text-destructive mt-1">
+            {form.formState.errors.selectedParts.message as unknown as string}
+          </p>
+        )}
       </div>
 
       <div className="space-y-2">

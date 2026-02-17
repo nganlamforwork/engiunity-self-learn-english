@@ -76,6 +76,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
 
   // Form State
   const [name, setName] = useState("");
+  const [nameError, setNameError] = useState("");
   const [gradingMode, setGradingMode] = useState<GradingMode>(GradingMode.PER_PART);
   const [difficulty, setDifficulty] = useState<SpeakingDifficulty>(SpeakingDifficulty.NONE);
   const [source, setSource] = useState("");
@@ -254,16 +255,29 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
   };
 
   const handleSubmit = () => {
+    if (!name.trim()) {
+      setNameError("Vui lòng nhập tên phiên học");
+      return;
+    }
+    setNameError("");
+
     if (!parsedContent) return;
+
+    const selectedParts = { 
+      1: (parsedContent.part1.questions.length) > 0,
+      2: !!parsedContent.part2.cueCard.instructions,
+      3: (parsedContent.part3.questions.length) > 0,
+    };
+
+    if (!Object.values(selectedParts).some(v => v)) {
+      toast.error("Tệp CSV không chứa câu hỏi hợp lệ cho bất kỳ phần nào.");
+      return;
+    }
 
     const request: CreateSpeakingSimulationSessionRequest = {
       name,
       gradingMode,
-      selectedParts: { 
-        1: (parsedContent.part1.questions.length) > 0,
-        2: !!parsedContent.part2.cueCard.instructions,
-        3: (parsedContent.part3.questions.length) > 0,
-      },
+      selectedParts,
       questionsSource: QuestionsSource.CSV_IMPORT,
       content: parsedContent,
       part1Topic: standards.p1.topic,
@@ -345,13 +359,21 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
               <div className="animate-in fade-in slide-in-from-right-4 duration-300 space-y-4">
                 {/* Section 1: Session Name */}
                 <div className="space-y-2">
-                  <h3 className="text-sm font-bold text-primary">1. Tên phiên học</h3>
+                  <h3 className="text-sm font-bold text-primary flex items-center gap-1">1. Tên phiên học <span className="text-destructive">*</span></h3>
                   <Input 
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (e.target.value.trim()) setNameError("");
+                    }}
                     placeholder="VD: IELTS Mock Test 01..."
-                    className="h-10"
+                    className={cn("h-10", nameError && "border-destructive focus-visible:ring-destructive")}
                   />
+                  {nameError && (
+                    <p className="text-xs font-medium text-destructive mt-1">
+                      {nameError}
+                    </p>
+                  )}
                 </div>
 
                 {/* Section 2: Grading Mode */}
@@ -563,7 +585,11 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
               onClick={step === 1 ? () => {} : handleSubmit} 
               className="group px-8 font-bold" 
               isLoading={isCreating} 
-              disabled={isCreating || (step === 2 && (rows.length === 0 || rows.some(r => r.status === 'error'))) || (step === 1 && !file)}
+              disabled={isCreating || (step === 2 && (rows.length === 0 || rows.some(r => r.status === 'error') || !Object.values({ 
+                1: (parsedContent?.part1.questions.length || 0) > 0,
+                2: !!parsedContent?.part2.cueCard.instructions,
+                3: (parsedContent?.part3.questions.length || 0) > 0,
+              }).some(v => v))) || (step === 1 && !file)}
               endIcon={step === 2 && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
             >
               {step === 1 ? (

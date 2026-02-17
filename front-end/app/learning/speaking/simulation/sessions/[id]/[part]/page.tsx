@@ -31,7 +31,7 @@ export default function SpeakingSimulationPartPage() {
         return;
     }
 
-    // If it's the old format part1, part2, part3, redirect to part-1, etc.
+    // If it's the other formats part1, part2, part3, redirect to part-1, etc.
     if (/^part[1-3]$/.test(partParam)) {
       const num = partParam.replace('part', '');
       router.replace(`/learning/speaking/simulation/sessions/${id}/part-${num}`);
@@ -67,8 +67,10 @@ export default function SpeakingSimulationPartPage() {
     );
   }
   const getTopicDescription = () => {
-    if (partNumber === 1) return session.part1Topic || "General Topic";
-    return session.part2And3Topic || "Main Topic";
+    const parts = [];
+    if (session.part1Topic) parts.push(`Part 1: ${session.part1Topic}${session.part1Subtopic ? ` (${session.part1Subtopic})` : ''}`);
+    if (session.part2And3Topic) parts.push(`Part 2, 3: ${session.part2And3Topic}${session.part2And3Subtopic ? ` (${session.part2And3Subtopic})` : ''}`);
+    return parts.join(' • ') || "Mô phỏng bài thi IELTS Speaking";
   };
 
   const renderPartExecution = () => {
@@ -84,7 +86,7 @@ export default function SpeakingSimulationPartPage() {
       default:
         return (
           <div className="text-center py-12">
-            <p className="text-muted-foreground">Invalid part number</p>
+            <p className="text-muted-foreground">Phần học không tồn tại</p>
           </div>
         );
     }
@@ -108,7 +110,7 @@ export default function SpeakingSimulationPartPage() {
         </div>
       </PageHeader>
 
-      <div className="mt-6">
+      <div className="mt-4">
         {renderPartExecution()}
       </div>
     </div>

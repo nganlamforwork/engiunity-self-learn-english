@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { SPEAKING_GRADING_MODE_LABELS } from '@/lib/constants/speaking-simulation';
@@ -12,7 +13,7 @@ interface GradingModeSelectorProps {
 
 export const GradingModeSelector: React.FC<GradingModeSelectorProps> = ({ value, onChange }) => {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <RadioGroup value={value} onValueChange={(val) => onChange(val as GradingMode)}>
         <div className="grid gap-4 sm:grid-cols-2">
           {/* PER_PART Mode */}
@@ -35,7 +36,7 @@ export const GradingModeSelector: React.FC<GradingModeSelectorProps> = ({ value,
               </span>
               <div className="mt-2 flex items-center gap-1.5 text-xs text-success font-medium">
                 <Zap className="h-3.5 w-3.5" />
-                <span>Phù hợp cho học tập và cải thiện dần.</span>
+                <span>Phù hợp cho học tập</span>
               </div>
             </Label>
           </div>
@@ -66,6 +67,21 @@ export const GradingModeSelector: React.FC<GradingModeSelectorProps> = ({ value,
           </div>
         </div>
       </RadioGroup>
+
+      {/* Dynamic Mode Info/Warning Box */}
+      {value === GradingMode.PER_PART ? (
+        <Alert variant="warning">
+          <AlertDescription>
+            Chế độ này tiêu tốn nhiều request API hơn do hệ thống thực hiện chấm điểm ngay sau mỗi phần thi.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <Alert variant="info">
+          <AlertDescription>
+            Tối ưu số lượng request (gộp 1 lần), tuy nhiên thời gian xử lý AI ở bước cuối cùng sẽ lâu hơn đáng kể.
+          </AlertDescription>
+        </Alert>
+      )}
     </div>
   );
 };

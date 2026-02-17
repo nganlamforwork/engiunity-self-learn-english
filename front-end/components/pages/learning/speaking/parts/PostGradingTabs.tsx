@@ -24,7 +24,7 @@ export function PostGradingTabs({
             Kết quả
           </TabsTrigger>
           <TabsTrigger value="answers">
-            Câu trả lời đã nộp
+            Xem lại câu hỏi
           </TabsTrigger>
         </TabsList>
       </div>
