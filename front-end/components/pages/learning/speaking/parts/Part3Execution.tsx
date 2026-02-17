@@ -4,12 +4,13 @@ import { PartNavigationHeader } from '@/components/pages/learning/speaking/parts
 import { PostGradingTabs } from '@/components/pages/learning/speaking/parts/PostGradingTabs';
 import { QuestionStepper } from '@/components/pages/learning/speaking/parts/QuestionStepper';
 import { Button } from '@/components/ui/button';
+import { LoadingBlock } from '@/components/ui/loading-block';
 import { Textarea } from '@/components/ui/textarea';
 import { TTSButton } from '@/components/ui/tts-button';
 import { useGradePart, usePartDetails, useSimulationSession, useSubmitAndGradeAll, useSubmitPart, useSubmitResponse } from '@/hooks/features/use-speaking-sessions';
 import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { GradingMode, PartStatus } from '@/types/speaking-simulation';
-import { ArrowRight, CheckCircle2, ChevronLeft, Loader2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PartSkippedView } from './PartSkippedView';
@@ -44,11 +45,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
   }, [partDetails?.currentResponses]);
 
   if (isLoading || !session) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <LoadingBlock title="Đang tải Part 3..." />;
   }
 
   if (!partDetails || !partDetails.questions || partDetails.questions.length === 0 || partDetails.status === PartStatus.BYPASSED) {
@@ -192,13 +189,10 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
       />
 
       {isGrading ? (
-        <div className="flex flex-col items-center justify-center py-24 space-y-4 animate-in fade-in duration-500">
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <div className="text-center space-y-2">
-            <h3 className="text-xl font-bold text-primary">Đang chấm điểm Part 3...</h3>
-            <p className="text-muted-foreground text-sm">Hệ thống AI đang phân tích bài nói của bạn. Vui lòng đợi trong giây lát.</p>
-          </div>
-        </div>
+        <LoadingBlock 
+          title="Đang chấm điểm Part 3..." 
+          description="Hệ thống AI đang phân tích bài nói của bạn. Vui lòng đợi trong giây lát."
+        />
       ) : isMarked ? (
         <div className="space-y-6">
           <PostGradingTabs 
@@ -286,10 +280,8 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
                   onClick={isDone || isMarked ? handleNext : handleNext} 
                   disabled={(!currentAnswered && !isDone && !isMarked) || submitResponseMutation.isPending} 
                   endIcon={<ArrowRight className="ml-2 h-4 w-4" />}
+                  isLoading={submitResponseMutation.isPending}
                 >
-                  {submitResponseMutation.isPending && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
                   {isDone || isMarked ? 'Tiếp theo' : 'Lưu & Tiếp theo'}
                 </Button>
               )}
@@ -299,10 +291,8 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
                   size="sm"
                   onClick={handleSubmit}
                   disabled={!currentAnswered || submitMutation.isPending || gradeMutation.isPending || submitAndGradeAllMutation.isPending}
+                  isLoading={submitMutation.isPending || gradeMutation.isPending || submitAndGradeAllMutation.isPending}
                 >
-                  {(submitMutation.isPending || gradeMutation.isPending || submitAndGradeAllMutation.isPending) && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
                   Nộp bài & {session?.gradingMode === 'PER_PART' ? 'Chấm điểm' : 'Hoàn thành'} Part 3
                 </Button>
               )}

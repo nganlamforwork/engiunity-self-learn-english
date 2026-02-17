@@ -1,21 +1,17 @@
 "use client";
 
 import { AIUsageMonitor } from "@/components/settings/ai-usage-monitor";
-import { useAIConfig } from "@/hooks/features/use-ai-config";
-import { Loader2, BarChart3 } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { SettingsHeader } from "@/components/settings/settings-header";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { LoadingBlock } from "@/components/ui/loading-block";
+import { useAIConfig } from "@/hooks/features/use-ai-config";
+import { BarChart3 } from "lucide-react";
 
 export default function AIUsagePage() {
   const { data: config, isLoading, isError } = useAIConfig();
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground animate-pulse">Đang tải dữ liệu sử dụng...</p>
-      </div>
-    );
+    return <LoadingBlock title="Đang tải dữ liệu sử dụng..." />;
   }
 
   return (

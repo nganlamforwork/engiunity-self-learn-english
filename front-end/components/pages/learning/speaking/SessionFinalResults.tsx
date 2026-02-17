@@ -4,12 +4,13 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CEFR_MILESTONES } from '@/components/ui/cefr-circular-progress';
 import { CEFRLinearProgress } from '@/components/ui/cefr-linear-progress';
+import { LoadingBlock } from '@/components/ui/loading-block';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { cn } from '@/lib/utils';
 import { GradingMode, PartStatus } from '@/types/speaking-simulation';
-import { Award, Info, Loader2 } from 'lucide-react';
+import { Award, Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface SessionFinalResultsProps {
@@ -21,11 +22,7 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
   const { data: session, isLoading } = useSimulationSession(sessionId);
 
   if (isLoading || !session) {
-    return (
-      <div className="flex justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <LoadingBlock title="Đang tải kết quả..." />;
   }
 
   // Aggregate results and answers from all parts

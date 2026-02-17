@@ -1,26 +1,26 @@
 import { Button } from "@/components/ui/button";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
 import { CEFR_LEVEL_LIST } from "@/lib/constants/vocab";
 import { wordbookService } from "@/lib/services/wordbook-service";
 import { VocabWordbookFilters } from "@/types/vocab";
-import { Download, FileDown, Loader2, RefreshCw } from "lucide-react";
+import { Download, FileDown, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";
 import { toast } from "sonner";
@@ -138,18 +138,8 @@ export function ExportWordbookDialog({ open, onOpenChange }: ExportWordbookDialo
             <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isExporting} className="flex-1 sm:flex-none">
               Hủy
             </Button>
-            <Button onClick={handleExport} disabled={isExporting} className="flex-1 sm:flex-none">
-              {isExporting ? (
-                <>
-                  <Loader2 size={16} className="mr-2 h-4 w-4 animate-spin" />
-                  Đang xuất...
-                </>
-              ) : (
-                <>
-                  <Download size={16} className="mr-2 h-4 w-4" />
-                  Xuất CSV
-                </>
-              )}
+            <Button onClick={handleExport} isLoading={isExporting} startIcon={!isExporting && <Download size={16} />} className="flex-1 sm:flex-none">
+              Xuất CSV
             </Button>
           </div>
         </DialogFooter>

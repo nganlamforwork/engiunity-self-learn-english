@@ -1,8 +1,8 @@
 "use client";
 
+import { LoadingBlock } from "@/components/ui/loading-block";
 import { apiClient } from "@/lib/api-client";
 import { useAuthStore } from "@/store/auth-store";
-import { Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { toast } from "sonner";
@@ -56,26 +56,12 @@ function OAuth2CallbackContent() {
     }
   }, [searchParams, router, setAuth]);
 
-  return (
-    <div className="flex flex-col items-center justify-center h-screen gap-4">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <p className="text-muted-foreground animate-pulse">
-        Đang xử lý đăng nhập...
-      </p>
-    </div>
-  );
+  return <LoadingBlock title="Đang xử lý đăng nhập..." />;
 }
 
 export default function OAuth2Callback() {
   return (
-    <Suspense fallback={
-      <div className="flex flex-col items-center justify-center h-screen gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground animate-pulse">
-          Đang tải...
-        </p>
-      </div>
-    }>
+    <Suspense fallback={<LoadingBlock title="Đang tải..." />}>
       <OAuth2CallbackContent />
     </Suspense>
   );

@@ -1,21 +1,17 @@
 "use client";
 
 import { AIConfigForm } from "@/components/settings/ai-config-form";
-import { useAIConfig } from "@/hooks/features/use-ai-config";
-import { Loader2, Key } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { SettingsHeader } from "@/components/settings/settings-header";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { LoadingBlock } from "@/components/ui/loading-block";
+import { useAIConfig } from "@/hooks/features/use-ai-config";
+import { Key } from "lucide-react";
 
 export default function AIKeysPage() {
   const { data: config, isLoading, isError } = useAIConfig();
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground animate-pulse">Đang tải cấu hình AI...</p>
-      </div>
-    );
+    return <LoadingBlock title="Đang tải cấu hình AI..." />;
   }
 
   return (

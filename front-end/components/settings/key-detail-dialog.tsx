@@ -1,16 +1,16 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { format } from "date-fns";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Loader2, Calendar, ShieldCheck, Copy, ArrowRight, Layers, RefreshCw, Clock } from "lucide-react";
-import { useUpdateAIKey, useSyncAIKeyModels, AIKey } from "@/hooks/features/use-ai-config";
+import { AIKey, useSyncAIKeyModels, useUpdateAIKey } from "@/hooks/features/use-ai-config";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { format } from "date-fns";
+import { ArrowRight, Calendar, Clock, Copy, Layers, RefreshCw, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import * as z from "zod";
 import { ModelListDialog } from "./model-list-dialog";
 
 const formSchema = z.object({
@@ -132,13 +132,9 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
                     size="sm" 
                     className="gap-2 text-xs h-8 border-primary/20 hover:bg-primary/10 hover:text-primary transition-colors"
                     onClick={() => syncModels.mutate(apiKey.id)}
-                    disabled={syncModels.isPending}
+                    isLoading={syncModels.isPending}
+                    startIcon={<RefreshCw className="h-3.5 w-3.5" />}
                   >
-                    {syncModels.isPending ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <RefreshCw className="h-3.5 w-3.5" />
-                    )}
                     {syncModels.isPending ? "Đang đồng bộ..." : "Đồng bộ ngay"}
                   </Button>
               </div>
@@ -169,8 +165,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
                   />
                   <DialogFooter className="pt-2">
                     <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Đóng</Button>
-                    <Button type="submit" disabled={updateKey.isPending}>
-                      {updateKey.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    <Button type="submit" isLoading={updateKey.isPending}>
                       Lưu thay đổi
                     </Button>
                   </DialogFooter>
