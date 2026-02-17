@@ -1,7 +1,7 @@
 "use client";
 
-import React from 'react';
 import { cn } from '@/lib/utils';
+import React from 'react';
 
 interface LoadingBlockProps {
   /** Optional title text displayed below the loader */
@@ -33,7 +33,7 @@ interface LoadingBlockProps {
  * Supports multiple sizes, vertical alignment, and an overlay variant with glassmorphism.
  */
 export const LoadingBlock: React.FC<LoadingBlockProps> = ({
-  title,
+  title = 'Đang tải dữ liệu...',
   description,
   size = 'md',
   actions,

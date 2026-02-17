@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { PartStatus } from '@/types/speaking-simulation';
-import { ArrowLeft, ArrowRight, CheckCircle, MessageSquare, Mic, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, CheckCircle, MessageSquare, Mic, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 
@@ -44,6 +44,12 @@ const PART_METADATA = {
     icon: Users,
     description: 'Thảo luận mở rộng về các ý tưởng và vấn đề trừu tượng'
   },
+  4: {
+    title: 'Kết quả',
+    label: 'Tổng quan điểm',
+    icon: Award,
+    description: 'Xem lại hiệu suất của bạn trên tất cả các phần của bài kiểm tra.'
+  }
 };
 
 export const PartNavigationHeader: React.FC<PartNavigationHeaderProps> = ({
@@ -64,7 +70,7 @@ export const PartNavigationHeader: React.FC<PartNavigationHeaderProps> = ({
   rightActions
 }) => {
   const router = useRouter();
-  const metadata = PART_METADATA[partNumber as 1 | 2 | 3];
+  const metadata = PART_METADATA[partNumber as 1 | 2 | 3 | 4];
   const Icon = metadata.icon;
 
   const partStatuses = [part1Status, part2Status, part3Status];
@@ -124,31 +130,33 @@ export const PartNavigationHeader: React.FC<PartNavigationHeaderProps> = ({
 
         {rightActions}
 
-        {partNumber < 3 ? (
-          <Button
-            variant="brandPrimary"
-            size="sm"
-            className="font-bold"
-            onClick={onNext || defaultOnNext}
-            isLoading={nextLoading}
-            disabled={nextDisabled || !canGoToNext}
-            endIcon={nextIcon || <ArrowRight />}
-          >
-            {nextLabel || PART_METADATA[(partNumber + 1) as 2 | 3].title}
-          </Button>
-        ) : (
-          onNext && (
+        {partNumber < 4 && (
+          partNumber < 3 ? (
             <Button
               variant="brandPrimary"
               size="sm"
               className="font-bold"
-              onClick={onNext}
+              onClick={onNext || defaultOnNext}
               isLoading={nextLoading}
-              disabled={nextDisabled}
-              endIcon={nextIcon || <CheckCircle />}
+              disabled={nextDisabled || !canGoToNext}
+              endIcon={nextIcon || <ArrowRight />}
             >
-              {nextLabel || "Hoàn thành"}
+              {nextLabel || PART_METADATA[(partNumber + 1) as 2 | 3].title}
             </Button>
+          ) : (
+            onNext && (
+              <Button
+                variant="brandPrimary"
+                size="sm"
+                className="font-bold"
+                onClick={onNext}
+                isLoading={nextLoading}
+                disabled={nextDisabled}
+                endIcon={nextIcon || <CheckCircle />}
+              >
+                {nextLabel || "Hoàn thành"}
+              </Button>
+            )
           )
         )}
       </div>

@@ -1,7 +1,8 @@
 import { GradingResultsView } from '@/components/pages/learning/speaking/parts/GradingResultsView';
+import { PartNavigationHeader } from '@/components/pages/learning/speaking/parts/PartNavigationHeader';
 import { SubmittedAnswersView } from '@/components/pages/learning/speaking/parts/SubmittedAnswersView';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { CEFR_MILESTONES } from '@/components/ui/cefr-circular-progress';
 import { CEFRLinearProgress } from '@/components/ui/cefr-linear-progress';
 import { LoadingBlock } from '@/components/ui/loading-block';
@@ -31,12 +32,14 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <Card className="border-none shadow-none bg-transparent">
-        <CardHeader className="text-center pb-2">
-          <CardTitle className="text-3xl font-black text-primary">Tổng quan điểm</CardTitle>
-          <CardDescription>Xem lại hiệu suất của bạn trên tất cả các phần của bài kiểm tra.</CardDescription>
-        </CardHeader>
-      </Card>
+      <PartNavigationHeader
+        partNumber={4}
+        sessionId={sessionId}
+        partStatus={PartStatus.DONE}
+        part1Status={session.part1Status}
+        part2Status={session.part2Status}
+        part3Status={session.part3Status}
+      />
 
       <Tabs defaultValue="overview" className="w-full">
         <div className="flex justify-center mb-4">
