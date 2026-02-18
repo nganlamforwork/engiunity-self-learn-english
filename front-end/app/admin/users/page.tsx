@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -86,8 +87,10 @@ import {
   Settings,
   Shield,
   Trash2,
+  X,
   XCircle
 } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -124,11 +127,16 @@ export default function UserManagementPage() {
   // Fetch full details for selected user
   const { data: fullUserDetail } = useAdminUser(selectedUser?.id || 0);
 
-  // Filter States
-  const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState("ALL");
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [dateFilter, setDateFilter] = useState("");
+  // Filter: local (form) vs applied (used for filtering)
+  const [localSearch, setLocalSearch] = useState("");
+  const [localRole, setLocalRole] = useState("ALL");
+  const [localStatus, setLocalStatus] = useState("ALL");
+  const [localDate, setLocalDate] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const [appliedRole, setAppliedRole] = useState("ALL");
+  const [appliedStatus, setAppliedStatus] = useState("ALL");
+  const [appliedDate, setAppliedDate] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   // Zod Form Info
   const form = useForm<UserFormValues>({
@@ -166,30 +174,59 @@ export default function UserManagementPage() {
     }
   }, [fullUserDetail, dialogMode, isDialogOpen, form]);
 
-  const handleResetFilters = () => {
-    setSearchQuery("");
-    setRoleFilter("ALL");
-    setStatusFilter("ALL");
-    setDateFilter("");
+  const handleSearchFilters = () => {
+    setAppliedSearch(localSearch);
+    setAppliedRole(localRole);
+    setAppliedStatus(localStatus);
+    setAppliedDate(localDate);
   };
 
+  const handleClearFilters = () => {
+    setLocalSearch("");
+    setLocalRole("ALL");
+    setLocalStatus("ALL");
+    setLocalDate("");
+    setAppliedSearch("");
+    setAppliedRole("ALL");
+    setAppliedStatus("ALL");
+    setAppliedDate("");
+  };
+
+  const handleFilterKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") handleSearchFilters();
+  };
+
+  const hasSearchActive =
+    localSearch !== appliedSearch ||
+    localRole !== appliedRole ||
+    localStatus !== appliedStatus ||
+    localDate !== appliedDate;
+  const hasClearActive =
+    appliedSearch !== "" ||
+    appliedRole !== "ALL" ||
+    appliedStatus !== "ALL" ||
+    appliedDate !== "";
+  const activeAdvancedCount = localDate ? 1 : 0;
+
   const filteredUsers = useMemo(() => {
-    const users = usersData.data || [];
+    const users = usersData?.data ?? [];
     if (!Array.isArray(users)) return [];
-    
+
     return users.filter((user: any) => {
-      const matchesSearch = 
-        user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchQuery.toLowerCase());
-      
-      const matchesRole = roleFilter === "ALL" || user.role === roleFilter;
+      const matchesSearch =
+        !appliedSearch ||
+        user.name?.toLowerCase().includes(appliedSearch.toLowerCase()) ||
+        user.email?.toLowerCase().includes(appliedSearch.toLowerCase());
+
+      const matchesRole = appliedRole === "ALL" || user.role === appliedRole;
       const userStatus = user.deletedAt ? "DELETED" : "ACTIVE";
-      const matchesStatus = statusFilter === "ALL" || userStatus === statusFilter;
-      const matchesDate = !dateFilter || (user.createdAt && user.createdAt.includes(dateFilter));
+      const matchesStatus = appliedStatus === "ALL" || userStatus === appliedStatus;
+      const matchesDate =
+        !appliedDate || (user.createdAt && user.createdAt.includes(appliedDate));
 
       return matchesSearch && matchesRole && matchesStatus && matchesDate;
     });
-  }, [usersData.data, searchQuery, roleFilter, statusFilter, dateFilter]);
+  }, [usersData, appliedSearch, appliedRole, appliedStatus, appliedDate]);
 
   const handleDelete = async (id: number) => {
     try {
@@ -276,17 +313,18 @@ export default function UserManagementPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             onClick={() => refetchUsers()}
             isLoading={isUsersLoading}
-            startIcon={<RefreshCw className={`h-4 w-4 ${isUsersLoading ? "animate-spin" : ""}`} />}
+            startIcon={<RefreshCw size={16} className={cn(isUsersLoading && "animate-spin")} />}
+            className="h-10"
           >
             Làm mới
           </Button>
-          <Button 
-            startIcon={<Plus className="h-4 w-4" />}
-            className="bg-primary hover:bg-primary/90 shadow-sm shadow-primary/20"
+          <Button
+            startIcon={<Plus size={16} />}
+            className="h-10 bg-primary hover:bg-primary/90 shadow-sm shadow-primary/20"
             onClick={openCreateDialog}
           >
             Thêm người dùng
@@ -294,106 +332,153 @@ export default function UserManagementPage() {
         </div>
       </div>
 
-      {/* Filter Section */}
-      <div className="bg-card border rounded-xl shadow-sm overflow-hidden transition-all duration-300">
-        <div className="flex items-center gap-2 px-5 py-4 border-b bg-muted">
-          <Filter className="h-4 w-4 text-primary" />
-          <h3 className="font-bold text-sm tracking-tight">Bộ lọc tìm kiếm</h3>
+      {/* Filter Section - match SimulationSessionFilters */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row gap-3 items-center">
+          <Input
+            placeholder="Tìm theo tên hoặc email..."
+            startIcon={<Search size={18} />}
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
+            onKeyDown={handleFilterKeyDown}
+            className="flex-1 w-full h-10"
+          />
+
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <Select value={localRole} onValueChange={setLocalRole}>
+              <SelectTrigger className="w-full sm:w-[150px] h-10">
+                <SelectValue placeholder="Vai trò" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Tất cả vai trò</SelectItem>
+                <SelectItem value="SUPERADMIN">Super Admin</SelectItem>
+                <SelectItem value="ADMIN">Admin</SelectItem>
+                <SelectItem value="USER">User</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select value={localStatus} onValueChange={setLocalStatus}>
+              <SelectTrigger className="w-full sm:w-[160px] h-10">
+                <SelectValue placeholder="Trạng thái" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
+                <SelectItem value="ACTIVE">Hoạt động</SelectItem>
+                <SelectItem value="DELETED">Đã xóa</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Button
+              variant={showAdvanced ? "secondary" : "outline"}
+              onClick={() => setShowAdvanced(!showAdvanced)}
+              className={cn(
+                "h-10 gap-2 rounded-lg transition-all",
+                showAdvanced && "bg-secondary text-secondary-foreground"
+              )}
+            >
+              <Filter size={16} />
+              <span className="hidden sm:inline">Bộ lọc</span>
+              {activeAdvancedCount > 0 && (
+                <Badge
+                  variant="secondary"
+                  className="ml-1 px-1.5 h-5 min-w-5 flex items-center justify-center rounded-full text-xs"
+                >
+                  {activeAdvancedCount}
+                </Badge>
+              )}
+            </Button>
+
+            <div className="flex items-center gap-2">
+              <AnimatePresence>
+                {hasSearchActive && (
+                  <motion.div
+                    key="search-btn"
+                    initial={{ opacity: 0, scale: 0.8, x: 20 }}
+                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                    exit={{ opacity: 0, scale: 0.8, x: 20 }}
+                  >
+                    <Button
+                      variant="success"
+                      size="icon"
+                      mode="subtle"
+                      onClick={handleSearchFilters}
+                      title="Gửi bộ lọc"
+                      className="h-10 w-10 shrink-0 shadow-sm"
+                    >
+                      <Search size={18} />
+                    </Button>
+                  </motion.div>
+                )}
+
+                {hasClearActive && (
+                  <motion.div
+                    key="clear-btn"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                  >
+                    <Button
+                      variant="destructive"
+                      mode="subtle"
+                      size="icon"
+                      onClick={handleClearFilters}
+                      title="Xóa tất cả bộ lọc"
+                      className="h-10 w-10 shrink-0"
+                    >
+                      <X size={18} />
+                    </Button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
-        
-        <div className="p-5 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="relative lg:col-span-2 space-y-2">
-              <Label className="text-xs font-semibold text-muted-foreground ml-1">Tìm kiếm</Label>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                  placeholder="Tìm theo tên hoặc email..." 
-                  className="pl-9 bg-muted focus-visible:bg-background transition-all"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
+
+        <AnimatePresence>
+          {showAdvanced && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-secondary/20 border border-border/50">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground ml-1">
+                    Ngày tham gia
+                  </label>
+                  <Input
+                    type="date"
+                    value={localDate}
+                    onChange={(e) => setLocalDate(e.target.value)}
+                    className="h-10 bg-background"
+                  />
+                </div>
               </div>
-            </div>
-            
-            <div className="space-y-2">
-              <Label className="text-xs font-semibold text-muted-foreground ml-1">Vai trò</Label>
-              <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="bg-muted">
-                  <SelectValue placeholder="Vai trò" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">Tất cả vai trò</SelectItem>
-                  <SelectItem value="SUPERADMIN">Super Admin</SelectItem>
-                  <SelectItem value="ADMIN">Admin</SelectItem>
-                  <SelectItem value="USER">User</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-xs font-semibold text-muted-foreground ml-1">Trạng thái</Label>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="bg-muted">
-                  <SelectValue placeholder="Trạng thái" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
-                  <SelectItem value="ACTIVE">Hoạt động</SelectItem>
-                  <SelectItem value="DELETED">Đã xóa</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-xs font-semibold text-muted-foreground ml-1">Ngày tham gia</Label>
-              <Input 
-                type="date" 
-                className="bg-muted"
-                value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end items-center gap-3 pt-2">
-            <Button 
-              onClick={handleResetFilters} 
-              variant="outline" 
-              size="sm"
-              startIcon={<RotateCcw className="h-3.5 w-3.5" />}
-              className="text-muted-foreground hover:text-foreground transition-all"
-            >
-              Đặt lại
-            </Button>
-            <Button 
-              size="sm"
-              startIcon={<Search className="h-3.5 w-3.5" />}
-              className="bg-primary/90 hover:bg-primary transition-all px-6"
-            >
-              Tìm kiếm
-            </Button>
-          </div>
-        </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-border overflow-hidden shadow-sm bg-card">
         <Table>
-          <TableHeader className="bg-muted">
-            <TableRow>
+          <TableHeader>
+            <TableRow className="bg-secondary/50 hover:bg-secondary/50">
               <TableHead className="font-bold py-4">ID</TableHead>
               <TableHead className="font-bold">Tên người dùng</TableHead>
               <TableHead className="font-bold">Email</TableHead>
               <TableHead className="font-bold text-center">Vai trò</TableHead>
+              <TableHead className="font-bold text-center">Đăng nhập</TableHead>
               <TableHead className="font-bold">Ngày tham gia</TableHead>
-              <TableHead className="font-bold">Trạng thái</TableHead>
+              <TableHead className="font-bold text-center">Trạng thái</TableHead>
               <TableHead className="text-right font-bold pr-6">Thao tác</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isUsersLoading ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-40 text-center">
+                <TableCell colSpan={8} className="h-40 text-center">
                   <div className="flex flex-col justify-center items-center gap-3">
                     <Activity className="h-8 w-8 animate-spin text-primary opacity-50" />
                     <span className="text-muted-foreground font-medium">Đang tải dữ liệu...</span>
@@ -402,7 +487,7 @@ export default function UserManagementPage() {
               </TableRow>
             ) : filteredUsers.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
+                <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
                   <div className="flex flex-col items-center gap-2">
                     <Search className="h-10 w-10 opacity-20" />
                     <span>Không tìm thấy người dùng nào phù hợp.</span>
@@ -411,7 +496,7 @@ export default function UserManagementPage() {
               </TableRow>
             ) : (
               filteredUsers.map((user) => (
-                <TableRow key={user.id} className="hover:bg-muted transition-colors group">
+                <TableRow key={user.id} className="transition-colors group">
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs text-muted-foreground">#{user.id}</span>
@@ -420,9 +505,12 @@ export default function UserManagementPage() {
                   </TableCell>
                   <TableCell className="py-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex aspect-square size-9 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary font-bold">
-                        {user.name.charAt(0).toUpperCase()}
-                      </div>
+                      <Avatar className="h-9 w-9 shrink-0">
+                        <AvatarImage src={user.profile?.avatarUrl} alt={user.name} />
+                        <AvatarFallback className="bg-primary-subtle text-primary text-sm font-bold">
+                          {user.name?.charAt(0)?.toUpperCase() ?? "?"}
+                        </AvatarFallback>
+                      </Avatar>
                       <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
                         {user.name}
                       </span>
@@ -451,6 +539,30 @@ export default function UserManagementPage() {
                       {user.role}
                     </Badge>
                   </TableCell>
+                  <TableCell className="text-center">
+                    {user.provider === "GOOGLE" ? (
+                      <Badge
+                        variant="outline"
+                        className="gap-1.5 rounded-md px-2 py-0.5 font-medium text-xs border-border bg-muted/50"
+                      >
+                        <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24">
+                          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+                        </svg>
+                        Google
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className="gap-1 rounded-md px-2 py-0.5 font-medium text-xs border-border bg-muted/50 text-muted-foreground"
+                      >
+                        <Mail className="h-3 w-3 shrink-0" />
+                        Email
+                      </Badge>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <CalendarIcon className="h-3.5 w-3.5" />
@@ -477,9 +589,9 @@ export default function UserManagementPage() {
                   <TableCell className="text-right pr-6">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-muted opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                           <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
+                          <MoreHorizontal size={16} />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-[180px]">
@@ -535,181 +647,187 @@ export default function UserManagementPage() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col overflow-hidden">
           <DialogHeader>
             <DialogTitle>
               {dialogMode === "create" ? "Thêm người dùng mới" : "Chỉnh sửa người dùng"}
             </DialogTitle>
             <DialogDescription>
-              {dialogMode === "create" 
-                ? "Nhập thông tin cơ bản để tạo tài khoản mới trong hệ thống." 
+              {dialogMode === "create"
+                ? "Nhập thông tin cơ bản để tạo tài khoản mới trong hệ thống."
                 : "Cập nhật thông tin hồ sơ và vai trò của người dùng."}
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
-              {dialogMode === "edit" && (
-                <div className="flex items-center gap-4 mb-4">
-                  <Avatar className="h-16 w-16">
-                    <AvatarImage src={form.watch("profile.avatarUrl") || ""} />
-                    <AvatarFallback className="text-lg bg-primary-subtle text-primary">
-                      {form.getValues("name")?.charAt(0)?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <FormField
-                    control={form.control}
-                    name="profile.avatarUrl"
-                    render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormLabel>Avatar URL</FormLabel>
-                        <FormControl>
-                          <Input placeholder="https://example.com/avatar.jpg" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Tên hiển thị</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Tên người dùng" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input 
-                          placeholder="email@example.com" 
-                          {...field} 
-                          disabled={dialogMode === "edit"}
-                          className={cn(dialogMode === "edit" && "bg-muted")}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                {dialogMode === "create" && (
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Mật khẩu</FormLabel>
-                        <FormControl>
-                          <Input type="password" placeholder="••••••••" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
-                <FormField
-                  control={form.control}
-                  name="role"
-                  render={({ field }) => (
-                    <FormItem className={cn(dialogMode === "edit" && "col-span-2")}>
-                      <FormLabel>Vai trò hệ thống</FormLabel>
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Chọn vai trò" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="USER">User (Người học)</SelectItem>
-                          <SelectItem value="ADMIN">Admin (Quản trị viên)</SelectItem>
-                          <SelectItem value="SUPERADMIN">Super Admin (Toàn quyền)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              {dialogMode === "edit" && (
-                <>
-                  <div className="grid grid-cols-2 gap-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
+              <DialogBody className="flex-1 min-h-0">
+                {dialogMode === "edit" && (
+                  <div className="flex items-center gap-4 mb-4">
+                    <Avatar className="h-16 w-16">
+                      <AvatarImage src={form.watch("profile.avatarUrl") || ""} />
+                      <AvatarFallback className="text-lg bg-primary-subtle text-primary">
+                        {form.getValues("name")?.charAt(0)?.toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
                     <FormField
                       control={form.control}
-                      name="profile.phoneNumber"
+                      name="profile.avatarUrl"
                       render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Số điện thoại</FormLabel>
+                        <FormItem className="flex-1">
+                          <FormLabel>Avatar URL</FormLabel>
                           <FormControl>
-                            <Input placeholder="0912..." {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="profile.dateOfBirth"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Ngày sinh</FormLabel>
-                          <FormControl>
-                            <Input type="date" {...field} />
+                            <Input placeholder="https://example.com/avatar.jpg" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
+                )}
 
+                <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
-                    name="profile.addresses"
+                    name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Địa chỉ</FormLabel>
+                        <FormLabel>Tên hiển thị</FormLabel>
                         <FormControl>
-                          <Input placeholder="Địa chỉ..." {...field} />
+                          <Input placeholder="Tên người dùng" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-
                   <FormField
                     control={form.control}
-                    name="profile.bio"
+                    name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Giới thiệu</FormLabel>
+                        <FormLabel>Email</FormLabel>
                         <FormControl>
-                          <Textarea placeholder="Giới thiệu bản thân..." {...field} />
+                          <Input
+                            placeholder="email@example.com"
+                            {...field}
+                            disabled={dialogMode === "edit"}
+                            className={cn(dialogMode === "edit" && "bg-muted")}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                </>
-              )}
+                </div>
 
+                <div className="grid grid-cols-2 gap-4">
+                  {dialogMode === "create" && (
+                    <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mật khẩu</FormLabel>
+                          <FormControl>
+                            <Input type="password" placeholder="••••••••" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                  <FormField
+                    control={form.control}
+                    name="role"
+                    render={({ field }) => (
+                      <FormItem className={cn(dialogMode === "edit" && "col-span-2")}>
+                        <FormLabel>Vai trò hệ thống</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Chọn vai trò" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="USER">User (Người học)</SelectItem>
+                            <SelectItem value="ADMIN">Admin (Quản trị viên)</SelectItem>
+                            <SelectItem value="SUPERADMIN">Super Admin (Toàn quyền)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {dialogMode === "edit" && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="profile.phoneNumber"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Số điện thoại</FormLabel>
+                            <FormControl>
+                              <Input placeholder="0912..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="profile.dateOfBirth"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Ngày sinh</FormLabel>
+                            <FormControl>
+                              <Input type="date" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name="profile.addresses"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Địa chỉ</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Địa chỉ..." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="profile.bio"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Giới thiệu</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="Giới thiệu bản thân..." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
+              </DialogBody>
               <DialogFooter className="pt-4">
-                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Hủy bỏ</Button>
-                <Button type="submit" isLoading={createUserMutation.isPending || updateUserMutation.isPending}>
+                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                  Hủy bỏ
+                </Button>
+                <Button
+                  type="submit"
+                  isLoading={createUserMutation.isPending || updateUserMutation.isPending}
+                >
                   {dialogMode === "create" ? "Tạo người dùng" : "Lưu thay đổi"}
                 </Button>
               </DialogFooter>

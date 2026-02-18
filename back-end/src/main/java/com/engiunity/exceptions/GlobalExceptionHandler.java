@@ -75,6 +75,24 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Invalid request (e.g. upload file type/size).
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> handleIllegalArgument(IllegalArgumentException exception) {
+        ApiError body = ApiError.of(exception.getMessage(), ErrorCode.INVALID_REQUEST.getCode());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    /**
+     * Bad configuration (e.g. storage public URL not set).
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ApiError> handleIllegalState(IllegalStateException exception) {
+        ApiError body = ApiError.of(exception.getMessage(), "CONFIGURATION_ERROR");
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+    }
+
+    /**
      * Handles AI module specific exceptions.
      */
     @ExceptionHandler(com.engiunity.common.ai.AIException.class)

@@ -362,7 +362,8 @@ Base path: `/api/v1/writing`. All endpoints require authentication unless stated
 | POST | `/prompts/generate` | AI generate Task 2 prompt | `{ taskType: "TASK_2", topic, subtopic? }` | 201 + prompt | 400, 401 |
 
 **Create prompt (POST) body (USER/SYSTEM):**  
-`source`, `taskType`, `body`, `topic`, `name?`, `subtopic?`, `illustrationImageUrl?`, `metadata?`. For USER: `ownerId` = current user (or omit and set server-side).
+`source`, `taskType`, `body`, `topic`, `name?`, `subtopic?`, `illustrationImageUrl?`, `metadata?`. For USER: `ownerId` = current user (or omit and set server-side).  
+**Image upload:** Use `POST /api/v1/upload/image` (multipart `file`) to get a public URL; set that as `illustrationImageUrl`. See [Image upload setup](../../setup/image-upload-setup.md) (Cloudflare R2 / BunnyCDN).
 
 ### 10.2 Attempts
 
