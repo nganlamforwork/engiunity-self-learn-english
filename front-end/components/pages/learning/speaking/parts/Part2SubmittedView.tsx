@@ -2,7 +2,8 @@
 
 import { Card } from "@/components/ui/card";
 import { TTSButton } from "@/components/ui/tts-button";
-import { HelpCircle, PenLine, StickyNote } from 'lucide-react';
+import { HelpCircle, PenLine } from 'lucide-react';
+import { Part2ResponseView } from "./Part2ResponseView";
 
 interface Part2SubmittedViewProps {
   partDetails: {
@@ -39,31 +40,14 @@ export function Part2SubmittedView({ partDetails }: Part2SubmittedViewProps) {
         </div>
       </Card>
 
-      {/* Response & Notes - Standalone */}
-      <Card className="p-6 space-y-4">
-        <div className="flex items-center gap-2 mb-2">
-          <PenLine className="h-5 w-5 text-primary" />
-          <span className="font-bold text-foreground">Your Response</span>
-        </div>
-        
-        <div className="space-y-4">
-          {/* Main Response */}
-          <p className="leading-relaxed italic text-foreground">
-            "{partDetails.mainResponse || 'Không có câu trả lời.'}"
-          </p>
-
-          {/* Preparation Notes */}
-          <Card className="p-4 border-warning/20 bg-warning/5">
-            <div className="flex items-center gap-2 mb-3">
-              <StickyNote className="h-4 w-4 text-warning" />
-              <h4 className="font-bold text-warning text-xs">Preparation Notes</h4>
-            </div>
-            <div className="text-sm leading-relaxed text-warning italic">
-              {partDetails.preparationNotes || 'No notes taken.'}
-            </div>
-          </Card>
-        </div>
-      </Card>
+      {/* Response & Notes - Using shared component */}
+      <Part2ResponseView 
+        title="Your Response"
+        icon={PenLine}
+        content={partDetails.mainResponse || "Không có câu trả lời."}
+        preparationNotes={partDetails.preparationNotes}
+        showTTS={true}
+      />
     </div>
   );
 }

@@ -76,7 +76,7 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
                 }}
                 className={cn(
                   "group relative p-4 rounded-2xl transition-all duration-500 border overflow-hidden",
-                  isActive ? "bg-primary/5 border-primary shadow-md shadow-primary/5 dark:bg-primary/10 dark:border-primary/50" : 
+                  isActive ? "bg-primary-subtle border-primary shadow-md shadow-primary/5 dark:border-primary/50" : 
                   isPast ? "bg-success/5 border-success/30 hover:border-success/60 opacity-90 dark:bg-success/5 dark:border-success/20" : 
                   "bg-muted border-transparent shadow-sm",
                   isAccessible ? "cursor-pointer hover:shadow-lg" : "cursor-not-allowed"
@@ -92,7 +92,7 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
 
                   <div className="flex items-center gap-2">
                     {isActive && (
-                      <div className="whitespace-nowrap inline-flex items-center gap-2 text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20 dark:bg-primary/20 dark:border-primary/30">
+                      <div className="whitespace-nowrap inline-flex items-center gap-2 text-xs font-bold text-primary bg-primary-subtle px-2.5 py-1 rounded-full border border-primary/20">
                         Đang thực hiện
                       </div>
                     )}

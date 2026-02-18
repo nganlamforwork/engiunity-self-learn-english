@@ -59,6 +59,12 @@ public class SpeakingSimulationSession {
      */
     private GradingSummary gradingSummary;
 
+    /**
+     * Temporary notice message for frontend (not persisted)
+     */
+    @org.springframework.data.annotation.Transient
+    private String noticeMessage;
+
     // Soft Delete & Archive
     private Long archivedAt;
     private Long deletedAt;

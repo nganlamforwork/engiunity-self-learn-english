@@ -35,6 +35,7 @@ export default {
           800: "#064b85",
           900: "#0a406e",
           950: "#062a4a",
+          subtle: "hsl(var(--primary-subtle))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",

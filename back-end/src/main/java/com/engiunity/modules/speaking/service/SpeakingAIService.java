@@ -346,7 +346,17 @@ public class SpeakingAIService {
                 Iterator<Map.Entry<String, JsonNode>> fields = partsNode.fields();
                 while (fields.hasNext()) {
                     Map.Entry<String, JsonNode> entry = fields.next();
-                    Integer partNum = Integer.parseInt(entry.getKey());
+                    String key = entry.getKey();
+                    
+                    Integer partNum;
+                    try {
+                        // Handle both "1" and "part1"
+                        partNum = Integer.parseInt(key.replace("part", ""));
+                    } catch (NumberFormatException e) {
+                        log.warn("Skipping unknown part key in AI response: {}", key);
+                        continue;
+                    }
+                    
                     JsonNode partContainer = entry.getValue();
 
                     Double bandScore = partContainer.has("bandScore") ? partContainer.get("bandScore").asDouble() : (currentOverallBand != null ? currentOverallBand + targetIncrement : 7.0);

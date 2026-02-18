@@ -1,10 +1,9 @@
 "use client";
 
-import React from "react";
-import { TrendingUp } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { TrendingUp } from "lucide-react";
 
 const WeeklyProgress = () => {
   return (
@@ -32,7 +31,7 @@ const WeeklyProgress = () => {
               <div 
                 className={cn(
                   "w-full rounded-t-sm transition-all duration-300",
-                  i === 6 ? "bg-primary" : "bg-primary/20 hover:bg-primary/40"
+                  i === 6 ? "bg-primary" : "bg-primary-subtle hover:bg-primary/40"
                 )}
                 style={{ height: `${h}%` }}
               />

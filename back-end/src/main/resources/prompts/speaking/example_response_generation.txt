@@ -21,6 +21,7 @@ Goal: Improve the band score by approximately {targetIncrement} bands relative t
    - Part 1: Each response should be 2-4 sentences long. Provide a direct answer followed by a brief reason or example.
    - Part 2: This must be a continuous speech. Aim for 180-250 words (equivalent to 1.5 - 2 minutes of speaking). Ensure it logically addresses ALL bullet points in the cue card. Use a variety of cohesive devices (e.g., "Moving on to...", "Regarding...", "As for...") to link ideas. For REFINE mode, expand the user's ideas significantly if they are too brief.
    - Part 3: Each response should be 4-6 sentences long. Provide an analytical answer with a reason, a comparison, or a specific example. Use formal discourse markers (e.g., "On the other hand", "Furthermore", "Consequently"). Use more complex grammatical structures and academic vocabulary.
+   - Question IDs: You MUST use the exact `[QuestionID: ...]` provided in the question text for each response's `questionId` field.
 
 4. Language: The example responses must be entirely in English.
 5. Explanation: Provide a structured list of 2-4 specific improvement points (explanation field) in Vietnamese. Focus on keywords, grammar structures, or idioms used.
@@ -39,7 +40,7 @@ Please return the result in JSON format:
   "bandScore": 7.5,
   "responses": [
     {
-      "questionId": "The ID of the question (for Part 1 & 3)",
+      "questionId": "The EXACT UUID from the [QuestionID: ...] provided",
       "content": "The actual model response in English",
       "explanation": ["Point 1 in Vietnamese", "Point 2 in Vietnamese"]
     }

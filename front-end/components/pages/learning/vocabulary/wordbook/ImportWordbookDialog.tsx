@@ -2,12 +2,12 @@
 
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogBody,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -267,10 +267,10 @@ export const ImportWordbookDialog: React.FC<{
                   Tải tệp mẫu tại đây
                 </Button>
               </div>
-                <div className="max-w-3xl min-h-[300px] mx-auto p-4 rounded-xl border-2 border-dashed border-primary/20 hover:border-primary hover:bg-primary/10 transition-all group flex flex-col items-center justify-center text-center space-y-3 py-10 cursor-pointer"
+                <div className="max-w-3xl min-h-[300px] mx-auto p-4 rounded-xl border-2 border-dashed border-primary/20 hover:border-primary hover:bg-primary-subtle transition-all group flex flex-col items-center justify-center text-center space-y-3 py-10 cursor-pointer"
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                  <div className="h-12 w-12 rounded-full bg-primary-subtle flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
                     <Upload size={24} />
                   </div>
                   <div>

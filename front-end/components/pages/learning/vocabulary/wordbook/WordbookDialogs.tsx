@@ -2,12 +2,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState } from '@/components/ui/empty-state';
 import { HighlightedText } from '@/components/ui/highlighted-text';
@@ -152,7 +152,7 @@ export function WordbookDialogs({
 
               <div className="space-y-4">
                 <div className="flex gap-3">
-                  <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
+                  <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary-subtle text-primary flex items-center justify-center mt-1">V</span>
                   <p className="text-sm text-foreground font-bold">
                     {detailWord.lexicalData.defVi || 'Chưa cập nhật'}
                   </p>
@@ -168,7 +168,7 @@ export function WordbookDialogs({
               {/* Examples */}
               {(detailWord.lexicalData.exampleEn || detailWord.lexicalData.exampleVi) && (
                 <div className="relative pl-5 space-y-2 py-4">
-                    <div className="absolute left-0 top-4 bottom-4 w-1 bg-primary/20 rounded-full dark:bg-primary/30" />
+                    <div className="absolute left-0 top-4 bottom-4 w-1 bg-primary-subtle rounded-full" />
                     <div className="flex items-start gap-2">
                         <p className="text-sm text-foreground/80 font-medium italic">
                             "
@@ -303,7 +303,7 @@ export function WordbookDialogs({
                         return (
                           <div key={index} className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
-                              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                              <div className="w-6 h-6 rounded-full bg-primary-subtle flex items-center justify-center text-primary font-bold text-xs group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                                 {reviewNumber}
                               </div>
                               <span className="text-sm font-medium">Ôn tập lần {reviewNumber}</span>

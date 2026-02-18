@@ -65,7 +65,7 @@ export function SpeakingHero() {
       />
       
       {/* Cinematic Glow effects - Wider and more atmospheric */}
-      <div className="absolute top-0 left-1/4 w-[800px] h-[500px] bg-primary/10 blur-[150px] rounded-full -z-10" />
+      <div className="absolute top-0 left-1/4 w-[800px] h-[500px] bg-primary-subtle blur-[150px] rounded-full -z-10" />
       <div className="absolute bottom-0 right-1/4 w-[1000px] h-[400px] bg-blue-500/10 blur-[130px] rounded-full rotate-12 -z-10" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/5 blur-[100px] rounded-full -z-10" />
     </div>
@@ -92,12 +92,12 @@ export function SpeakingHero() {
             className="w-54 h-56 rounded-3xl bg-white dark:bg-black/70 backdrop-blur-xl border border-white/40 dark:border-white/10 p-7 shadow-2xl transition-transform duration-500 group-hover/card:rotate-6 group-hover/card:scale-105"
           >
             <div className="h-full flex flex-col justify-between relative z-10">
-              <div className="bg-primary/20 h-12 w-12 rounded-2xl flex items-center justify-center shadow-inner">
+              <div className="bg-primary-subtle h-12 w-12 rounded-2xl flex items-center justify-center shadow-inner">
                 <Mic className="text-primary h-6 w-6" />
               </div>
               
               <div className="space-y-3">
-                <div className="h-2.5 w-full bg-primary/20 rounded-full overflow-hidden">
+                <div className="h-2.5 w-full bg-primary-subtle rounded-full overflow-hidden">
                   <motion.div 
                     initial={{ width: 0 }}
                     animate={{ width: '85%' }}
@@ -105,8 +105,8 @@ export function SpeakingHero() {
                     className="h-full bg-primary"
                   />
                 </div>
-                <div className="h-2 w-2/3 bg-primary/10 rounded-full" />
-                <div className="h-2 w-1/2 bg-primary/10 rounded-full" />
+                <div className="h-2 w-2/3 bg-primary-subtle rounded-full" />
+                <div className="h-2 w-1/2 bg-primary-subtle rounded-full" />
               </div>
               
               <div className="flex items-center justify-between gap-2">
@@ -118,11 +118,11 @@ export function SpeakingHero() {
             </div>
 
             {/* Decorative glow inside card */}
-            <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 blur-3xl -z-10 rounded-full" />
+            <div className="absolute top-0 right-0 w-24 h-24 bg-primary-subtle blur-3xl -z-10 rounded-full" />
           </motion.div>
 
           {/* Background accent stack */}
-          <div className="absolute -inset-4 bg-primary/5 blur-2xl rounded-full -z-20 group-hover/card:bg-primary/10 transition-colors duration-500" />
+          <div className="absolute -inset-4 bg-primary-subtle/50 blur-2xl rounded-full -z-20 group-hover/card:bg-primary-subtle transition-colors duration-500" />
         </div>
       }
     />

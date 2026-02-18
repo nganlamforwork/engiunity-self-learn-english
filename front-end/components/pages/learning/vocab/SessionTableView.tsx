@@ -4,18 +4,18 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow
 } from '@/components/ui/table';
 import { useArchiveSession, useDeleteSession, useSyncToWordbook, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
 import { cn } from '@/lib/utils';
@@ -149,7 +149,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                         </Link>
                         {!isArchived && !isDeleted && (
                           <Link href={continueUrl} title="Tiếp tục">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/10">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary-subtle">
                               <ArrowRight size={16} />
                             </Button>
                           </Link>

@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -16,36 +16,36 @@ import { HighlightedText } from '@/components/ui/highlighted-text';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
 import {
-  useRegenerateVocabulary,
-  useStartContextualization,
-  useSyncToWordbook,
-  useUpdateVocabulary
+    useRegenerateVocabulary,
+    useStartContextualization,
+    useSyncToWordbook,
+    useUpdateVocabulary
 } from '@/hooks/features/use-vocab-sessions';
 import { cn, toSentenceCase } from '@/lib/utils';
 import { SessionPhase, VocabSessionResponse, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
 import {
-  AlertTriangle,
-  CheckCircle,
-  Edit3,
-  History,
-  Home,
-  LayoutGrid,
-  List as ListIcon,
-  Lock,
-  RefreshCw,
-  Save,
-  Sparkles,
-  XCircle
+    AlertTriangle,
+    CheckCircle,
+    Edit3,
+    History,
+    Home,
+    LayoutGrid,
+    List as ListIcon,
+    Lock,
+    RefreshCw,
+    Save,
+    Sparkles,
+    XCircle
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
@@ -354,7 +354,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                     {/* Definitions */}
                     <div className="space-y-3 font-sans">
                         <div className="flex gap-2.5">
-                            <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
+                            <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary-subtle text-primary flex items-center justify-center mt-1">V</span>
                             <p className="text-sm text-foreground font-bold">
                                 {word.definition?.vi || ""}
                             </p>
@@ -372,7 +372,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                     {/* Examples */}
                     {(word.example?.en || word.example?.vi) && (
                       <div className="relative pl-5 space-y-2 mt-2">
-                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20 rounded-full dark:bg-primary/30" />
+                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-subtle rounded-full" />
                           {word.example?.en && (
                             <div className="flex items-start gap-2">
                                 <p className="text-sm text-foreground/80 font-medium italic">

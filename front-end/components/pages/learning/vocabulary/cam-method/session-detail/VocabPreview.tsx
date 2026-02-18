@@ -118,7 +118,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                       {/* Definitions */}
                       <div className="space-y-2">
                         <div className="flex gap-3">
-                          <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
+                          <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-primary-subtle text-primary flex items-center justify-center mt-1">V</span>
                           <p className="text-base text-foreground font-bold">
                             {defVi}
                           </p>
@@ -136,7 +136,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                       {/* Examples */}
                       {(exEn || exVi) && (
                         <div className="relative pl-6 space-y-2">
-                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20 rounded-full dark:bg-primary/30" />
+                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-subtle rounded-full" />
                           {exEn && (
                             <div className="flex items-start gap-2">
                               <p className="text-sm text-foreground/80 font-medium italic">

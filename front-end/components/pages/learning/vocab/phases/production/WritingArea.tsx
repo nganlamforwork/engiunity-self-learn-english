@@ -3,11 +3,11 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormMessage
 } from "@/components/ui/form";
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
@@ -133,7 +133,7 @@ export const WritingArea: React.FC<WritingAreaProps> = ({
                         <Textarea
                           {...field}
                           placeholder="Nhập đoạn văn của bạn tại đây..."
-                          className="min-h-[300px] text-base resize-none focus-visible:ring-primary/30 p-5 leading-relaxed bg-muted/30 dark:bg-muted/10 border-border/40 selection:bg-primary/20"
+                          className="min-h-[300px] text-base resize-none focus-visible:ring-primary/30 p-5 leading-relaxed bg-muted/30 dark:bg-muted/10 border-border/40 selection:bg-primary-subtle"
                           disabled={isPending}
                         />
                       </FormControl>

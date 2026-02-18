@@ -55,7 +55,7 @@ export const PageHeader = ({
             <BackIcon size={20} />
           </Button>
         ) : Icon ? (
-          <div className="mt-0.5 flex h-16 w-16 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+          <div className="mt-0.5 flex h-16 w-16 items-center justify-center rounded-xl bg-primary-subtle text-primary border border-primary/20">
             <Icon size={36} />
           </div>
         ) : null}

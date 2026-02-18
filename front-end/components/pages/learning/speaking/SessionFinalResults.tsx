@@ -207,9 +207,9 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
         <TabsContent value="answers" className="space-y-4">
             <Tabs defaultValue={firstAvailableAnswerPart} className="w-full">
                 <TabsList className="flex flex-wrap h-auto gap-2 bg-transparent justify-center mb-4">
-                    {isPart1AnswerAvailable && <TabsTrigger value="part1" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>}
-                    {isPart2AnswerAvailable && <TabsTrigger value="part2" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>}
-                    {isPart3AnswerAvailable && <TabsTrigger value="part3" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>}
+                    {isPart1AnswerAvailable && <TabsTrigger value="part1" className="data-[state=active]:bg-primary-subtle data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>}
+                    {isPart2AnswerAvailable && <TabsTrigger value="part2" className="data-[state=active]:bg-primary-subtle data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>}
+                    {isPart3AnswerAvailable && <TabsTrigger value="part3" className="data-[state=active]:bg-primary-subtle data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>}
                 </TabsList>
                 
                 <TabsContent value="part1">
@@ -251,7 +251,7 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
               onAction={() => setIsGenerateDialogOpen(true)}
               className="py-12"
               variant="default"
-              iconClassName="bg-primary/10 text-primary h-16 w-16"
+              iconClassName="bg-primary-subtle text-primary h-16 w-16"
             />
           ) : (
             <div className="space-y-4">
@@ -264,9 +264,9 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
 
               <Tabs defaultValue={firstAvailableSamplePart} className="w-full">
                 <TabsList className="flex flex-wrap h-auto gap-2 bg-transparent justify-center mb-4">
-                    {isPart1SampleAvailable && <TabsTrigger value="part1" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>}
-                    {isPart2SampleAvailable && <TabsTrigger value="part2" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>}
-                    {isPart3SampleAvailable && <TabsTrigger value="part3" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>}
+                    {isPart1SampleAvailable && <TabsTrigger value="part1" className="data-[state=active]:bg-primary-subtle data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>}
+                    {isPart2SampleAvailable && <TabsTrigger value="part2" className="data-[state=active]:bg-primary-subtle data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>}
+                    {isPart3SampleAvailable && <TabsTrigger value="part3" className="data-[state=active]:bg-primary-subtle data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>}
                 </TabsList>
 
                 <TabsContent value="part1">

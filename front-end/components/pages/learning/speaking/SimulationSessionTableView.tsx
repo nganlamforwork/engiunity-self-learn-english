@@ -167,7 +167,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                         </Link>
                         {!isArchived && !isDeleted && (
                           <Link href={continueUrl} title={isCompleted ? "Xem lại" : "Luyện tập"}>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/10">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary-subtle">
                               <ArrowRight size={16} />
                             </Button>
                           </Link>

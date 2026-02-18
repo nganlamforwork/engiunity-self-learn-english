@@ -66,6 +66,7 @@
     --warning-subtle: 24 90% 96%;
     --destructive-subtle: 0 85% 96%;
     --info-subtle: 217 85% 96%;
+    --primary-subtle: 200 98% 96%;
   }
 
   .dark {
@@ -119,6 +120,7 @@
     --warning-subtle: 24 95% 10%;
     --destructive-subtle: 0 75% 10%;
     --info-subtle: 217 91% 10%;
+    --primary-subtle: 217 91% 10%;
   }
 }
 

@@ -1,32 +1,32 @@
 "use client";
 
-import Link from "next/link";
-import React, { useEffect, useState } from "react";
-import { Bell, Moon, Sun, User, Settings, LogOut, GraduationCap, LayoutDashboard } from "lucide-react";
-import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
-import { useAuthStore } from "@/store/auth-store";
 import { useLogout } from "@/hooks/features/use-auth-mutations";
-import { routes } from "@/utils/routes";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/auth-store";
+import { routes } from "@/utils/routes";
+import { Bell, GraduationCap, LayoutDashboard, LogOut, Moon, Settings, Sun, User } from "lucide-react";
+import { useTheme } from "next-themes";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 const Header = () => {
   const { setTheme } = useTheme();
@@ -137,7 +137,7 @@ const Header = () => {
                     <Button variant="ghost" className="relative h-9 w-9 rounded-full ml-2">
                       <Avatar className="h-9 w-9 border border-border">
                         <AvatarImage src={user?.profile?.avatarUrl} alt={user?.name} />
-                        <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                        <AvatarFallback className="bg-primary-subtle text-primary text-xs">
                           {user?.name ? getInitials(user.name) : <User className="h-4 w-4" />}
                         </AvatarFallback>
                       </Avatar>

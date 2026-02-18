@@ -75,6 +75,7 @@ public class SpeakingMapper {
                 .createdAt(session.getCreatedAt())
                 .updatedAt(session.getUpdatedAt())
                 .archivedAt(session.getArchivedAt())
+                .noticeMessage(session.getNoticeMessage())
                 .fullContent(null) // Not included in list view
                 .build();
     }

@@ -163,6 +163,7 @@ export interface SpeakingSimulationSession {
   
   gradingSummary?: GradingSummary;
   fullContent?: SpeakingSimulationContent; // Fully typed content
+  noticeMessage?: string;
 }
 
 export interface GradingSummary {
@@ -276,6 +277,7 @@ export interface SessionSummaryResponse {
   part2: PartSummary;
   part3: PartSummary;
   gradingSummary?: GradingSummary;
+  noticeMessage?: string;
 }
 
 export interface PartSummary {

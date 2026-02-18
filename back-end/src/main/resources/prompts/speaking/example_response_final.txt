@@ -16,6 +16,7 @@ Mode: {mode} (REFINE: Improve user's original answers / CREATE: Create completel
    - Part 1: Each response should be 2-4 sentences long (15-30s).
    - Part 2: This must be a continuous speech. Aim for 180-250 words (1.5 - 2 minutes). Logic: It MUST cover ALL bullet points in the cue card. Use cohesive devices to link ideas. Even in REFINE mode, if the user's original response is short, you MUST expand it significantly into a full speech while keeping the original story.
    - Part 3: Each response should be 4-6 sentences long (45-60s). Focus on depth, analysis, and formal discourse markers.
+   - Question IDs: You MUST use the exact `[QuestionID: ...]` provided in the question text for each response's `questionId` field in Part 1 and Part 3.
 5. Language: Model responses must be in English. Explanations must be in Vietnamese.
 6. Explanation: Provide 2-4 specific improvement points (explanation field) in Vietnamese per response.
 
@@ -42,7 +43,7 @@ Return the result in strictly valid JSON format:
       "bandScore": 7.5,
       "responses": [
         {
-          "questionId": "Question identifier",
+          "questionId": "The EXACT UUID from the [QuestionID: ...] provided",
           "content": "Model response in English",
           "explanation": ["Point 1 in Vietnamese", "Point 2 in Vietnamese"]
         }
@@ -61,7 +62,7 @@ Return the result in strictly valid JSON format:
       "bandScore": 7.5,
       "responses": [
         {
-          "questionId": "Question identifier",
+          "questionId": "The EXACT UUID from the [QuestionID: ...] provided",
           "content": "Model response in English",
           "explanation": ["Point 1", "Point 2"]
         }

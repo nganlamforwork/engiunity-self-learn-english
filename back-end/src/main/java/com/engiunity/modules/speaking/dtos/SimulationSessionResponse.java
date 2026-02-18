@@ -58,4 +58,7 @@ public class SimulationSessionResponse {
     // For detailed view, include full content
     // This will be null in list views for performance
     private Object fullContent; // Will contain questions, responses, grading when needed
+    
+    // Notifications
+    private String noticeMessage;
 }

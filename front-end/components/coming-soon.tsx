@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Rocket, ArrowLeft, Home, Construction } from "lucide-react";
+import { ArrowLeft, Construction, Home, Rocket } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface ComingSoonProps {
   title?: string;
@@ -33,7 +33,7 @@ export function ComingSoon({
   return (
     <div className="flex h-full min-h-[60vh] w-full flex-col items-center justify-center px-4 text-center animate-in fade-in zoom-in duration-500">
       <div className="relative mb-6">
-        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary/10">
+        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary-subtle">
            {icon === "rocket" ? (
              <Rocket className="h-12 w-12 text-primary animate-pulse" />
            ) : (

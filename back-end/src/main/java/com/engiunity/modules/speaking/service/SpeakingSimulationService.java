@@ -20,6 +20,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -666,22 +667,6 @@ public class SpeakingSimulationService {
 
         // Uniqueness Check for all parts
         // We consider it a duplicate if ANY part already has this exact mode+increment
-        // This is a simplified check for the "Generate All" function
-        Double targetInc = request.getTargetBandIncrement();
-        String mode = request.getMode().name();
-        
-        boolean part1Has = session.getContent().getPart1().getSuggestionHistory().stream()
-                .anyMatch(s -> mode.equals(s.getType()) && s.getTargetBandIncrement() != null && Math.abs(s.getTargetBandIncrement() - targetInc) < 0.01);
-        boolean part2Has = session.getContent().getPart2().getSuggestionHistory().stream()
-                .anyMatch(s -> mode.equals(s.getType()) && s.getTargetBandIncrement() != null && Math.abs(s.getTargetBandIncrement() - targetInc) < 0.01);
-        boolean part3Has = session.getContent().getPart3().getSuggestionHistory().stream()
-                .anyMatch(s -> mode.equals(s.getType()) && s.getTargetBandIncrement() != null && Math.abs(s.getTargetBandIncrement() - targetInc) < 0.01);
-
-        if (part1Has && part2Has && part3Has) {
-            log.info("Example response sets already exist for all parts with Mode: {} and Increment: {}. Skipping AI call.", mode, targetInc);
-            throw new BusinessException(ErrorCode.SPEAKING_SAMPLE_EXISTS);
-        }
-
         var partStates = session.getJourney().getPartStates();
 
         // Determine which parts to process: must be selected AND not bypassed
@@ -703,41 +688,75 @@ public class SpeakingSimulationService {
         }
 
         // Gather context ONLY for parts to process
+        // Prepare context and check for existing samples to avoid duplicates
+        List<Integer> finalPartsToProcess = new ArrayList<>();
+        List<Integer> skippedParts = new ArrayList<>();
+        Double targetInc = request.getTargetBandIncrement();
+        String genMode = request.getMode().name();
+
+        for (Integer partNum : partsToProcess) {
+            List<SpeakingSimulationSession.SimulationContent.SuggestedVersion> existingSets = null;
+            if (partNum == 1) existingSets = session.getContent().getPart1().getSuggestionHistory();
+            else if (partNum == 2) existingSets = session.getContent().getPart2().getSuggestionHistory();
+            else if (partNum == 3) existingSets = session.getContent().getPart3().getSuggestionHistory();
+
+            boolean exists = existingSets != null && existingSets.stream().anyMatch(s ->
+                    genMode.equals(s.getType()) &&
+                    s.getTargetBandIncrement() != null &&
+                    Math.abs(s.getTargetBandIncrement() - targetInc) < 0.01
+            );
+
+            if (exists) {
+                skippedParts.add(partNum);
+            } else {
+                finalPartsToProcess.add(partNum);
+            }
+        }
+
+        if (finalPartsToProcess.isEmpty()) {
+            log.info("All selected parts for FINAL generation already have matching example responses. Skipping AI call.");
+            session.setNoticeMessage("Sample answers already exist for all selected parts with the same mode and increment. Skipping generation.");
+            return sessionRepository.save(session);
+        }
+
+        if (!skippedParts.isEmpty()) {
+            session.setNoticeMessage("Sample answers already exist for Part(s): " + skippedParts + ". These were skipped.");
+        }
+
         String p1Q = "";
         String p1R = "";
-        if (partsToProcess.contains(1)) {
+        if (finalPartsToProcess.contains(1)) {
             p1Q = formatQuestions(session.getContent().getPart1().getQuestions());
             p1R = formatResponses(session.getContent().getPart1().getResponses());
         }
         
         String p2Q = "";
         String p2R = "";
-        if (partsToProcess.contains(2)) {
+        if (finalPartsToProcess.contains(2)) {
             p2Q = formatPart2CueCard(session);
             p2R = session.getContent().getPart2().getMainResponse();
         }
         
         String p3Q = "";
         String p3R = "";
-        if (partsToProcess.contains(3)) {
+        if (finalPartsToProcess.contains(3)) {
             p3Q = formatQuestions(session.getContent().getPart3().getQuestions());
             p3R = formatResponses(session.getContent().getPart3().getResponses());
         }
 
         Double currentOverallBand = null;
+        // ... (existing band score calculation) ...
         if (session.getGradingSummary() != null && session.getGradingSummary().getOverallBand() != null) {
             currentOverallBand = session.getGradingSummary().getOverallBand();
         } else {
-            // Fallback: calculate average of available part scores (likely for PER_PART mode)
             List<Double> scores = new ArrayList<>();
             if (session.getContent().getPart1().getGrading() != null) scores.add(session.getContent().getPart1().getGrading().getOverallBand());
             if (session.getContent().getPart2().getGrading() != null) scores.add(session.getContent().getPart2().getGrading().getOverallBand());
             if (session.getContent().getPart3().getGrading() != null) scores.add(session.getContent().getPart3().getGrading().getOverallBand());
-            
             if (!scores.isEmpty()) {
                 currentOverallBand = scores.stream().mapToDouble(d -> d).average().orElse(6.0);
             } else {
-                currentOverallBand = 6.0; // Default fallback if somehow we got here
+                currentOverallBand = 6.0;
             }
         }
 
@@ -746,7 +765,7 @@ public class SpeakingSimulationService {
                 speakingAIService.generateAllExampleResponsesFinal(
                         userId.toString(),
                         id,
-                        partsToProcess,
+                        finalPartsToProcess,
                         session.getConfig().getPart1Topic(),
                         session.getConfig().getPart2And3Topic(),
                         p1Q, p1R,
@@ -813,7 +832,8 @@ public class SpeakingSimulationService {
             
             if (isExists) {
                 log.info("Example response set already exists for Part {} with Mode: {} and Increment: {}. Skipping AI call.", partNumber, mode, targetInc);
-                throw new BusinessException(ErrorCode.SPEAKING_SAMPLE_EXISTS);
+                session.setNoticeMessage("Sample answers already exist for Part " + partNumber + " with the same mode and increment. Skipping generation.");
+                return sessionRepository.save(session);
             }
         }
 
@@ -876,7 +896,9 @@ public class SpeakingSimulationService {
         if (questions == null) return "";
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < questions.size(); i++) {
-            sb.append("Q").append(i + 1).append(": ").append(questions.get(i).getQuestionText()).append("\n");
+            SpeakingSimulationSession.SimulationContent.Question q = questions.get(i);
+            sb.append("[QuestionID: ").append(q.getId()).append("]\n");
+            sb.append("Q").append(i + 1).append(": ").append(q.getQuestionText()).append("\n\n");
         }
         return sb.toString();
     }
@@ -885,7 +907,9 @@ public class SpeakingSimulationService {
         if (responses == null) return "";
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < responses.size(); i++) {
-            sb.append("A").append(i + 1).append(": ").append(responses.get(i).getResponseText()).append("\n");
+            SpeakingSimulationSession.SimulationContent.Response r = responses.get(i);
+            sb.append("[QuestionID: ").append(r.getQuestionId()).append("]\n");
+            sb.append("A").append(i + 1).append(": ").append(r.getResponseText()).append("\n\n");
         }
         return sb.toString();
     }

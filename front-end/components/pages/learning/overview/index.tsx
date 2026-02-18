@@ -27,7 +27,7 @@ const Overview = () => {
             scale: [1, 1.2, 1]
           }}
           transition={{ repeat: Infinity, duration: 20, ease: "easeInOut" }}
-          className="absolute top-[10%] -left-20 w-80 h-80 bg-primary/10 dark:bg-primary/20 rounded-full blur-[100px]"
+          className="absolute top-[10%] -left-20 w-80 h-80 bg-primary-subtle rounded-full blur-[100px]"
         />
         <motion.div 
           animate={{ 
@@ -52,7 +52,7 @@ const Overview = () => {
             scale: [0.8, 1.1, 0.8]
           }}
           transition={{ repeat: Infinity, duration: 15, ease: "easeInOut" }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 dark:bg-primary/10 rounded-full blur-[150px]"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary-subtle rounded-full blur-[150px]"
         />
       </div>
 

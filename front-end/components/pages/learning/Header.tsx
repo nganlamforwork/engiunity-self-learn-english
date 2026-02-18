@@ -1,21 +1,21 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
 import { useLogout } from "@/hooks/features/use-auth-mutations";
 import { useAuthStore } from "@/store/auth-store";
@@ -102,7 +102,7 @@ const Header = () => {
                     <Button variant="ghost" className="relative h-9 w-9 rounded-full ml-2">
                       <Avatar className="h-9 w-9 border border-border">
                         <AvatarImage src={user?.profile?.avatarUrl} alt={user?.name} />
-                        <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                        <AvatarFallback className="bg-primary-subtle text-primary text-xs">
                           {user?.name ? getInitials(user.name) : <User className="h-4 w-4" />}
                         </AvatarFallback>
                       </Avatar>

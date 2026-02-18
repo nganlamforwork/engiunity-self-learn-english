@@ -126,7 +126,7 @@ export function PostGradingTabs({
               onAction={() => setIsGenerateDialogOpen(true)}
               className="py-12"
               variant="default"
-              iconClassName="bg-primary/10 text-primary h-16 w-16"
+              iconClassName="bg-primary-subtle text-primary h-16 w-16"
             />
           )}
         </TabsContent>

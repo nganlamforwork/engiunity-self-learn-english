@@ -218,9 +218,16 @@ export function useGenerateExampleResponses() {
       queryClient.invalidateQueries({
         queryKey: speakingKeys.part(variables.sessionId, variables.partNumber),
       });
-      toast.success('Generated Sample Answers', {
-        description: 'New AI suggested responses have been added to this part.',
-      });
+
+      if (data.noticeMessage) {
+        toast.info('Thông báo', {
+          description: data.noticeMessage,
+        });
+      } else {
+        toast.success('Generated Sample Answers', {
+          description: 'New AI suggested responses have been added to this part.',
+        });
+      }
     },
     onError: (error: any) => {
       const message = error.response?.data?.message || 'Failed to generate example responses';
@@ -251,9 +258,16 @@ export function useGenerateAllExampleResponses() {
       queryClient.invalidateQueries({
         queryKey: speakingKeys.parts(variables.sessionId),
       });
-      toast.success('Generated All Sample Answers', {
-        description: 'AI suggested responses have been added to all parts.',
-      });
+
+      if (data.noticeMessage) {
+        toast.info('Thông báo', {
+          description: data.noticeMessage,
+        });
+      } else {
+        toast.success('Generated All Sample Answers', {
+          description: 'AI suggested responses have been added to all parts.',
+        });
+      }
     },
     onError: (error: any) => {
       const message = error.response?.data?.message || 'Failed to generate all example responses';
