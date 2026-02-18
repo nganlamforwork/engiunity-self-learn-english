@@ -24,7 +24,8 @@ import {
     SpeakingSimulationSession,
     SpeakingSimulationSessionFilter,
     SubmitPartRequest,
-    SubmitResponseRequest
+    SubmitResponseRequest,
+    UpdateSessionMetadataRequest
 } from '@/types/speaking-simulation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
@@ -157,6 +158,32 @@ export function useCloneSimulationSession() {
       toast.error('Clone Failed', {
         description: message,
       });
+    },
+  });
+}
+
+/**
+ * Hook for updating session title and metadata (difficulty, source, notes)
+ */
+export function useUpdateSimulationSessionMetadata() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    SpeakingSimulationSession,
+    Error,
+    { id: string; request: UpdateSessionMetadataRequest }
+  >({
+    mutationFn: ({ id, request }) => speakingSimulationService.updateSessionMetadata(id, request),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: speakingKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: speakingKeys.detail(data.id) });
+      toast.success('Đã cập nhật', {
+        description: 'Thông tin phiên học đã được lưu.',
+      });
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.message || 'Không thể cập nhật. Vui lòng thử lại.';
+      toast.error(message);
     },
   });
 }

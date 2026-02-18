@@ -23,16 +23,17 @@ import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
 import { SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { format } from 'date-fns';
-import { Archive, ArrowRight, Copy, FileDown, LayoutDashboard, MoreVertical, RotateCw, Trash2 } from 'lucide-react';
+import { Archive, ArrowRight, Copy, FileDown, LayoutDashboard, MoreVertical, Pencil, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
 interface SimulationSessionTableViewProps {
   sessions: SpeakingSimulationSession[];
   onClone?: (session: SpeakingSimulationSession) => void;
+  onEdit?: (session: SpeakingSimulationSession) => void;
 }
 
-export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProps> = ({ sessions, onClone }) => {
+export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProps> = ({ sessions, onClone, onEdit }) => {
   const { mutate: archiveSession, isPending: isArchiving } = useArchiveSimulationSession();
   const { mutate: unarchiveSession, isPending: isUnarchiving } = useUnarchiveSimulationSession();
   const { mutate: deleteSession, isPending: isDeleting } = useDeleteSimulationSession();
@@ -182,6 +183,15 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48">
+                        {!isDeleted && (
+                          <DropdownMenuItem 
+                            className="gap-2 cursor-pointer" 
+                            onClick={() => onEdit?.(session)}
+                          >
+                            <Pencil size={14} />
+                            Chỉnh sửa
+                          </DropdownMenuItem>
+                        )}
                         {!isDeleted && (
                           <DropdownMenuItem 
                             className="gap-2 cursor-pointer" 

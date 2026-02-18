@@ -13,6 +13,7 @@ import { LayoutGrid, List } from 'lucide-react';
 
 import { CloneSessionDialog } from '@/components/pages/learning/speaking/CloneSessionDialog';
 import { CreateSessionDialog } from '@/components/pages/learning/speaking/CreateSessionDialog';
+import { EditSessionDialog } from '@/components/pages/learning/speaking/EditSessionDialog';
 import { SimulationSessionCard } from '@/components/pages/learning/speaking/SimulationSessionCard';
 import { SimulationSessionFilters } from '@/components/pages/learning/speaking/SimulationSessionFilters';
 import { SimulationSessionTableView } from '@/components/pages/learning/speaking/SimulationSessionTableView';
@@ -34,9 +35,18 @@ export const SimulationSessionList: React.FC = () => {
   const [cloneDialogOpen, setCloneDialogOpen] = useState(false);
   const [selectedSessionForClone, setSelectedSessionForClone] = useState<SpeakingSimulationSession | null>(null);
 
+  // Edit Session State
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [selectedSessionForEdit, setSelectedSessionForEdit] = useState<SpeakingSimulationSession | null>(null);
+
   const handleClone = (session: SpeakingSimulationSession) => {
     setSelectedSessionForClone(session);
     setCloneDialogOpen(true);
+  };
+
+  const handleEdit = (session: SpeakingSimulationSession) => {
+    setSelectedSessionForEdit(session);
+    setEditDialogOpen(true);
   };
 
   // Compute effective filters based on current tab
@@ -155,6 +165,7 @@ export const SimulationSessionList: React.FC = () => {
                     key={session.id} 
                     session={session} 
                     onClone={() => handleClone(session)}
+                    onEdit={() => handleEdit(session)}
                   />
                 ))}
               </div>
@@ -162,6 +173,7 @@ export const SimulationSessionList: React.FC = () => {
               <SimulationSessionTableView 
                 sessions={sessions} 
                 onClone={handleClone}
+                onEdit={handleEdit}
               />
             )}
 
@@ -194,6 +206,12 @@ export const SimulationSessionList: React.FC = () => {
         session={selectedSessionForClone}
         open={cloneDialogOpen}
         onOpenChange={setCloneDialogOpen}
+      />
+
+      <EditSessionDialog 
+        session={selectedSessionForEdit}
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
       />
     </div>
   );

@@ -52,6 +52,13 @@ export interface SessionMetadata {
   notes?: string;
 }
 
+export interface UpdateSessionMetadataRequest {
+  name?: string;
+  difficulty?: SpeakingDifficulty;
+  source?: string;
+  notes?: string;
+}
+
 export interface Question {
   id: string;
   questionText: string;

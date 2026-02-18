@@ -111,6 +111,19 @@ public class SpeakingSimulationController {
     }
 
     /**
+     * Update session title and metadata (difficulty, source, notes). Partial update.
+     */
+    @PatchMapping("/{id}")
+    public ResponseEntity<SimulationSessionResponse> updateSessionMetadata(
+            @CurrentUser User user,
+            @PathVariable String id,
+            @RequestBody UpdateSessionMetadataRequest request) {
+        log.info("Updating session metadata: {} for user: {}", id, user.getId());
+        SpeakingSimulationSession session = simulationService.updateSessionMetadata(id, user.getId(), request);
+        return ResponseEntity.ok(speakingMapper.toResponse(session));
+    }
+
+    /**
      * Unarchive a session
      */
     @PostMapping("/{id}/unarchive")

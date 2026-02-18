@@ -16,15 +16,16 @@ import { getNextInProgressPart } from "@/lib/speaking-utils";
 import { cn } from "@/lib/utils";
 import { SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
 import { format } from "date-fns";
-import { Archive, ArrowRight, Award, Clock, Copy, FileDown, LayoutDashboard, MoreVertical, RotateCw, Target, Trash2 } from "lucide-react";
+import { Archive, ArrowRight, Award, Clock, Copy, FileDown, LayoutDashboard, MoreVertical, Pencil, RotateCw, Target, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 interface SimulationSessionCardProps {
   session: SpeakingSimulationSession;
   onClone?: () => void;
+  onEdit?: () => void;
 }
 
-export const SimulationSessionCard = ({ session, onClone }: SimulationSessionCardProps) => {
+export const SimulationSessionCard = ({ session, onClone, onEdit }: SimulationSessionCardProps) => {
   const { id, name, part1Topic, part1Subtopic, part2And3Topic, part2And3Subtopic, overallStatus, gradingMode, createdAt, updatedAt, completedParts, totalActiveParts, gradingSummary, currentPart, selectedParts } = session;
   
   const status = SPEAKING_SESSION_STATUS_MAP[overallStatus];
@@ -86,6 +87,15 @@ export const SimulationSessionCard = ({ session, onClone }: SimulationSessionCar
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
+              {!isDeleted && (
+                <DropdownMenuItem 
+                  className="gap-2 cursor-pointer" 
+                  onClick={onEdit}
+                >
+                  <Pencil size={14} />
+                  Chỉnh sửa
+                </DropdownMenuItem>
+              )}
               {!isDeleted && (
                 <DropdownMenuItem 
                   className="gap-2 cursor-pointer" 

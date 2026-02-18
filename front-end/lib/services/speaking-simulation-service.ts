@@ -10,7 +10,8 @@ import {
     SpeakingSimulationSession,
     SpeakingSimulationSessionFilter,
     SubmitPartRequest,
-    SubmitResponseRequest
+    SubmitResponseRequest,
+    UpdateSessionMetadataRequest
 } from '@/types/speaking-simulation';
 
 interface PaginatedSessionsResponse {
@@ -77,6 +78,20 @@ export const speakingSimulationService = {
    */
   unarchiveSession: async (id: string): Promise<SpeakingSimulationSession> => {
     const response = await apiClient.post<SpeakingSimulationSession>(`/api/v1/speaking/simulation/sessions/${id}/unarchive`);
+    return response.data;
+  },
+
+  /**
+   * Update session title and metadata (difficulty, source, notes). Partial update.
+   */
+  updateSessionMetadata: async (
+    id: string,
+    request: UpdateSessionMetadataRequest
+  ): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.patch<SpeakingSimulationSession>(
+      `/api/v1/speaking/simulation/sessions/${id}`,
+      request
+    );
     return response.data;
   },
 

@@ -218,6 +218,37 @@ public class SpeakingSimulationService {
     }
 
     /**
+     * Updates session title (name) and metadata (difficulty, source, notes). Partial update: only non-null fields are applied.
+     */
+    public SpeakingSimulationSession updateSessionMetadata(String id, Long userId, UpdateSessionMetadataRequest request) {
+        log.info("Updating session metadata for session: {} by user: {}", id, userId);
+        SpeakingSimulationSession session = getSessionById(id, userId);
+        var config = session.getConfig();
+        if (config == null) {
+            config = SpeakingSimulationSession.SessionConfig.builder().build();
+            session.setConfig(config);
+        }
+
+        if (request.getName() != null) {
+            config.setName(request.getName());
+        }
+
+        if (request.getDifficulty() != null || request.getSource() != null || request.getNotes() != null) {
+            SpeakingSimulationSession.SessionMetadata meta = config.getMetadata();
+            if (meta == null) {
+                meta = SpeakingSimulationSession.SessionMetadata.builder().build();
+                config.setMetadata(meta);
+            }
+            if (request.getDifficulty() != null) meta.setDifficulty(request.getDifficulty());
+            if (request.getSource() != null) meta.setSource(request.getSource());
+            if (request.getNotes() != null) meta.setNotes(request.getNotes());
+        }
+
+        session.setUpdatedAt(System.currentTimeMillis());
+        return sessionRepository.save(session);
+    }
+
+    /**
      * Lists sessions with filtering and pagination using dynamic query
      */
     public Page<SpeakingSimulationSession> getSessions(Long userId, SimulationSessionFilter filter, Pageable pageable) {

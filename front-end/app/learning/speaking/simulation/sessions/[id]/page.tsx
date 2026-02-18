@@ -1,5 +1,6 @@
 "use client";
 
+import { EditSessionDialog } from '@/components/pages/learning/speaking/EditSessionDialog';
 import { FinalGradingSection } from '@/components/pages/learning/speaking/session-detail/FinalGradingSection';
 import { SpeakingJourneyPath } from '@/components/pages/learning/speaking/session-detail/SpeakingJourneyPath';
 import { SpeakingPartPreview } from '@/components/pages/learning/speaking/session-detail/SpeakingPartPreview';
@@ -13,13 +14,15 @@ import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
 import { SessionStatus } from '@/types/speaking-simulation';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useState } from 'react';
 
 export default function SpeakingSessionDetailPage() {
   const params = useParams();
   const id = params.id as string;
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   const { data: session, isLoading, error } = useSimulationSession(id);
 
@@ -83,6 +86,14 @@ export default function SpeakingSessionDetailPage() {
         backHref="/learning/speaking/simulation/sessions"
       >
         <div className="flex gap-3">
+          <Button
+            variant="outline"
+            size="md"
+            startIcon={<Pencil size={18} />}
+            onClick={() => setEditDialogOpen(true)}
+          >
+            Chỉnh sửa
+          </Button>
           <Link href={getStartRoute()}>
             <Button size="md" className="font-bold" 
             endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" />}>
@@ -91,6 +102,12 @@ export default function SpeakingSessionDetailPage() {
           </Link>
         </div>
       </PageHeader>
+
+      <EditSessionDialog
+        session={session}
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+      />
 
       <SpeakingSessionStats session={session} />
 
