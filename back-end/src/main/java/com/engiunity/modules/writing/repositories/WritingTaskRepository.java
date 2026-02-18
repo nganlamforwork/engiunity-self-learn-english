@@ -13,7 +13,11 @@ import java.util.Optional;
 @Repository
 public interface WritingTaskRepository extends MongoRepository<WritingTask, String> {
 
+    Page<WritingTask> findAll(Pageable pageable);
+
     Page<WritingTask> findBySource(TaskSource source, Pageable pageable);
+
+    Page<WritingTask> findByTaskType(TaskType taskType, Pageable pageable);
 
     Page<WritingTask> findBySourceAndTaskType(TaskSource source, TaskType taskType, Pageable pageable);
 

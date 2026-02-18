@@ -8,6 +8,8 @@ import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.AdminUpdateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.WritingTaskResponse;
+import com.engiunity.modules.writing.entities.TaskSource;
+import com.engiunity.modules.writing.entities.TaskType;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -18,9 +20,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
- * Admin API for uploading and managing SYSTEM writing exam tasks (Task 1 & Task 2).
+ * Admin API for uploading and managing writing exam tasks (all sources: SYSTEM, USER, AI).
  * "Task" = đề thi (exam task), not the text prompt sent to the AI model.
- * All endpoints require ADMIN or SUPERADMIN role.
+ * All endpoints require ADMIN or SUPERADMIN role. List supports server-side filter by source and taskType.
  */
 @RestController
 @RequestMapping("/admin/writing/tasks")
@@ -45,19 +47,21 @@ public class AdminWritingTaskController {
     }
 
     /**
-     * List SYSTEM tasks with pagination.
-     * Query: page, size, sort (e.g. sort=createdAt,desc).
+     * List tasks with pagination. Filter on BE: source (SYSTEM, USER, AI) and/or taskType (TASK_1, TASK_2).
+     * Query: page, size, sort (e.g. sort=createdAt,desc), source (optional), taskType (optional).
      */
     @GetMapping
     public ResponseEntity<ApiResponse<Page<WritingTaskResponse>>> list(
             @PageableDefault(size = 20, sort = "createdAt") Pageable pageable,
+            @RequestParam(required = false) TaskSource source,
+            @RequestParam(required = false) TaskType taskType,
             @CurrentUser User currentUser) {
-        Page<WritingTaskResponse> page = writingTaskService.listSystemTasks(pageable, currentUser);
+        Page<WritingTaskResponse> page = writingTaskService.listTasks(pageable, source, taskType, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Tasks retrieved successfully", page));
     }
 
     /**
-     * Get one SYSTEM task by id.
+     * Get one task by id (any source).
      */
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<WritingTaskResponse>> getById(
@@ -81,7 +85,7 @@ public class AdminWritingTaskController {
     }
 
     /**
-     * Delete a SYSTEM task.
+     * Delete a task (any source).
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> delete(

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Users, LayoutDashboard, Settings, LogOut, ChevronLeft } from "lucide-react";
+import { Users, LayoutDashboard, Settings, LogOut, ChevronLeft, FileText } from "lucide-react";
 import { SidebarBrand } from "@/components/sidebar-brand";
 import {
   Sidebar,
@@ -32,6 +32,11 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
       title: "Quản lý người dùng",
       icon: Users,
       href: "/admin/users",
+    },
+    {
+      title: "Đề thi Writing",
+      icon: FileText,
+      href: "/admin/writing",
     },
     {
       title: "Cài đặt hệ thống",

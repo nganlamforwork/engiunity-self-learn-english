@@ -20,17 +20,18 @@ This feature provides an **IELTS Writing mock test** experience: users choose or
 
 ### 1.2 Users and Permissions
 
+**We do not support:** learners as a separate role, or sharing tasks between users. Each user sees only SYSTEM tasks (visible to all) and their own USER/AI tasks.
+
 | User type | Can list tasks | Can create | Can edit name/metadata | Can delete | Can start attempt | Can view grading / sample answers |
 |-----------|----------------|------------|------------------------|------------|-------------------|-----------------------------------|
-| **Learner** (any logged-in user) | SYSTEM + shared USER | — | — | — | Any task they can see | Own attempts only |
-| **User (owner)** | SYSTEM + own USER/AI | USER, AI (Task 2) | Own USER/AI tasks | Own USER/AI | Any | Own attempts |
-| **Admin / Superadmin** | All | SYSTEM (Task 1 & 2) | SYSTEM (+ optionally any) | SYSTEM (+ optionally any) | Any | — |
+| **User** (logged-in) | SYSTEM + own USER/AI | USER, AI (Task 2) | Own USER/AI tasks | Own USER/AI | Any task they can see | Own attempts only |
+| **Admin / Superadmin** | All (admin API: SYSTEM) | SYSTEM (Task 1 & Task 2) | SYSTEM (+ optionally any) | SYSTEM (+ optionally any) | Any | — |
 
 **Rules (DO / DON'T):**
 
 - **DO** enforce ownership: a user can only edit/delete tasks where they are `ownerId` (USER/AI) or they have admin role (SYSTEM).
 - **DON'T** allow changing `source`, `taskType`, `body`, `illustrationImageUrl`, `topic`, `subtopic`, `createdBy`, `ownerId` via the **edit** (PATCH) endpoint; PATCH is for **name and metadata only**.
-- **DO** allow listing SYSTEM tasks to all logged-in users; USER tasks only to owner (and optionally admins if product rule says so); AI tasks only to owner.
+- **DO** allow listing SYSTEM tasks to all logged-in users; USER/AI tasks only to owner. **DON'T** support sharing tasks between users or a separate "learner" role.
 
 ---
 

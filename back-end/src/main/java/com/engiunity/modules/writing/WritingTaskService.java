@@ -10,6 +10,7 @@ import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.AdminUpdateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.WritingTaskResponse;
 import com.engiunity.modules.writing.entities.TaskSource;
+import com.engiunity.modules.writing.entities.TaskType;
 import com.engiunity.modules.writing.entities.WritingTask;
 import com.engiunity.modules.writing.repositories.WritingTaskRepository;
 import lombok.RequiredArgsConstructor;
@@ -71,39 +72,42 @@ public class WritingTaskService {
     }
 
     /**
-     * List SYSTEM tasks (admin). Paginated.
+     * List tasks (admin). Paginated. Optional filter by source and/or taskType (filter on BE for scale).
      */
     @Transactional(readOnly = true)
-    public Page<WritingTaskResponse> listSystemTasks(Pageable pageable, User admin) {
+    public Page<WritingTaskResponse> listTasks(Pageable pageable, TaskSource source, TaskType taskType, User admin) {
         validateAdmin(admin);
-        return writingTaskRepository.findBySource(TaskSource.SYSTEM, pageable)
-                .map(WritingTaskResponse::fromEntity);
+        if (source != null && taskType != null) {
+            return writingTaskRepository.findBySourceAndTaskType(source, taskType, pageable)
+                    .map(WritingTaskResponse::fromEntity);
+        }
+        if (source != null) {
+            return writingTaskRepository.findBySource(source, pageable).map(WritingTaskResponse::fromEntity);
+        }
+        if (taskType != null) {
+            return writingTaskRepository.findByTaskType(taskType, pageable).map(WritingTaskResponse::fromEntity);
+        }
+        return writingTaskRepository.findAll(pageable).map(WritingTaskResponse::fromEntity);
     }
 
     /**
-     * Get one task by id. Admin can get any SYSTEM task.
+     * Get one task by id. Admin can get any task (SYSTEM, USER, AI).
      */
     @Transactional(readOnly = true)
     public WritingTaskResponse getById(String id, User admin) {
         validateAdmin(admin);
         WritingTask task = writingTaskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
-        if (task.getSource() != TaskSource.SYSTEM) {
-            throw new ForbiddenException(ErrorCode.FORBIDDEN);
-        }
         return WritingTaskResponse.fromEntity(task);
     }
 
     /**
-     * PATCH: update only name and metadata. Admin for SYSTEM tasks.
+     * PATCH: update only name and metadata. Admin can update any task.
      */
     public WritingTaskResponse updateTaskMetadata(String id, AdminUpdateWritingTaskRequest request, User admin) {
         validateAdmin(admin);
         WritingTask task = writingTaskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
-        if (task.getSource() != TaskSource.SYSTEM) {
-            throw new ForbiddenException(ErrorCode.FORBIDDEN);
-        }
 
         boolean hasUpdate = false;
         if (request.getName() != null) {
@@ -144,15 +148,12 @@ public class WritingTaskService {
     }
 
     /**
-     * Delete a SYSTEM task. Admin only.
+     * Delete a task. Admin can delete any task (SYSTEM, USER, AI).
      */
     public void deleteTask(String id, User admin) {
         validateAdmin(admin);
         WritingTask task = writingTaskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
-        if (task.getSource() != TaskSource.SYSTEM) {
-            throw new ForbiddenException(ErrorCode.FORBIDDEN);
-        }
         writingTaskRepository.delete(task);
     }
 

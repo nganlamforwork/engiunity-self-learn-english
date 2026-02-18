@@ -26,6 +26,8 @@ interface TopicSelectorProps {
   onTopicChange: (value: string) => void;
   onSubtopicChange: (value: string) => void;
   error?: string;
+  /** When "form", uses compact styling to match form dialogs (h-10, FormLabel-style, no card border, no info note). Default keeps original card style. */
+  variant?: "default" | "form";
 }
 
 export const TopicSelector: React.FC<TopicSelectorProps> = ({
@@ -34,8 +36,10 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
   subtopicValue,
   onTopicChange,
   onSubtopicChange,
-  error
+  error,
+  variant = "default",
 }) => {
+  const isForm = variant === "form";
   const [openTopic, setOpenTopic] = useState(false);
   const [openSubtopic, setOpenSubtopic] = useState(false);
   const [topicSearch, setTopicSearch] = useState("");
@@ -57,12 +61,18 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
   }));
 
   return (
-    <div className={cn("p-2 rounded-lg border bg-card transition-colors space-y-2", error && "border-destructive/50")}>
-      <h4 className="text-sm font-bold text-primary">{label}</h4>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start mt-0">
+    <div className={cn(
+      isForm ? "space-y-4" : "p-2 rounded-lg border bg-card transition-colors space-y-2",
+      !isForm && error && "border-destructive/50"
+    )}>
+      {!isForm && <h4 className="text-sm font-bold text-primary">{label}</h4>}
+      <div className={cn("grid grid-cols-1 sm:grid-cols-2 gap-4 items-start", isForm ? "" : "mt-0")}>
         {/* Main Topic Selection */}
         <div className="space-y-1 relative">
-          <label className="text-xs font-semibold text-foreground flex items-center gap-1 h-5">
+          <label className={cn(
+            "flex items-center gap-1 h-5",
+            isForm ? "text-sm font-medium text-foreground" : "text-xs font-semibold text-foreground"
+          )}>
             Chủ đề chính
             <span className="text-destructive">*</span>
           </label>
@@ -73,7 +83,10 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
                 role="combobox"
                 aria-expanded={openTopic}
                 className={cn(
-                  "w-full justify-between h-auto py-2 px-3 text-xs font-normal border-muted-foreground/20 hover:border-primary/50 transition-colors",
+                  "w-full justify-between border-input",
+                  isForm
+                    ? "h-10 text-sm font-normal"
+                    : "h-auto py-2 px-3 text-xs font-normal border-muted-foreground/20 hover:border-primary/50 transition-colors",
                   !topicValue && "text-muted-foreground"
                 )}
               >
@@ -160,7 +173,12 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
 
         {/* Subtopic Selection */}
         <div className="space-y-1">
-          <label className="text-xs font-semibold text-foreground flex items-center h-5">Chủ đề phụ / Từ khóa</label>
+          <label className={cn(
+            "flex items-center h-5",
+            isForm ? "text-sm font-medium text-foreground" : "text-xs font-semibold text-foreground"
+          )}>
+            Chủ đề phụ / Từ khóa
+          </label>
           <Popover open={openSubtopic} onOpenChange={setOpenSubtopic}>
             <PopoverTrigger asChild>
               <Button
@@ -168,7 +186,10 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
                 role="combobox"
                 aria-expanded={openSubtopic}
                 className={cn(
-                  "w-full justify-between h-auto py-2 px-3 text-xs font-normal border-muted-foreground/20 hover:border-primary/50 transition-colors",
+                  "w-full justify-between border-input",
+                  isForm
+                    ? "h-10 text-sm font-normal"
+                    : "h-auto py-2 px-3 text-xs font-normal border-muted-foreground/20 hover:border-primary/50 transition-colors",
                   !subtopicValue && "text-muted-foreground"
                 )}
               >
@@ -253,12 +274,14 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
         </div>
       </div>
 
-      <div className="flex gap-2 items-start">
-        <Info className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          <strong>Lưu ý:</strong> Chọn chủ đề cụ thể giúp AI tạo bộ câu hỏi sát thực tế và đa dạng hơn.
-        </p>
-      </div>
+      {!isForm && (
+        <div className="flex gap-2 items-start">
+          <Info className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            <strong>Lưu ý:</strong> Chọn chủ đề cụ thể giúp AI tạo bộ câu hỏi sát thực tế và đa dạng hơn.
+          </p>
+        </div>
+      )}
     </div>
   );
 };
