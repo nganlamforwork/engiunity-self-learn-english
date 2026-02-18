@@ -69,6 +69,12 @@ export const FEATURES: AIFeatureInfo[] = [
     description: "Đánh giá toàn diện cả bài thi Speaking sau khi hoàn thành tất cả các phần.",
     group: "SPEAKING_SIMULATION"
   },
+  { 
+    value: "SPEAKING_EXAMPLE_RESPONSE_GEN", 
+    label: "Tạo câu trả lời mẫu", 
+    description: "Tạo câu trả lời mẫu theo band mục tiêu (REFINE: cải thiện câu trả lời gốc / CREATE: tạo mới hoàn toàn).",
+    group: "SPEAKING_SIMULATION"
+  },
 ];
 
 export const getFeatureInfo = (featureValue: string) => {

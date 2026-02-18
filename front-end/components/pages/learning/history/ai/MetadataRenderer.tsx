@@ -17,9 +17,16 @@ const RENDERERS: Record<string, React.FC<{ metadata: any }>> = {
   GENERAL: ({ metadata }) => <GeneralMetadata metadata={metadata} />,
 };
 
+/**
+ * Feature-specific renderers (override group when metadata shape differs)
+ */
+const FEATURE_RENDERERS: Record<string, React.FC<{ metadata: any }>> = {
+  SPEAKING_EXAMPLE_RESPONSE_GEN: ({ metadata }) => <SpeakingExampleResponseMetadata metadata={metadata} />,
+};
+
 export const MetadataRenderer: React.FC<MetadataRendererProps> = ({ record }) => {
   const featureInfo = getFeatureInfo(record.feature);
-  const Renderer = RENDERERS[featureInfo.group];
+  const Renderer = FEATURE_RENDERERS[record.feature] ?? RENDERERS[featureInfo.group];
   
   if (!Renderer || !record.metadata) return null;
 
@@ -88,6 +95,68 @@ const CamMethodMetadata: React.FC<{ metadata: any }> = ({ metadata }) => {
               </Badge>
             ))}
           </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Specialized renderer for SPEAKING_EXAMPLE_RESPONSE_GEN (same style as SPEAKING_SIMULATION)
+ */
+const SpeakingExampleResponseMetadata: React.FC<{ metadata: any }> = ({ metadata }) => {
+  const sessionId = metadata.id || metadata.sessionId;
+  const modeLabel = metadata.mode === "CREATE" ? "Tạo mới hoàn toàn" : metadata.mode === "REFINE" ? "Cải thiện câu trả lời" : metadata.mode;
+
+  return (
+    <div className="bg-muted rounded-xl p-4 flex flex-wrap gap-x-8 gap-y-4">
+      {sessionId && (
+        <div className="space-y-1 min-w-[200px]">
+          <p className="text-xs font-semibold text-muted-foreground">Mã phiên học</p>
+          <Link
+            href={`/learning/speaking/simulation/sessions/${sessionId}`}
+            title="Đi tới chi tiết phiên học"
+            className="text-sm font-semibold text-primary hover:underline font-mono"
+          >
+            {sessionId}
+          </Link>
+        </div>
+      )}
+      {metadata.partNumber != null && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Phần thi</p>
+          <p className="text-sm font-semibold">Part {metadata.partNumber}</p>
+        </div>
+      )}
+      {(metadata.partSelect ?? metadata.selectedParts) != null && (
+        <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground font-semibold">Các phần được tạo mẫu</p>
+          <div className="flex flex-wrap gap-1.5">
+            {(typeof (metadata.partSelect ?? metadata.selectedParts) === "string"
+              ? (metadata.partSelect ?? metadata.selectedParts).replace(/[\[\]\s]/g, "").split(",")
+              : Array.isArray(metadata.partSelect ?? metadata.selectedParts)
+                ? (metadata.partSelect ?? metadata.selectedParts)
+                : []
+            ).map((part: string | number) => (
+              <Badge key={part} variant="info" mode="subtle" size="sm">
+                Part {part}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
+      {metadata.bandIncrement != null && metadata.bandIncrement !== "" && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Mức band mục tiêu (+)</p>
+          <p className="text-sm font-semibold">+{metadata.bandIncrement} band</p>
+        </div>
+      )}
+      {metadata.mode && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chế độ</p>
+          <Badge variant="info" mode="subtle" size="sm">
+            {modeLabel}
+          </Badge>
         </div>
       )}
     </div>

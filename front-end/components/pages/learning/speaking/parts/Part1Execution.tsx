@@ -17,7 +17,7 @@ import {
 } from '@/hooks/features/use-speaking-sessions';
 import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { GradingMode, PartStatus } from '@/types/speaking-simulation';
-import { ArrowRight, CheckCircle2, ChevronLeft } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PartSkippedView } from './PartSkippedView';
@@ -262,8 +262,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
           <div className="flex justify-between items-center">
             <div className="flex gap-2">
               {isPending && currentQuestionIndex > 0 && (
-                <Button variant="outline" size="sm" onClick={handlePrevious}>
-                  <ChevronLeft className="mr-2 h-4 w-4" />
+                <Button variant="outline" size="sm" onClick={handlePrevious} startIcon={<ArrowLeft className="h-4 w-4" />}>
                   Câu trước
                 </Button>
               )}
