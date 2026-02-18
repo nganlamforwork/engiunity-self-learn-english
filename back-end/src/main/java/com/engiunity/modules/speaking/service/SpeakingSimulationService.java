@@ -642,6 +642,187 @@ public class SpeakingSimulationService {
     }
 
     /**
+     * Generates example responses for all parts in one go (Final Mode).
+     */
+    public SpeakingSimulationSession generateAllExampleResponsesFinal(String id, Long userId, GenerateExampleResponseRequest request) {
+        log.info("Generating all example responses for session: {} using FINAL mode with target increment: {} and mode: {}", 
+                id, request.getTargetBandIncrement(), request.getMode());
+        SpeakingSimulationSession session = getSessionById(id, userId);
+        
+        if (session.getConfig().getGradingMode() != GradingMode.FINAL) {
+            throw new RuntimeException("This endpoint is only for FINAL grading mode");
+        }
+
+        if (session.getGradingSummary() == null) {
+            throw new RuntimeException("Cannot generate example responses for an ungraded session. Please grade the session first.");
+        }
+
+        var partStates = session.getJourney().getPartStates();
+
+        // Determine which parts to process: must be selected AND not bypassed
+        List<Integer> partsToProcess = session.getConfig().getSelectedParts().entrySet().stream()
+                .filter(Map.Entry::getValue)
+                .map(Map.Entry::getKey)
+                .filter(partNum -> {
+                    if (partNum == 1) return partStates.getPart1().getStatus() != PartStatus.BYPASSED;
+                    if (partNum == 2) return partStates.getPart2().getStatus() != PartStatus.BYPASSED;
+                    if (partNum == 3) return partStates.getPart3().getStatus() != PartStatus.BYPASSED;
+                    return false;
+                })
+                .sorted()
+                .toList();
+
+        if (partsToProcess.isEmpty()) {
+            log.warn("No valid parts to process for example responses in session: {}", id);
+            return session;
+        }
+
+        // Gather context ONLY for parts to process
+        String p1Q = "";
+        String p1R = "";
+        if (partsToProcess.contains(1)) {
+            p1Q = formatQuestions(session.getContent().getPart1().getQuestions());
+            p1R = formatResponses(session.getContent().getPart1().getResponses());
+        }
+        
+        String p2Q = "";
+        String p2R = "";
+        if (partsToProcess.contains(2)) {
+            p2Q = formatPart2CueCard(session);
+            p2R = session.getContent().getPart2().getMainResponse();
+        }
+        
+        String p3Q = "";
+        String p3R = "";
+        if (partsToProcess.contains(3)) {
+            p3Q = formatQuestions(session.getContent().getPart3().getQuestions());
+            p3R = formatResponses(session.getContent().getPart3().getResponses());
+        }
+
+        Double currentOverallBand = null;
+        if (session.getGradingSummary() != null) {
+            currentOverallBand = session.getGradingSummary().getOverallBand();
+        }
+
+        // Call AI Service
+        Map<Integer, SpeakingSimulationSession.SimulationContent.SuggestedResponseSet> resultMap = 
+                speakingAIService.generateAllExampleResponsesFinal(
+                        userId.toString(),
+                        id,
+                        partsToProcess,
+                        session.getConfig().getPart1Topic(),
+                        session.getConfig().getPart2And3Topic(),
+                        p1Q, p1R,
+                        p2Q, p2R,
+                        p3Q, p3R,
+                        currentOverallBand,
+                        request.getTargetBandIncrement(),
+                        request.getMode().name()
+                );
+
+        // Update session
+        if (resultMap.containsKey(1)) {
+            session.getContent().getPart1().getSuggestedResponseSets().add(resultMap.get(1));
+        }
+        if (resultMap.containsKey(2)) {
+            session.getContent().getPart2().getSuggestedResponseSets().add(resultMap.get(2));
+        }
+        if (resultMap.containsKey(3)) {
+            session.getContent().getPart3().getSuggestedResponseSets().add(resultMap.get(3));
+        }
+
+        session.setUpdatedAt(System.currentTimeMillis());
+        return sessionRepository.save(session);
+    }
+
+    /**
+     * Generates example responses for a specific part by gathering context and calling AI.
+     */
+    public SpeakingSimulationSession generateExampleResponses(String id, Integer partNumber, Long userId, GenerateExampleResponseRequest request) {
+        log.info("Generating example responses for session: {} Part: {} (Mode: {})", id, partNumber, request.getMode());
+        SpeakingSimulationSession session = getSessionById(id, userId);
+        
+        // Validate grading exists
+        com.engiunity.modules.speaking.entities.SpeakingSimulationSession.SimulationContent.PartGrading grading = null;
+        if (partNumber == 1) grading = session.getContent().getPart1().getGrading();
+        else if (partNumber == 2) grading = session.getContent().getPart2().getGrading();
+        else if (partNumber == 3) grading = session.getContent().getPart3().getGrading();
+
+        if (grading == null) {
+            throw new RuntimeException("Cannot generate example responses for an ungraded part. Please grade Part " + partNumber + " first.");
+        }
+        
+        // Gather Context
+        String topic = partNumber == 1 ? session.getConfig().getPart1Topic() : session.getConfig().getPart2And3Topic();
+        String questions = "";
+        String responses = "";
+        Double currentBand = null;
+
+        if (partNumber == 1) {
+            questions = formatQuestions(session.getContent().getPart1().getQuestions());
+            responses = formatResponses(session.getContent().getPart1().getResponses());
+            if (session.getContent().getPart1().getGrading() != null) {
+                currentBand = session.getContent().getPart1().getGrading().getOverallBand();
+            }
+        } else if (partNumber == 2) {
+            questions = formatPart2CueCard(session);
+            responses = session.getContent().getPart2().getMainResponse();
+            if (session.getContent().getPart2().getGrading() != null) {
+                currentBand = session.getContent().getPart2().getGrading().getOverallBand();
+            }
+        } else if (partNumber == 3) {
+            questions = formatQuestions(session.getContent().getPart3().getQuestions());
+            responses = formatResponses(session.getContent().getPart3().getResponses());
+            if (session.getContent().getPart3().getGrading() != null) {
+                currentBand = session.getContent().getPart3().getGrading().getOverallBand();
+            }
+        }
+
+        // Call AI Service
+        SpeakingSimulationSession.SimulationContent.SuggestedResponseSet suggestionSet = 
+                speakingAIService.generateExampleResponses(
+                        userId.toString(),
+                        id,
+                        partNumber,
+                        request.getMode().name(),
+                        request.getTargetBandIncrement(),
+                        topic,
+                        questions,
+                        responses,
+                        currentBand
+                );
+
+        // Update session
+        if (partNumber == 1) {
+            session.getContent().getPart1().getSuggestedResponseSets().add(suggestionSet);
+        } else if (partNumber == 2) {
+            session.getContent().getPart2().getSuggestedResponseSets().add(suggestionSet);
+        } else if (partNumber == 3) {
+            session.getContent().getPart3().getSuggestedResponseSets().add(suggestionSet);
+        }
+
+        return sessionRepository.save(session);
+    }
+
+    private String formatQuestions(List<SpeakingSimulationSession.SimulationContent.Question> questions) {
+        if (questions == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < questions.size(); i++) {
+            sb.append("Q").append(i + 1).append(": ").append(questions.get(i).getQuestionText()).append("\n");
+        }
+        return sb.toString();
+    }
+
+    private String formatResponses(List<SpeakingSimulationSession.SimulationContent.Response> responses) {
+        if (responses == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < responses.size(); i++) {
+            sb.append("A").append(i + 1).append(": ").append(responses.get(i).getResponseText()).append("\n");
+        }
+        return sb.toString();
+    }
+
+    /**
      * Gets overall session summary with all parts grading.
      */
     public SessionSummaryResponse getSessionSummary(String id, Long userId) {

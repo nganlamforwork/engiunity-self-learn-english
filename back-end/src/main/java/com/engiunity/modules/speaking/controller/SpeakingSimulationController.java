@@ -204,6 +204,36 @@ public class SpeakingSimulationController {
     }
 
     /**
+     * Generate AI example responses for a part
+     */
+    @PostMapping("/{id}/parts/{partNum}/example-responses")
+    public ResponseEntity<SimulationSessionResponse> generateExampleResponses(
+            @CurrentUser User user,
+            @PathVariable String id,
+            @PathVariable Integer partNum,
+            @RequestBody GenerateExampleResponseRequest request) {
+        
+        log.info("Generating example responses for session: {} part: {} by user: {}", id, partNum, user.getId());
+        request.setPartNumber(partNum);
+        SpeakingSimulationSession session = simulationService.generateExampleResponses(id, partNum, user.getId(), request);
+        return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
+    }
+
+    /**
+     * Generate AI example responses for ALL parts (FINAL mode only)
+     */
+    @PostMapping("/{id}/example-responses-all")
+    public ResponseEntity<SimulationSessionResponse> generateAllExampleResponses(
+            @CurrentUser User user,
+            @PathVariable String id,
+            @RequestBody GenerateExampleResponseRequest request) {
+        
+        log.info("Generating ALL example responses for session: {} by user: {} with target increment: {}", id, user.getId(), request.getTargetBandIncrement());
+        SpeakingSimulationSession session = simulationService.generateAllExampleResponsesFinal(id, user.getId(), request);
+        return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));
+    }
+
+    /**
      * Download CSV template for manual question import
      */
     @GetMapping("/templates/csv")

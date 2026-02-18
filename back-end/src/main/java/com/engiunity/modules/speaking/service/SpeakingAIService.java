@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -226,6 +227,154 @@ public class SpeakingAIService {
         } catch (Exception e) {
             log.error("Failed to parse grading response for Part {}: {}", partNumber, cleanedContent, e);
             throw new RuntimeException("AI grading failed for Part " + partNumber, e);
+        }
+    }
+
+    /**
+     * Generates example responses for a specific part.
+     */
+    public SimulationContent.SuggestedResponseSet generateExampleResponses(
+            String userId,
+            String sessionId,
+            Integer partNumber,
+            String mode,
+            Double targetIncrement,
+            String topic,
+            String contextQuestions,
+            String userResponses,
+            Double currentBand) {
+        
+        log.info("Generating example responses for Part {} (Mode: {}) for user: {}", partNumber, mode, userId);
+
+        SpeakingPrompts.PromptBundle bundle = speakingPrompts.getExampleResponsePrompt(
+                partNumber, mode, targetIncrement, topic, contextQuestions, userResponses, currentBand
+        );
+
+        AIRequest aiRequest = AIRequest.builder()
+                .feature(AIFeature.SPEAKING_EXAMPLE_RESPONSE_GEN)
+                .systemInstruction(bundle.system())
+                .prompt(bundle.user())
+                .responseFormat(AIResponseFormat.JSON)
+                .metadata(Map.of(
+                        "sessionId", sessionId != null ? sessionId : "",
+                        "partNumber", String.valueOf(partNumber),
+                        "bandIncrement", String.valueOf(targetIncrement),
+                        "mode", mode
+                ))
+                .build();
+
+        AIResponse response = aiOrchestrator.generateContent(userId, aiRequest);
+        String cleanedContent = response.getContent().replaceAll("```json|```", "").trim();
+
+        try {
+            JsonNode root = objectMapper.readTree(cleanedContent);
+            Double bandScore = root.has("bandScore") ? root.get("bandScore").asDouble() : (currentBand != null ? currentBand + targetIncrement : 7.0);
+            
+            List<SimulationContent.SuggestedResponseItem> items = new ArrayList<>();
+            if (root.has("responses") && root.get("responses").isArray()) {
+                for (JsonNode node : root.get("responses")) {
+                    items.add(SimulationContent.SuggestedResponseItem.builder()
+                            .questionId(node.has("questionId") ? node.get("questionId").asText() : null)
+                            .content(node.get("content").asText())
+                            .explanation(node.has("explanation") ? node.get("explanation").asText() : null)
+                            .build());
+                }
+            }
+
+            return SimulationContent.SuggestedResponseSet.builder()
+                    .bandScore(bandScore)
+                    .type(mode)
+                    .generatedAt(System.currentTimeMillis())
+                    .responses(items)
+                    .build();
+
+        } catch (Exception e) {
+            log.error("Failed to parse example response JSON for Part {}: {}", partNumber, cleanedContent, e);
+            throw new RuntimeException("AI generation failed to return valid JSON", e);
+        }
+    }
+
+    /**
+     * Generates example responses for all parts in one go (Final Mode).
+     */
+    public Map<Integer, SimulationContent.SuggestedResponseSet> generateAllExampleResponsesFinal(
+            String userId,
+            String sessionId,
+            List<Integer> selectedParts,
+            String part1Topic,
+            String part2And3Topic,
+            String part1Questions,
+            String part1Responses,
+            String part2CueCard,
+            String part2Response,
+            String part3Questions,
+            String part3Responses,
+            Double currentOverallBand,
+            Double targetIncrement,
+            String mode) {
+        
+        log.info("Generating all example responses for user: {} using FINAL mode with target increment: {} and mode: {}", userId, targetIncrement, mode);
+
+        SpeakingPrompts.PromptBundle bundle = speakingPrompts.getExampleResponseFinalPrompt(
+                selectedParts, part1Topic, part2And3Topic, 
+                part1Questions, part1Responses, part2CueCard, part2Response, 
+                part3Questions, part3Responses, currentOverallBand, targetIncrement, mode
+        );
+
+        AIRequest aiRequest = AIRequest.builder()
+                .feature(AIFeature.SPEAKING_EXAMPLE_RESPONSE_GEN)
+                .systemInstruction(bundle.system())
+                .prompt(bundle.user())
+                .responseFormat(AIResponseFormat.JSON)
+                .metadata(Map.of(
+                        "sessionId", sessionId != null ? sessionId : "",
+                        "partSelect", selectedParts.toString(),
+                        "bandIncrement", String.valueOf(targetIncrement),
+                        "mode", mode
+                ))
+                .build();
+
+        AIResponse response = aiOrchestrator.generateContent(userId, aiRequest);
+        String cleanedContent = response.getContent().replaceAll("```json|```", "").trim();
+
+        try {
+            JsonNode root = objectMapper.readTree(cleanedContent);
+            JsonNode partsNode = root.get("parts");
+            Map<Integer, SimulationContent.SuggestedResponseSet> resultMap = new HashMap<>();
+
+            if (partsNode != null) {
+                Iterator<Map.Entry<String, JsonNode>> fields = partsNode.fields();
+                while (fields.hasNext()) {
+                    Map.Entry<String, JsonNode> entry = fields.next();
+                    Integer partNum = Integer.parseInt(entry.getKey());
+                    JsonNode partContainer = entry.getValue();
+
+                    Double bandScore = partContainer.has("bandScore") ? partContainer.get("bandScore").asDouble() : (currentOverallBand != null ? currentOverallBand + targetIncrement : 7.0);
+                    
+                    List<SimulationContent.SuggestedResponseItem> items = new ArrayList<>();
+                    if (partContainer.has("responses") && partContainer.get("responses").isArray()) {
+                        for (JsonNode node : partContainer.get("responses")) {
+                            items.add(SimulationContent.SuggestedResponseItem.builder()
+                                    .questionId(node.has("questionId") ? node.get("questionId").asText() : null)
+                                    .content(node.get("content").asText())
+                                    .explanation(node.has("explanation") ? node.get("explanation").asText() : null)
+                                    .build());
+                        }
+                    }
+
+                    resultMap.put(partNum, SimulationContent.SuggestedResponseSet.builder()
+                            .bandScore(bandScore)
+                            .type(mode)
+                            .generatedAt(System.currentTimeMillis())
+                            .responses(items)
+                            .build());
+                }
+            }
+            return resultMap;
+
+        } catch (Exception e) {
+            log.error("Failed to parse FINAL example response JSON for user {}: {}", userId, cleanedContent, e);
+            throw new RuntimeException("AI generation failed to return valid JSON", e);
         }
     }
 

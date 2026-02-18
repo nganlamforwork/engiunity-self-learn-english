@@ -21,6 +21,8 @@ public class SpeakingPrompts {
     private static final String PATH_QUESTION_GEN = "prompts/speaking/question_generation.txt";
     private static final String PATH_GRADING_PER_PART = "prompts/speaking/grading_per_part.txt";
     private static final String PATH_GRADING_FINAL = "prompts/speaking/grading_final.txt";
+    private static final String PATH_EXAMPLE_RESPONSE_GEN = "prompts/speaking/example_response_generation.txt";
+    private static final String PATH_EXAMPLE_RESPONSE_FINAL = "prompts/speaking/example_response_final.txt";
 
     /**
      * Data class to hold a split AI prompt (System + User).
@@ -126,6 +128,80 @@ public class SpeakingPrompts {
                         .replace("{part2CueCard}", part2CueCard != null ? part2CueCard : "")
                         .replace("{part2Response}", part2Response != null ? part2Response : "")
                         .replace("{part3QuestionsAndResponses}", part3QuestionsAndResponses != null ? part3QuestionsAndResponses : "")
+        );
+    }
+
+    /**
+     * Prompt for generating example responses (REFINE or CREATE mode).
+     */
+    public PromptBundle getExampleResponsePrompt(
+            Integer partNumber,
+            String mode,
+            Double targetIncrement,
+            String topic,
+            String contextQuestions,
+            String userResponses,
+            Double currentBand) {
+        
+        PromptBundle bundle = loadAndSplit(PATH_EXAMPLE_RESPONSE_GEN);
+        
+        return new PromptBundle(
+                bundle.system()
+                        .replace("{partNumber}", String.valueOf(partNumber))
+                        .replace("{mode}", mode)
+                        .replace("{targetIncrement}", String.valueOf(targetIncrement)),
+                bundle.user()
+                        .replace("{partNumber}", String.valueOf(partNumber))
+                        .replace("{mode}", mode)
+                        .replace("{targetIncrement}", String.valueOf(targetIncrement))
+                        .replace("{topic}", topic != null ? topic : "")
+                        .replace("{contextQuestions}", contextQuestions != null ? contextQuestions : "")
+                        .replace("{userResponses}", userResponses != null ? userResponses : "")
+                        .replace("{currentBand}", currentBand != null ? String.valueOf(currentBand) : "N/A")
+        );
+    }
+
+    /**
+     * Prompt for generating example responses for all parts in one go (Final Mode).
+     */
+    public PromptBundle getExampleResponseFinalPrompt(
+            List<Integer> selectedParts,
+            String part1Topic,
+            String part2And3Topic,
+            String part1Questions,
+            String part1Responses,
+            String part2CueCard,
+            String part2Response,
+            String part3Questions,
+            String part3Responses,
+            Double currentOverallBand,
+            Double targetIncrement,
+            String mode) {
+        
+        PromptBundle bundle = loadAndSplit(PATH_EXAMPLE_RESPONSE_FINAL);
+        
+        String partsRequested = selectedParts.stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining(", "));
+
+        return new PromptBundle(
+                bundle.system()
+                        .replace("{selectedParts}", partsRequested)
+                        .replace("{currentOverallBand}", currentOverallBand != null ? String.valueOf(currentOverallBand) : "N/A")
+                        .replace("{targetIncrement}", String.valueOf(targetIncrement))
+                        .replace("{mode}", mode),
+                bundle.user()
+                        .replace("{selectedParts}", partsRequested)
+                        .replace("{part1Topic}", part1Topic != null ? part1Topic : "")
+                        .replace("{part2And3Topic}", part2And3Topic != null ? part2And3Topic : "")
+                        .replace("{part1Questions}", part1Questions != null ? part1Questions : "")
+                        .replace("{part1Responses}", part1Responses != null ? part1Responses : "")
+                        .replace("{part2CueCard}", part2CueCard != null ? part2CueCard : "")
+                        .replace("{part2Response}", part2Response != null ? part2Response : "")
+                        .replace("{part3Questions}", part3Questions != null ? part3Questions : "")
+                        .replace("{part3Responses}", part3Responses != null ? part3Responses : "")
+                        .replace("{targetIncrement}", String.valueOf(targetIncrement))
+                        .replace("{mode}", mode)
         );
     }
 }
