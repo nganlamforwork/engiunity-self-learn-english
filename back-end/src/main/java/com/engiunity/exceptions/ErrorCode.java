@@ -28,7 +28,10 @@ public enum ErrorCode {
     SELF_DELETION_FORBIDDEN("You cannot delete your own account", "SELF_DELETION_FORBIDDEN"),
 
     // Speaking simulation errors
-    SPEAKING_SAMPLE_EXISTS("Example response with the same mode and band increment already exists", "SPEAKING_SAMPLE_EXISTS");
+    SPEAKING_SAMPLE_EXISTS("Example response with the same mode and band increment already exists", "SPEAKING_SAMPLE_EXISTS"),
+
+    // Writing module
+    WRITING_TASK_NOT_FOUND("Writing task not found", "WRITING_TASK_NOT_FOUND");
 
     private final String message;
     private final String code;

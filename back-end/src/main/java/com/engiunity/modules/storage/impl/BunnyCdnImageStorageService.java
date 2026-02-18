@@ -22,8 +22,6 @@ import java.net.http.HttpResponse;
 @Service
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.storage.provider", havingValue = "BUNNY_CDN")
-@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
-        prefix = "app.storage.bunny", name = "storage-zone-name", matchIfMissing = false)
 public class BunnyCdnImageStorageService implements ImageStorageService {
 
     private final StorageProperties properties;

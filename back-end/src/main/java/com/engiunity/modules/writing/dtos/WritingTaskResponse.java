@@ -1,0 +1,55 @@
+package com.engiunity.modules.writing.dtos;
+
+import com.engiunity.modules.writing.entities.TaskSource;
+import com.engiunity.modules.writing.entities.TaskType;
+import com.engiunity.modules.writing.entities.WritingTask;
+import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.Instant;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class WritingTaskResponse {
+
+    private String id;
+    private TaskSource source;
+    private TaskType taskType;
+    private String name;
+    private String body;
+    private String illustrationImageUrl;
+    private String topic;
+    private String subtopic;
+    private Instant createdAt;
+    private Instant updatedAt;
+    private Long createdBy;
+    private Long ownerId;
+    private WritingTaskDifficulty difficulty;
+    private String sourceLabel;
+    private String notes;
+
+    public static WritingTaskResponse fromEntity(WritingTask task) {
+        return WritingTaskResponse.builder()
+                .id(task.getId())
+                .source(task.getSource())
+                .taskType(task.getTaskType())
+                .name(task.getName())
+                .body(task.getBody())
+                .illustrationImageUrl(task.getIllustrationImageUrl())
+                .topic(task.getTopic())
+                .subtopic(task.getSubtopic())
+                .createdAt(task.getCreatedAt())
+                .updatedAt(task.getUpdatedAt())
+                .createdBy(task.getCreatedBy())
+                .ownerId(task.getOwnerId())
+                .difficulty(task.getDifficulty())
+                .sourceLabel(task.getSourceLabel())
+                .notes(task.getNotes())
+                .build();
+    }
+}

@@ -25,8 +25,6 @@ import java.net.URI;
 @Service
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.storage.provider", havingValue = "CLOUDFLARE_R2")
-@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
-        prefix = "app.storage.cloudflare", name = "account-id", matchIfMissing = false)
 public class CloudflareR2ImageStorageService implements ImageStorageService {
 
     private final StorageProperties properties;
@@ -64,7 +62,7 @@ public class CloudflareR2ImageStorageService implements ImageStorageService {
         try {
             s3Client.putObject(request, RequestBody.fromBytes(bytes));
         } catch (S3Exception e) {
-            log.error("R2 upload failed key={} status={}", objectKey, e.awsErrorDetails().httpStatusCode());
+            log.error("R2 upload failed key={} status={}", objectKey, e.statusCode());
             throw new RuntimeException("Failed to upload image to storage", e);
         }
 
