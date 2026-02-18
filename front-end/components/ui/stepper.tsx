@@ -101,21 +101,22 @@ export const Stepper: React.FC<StepperProps> = ({
             >
               {/* Dot Wrapper */}
               <div className="relative flex items-center justify-center">
-                {/* Heartbeat Animation for "Viewing" Dot */}
+                {/* Heartbeat Animation for "Viewing" Dot (lub-dub + pause) */}
                 {isViewing && (
                   <motion.div
                     animate={{
-                      scale: [1, 1.4, 1],
-                      opacity: [0.5, 0, 0.5],
+                      scale: [1, 1.5, 1, 1.35, 1],
+                      opacity: [0.6, 0.12, 0.6, 0.15, 0.6],
                     }}
                     transition={{
-                      duration: 2,
+                      duration: 1.4,
                       repeat: Infinity,
-                      ease: "easeInOut",
+                      times: [0, 0.12, 0.26, 0.38, 0.52],
+                      ease: "easeOut",
                     }}
                     className={cn(
-                      "absolute rounded-full",
-                      isCompleted ? "bg-success/20" : (isActive || isViewing) ? "bg-primary-subtle" : "bg-muted",
+                      "absolute rounded-full pointer-events-none",
+                      isCompleted ? "bg-success/30" : (isActive || isViewing) ? "bg-primary/25" : "bg-muted",
                       config.dot
                     )}
                   />

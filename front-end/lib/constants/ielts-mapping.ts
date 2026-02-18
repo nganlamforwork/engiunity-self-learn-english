@@ -148,3 +148,8 @@ export function getIELTSBandInfo(band: number): IELTSBandMetadata {
     colorClass: 'text-destructive'
   };
 }
+
+/** Map IELTS band score to CEFR level code (shared for badges, labels, etc.). */
+export function getCEFRFromIELTSBand(band: number): string {
+  return getIELTSBandInfo(band).cefr;
+}

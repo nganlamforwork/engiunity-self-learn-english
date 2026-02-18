@@ -268,8 +268,9 @@ public class SpeakingAIService {
 
         try {
             JsonNode root = objectMapper.readTree(cleanedContent);
-            Double bandScore = root.has("bandScore") ? root.get("bandScore").asDouble() : (currentBand != null ? currentBand + targetIncrement : 7.0);
-            
+            // Always derive band from currentBand + targetIncrement to avoid AI drift and FE confusion
+            double computedBand = (currentBand != null ? currentBand + targetIncrement : 7.0);
+
             List<SimulationContent.SuggestedResponseItem> items = new ArrayList<>();
             if (root.has("responses") && root.get("responses").isArray()) {
                 for (JsonNode node : root.get("responses")) {
@@ -282,7 +283,8 @@ public class SpeakingAIService {
             }
 
             return SimulationContent.SuggestedVersion.builder()
-                    .bandScore(bandScore)
+                    .bandScore(computedBand)
+                    .targetBandIncrement(targetIncrement)
                     .type(mode)
                     .generatedAt(System.currentTimeMillis())
                     .responses(items)
@@ -358,9 +360,9 @@ public class SpeakingAIService {
                     }
                     
                     JsonNode partContainer = entry.getValue();
+                    // Always derive band from currentOverallBand + targetIncrement to avoid AI drift and FE confusion
+                    double computedBand = (currentOverallBand != null ? currentOverallBand + targetIncrement : 7.0);
 
-                    Double bandScore = partContainer.has("bandScore") ? partContainer.get("bandScore").asDouble() : (currentOverallBand != null ? currentOverallBand + targetIncrement : 7.0);
-                    
                     List<SimulationContent.SuggestedResponseItem> items = new ArrayList<>();
                     if (partContainer.has("responses") && partContainer.get("responses").isArray()) {
                         for (JsonNode node : partContainer.get("responses")) {
@@ -373,7 +375,8 @@ public class SpeakingAIService {
                     }
 
                     resultMap.put(partNum, SimulationContent.SuggestedVersion.builder()
-                            .bandScore(bandScore)
+                            .bandScore(computedBand)
+                            .targetBandIncrement(targetIncrement)
                             .type(mode)
                             .generatedAt(System.currentTimeMillis())
                             .responses(items)

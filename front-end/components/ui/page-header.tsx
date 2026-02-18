@@ -63,7 +63,7 @@ export const PageHeader = ({
         <div className="space-y-1 relative">
           
           <h2 className="text-2xl md:text-3xl font-black italic">
-            <span className="bg-clip-text text-transparent bg-gradient-to-br from-brand-primary to-brand-primary/50 dark:from-white dark:to-zinc-500 capitalize">
+            <span className="bg-clip-text text-transparent bg-gradient-to-br from-primary to-primary/50 dark:from-white dark:to-zinc-500 capitalize">
               {title}
             </span>
           </h2>
