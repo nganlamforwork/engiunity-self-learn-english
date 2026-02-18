@@ -280,7 +280,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
                   size="sm"
                   onClick={isDone || isMarked ? handleNext : handleNext} 
                   disabled={(!currentAnswered && !isDone && !isMarked) || submitResponseMutation.isPending} 
-                  endIcon={<ArrowRight className="ml-2 h-4 w-4" />}
+                  endIcon={<ArrowRight className="h-4 w-4" />}
                   isLoading={submitResponseMutation.isPending}
                 >
                   {isDone || isMarked ? 'Tiếp theo' : 'Lưu & Tiếp theo'}

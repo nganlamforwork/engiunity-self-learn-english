@@ -541,6 +541,8 @@ Settings → AI Configuration →
   - [ ] Code-switching translation
   - [ ] Writing evaluation
   - [ ] Content rewriting
+  - [ ] Speaking Simulation (question gen, grading, example response)
+  - [ ] Writing Simulation (task gen, grading, sample answer REFINE/CREATE)
 
 - [ ] **Usage Tracking**
   - [ ] Token counting

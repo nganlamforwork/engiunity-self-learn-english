@@ -33,4 +33,16 @@ public enum AIFeature {
     SPEAKING_GRADING_FINAL, // Grades all parts in one call (FINAL mode)
     
     SPEAKING_EXAMPLE_RESPONSE_GEN, // Generates example responses (refine or create)
+
+    /**
+     * Writing Simulation (IELTS Mock Test) Features
+     */
+
+    WRITING_TASK_GEN, // Generates Task 2 prompt (AI source only)
+
+    WRITING_GRADING, // Grades one writing attempt (IELTS criteria, segment-level feedback)
+
+    WRITING_SAMPLE_ANSWER_REFINE, // Refines user's attempt to higher band (+0.5–1.0), once per attempt
+
+    WRITING_SAMPLE_ANSWER_CREATE, // Creates new sample answer at chosen band (no duplicate band per prompt)
 }

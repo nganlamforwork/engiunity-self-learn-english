@@ -1,5 +1,5 @@
 
-export type AIFeatureGroup = "CAM_METHOD" | "SPEAKING_SIMULATION" | "GENERAL";
+export type AIFeatureGroup = "CAM_METHOD" | "SPEAKING_SIMULATION" | "WRITING_SIMULATION" | "GENERAL";
 
 export interface AIFeatureInfo {
   value: string;
@@ -11,6 +11,7 @@ export interface AIFeatureInfo {
 export const AI_FEATURE_GROUPS: Record<AIFeatureGroup, { label: string; variant: string; palette: string }> = {
   CAM_METHOD: { label: "CAM Method", variant: "orange", palette: "orange" },
   SPEAKING_SIMULATION: { label: "IELTS Speaking Simulation", variant: "pink", palette: "pink" },
+  WRITING_SIMULATION: { label: "IELTS Writing Simulation", variant: "blue", palette: "blue" },
   GENERAL: { label: "Tổng quan & Khác", variant: "secondary", palette: "slate" },
 };
 
@@ -74,6 +75,30 @@ export const FEATURES: AIFeatureInfo[] = [
     label: "Tạo câu trả lời mẫu", 
     description: "Tạo câu trả lời mẫu theo band mục tiêu (REFINE: cải thiện câu trả lời gốc / CREATE: tạo mới hoàn toàn).",
     group: "SPEAKING_SIMULATION"
+  },
+  { 
+    value: "WRITING_TASK_GEN", 
+    label: "Tạo đề Writing Task 2", 
+    description: "Tạo đề thi Writing Task 2 bằng AI theo chủ đề và subtopic (chỉ dùng cho nguồn AI).",
+    group: "WRITING_SIMULATION"
+  },
+  { 
+    value: "WRITING_GRADING", 
+    label: "Chấm bài Writing", 
+    description: "Chấm một bài làm Writing theo tiêu chí IELTS, kèm phản hồi theo từng đoạn (segment-level feedback).",
+    group: "WRITING_SIMULATION"
+  },
+  { 
+    value: "WRITING_SAMPLE_ANSWER_REFINE", 
+    label: "Tạo bài mẫu REFINE (Writing)", 
+    description: "Cải thiện bài làm hiện tại lên band cao hơn (+0.5–1.0), mỗi lần làm bài được tạo một lần duy nhất.",
+    group: "WRITING_SIMULATION"
+  },
+  { 
+    value: "WRITING_SAMPLE_ANSWER_CREATE", 
+    label: "Tạo bài mẫu CREATE (Writing)", 
+    description: "Tạo bài mẫu mới theo band chọn (0.5–2.0), không trùng band cho cùng một đề để tiết kiệm token.",
+    group: "WRITING_SIMULATION"
   },
 ];
 
