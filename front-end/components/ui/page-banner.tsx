@@ -42,13 +42,13 @@ export const PageBanner = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
       className={cn(
-        "relative flex w-full items-center rounded-[2.5rem] bg-brand-accent dark:bg-white/[0.03] backdrop-blur-2xl border border-transparent dark:border-white/10 text-palette-blue-foreground dark:text-white shadow-2xl shadow-blue-500/10 group",
+        "relative flex w-full items-center rounded-3xl bg-primary-subtle backdrop-blur-2xl border border-transparent dark:border-white/10 text-primary dark:text-white shadow-2xl shadow-primary-subtle group",
         size === 'md' ? "py-10 px-10" : "py-12 px-10",
         containerClassName
       )}
     >
       {/* Internal clipping layer for background decorations */}
-      <div className="absolute inset-0 rounded-[2.5rem] overflow-hidden pointer-events-none z-0">
+      <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none z-0">
         {bgDecoration ? (
           <div className="absolute inset-0 z-10">
             {bgDecoration}
