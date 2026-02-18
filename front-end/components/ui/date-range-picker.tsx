@@ -10,9 +10,9 @@ import { Calendar } from "@/components/ui/calendar"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
 } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 
@@ -147,7 +147,7 @@ export function DatePickerWithRange({
                 numberOfMonths={2}
               />
               
-              <div className="p-2 border-t bg-muted/20 flex gap-2 items-end">
+              <div className="p-2 border-t bg-muted flex gap-2 items-end">
                   <div className="flex-1 space-y-1">
                     <Label className="text-xs text-muted-foreground">Từ lúc</Label>
                     <Input 

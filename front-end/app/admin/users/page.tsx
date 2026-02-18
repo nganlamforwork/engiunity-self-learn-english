@@ -296,7 +296,7 @@ export default function UserManagementPage() {
 
       {/* Filter Section */}
       <div className="bg-card border rounded-xl shadow-sm overflow-hidden transition-all duration-300">
-        <div className="flex items-center gap-2 px-5 py-4 border-b bg-muted/20">
+        <div className="flex items-center gap-2 px-5 py-4 border-b bg-muted">
           <Filter className="h-4 w-4 text-primary" />
           <h3 className="font-bold text-sm tracking-tight">Bộ lọc tìm kiếm</h3>
         </div>
@@ -309,7 +309,7 @@ export default function UserManagementPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
                   placeholder="Tìm theo tên hoặc email..." 
-                  className="pl-9 bg-muted/30 focus-visible:bg-background transition-all"
+                  className="pl-9 bg-muted focus-visible:bg-background transition-all"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -319,7 +319,7 @@ export default function UserManagementPage() {
             <div className="space-y-2">
               <Label className="text-xs font-semibold text-muted-foreground ml-1">Vai trò</Label>
               <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="bg-muted/30">
+                <SelectTrigger className="bg-muted">
                   <SelectValue placeholder="Vai trò" />
                 </SelectTrigger>
                 <SelectContent>
@@ -334,7 +334,7 @@ export default function UserManagementPage() {
             <div className="space-y-2">
               <Label className="text-xs font-semibold text-muted-foreground ml-1">Trạng thái</Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="bg-muted/30">
+                <SelectTrigger className="bg-muted">
                   <SelectValue placeholder="Trạng thái" />
                 </SelectTrigger>
                 <SelectContent>
@@ -349,7 +349,7 @@ export default function UserManagementPage() {
               <Label className="text-xs font-semibold text-muted-foreground ml-1">Ngày tham gia</Label>
               <Input 
                 type="date" 
-                className="bg-muted/30"
+                className="bg-muted"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
               />
@@ -379,7 +379,7 @@ export default function UserManagementPage() {
 
       <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
         <Table>
-          <TableHeader className="bg-muted/50">
+          <TableHeader className="bg-muted0">
             <TableRow>
               <TableHead className="font-bold py-4">ID</TableHead>
               <TableHead className="font-bold">Tên người dùng</TableHead>
@@ -411,7 +411,7 @@ export default function UserManagementPage() {
               </TableRow>
             ) : (
               filteredUsers.map((user) => (
-                <TableRow key={user.id} className="hover:bg-muted/30 transition-colors group">
+                <TableRow key={user.id} className="hover:bg-muted transition-colors group">
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs text-muted-foreground">#{user.id}</span>
@@ -420,7 +420,7 @@ export default function UserManagementPage() {
                   </TableCell>
                   <TableCell className="py-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex aspect-square size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold">
+                      <div className="flex aspect-square size-9 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-primary font-bold">
                         {user.name.charAt(0).toUpperCase()}
                       </div>
                       <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
@@ -552,7 +552,7 @@ export default function UserManagementPage() {
                 <div className="flex items-center gap-4 mb-4">
                   <Avatar className="h-16 w-16">
                     <AvatarImage src={form.watch("profile.avatarUrl") || ""} />
-                    <AvatarFallback className="text-lg bg-primary/10 text-primary">
+                    <AvatarFallback className="text-lg bg-primary-subtle text-primary">
                       {form.getValues("name")?.charAt(0)?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>

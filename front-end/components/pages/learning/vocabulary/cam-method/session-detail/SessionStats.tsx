@@ -26,7 +26,7 @@ const statusMap = {
   },
   [SessionStatus.ARCHIVED]: { 
     label: 'Lưu trữ', 
-    className: 'bg-muted/10 text-muted border-muted/20 dark:bg-muted/20 dark:text-muted/40 dark:border-muted/30' 
+    className: 'bg-muted/10 text-muted border-muted/20 dark:bg-muted dark:text-muted/40 dark:border-muted/30' 
   },
   [SessionStatus.DELETED]: { 
     label: 'Đã xóa', 

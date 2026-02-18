@@ -299,7 +299,7 @@ export const ImportWordbookDialog: React.FC<{
             </div>
           ) : (
             <div className="space-y-4 flex flex-col h-full">
-              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border flex-shrink-0">
+              <div className="flex items-center justify-between p-3 bg-muted rounded-lg border flex-shrink-0">
                 <div className="flex items-center gap-3">
                     <CheckCircle2 size={24} className="text-success"/>
                   <div>
@@ -340,7 +340,7 @@ export const ImportWordbookDialog: React.FC<{
                     <div className="overflow-auto flex-1">
                         <Table>
                             <TableHeader className="sticky top-0 bg-background z-10 shadow-sm">
-                                <TableRow className="bg-muted/50">
+                                <TableRow className="bg-muted0">
                                     <TableHead className="w-16">Dòng</TableHead>
                                     <TableHead className="w-32">Từ vựng</TableHead>
                                     <TableHead className="w-24">Loại từ</TableHead>

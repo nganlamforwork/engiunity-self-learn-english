@@ -1,14 +1,14 @@
 "use client";
 
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -16,36 +16,36 @@ import { HighlightedText } from '@/components/ui/highlighted-text';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
 import {
-    useRegenerateVocabulary,
-    useStartContextualization,
-    useSyncToWordbook,
-    useUpdateVocabulary
+  useRegenerateVocabulary,
+  useStartContextualization,
+  useSyncToWordbook,
+  useUpdateVocabulary
 } from '@/hooks/features/use-vocab-sessions';
 import { cn, toSentenceCase } from '@/lib/utils';
 import { SessionPhase, VocabSessionResponse, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
 import {
-    AlertTriangle,
-    CheckCircle,
-    Edit3,
-    History,
-    Home,
-    LayoutGrid,
-    List as ListIcon,
-    Lock,
-    RefreshCw,
-    Save,
-    Sparkles,
-    XCircle
+  AlertTriangle,
+  CheckCircle,
+  Edit3,
+  History,
+  Home,
+  LayoutGrid,
+  List as ListIcon,
+  Lock,
+  RefreshCw,
+  Save,
+  Sparkles,
+  XCircle
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
@@ -173,7 +173,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
       {/* Header / Stepper & Actions */}
       <Tabs defaultValue="card" className="w-full" onValueChange={(v) => setViewMode(v as any)}>
         <div className="flex items-center justify-between mb-6">
-          <TabsList size="sm" className="bg-muted/50 dark:bg-muted/20">
+          <TabsList size="sm" className="bg-muted0 dark:bg-muted">
             <TabsTrigger value="card" className="gap-2">
               <LayoutGrid size={14} />
               <span>Thẻ</span>
@@ -361,7 +361,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                         </div>
                         {word.definition?.en && (
                           <div className="flex gap-2.5">
-                              <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
+                              <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted">E</span>
                               <p className="text-xs text-muted-foreground font-medium italic">
                                   {word.definition.en}
                               </p>
@@ -407,7 +407,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                 <div 
                     key={index} 
                     className={cn(
-                        "flex gap-4 p-3 hover:bg-muted/30 transition-colors group dark:hover:bg-muted/10",
+                        "flex gap-4 p-3 hover:bg-muted transition-colors group dark:hover:bg-muted/10",
                         dirtyIndexes.has(index) && "bg-warning/5"
                     )}
                 >

@@ -3,10 +3,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { useArchiveSession, useDeleteSession, useSyncToWordbook, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
 import { getCEFRCode } from '@/lib/constants/vocab';
@@ -36,7 +36,7 @@ const statusMap = {
   },
   [SessionStatus.ARCHIVED]: { 
     label: 'Lưu trữ', 
-    className: 'bg-muted/10 text-muted border-muted/20 dark:bg-muted/20 dark:text-muted/40 dark:border-muted/30' 
+    className: 'bg-muted/10 text-muted border-muted/20 dark:bg-muted dark:text-muted/40 dark:border-muted/30' 
   },
   [SessionStatus.DELETED]: { 
     label: 'Đã xóa', 

@@ -2,11 +2,11 @@
 
 import { Badge } from "@/components/ui/badge";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -68,7 +68,7 @@ export function ModelSelectionDialog({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Tìm kiếm model..."
-              className="pl-9 bg-muted/50 border-none h-10"
+              className="pl-9 bg-muted0 border-none h-10"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -87,8 +87,8 @@ export function ModelSelectionDialog({
                     key={model.name}
                     className={`w-full text-left p-3 rounded-xl transition-all border flex items-center justify-between group ${
                       isSelected
-                        ? "bg-primary/10 border-primary/30 ring-1 ring-primary/20"
-                        : "bg-transparent border-transparent hover:bg-muted/50 hover:border-border/50"
+                        ? "bg-primary-subtle border-primary/30 ring-1 ring-primary/20"
+                        : "bg-transparent border-transparent hover:bg-muted0 hover:border-border/50"
                     }`}
                     onClick={() => {
                       onSelect(simpleName);
@@ -96,7 +96,7 @@ export function ModelSelectionDialog({
                     }}
                   >
                     <div className="flex items-start gap-3">
-                      <div className={`p-2 rounded-lg ${isSelected ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors'}`}>
+                      <div className={`p-2 rounded-lg ${isSelected ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground group-hover:bg-primary-subtle group-hover:text-primary transition-colors'}`}>
                         <Cpu className="h-4 w-4" />
                       </div>
                       <div>
@@ -121,7 +121,7 @@ export function ModelSelectionDialog({
               })
             ) : (
               <div className="p-8 text-center space-y-2">
-                <div className="bg-muted/50 w-12 h-12 rounded-full flex items-center justify-center mx-auto">
+                <div className="bg-muted0 w-12 h-12 rounded-full flex items-center justify-center mx-auto">
                     <Search className="h-6 w-6 text-muted-foreground/50" />
                 </div>
                 <p className="text-sm text-muted-foreground">Không tìm thấy model nào phù hợp.</p>
@@ -130,7 +130,7 @@ export function ModelSelectionDialog({
           </div>
         </ScrollArea>
 
-        <div className="p-4 bg-muted/30 border-t flex items-center gap-2">
+        <div className="p-4 bg-muted border-t flex items-center gap-2">
              <ShieldCheck className="h-4 w-4 text-green-500" />
              <p className="text-xs text-muted-foreground">
                  Hệ thống sẽ tự động tìm API Key khả dụng hỗ trợ model bạn đã chọn theo thứ tự ưu tiên.

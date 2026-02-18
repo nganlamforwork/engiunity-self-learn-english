@@ -405,7 +405,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
       {config && (
         <div className="grid md:grid-cols-2 gap-4">
           <Card variant="settings" className="flex flex-col">
-            <CardHeader variant="settings" className="bg-muted/20 pb-3">
+            <CardHeader variant="settings" className="bg-muted pb-3">
               <SettingsHeader title="Chế độ chọn Model" icon={Cpu} />
             </CardHeader>
             <CardContent className="space-y-4 p-4 flex-1">
@@ -473,7 +473,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
           </Card>
 
           <Card variant="settings" className="flex flex-col">
-            <CardHeader variant="settings" className="bg-muted/20 pb-3">
+            <CardHeader variant="settings" className="bg-muted pb-3">
               <SettingsHeader title="Tự động Chuyển tiếp" icon={Repeat} />
             </CardHeader>
             <CardContent className="space-y-4 p-4 flex-1">

@@ -1,12 +1,12 @@
 "use client";
 
-import React from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
-import { cva, type VariantProps } from "class-variance-authority";
+import React from "react";
 
 const premiumFeatureCardVariants = cva(
   "h-full transition-all duration-500 cursor-pointer group border-none shadow-sm hover:shadow-xl overflow-hidden relative active:shadow-inner",
@@ -27,7 +27,7 @@ const premiumFeatureCardVariants = cva(
         success: "bg-success/10",
         warning: "bg-warning/10",
         info: "bg-info/10",
-        primary: "bg-primary/10",
+        primary: "bg-primary-subtle",
         amber: "bg-amber-500/10",
         slate: "bg-slate-500/10",
         error: "bg-red-500/10",

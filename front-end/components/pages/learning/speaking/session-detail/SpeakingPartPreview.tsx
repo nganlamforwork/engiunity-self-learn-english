@@ -45,7 +45,7 @@ export const SpeakingPartPreview: React.FC<SpeakingPartPreviewProps> = ({ conten
               key={part.id}
               className={cn(
                 "rounded-2xl transition-all duration-300 border",
-                isExpanded ? "border-primary bg-card shadow-sm" : "hover:bg-muted border-transparent bg-muted/50"
+                isExpanded ? "border-primary bg-card shadow-sm" : "hover:bg-muted border-transparent bg-muted0"
               )}
             >
               <button 

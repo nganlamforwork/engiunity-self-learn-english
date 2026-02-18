@@ -158,7 +158,7 @@ export function WordbookDialogs({
                   </p>
                 </div>
                 <div className="flex gap-3">
-                  <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
+                  <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted">E</span>
                   <p className="text-sm text-muted-foreground font-medium italic">
                     {detailWord.lexicalData.defEn || 'Chưa cập nhật'}
                   </p>

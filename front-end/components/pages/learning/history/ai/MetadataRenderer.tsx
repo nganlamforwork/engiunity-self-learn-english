@@ -189,7 +189,7 @@ const SpeakingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) =
  */
 const GeneralMetadata: React.FC<{ metadata: any }> = ({ metadata }) => {
   return (
-    <div className="bg-muted/30 rounded-lg border p-3 flex items-start gap-3">
+    <div className="bg-muted rounded-lg border p-3 flex items-start gap-3">
       <Info size={16} className="text-muted-foreground mt-0.5" />
       <div className="space-y-2 w-full">
         <p className="text-xs font-semibold text-muted-foreground border-b pb-1">Chi tiết kỹ thuật</p>

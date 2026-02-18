@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
 import { cn } from "@/lib/utils";
+import React from "react";
 
 interface HighlightedTextProps {
   text: string;
@@ -49,7 +49,7 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
   const variantClasses = {
     default: "font-bold text-foreground decoration-primary/30 underline-offset-2",
     ghost: "font-bold text-foreground",
-    accent: "font-bold text-primary px-1 rounded-sm bg-primary/10"
+    accent: "font-bold text-primary px-1 rounded-sm bg-primary-subtle"
   };
 
   return (

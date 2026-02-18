@@ -118,7 +118,7 @@ export const TTSButton: React.FC<TTSButtonProps> = ({
       onKeyDown={handleKeyDown}
       className={cn(
         "inline-flex items-center justify-center rounded-full p-1.5 transition-all duration-300 cursor-pointer",
-        "bg-primary/5 text-primary hover:bg-primary/10 hover:scale-110 active:scale-95",
+        "bg-primary/5 text-primary hover:bg-primary-subtle hover:scale-110 active:scale-95",
         isSpeaking && "bg-primary/15 text-primary ring-1 ring-primary/20",
         className
       )}

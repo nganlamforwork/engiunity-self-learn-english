@@ -29,7 +29,7 @@ const wordPOSTagVariants = cva(
         adv: "bg-emerald-500/10 text-emerald-600 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-900/30",
         preposition: "bg-purple-500/10 text-purple-600 border-purple-200 dark:bg-purple-500/20 dark:text-purple-400 dark:border-purple-900/30",
         conjunction: "bg-pink-500/10 text-pink-600 border-pink-200 dark:bg-pink-500/20 dark:text-pink-400 dark:border-pink-900/30",
-        pronoun: "bg-primary/10 text-primary border-primary/20 dark:bg-primary/20 dark:text-primary-foreground dark:border-primary/30",
+        pronoun: "bg-primary-subtle text-primary border-primary/20 dark:bg-primary/20 dark:text-primary-foreground dark:border-primary/30",
         default: "bg-secondary text-secondary-foreground border-border dark:bg-secondary/50 dark:text-muted-foreground",
       }
     },

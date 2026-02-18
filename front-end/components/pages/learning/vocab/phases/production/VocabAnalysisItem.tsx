@@ -24,7 +24,7 @@ export const VocabAnalysisItem: React.FC<VocabAnalysisItemProps> = ({ item }) =>
                     ? correctContext 
                         ? "bg-success/5 border-success/20 hover:border-success/40" 
                         : "bg-warning/5 border-warning/20 hover:border-warning/40"
-                    : "bg-muted/30 border-dashed border-muted-foreground/20 opacity-60 hover:opacity-100"
+                    : "bg-muted border-dashed border-muted-foreground/20 opacity-60 hover:opacity-100"
             )}
             onClick={() => used && setIsExpanded(!isExpanded)}
         >

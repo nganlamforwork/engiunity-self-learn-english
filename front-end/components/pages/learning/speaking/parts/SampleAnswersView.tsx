@@ -37,7 +37,7 @@ export function SampleAnswersView({
 
   return (
     <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-end justify-between gap-4">
         <div className="flex items-center gap-2">
             <History className="h-5 w-5 text-primary" />
             <h3 className="font-bold text-lg text-foreground">Lịch sử tạo gợi ý từ AI</h3>

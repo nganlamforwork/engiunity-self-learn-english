@@ -20,7 +20,7 @@ export const SPEAKING_SESSION_STATUS_MAP = {
   },
   [SessionStatus.ARCHIVED]: { 
     label: 'Lưu trữ', 
-    className: 'bg-muted/20 text-muted-foreground border-muted/30 dark:bg-muted/20 dark:text-muted-foreground dark:border-muted/30' 
+    className: 'bg-muted text-muted-foreground border-muted/30 dark:bg-muted dark:text-muted-foreground dark:border-muted/30' 
   },
   [SessionStatus.DELETED]: { 
     label: 'Đã xóa', 

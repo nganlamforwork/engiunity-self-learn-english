@@ -55,7 +55,7 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                 {/* Original vs Refined Comparison */}
                 <div className="space-y-3">
                     <h4 className="text-sm font-bold text-primary"> Bản viết gốc của bạn</h4>
-                    <div className="p-4 rounded-xl border bg-muted/30">
+                    <div className="p-4 rounded-xl border bg-muted">
                          <InteractiveNarrative 
                             text={lastAttempt.userParagraph} 
                             variant="simple" 
@@ -67,7 +67,7 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                     <>
                         <div className="space-y-3">
                             <h4 className="text-sm font-bold text-primary"> Bản viết đầy đủ (English Refined)</h4>
-                            <div className="p-4 rounded-xl border bg-muted/30">
+                            <div className="p-4 rounded-xl border bg-muted">
                                 <InteractiveNarrative 
                                     text={lastAttempt.aiEvaluation.refinedVersion.text} 
                                     variant="simple" 

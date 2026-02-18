@@ -49,7 +49,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                 "rounded-xl transition-all duration-300 ",
                 isExpanded 
                   ? "border border-primary bg-card/50 dark:bg-card/20" 
-                  : "hover:bg-muted/50 dark:hover:bg-muted/10"
+                  : "hover:bg-muted0 dark:hover:bg-muted/10"
               )}
             >
               {/* Trigger Header - Changed from <button> to <div> to avoid nested button error */}
@@ -125,7 +125,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                         </div>
                         {defEn && (
                           <div className="flex gap-3">
-                            <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
+                            <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted">E</span>
                             <p className="text-sm text-muted-foreground font-medium italic">
                               {defEn}
                             </p>

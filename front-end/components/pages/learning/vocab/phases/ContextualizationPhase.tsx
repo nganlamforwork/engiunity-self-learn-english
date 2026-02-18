@@ -134,7 +134,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
                     { title: "Song ngữ", desc: "Mixed-English độc đáo" },
                     { title: "Luyện nghe", desc: "Giọng đọc AI chuẩn xác" }
                 ].map((item, i) => (
-                    <div key={i} className="space-y-1 border rounded-xl p-3 bg-muted/30">
+                    <div key={i} className="space-y-1 border rounded-xl p-3 bg-muted">
                         <div className="text-primary font-bold">{item.title}</div>
                         <p className="text-muted-foreground leading-snug text-xs">{item.desc}</p>
                     </div>
@@ -207,7 +207,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
               value={viewMode} 
               onValueChange={(v) => setViewMode(v as 'tabs' | 'split' | 'stacked')}
             >
-              <TabsList className="bg-muted/50 p-1 rounded-xl h-auto border">
+              <TabsList className="bg-muted0 p-1 rounded-xl h-auto border">
                 <TabsTrigger 
                   value="tabs" 
                   className="gap-2 px-3 rounded-lg font-bold data-[state=active]:shadow-sm data-[state=active]:bg-background py-1.5"
@@ -241,7 +241,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="h-9 px-3 rounded-full bg-muted hover:bg-muted/60 flex items-center gap-2 group transition-all"
+                    className="h-9 px-3 rounded-full bg-muted hover:bg-muted flex items-center gap-2 group transition-all"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-muted-foreground whitespace-nowrap">Phiên bản: {selectedVersionIndex + 1}</span>

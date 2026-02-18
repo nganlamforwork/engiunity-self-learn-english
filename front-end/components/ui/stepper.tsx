@@ -115,7 +115,7 @@ export const Stepper: React.FC<StepperProps> = ({
                     }}
                     className={cn(
                       "absolute rounded-full",
-                      isCompleted ? "bg-success/20" : (isActive || isViewing) ? "bg-primary-subtle" : "bg-muted/20",
+                      isCompleted ? "bg-success/20" : (isActive || isViewing) ? "bg-primary-subtle" : "bg-muted",
                       config.dot
                     )}
                   />

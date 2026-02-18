@@ -133,7 +133,7 @@ export const WritingArea: React.FC<WritingAreaProps> = ({
                         <Textarea
                           {...field}
                           placeholder="Nhập đoạn văn của bạn tại đây..."
-                          className="min-h-[300px] text-base resize-none focus-visible:ring-primary/30 p-5 leading-relaxed bg-muted/30 dark:bg-muted/10 border-border/40 selection:bg-primary-subtle"
+                          className="min-h-[300px] text-base resize-none focus-visible:ring-primary/30 p-5 leading-relaxed bg-muted dark:bg-muted/10 border-border/40 selection:bg-primary-subtle"
                           disabled={isPending}
                         />
                       </FormControl>
@@ -149,7 +149,7 @@ export const WritingArea: React.FC<WritingAreaProps> = ({
                     <span>Độ phủ từ vựng</span>
                     <span className="text-primary">{usedWordsCount}/{wordsLength} từ</span>
                   </div>
-                  <Progress value={usagePercentage} className="h-2 bg-muted/50" />
+                  <Progress value={usagePercentage} className="h-2 bg-muted0" />
                 </div>
                 
                 <Button 

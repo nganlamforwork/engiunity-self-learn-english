@@ -40,7 +40,7 @@ const cardHeaderVariants = cva(
     variants: {
       variant: {
         default: "p-6",
-        settings: "bg-muted/30 pb-4 pt-4 px-6",
+        settings: "bg-muted pb-4 pt-4 px-6",
         compact: "p-4 pb-2",
       }
     },

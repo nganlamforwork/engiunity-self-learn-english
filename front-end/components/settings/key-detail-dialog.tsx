@@ -55,7 +55,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
 
           <div className="flex-1 space-y-6 pt-2">
               {/* Status & Info */}
-              <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg border border-border/50">
+              <div className="grid grid-cols-2 gap-4 p-4 bg-muted rounded-lg border border-border/50">
                 <div className="space-y-1">
                   <span className="text-xs text-muted-foreground flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Ngày tạo</span>
                   <p className="text-sm font-medium">{format(apiKey.createdAt, "dd/MM/yyyy HH:mm")}</p>
@@ -78,7 +78,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
               <div className="space-y-2">
                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Api Key (Encrypted)</Label>
                    <div className="relative flex items-center">
-                      <div className="flex-1 p-2.5 bg-muted/50 rounded-md border border-border/50 font-mono text-xs text-muted-foreground break-all">
+                      <div className="flex-1 p-2.5 bg-muted0 rounded-md border border-border/50 font-mono text-xs text-muted-foreground break-all">
                           {apiKey.encryptedKey}
                       </div>
                       <Button
@@ -100,9 +100,9 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
               </div>
 
               {/* Available Models Summary */}
-              <div className="flex items-center justify-between p-4 rounded-lg bg-muted/20 border border-border/50">
+              <div className="flex items-center justify-between p-4 rounded-lg bg-muted border border-border/50">
                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-md bg-primary/10 text-primary">
+                    <div className="p-2 rounded-md bg-primary-subtle text-primary">
                         <Layers className="h-5 w-5" />
                     </div>
                     <div>
@@ -130,7 +130,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="gap-2 text-xs h-8 border-primary/20 hover:bg-primary/10 hover:text-primary transition-colors"
+                    className="gap-2 text-xs h-8 border-primary/20 hover:bg-primary-subtle hover:text-primary transition-colors"
                     onClick={() => syncModels.mutate(apiKey.id)}
                     isLoading={syncModels.isPending}
                     startIcon={<RefreshCw className="h-3.5 w-3.5" />}

@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 
 export const paletteColors = {
   green: {
@@ -66,7 +65,7 @@ export const paletteColors = {
     bg: "bg-primary",
     text: "text-primary-foreground",
     border: "border-primary/20",
-    lightBg: "bg-primary/10",
+    lightBg: "bg-primary-subtle",
     hoverBg: "hover:bg-primary/20",
     icon: "text-primary",
     groupHoverText: "group-hover:text-primary",

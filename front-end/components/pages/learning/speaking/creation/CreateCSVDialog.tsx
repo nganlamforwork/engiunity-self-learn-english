@@ -483,7 +483,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
                   <div className="rounded-xl border bg-card shadow-sm overflow-hidden flex flex-col">
                       <Table>
                         <TableHeader className="sticky top-0 bg-background z-10 shadow-sm">
-                                <TableRow className="bg-muted/50">
+                                <TableRow className="bg-muted0">
                             <TableHead className="w-16 h-10 px-4 text-xs font-semibold text-muted-foreground">Dòng</TableHead>
                             <TableHead className="w-20 h-10 px-4 text-xs font-semibold text-muted-foreground">Part</TableHead>
                             <TableHead className="min-w-[250px] h-10 px-4 text-xs font-semibold text-muted-foreground">Nội dung câu hỏi</TableHead>
@@ -544,7 +544,7 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
                       </Table>
 
                       {rows.length > ITEMS_PER_PAGE && (
-                        <div className="flex items-center justify-between px-4 py-2 border-t bg-muted/50">
+                        <div className="flex items-center justify-between px-4 py-2 border-t bg-muted0">
                           <div className="text-xs text-muted-foreground font-medium">
                             Hiển thị {Math.min((currentPage - 1) * ITEMS_PER_PAGE + 1, rows.length)} - {Math.min(currentPage * ITEMS_PER_PAGE, rows.length)} của {rows.length}
                           </div>
