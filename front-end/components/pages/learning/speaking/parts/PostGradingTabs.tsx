@@ -10,8 +10,9 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { GenerateExampleResponseDialog } from './GenerateExampleResponseDialog';
 import { GradingResultsView } from './GradingResultsView';
+import { Part2SubmittedView } from './Part2SubmittedView';
 import { SampleAnswersView } from './SampleAnswersView';
-import { SubmittedAnswersView } from './SubmittedAnswersView';
+import { SimpleQuestionsAndAnswersView } from './SimpleQuestionsAndAnswersView';
 
 interface PostGradingTabsProps {
   sessionId: string;
@@ -93,7 +94,14 @@ export function PostGradingTabs({
         </TabsContent>
 
         <TabsContent value="answers">
-          <SubmittedAnswersView partNumber={partNumber} partDetails={partDetails} />
+          {partNumber === 2 ? (
+            <Part2SubmittedView partDetails={partDetails} />
+          ) : (
+            <SimpleQuestionsAndAnswersView 
+              questions={partDetails.questions} 
+              responses={partDetails.currentResponses} 
+            />
+          )}
         </TabsContent>
 
         <TabsContent value="samples">

@@ -1,6 +1,7 @@
 import { GradingResultsView } from '@/components/pages/learning/speaking/parts/GradingResultsView';
+import { Part2SubmittedView } from '@/components/pages/learning/speaking/parts/Part2SubmittedView';
 import { PartNavigationHeader } from '@/components/pages/learning/speaking/parts/PartNavigationHeader';
-import { SubmittedAnswersView } from '@/components/pages/learning/speaking/parts/SubmittedAnswersView';
+import { SimpleQuestionsAndAnswersView } from '@/components/pages/learning/speaking/parts/SimpleQuestionsAndAnswersView';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -213,28 +214,22 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
                 
                 <TabsContent value="part1">
                     {session.fullContent?.part1 && (
-                         <SubmittedAnswersView 
-                            partNumber={1} 
-                            partDetails={{
-                                ...session.fullContent.part1,
-                                currentResponses: session.fullContent.part1.responses
-                            }} 
+                         <SimpleQuestionsAndAnswersView 
+                            questions={session.fullContent.part1.questions} 
+                            responses={session.fullContent.part1.responses} 
                         />
                     )}
                 </TabsContent>
                 <TabsContent value="part2">
                     {session.fullContent?.part2 && (
-                         <SubmittedAnswersView partNumber={2} partDetails={{...session.fullContent.part2}} />
+                         <Part2SubmittedView partDetails={{...session.fullContent.part2}} />
                     )}
                 </TabsContent>
                 <TabsContent value="part3">
                     {session.fullContent?.part3 && (
-                         <SubmittedAnswersView 
-                            partNumber={3} 
-                            partDetails={{
-                                ...session.fullContent.part3,
-                                currentResponses: session.fullContent.part3.responses
-                            }} 
+                         <SimpleQuestionsAndAnswersView 
+                            questions={session.fullContent.part3.questions} 
+                            responses={session.fullContent.part3.responses} 
                         />
                     )}
                 </TabsContent>
