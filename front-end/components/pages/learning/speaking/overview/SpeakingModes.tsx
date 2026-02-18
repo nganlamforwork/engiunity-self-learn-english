@@ -26,7 +26,7 @@ export const SpeakingModes = () => {
       available: false,
       tags: ["Typing", "Interactive", "Real-time"],
       href: "#",
-      color: "bg-palette-blue",
+      color: "bg-info",
     },
     {
       title: "Dialogue Mode",
@@ -35,7 +35,7 @@ export const SpeakingModes = () => {
       available: false,
       tags: ["Voice", "Pronunciation", "Real-time"],
       href: "#",
-      color: "bg-palette-orange",
+      color: "bg-orange",
     }
   ];
 

@@ -12,7 +12,7 @@ export function SpeakingHero() {
       label: "IELTS Speaking Practice"
     },
     {
-      icon: <Mic className="h-3.5 w-3.5 text-palette-blue" />,
+      icon: <Mic className="h-3.5 w-3.5 text-info" />,
       label: "Phản xạ tự nhiên"
     }
   ];

@@ -191,7 +191,7 @@ export function AIUsageMonitor({ config }: AIUsageMonitorProps) {
         icon={Shield}
         className="px-1"
       >
-        <div className="flex items-center gap-2 bg-muted0 px-3 py-1.5 rounded-full border border-border/50">
+        <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full border border-border/50">
           <span className="text-xs font-medium opacity-70">Bật giới hạn AI</span>
           <Switch 
             checked={localUsageEnabled} 

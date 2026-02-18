@@ -15,7 +15,7 @@ const premiumFeatureCardVariants = cva(
       variant: {
         default: "bg-secondary/10",
         blue: "bg-palette-blue/10",
-        green: "bg-palette-green/10",
+        green: "bg-success-subtle",
         red: "bg-palette-red/10",
         orange: "bg-palette-orange/10",
         pink: "bg-palette-pink/10",

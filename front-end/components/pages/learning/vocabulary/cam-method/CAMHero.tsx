@@ -10,7 +10,7 @@ export const CAMHero = () => {
       label: "Phương pháp học tập khoa học"
     },
     {
-      icon: <Brain className="h-3.5 w-3.5 text-palette-red" />,
+      icon: <Brain className="h-3.5 w-3.5 text-destructive" />,
       label: "Vốn từ chủ động"
     }
   ];

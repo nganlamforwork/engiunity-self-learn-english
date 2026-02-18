@@ -207,7 +207,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
               value={viewMode} 
               onValueChange={(v) => setViewMode(v as 'tabs' | 'split' | 'stacked')}
             >
-              <TabsList className="bg-muted0 p-1 rounded-xl h-auto border">
+              <TabsList className="bg-muted p-1 rounded-xl h-auto border">
                 <TabsTrigger 
                   value="tabs" 
                   className="gap-2 px-3 rounded-lg font-bold data-[state=active]:shadow-sm data-[state=active]:bg-background py-1.5"

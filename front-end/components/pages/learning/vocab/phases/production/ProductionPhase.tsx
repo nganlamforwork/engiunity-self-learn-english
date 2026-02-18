@@ -180,7 +180,7 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
       >
         {completedHistory.length > 0 && (
           <div className="flex items-center justify-between mb-4 px-1">
-            <TabsList className="bg-muted0 p-1">
+            <TabsList className="bg-muted p-1">
               <TabsTrigger value="writing" className="gap-2">
                 <PenTool size={14} /> Thử thách mới
               </TabsTrigger>

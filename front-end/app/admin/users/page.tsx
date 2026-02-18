@@ -379,7 +379,7 @@ export default function UserManagementPage() {
 
       <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
         <Table>
-          <TableHeader className="bg-muted0">
+          <TableHeader className="bg-muted">
             <TableRow>
               <TableHead className="font-bold py-4">ID</TableHead>
               <TableHead className="font-bold">Tên người dùng</TableHead>

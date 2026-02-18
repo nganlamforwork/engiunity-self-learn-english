@@ -173,7 +173,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
       {/* Header / Stepper & Actions */}
       <Tabs defaultValue="card" className="w-full" onValueChange={(v) => setViewMode(v as any)}>
         <div className="flex items-center justify-between mb-6">
-          <TabsList size="sm" className="bg-muted0 dark:bg-muted">
+          <TabsList size="sm" className="bg-muted dark:bg-muted">
             <TabsTrigger value="card" className="gap-2">
               <LayoutGrid size={14} />
               <span>Thẻ</span>

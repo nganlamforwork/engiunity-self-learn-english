@@ -149,7 +149,7 @@ export const WritingArea: React.FC<WritingAreaProps> = ({
                     <span>Độ phủ từ vựng</span>
                     <span className="text-primary">{usedWordsCount}/{wordsLength} từ</span>
                   </div>
-                  <Progress value={usagePercentage} className="h-2 bg-muted0" />
+                  <Progress value={usagePercentage} className="h-2 bg-muted" />
                 </div>
                 
                 <Button 

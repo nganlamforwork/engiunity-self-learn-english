@@ -49,7 +49,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                 "rounded-xl transition-all duration-300 ",
                 isExpanded 
                   ? "border border-primary bg-card/50 dark:bg-card/20" 
-                  : "hover:bg-muted0 dark:hover:bg-muted/10"
+                  : "hover:bg-muted dark:hover:bg-muted/10"
               )}
             >
               {/* Trigger Header - Changed from <button> to <div> to avoid nested button error */}

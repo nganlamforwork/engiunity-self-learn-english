@@ -340,7 +340,7 @@ export const ImportWordbookDialog: React.FC<{
                     <div className="overflow-auto flex-1">
                         <Table>
                             <TableHeader className="sticky top-0 bg-background z-10 shadow-sm">
-                                <TableRow className="bg-muted0">
+                                <TableRow className="bg-muted">
                                     <TableHead className="w-16">Dòng</TableHead>
                                     <TableHead className="w-32">Từ vựng</TableHead>
                                     <TableHead className="w-24">Loại từ</TableHead>

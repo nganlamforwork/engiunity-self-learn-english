@@ -6,10 +6,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TTSButton } from "@/components/ui/tts-button";
+import { getIELTSBandInfo } from "@/lib/constants/ielts-mapping";
+import { cn } from "@/lib/utils";
 import { SuggestedVersion } from "@/types/speaking-simulation";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
@@ -84,15 +85,33 @@ export function SampleAnswersView({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <Badge>
-                      Band {set.bandScore.toFixed(1)}
-                    </Badge>
-                    {set.targetBandIncrement && (
-                      <Badge variant="secondary">
-                          + {set.targetBandIncrement} Band
-                      </Badge>
-                    )}
+                  <div className="flex items-center">
+                    {(() => {
+                      const bandInfo = getIELTSBandInfo(set.bandScore);
+                      const levelColors: Record<string, string> = {
+                        'A1': 'bg-cyan-subtle text-cyan border-cyan',
+                        'A2': 'bg-info-subtle text-info border-info',
+                        'B1': 'bg-warning-subtle text-warning border-warning',
+                        'B2': 'bg-warning-subtle text-warning border-warning',
+                        'C1': 'bg-success-subtle text-success border-success',
+                        'C2': 'bg-pink-subtle text-pink border-pink',
+                      };
+                      const colorClass = levelColors[bandInfo.cefr] || 'bg-secondary text-secondary-foreground border-border';
+                      
+                      return (
+                        <div className={cn(
+                          "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border transition-all duration-300",
+                          colorClass
+                        )}>
+                          Band {set.bandScore.toFixed(1)}
+                          {set.targetBandIncrement && (
+                            <span className="ml-1 opacity-80 font-medium">
+                              (+{set.targetBandIncrement.toFixed(1)})
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               </AccordionTrigger>
