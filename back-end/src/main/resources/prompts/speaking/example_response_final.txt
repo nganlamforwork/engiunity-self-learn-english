@@ -12,7 +12,12 @@ Mode: {mode} (REFINE: Improve user's original answers / CREATE: Create completel
    - If CREATE: Create completely new, natural, and realistic responses from scratch based on the topics.
 2. IMPROVE: Upgrade the band score by approximately {targetIncrement} bands relative to the current level ({currentOverallBand}).
 3. STRICT FILTERING: ONLY generate example responses for the parts listed in "{selectedParts}". If a part is not listed, do not include it in the JSON output.
-4. Language: Model responses must be in English. Explanations must be in Vietnamese.
+4. Part-Specific Standards (IMPORTANT):
+   - Part 1: Each response should be 2-4 sentences long (15-30s).
+   - Part 2: This must be a continuous speech. Aim for 180-250 words (1.5 - 2 minutes). Logic: It MUST cover ALL bullet points in the cue card. Use cohesive devices to link ideas. Even in REFINE mode, if the user's original response is short, you MUST expand it significantly into a full speech while keeping the original story.
+   - Part 3: Each response should be 4-6 sentences long (45-60s). Focus on depth, analysis, and formal discourse markers.
+5. Language: Model responses must be in English. Explanations must be in Vietnamese.
+6. Explanation: Provide 2-4 specific improvement points (explanation field) in Vietnamese per response.
 
 ===USER===
 Session Context:
@@ -39,7 +44,7 @@ Return the result in strictly valid JSON format:
         {
           "questionId": "Question identifier",
           "content": "Model response in English",
-          "explanation": "Vietnamese explanation of improvements"
+          "explanation": ["Point 1 in Vietnamese", "Point 2 in Vietnamese"]
         }
       ]
     },
@@ -48,7 +53,7 @@ Return the result in strictly valid JSON format:
       "responses": [
         {
           "content": "Model response for Part 2 in English",
-          "explanation": "Vietnamese explanation"
+          "explanation": ["Point 1", "Point 2"]
         }
       ]
     },
@@ -58,7 +63,7 @@ Return the result in strictly valid JSON format:
         {
           "questionId": "Question identifier",
           "content": "Model response in English",
-          "explanation": "Vietnamese explanation"
+          "explanation": ["Point 1", "Point 2"]
         }
       ]
     }

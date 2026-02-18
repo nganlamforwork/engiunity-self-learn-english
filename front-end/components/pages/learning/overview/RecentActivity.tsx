@@ -3,6 +3,7 @@
  import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AI_FEATURE_GROUPS, getFeatureInfo } from "@/constants/ai-usage";
 import { useAIUsageHistory } from "@/hooks/features/use-ai-config";
@@ -10,7 +11,7 @@ import { getPaletteStyles, PaletteColorType } from "@/lib/palette-colors";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
-import { History } from "lucide-react";
+import { History, Sparkles } from "lucide-react";
 import Link from "next/link";
  
  const RecentActivity = () => {
@@ -46,9 +47,14 @@ import Link from "next/link";
                </div>
              ))
            ) : activities.length === 0 ? (
-             <div className="p-8 text-center text-muted-foreground text-sm">
-               Chưa có hoạt động AI nào
-             </div>
+             <EmptyState
+               icon={Sparkles}
+               title="Chưa có hoạt động"
+               description="Bạn chưa thực hiện hoạt động AI nào gần đây."
+               variant="ghost"
+               className="py-10"
+               iconClassName="h-14 w-14 bg-primary/5 text-primary/40"
+             />
            ) : (
              activities.map((record) => {
                const featureInfo = getFeatureInfo(record.feature);

@@ -191,7 +191,7 @@ public class SpeakingSimulationSession {
             private List<Response> responses = new ArrayList<>();
             
             @Builder.Default
-            private List<SuggestedResponseSet> suggestedResponseSets = new ArrayList<>();
+            private List<SuggestedVersion> suggestionHistory = new ArrayList<>();
             
             private PartGrading grading;
         }
@@ -207,7 +207,7 @@ public class SpeakingSimulationSession {
             private Integer wordCount;
 
             @Builder.Default
-            private List<SuggestedResponseSet> suggestedResponseSets = new ArrayList<>();
+            private List<SuggestedVersion> suggestionHistory = new ArrayList<>();
 
             private PartGrading grading;
         }
@@ -224,7 +224,7 @@ public class SpeakingSimulationSession {
             private List<Response> responses = new ArrayList<>();
             
             @Builder.Default
-            private List<SuggestedResponseSet> suggestedResponseSets = new ArrayList<>();
+            private List<SuggestedVersion> suggestionHistory = new ArrayList<>();
             
             private PartGrading grading;
         }
@@ -332,8 +332,9 @@ public class SpeakingSimulationSession {
         @Builder
         @NoArgsConstructor
         @AllArgsConstructor
-        public static class SuggestedResponseSet {
+        public static class SuggestedVersion {
             private Double bandScore; // Shared band score for this version
+            private Double targetBandIncrement; // The increment used for generation
             private String type; // CREATE or REFINE
             private Long generatedAt;
             
@@ -351,7 +352,8 @@ public class SpeakingSimulationSession {
         public static class SuggestedResponseItem {
             private String questionId; // Null for Part 2
             private String content; // The actual response text
-            private String explanation; // Brief explanation in Vietnamese
+            @Builder.Default
+            private List<String> explanation = new ArrayList<>();
         }
     }
 }

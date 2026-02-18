@@ -3,33 +3,33 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogBody,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from "@/components/ui/textarea";
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useCreateSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { speakingSimulationService } from '@/lib/services/speaking-simulation-service';
 import { cn } from '@/lib/utils';
 import {
-    CreateSpeakingSimulationSessionRequest,
-    GradingMode,
-    QuestionsSource,
-    SpeakingDifficulty,
-    SpeakingSimulationContent
+  CreateSpeakingSimulationSessionRequest,
+  GradingMode,
+  QuestionsSource,
+  SpeakingDifficulty,
+  SpeakingSimulationContent
 } from '@/types/speaking-simulation';
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, FileText, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -129,9 +129,9 @@ export const CreateCSVDialog: React.FC<CreateCSVDialogProps> = ({ open, onOpenCh
         const data = results.data as any[];
         const previews: RowPreview[] = [];
         const content: SpeakingSimulationContent = {
-          part1: { questions: [], responses: [] },
-          part2: { cueCard: { instructions: "", bulletPoints: [], preparationTimeSeconds: 60 } },
-          part3: { questions: [], responses: [] },
+          part1: { questions: [], responses: [], suggestionHistory: [] },
+          part2: { cueCard: { instructions: "", bulletPoints: [], preparationTimeSeconds: 60 }, suggestionHistory: [] },
+          part3: { questions: [], responses: [], suggestionHistory: [] },
         };
 
         const standards = {

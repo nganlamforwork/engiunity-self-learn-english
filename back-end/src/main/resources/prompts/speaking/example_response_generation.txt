@@ -17,8 +17,13 @@ Goal: Improve the band score by approximately {targetIncrement} bands relative t
    - Ensure the length and depth are appropriate for IELTS Speaking Part {partNumber} standards.
    - Target the requested band score level (+{targetIncrement} above {currentBand}).
 
-3. Language: The example responses must be entirely in English.
-4. Explanation: Provide a short explanation (explanation field) in Vietnamese about what was improved or why the response is effective.
+3. Part-Specific Standards (IMPORTANT):
+   - Part 1: Each response should be 2-4 sentences long. Provide a direct answer followed by a brief reason or example.
+   - Part 2: This must be a continuous speech. Aim for 180-250 words (equivalent to 1.5 - 2 minutes of speaking). Ensure it logically addresses ALL bullet points in the cue card. Use a variety of cohesive devices (e.g., "Moving on to...", "Regarding...", "As for...") to link ideas. For REFINE mode, expand the user's ideas significantly if they are too brief.
+   - Part 3: Each response should be 4-6 sentences long. Provide an analytical answer with a reason, a comparison, or a specific example. Use formal discourse markers (e.g., "On the other hand", "Furthermore", "Consequently"). Use more complex grammatical structures and academic vocabulary.
+
+4. Language: The example responses must be entirely in English.
+5. Explanation: Provide a structured list of 2-4 specific improvement points (explanation field) in Vietnamese. Focus on keywords, grammar structures, or idioms used.
 
 ===USER===
 Detailed Information:
@@ -36,7 +41,7 @@ Please return the result in JSON format:
     {
       "questionId": "The ID of the question (for Part 1 & 3)",
       "content": "The actual model response in English",
-      "explanation": "Short explanation in Vietnamese about the improvements"
+      "explanation": ["Point 1 in Vietnamese", "Point 2 in Vietnamese"]
     }
   ]
 }

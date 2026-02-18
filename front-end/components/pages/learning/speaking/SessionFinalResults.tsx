@@ -2,17 +2,25 @@ import { GradingResultsView } from '@/components/pages/learning/speaking/parts/G
 import { PartNavigationHeader } from '@/components/pages/learning/speaking/parts/PartNavigationHeader';
 import { SubmittedAnswersView } from '@/components/pages/learning/speaking/parts/SubmittedAnswersView';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { CEFR_MILESTONES } from '@/components/ui/cefr-circular-progress';
 import { CEFRLinearProgress } from '@/components/ui/cefr-linear-progress';
+import { EmptyState } from '@/components/ui/empty-state';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useSimulationSession } from '@/hooks/features/use-speaking-sessions';
+import {
+  useGenerateAllExampleResponses,
+  useSimulationSession
+} from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { cn } from '@/lib/utils';
 import { GradingMode, PartStatus } from '@/types/speaking-simulation';
-import { Award, Info } from 'lucide-react';
+import { Award, Info, RefreshCcw, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { GenerateExampleResponseDialog } from './parts/GenerateExampleResponseDialog';
+import { SampleAnswersView } from './parts/SampleAnswersView';
 
 interface SessionFinalResultsProps {
   sessionId: string;
@@ -21,14 +29,31 @@ interface SessionFinalResultsProps {
 export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
   const router = useRouter();
   const { data: session, isLoading } = useSimulationSession(sessionId);
+  const [isGenerateDialogOpen, setIsGenerateDialogOpen] = useState(false);
+  const generateAllMutation = useGenerateAllExampleResponses();
 
   if (isLoading || !session) {
     return <LoadingBlock title="Đang tải kết quả..." />;
   }
 
-  // Aggregate results and answers from all parts
-  // We can reuse GradingResultsView but maybe we need a wrapper around it for each part?
-  // Or just tabs for each part in the "Answers" section.
+  const handleGenerateAll = (values: any) => {
+    generateAllMutation.mutate({
+      sessionId,
+      request: {
+        mode: values.mode,
+        targetBandIncrement: values.targetBandIncrement,
+      },
+    }, {
+      onSuccess: () => setIsGenerateDialogOpen(false),
+    });
+  };
+
+  // Check if any part has suggestions
+  const hasAnySuggestions = [
+    session.fullContent?.part1?.suggestionHistory,
+    session.fullContent?.part2?.suggestionHistory,
+    session.fullContent?.part3?.suggestionHistory,
+  ].some(sets => sets && sets.length > 0);
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -42,13 +67,17 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
       />
 
       <Tabs defaultValue="overview" className="w-full">
-        <div className="flex justify-center mb-4">
-          <TabsList className="grid w-full max-w-[400px] grid-cols-2">
+          <TabsList className="grid w-full max-w-[600px] grid-cols-3">
             <TabsTrigger value="overview">Tổng quan điểm</TabsTrigger>
-            <TabsTrigger value="answers">Câu trả lời bạn đã nộp</TabsTrigger>
+            <TabsTrigger value="answers">Câu trả lời nộp</TabsTrigger>
+            <TabsTrigger 
+              value="samples" 
+              startIcon={<Sparkles className="h-3.5 w-3.5 fill-current text-primary" />}
+            >
+              Câu trả lời mẫu
+            </TabsTrigger>
           </TabsList>
-        </div>
-
+          
         <TabsContent value="overview" className="space-y-4">
            {/* Overall Band if possible, or just Part breakdowns */}
            {session.gradingSummary?.overallBand && (
@@ -204,7 +233,119 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
                 </TabsContent>
             </Tabs>
         </TabsContent>
+
+        <TabsContent value="samples" className="space-y-4">
+          {generateAllMutation.isPending ? (
+            <LoadingBlock 
+              title="Đang tạo toàn bộ câu trả lời mẫu..." 
+              description="AI đang phân tích và biên soạn các câu trả lời tham khảo cho tất cả các phần."
+            />
+          ) : !hasAnySuggestions ? (
+            <EmptyState
+              icon={Sparkles}
+              title="Chưa có câu trả lời mẫu"
+              description="Tham khảo toàn bộ câu trả lời mẫu để học cách phát triển ý tưởng và sử dụng từ vựng nâng cao cho tất cả các phần thi."
+              actionLabel="Tạo tất cả câu trả lời mẫu"
+              onAction={() => setIsGenerateDialogOpen(true)}
+              className="py-12"
+              variant="default"
+              iconClassName="bg-primary/10 text-primary h-16 w-16"
+            />
+          ) : (
+            <div className="space-y-8">
+              {/* Generation Control */}
+              <div className="flex justify-end">
+                <Button variant="ghost" size="sm" onClick={() => setIsGenerateDialogOpen(true)} className="gap-2">
+                  <RefreshCcw className="h-4 w-4" />
+                  Tạo lại tất cả
+                </Button>
+              </div>
+
+              <Tabs defaultValue="part1" className="w-full">
+                <TabsList className="flex flex-wrap h-auto gap-2 bg-transparent justify-center mb-4">
+                    <TabsTrigger value="part1" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>
+                    <TabsTrigger value="part2" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>
+                    <TabsTrigger value="part3" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="part1">
+                  {session.fullContent?.part1?.suggestionHistory?.length ? (
+                    <SampleAnswersView 
+                      partNumber={1} 
+                      partDetails={{
+                        ...session.fullContent.part1,
+                        currentResponses: session.fullContent.part1.responses
+                      }}
+                      suggestionHistory={session.fullContent.part1.suggestionHistory}
+                      onReGenerate={() => setIsGenerateDialogOpen(true)}
+                    />
+                  ) : (
+                    <EmptyState 
+                      icon={Sparkles} 
+                      title="Chưa có mẫu" 
+                      description="Phần này hiện chưa có câu trả lời mẫu." 
+                      variant="ghost"
+                      className="py-8"
+                      iconClassName="h-12 w-12 opacity-20"
+                    />
+                  )}
+                </TabsContent>
+
+                <TabsContent value="part2">
+                  {session.fullContent?.part2?.suggestionHistory?.length ? (
+                    <SampleAnswersView 
+                      partNumber={2} 
+                      partDetails={session.fullContent.part2}
+                      suggestionHistory={session.fullContent.part2.suggestionHistory}
+                      onReGenerate={() => setIsGenerateDialogOpen(true)}
+                    />
+                  ) : (
+                    <EmptyState 
+                      icon={Sparkles} 
+                      title="Chưa có mẫu" 
+                      description="Phần này hiện chưa có câu trả lời mẫu." 
+                      variant="ghost"
+                      className="py-8"
+                      iconClassName="h-12 w-12 opacity-20"
+                    />
+                  )}
+                </TabsContent>
+
+                <TabsContent value="part3">
+                  {session.fullContent?.part3?.suggestionHistory?.length ? (
+                    <SampleAnswersView 
+                      partNumber={3} 
+                      partDetails={{
+                        ...session.fullContent.part3,
+                        currentResponses: session.fullContent.part3.responses
+                      }}
+                      suggestionHistory={session.fullContent.part3.suggestionHistory}
+                      onReGenerate={() => setIsGenerateDialogOpen(true)}
+                    />
+                  ) : (
+                    <EmptyState 
+                      icon={Sparkles} 
+                      title="Chưa có mẫu" 
+                      description="Phần này hiện chưa có câu trả lời mẫu." 
+                      variant="ghost"
+                      className="py-8"
+                      iconClassName="h-12 w-12 opacity-20"
+                    />
+                  )}
+                </TabsContent>
+              </Tabs>
+            </div>
+          )}
+        </TabsContent>
       </Tabs>
+
+      <GenerateExampleResponseDialog 
+        open={isGenerateDialogOpen}
+        onOpenChange={setIsGenerateDialogOpen}
+        onGenerate={handleGenerateAll}
+        currentBand={session.gradingSummary?.overallBand || 0}
+        isLoading={generateAllMutation.isPending}
+      />
     </div>
   );
 }

@@ -233,7 +233,7 @@ public class SpeakingAIService {
     /**
      * Generates example responses for a specific part.
      */
-    public SimulationContent.SuggestedResponseSet generateExampleResponses(
+    public SimulationContent.SuggestedVersion generateExampleResponses(
             String userId,
             String sessionId,
             Integer partNumber,
@@ -276,12 +276,12 @@ public class SpeakingAIService {
                     items.add(SimulationContent.SuggestedResponseItem.builder()
                             .questionId(node.has("questionId") ? node.get("questionId").asText() : null)
                             .content(node.get("content").asText())
-                            .explanation(node.has("explanation") ? node.get("explanation").asText() : null)
+                            .explanation(parseExplanation(node.get("explanation")))
                             .build());
                 }
             }
 
-            return SimulationContent.SuggestedResponseSet.builder()
+            return SimulationContent.SuggestedVersion.builder()
                     .bandScore(bandScore)
                     .type(mode)
                     .generatedAt(System.currentTimeMillis())
@@ -297,7 +297,7 @@ public class SpeakingAIService {
     /**
      * Generates example responses for all parts in one go (Final Mode).
      */
-    public Map<Integer, SimulationContent.SuggestedResponseSet> generateAllExampleResponsesFinal(
+    public Map<Integer, SimulationContent.SuggestedVersion> generateAllExampleResponsesFinal(
             String userId,
             String sessionId,
             List<Integer> selectedParts,
@@ -340,7 +340,7 @@ public class SpeakingAIService {
         try {
             JsonNode root = objectMapper.readTree(cleanedContent);
             JsonNode partsNode = root.get("parts");
-            Map<Integer, SimulationContent.SuggestedResponseSet> resultMap = new HashMap<>();
+            Map<Integer, SimulationContent.SuggestedVersion> resultMap = new HashMap<>();
 
             if (partsNode != null) {
                 Iterator<Map.Entry<String, JsonNode>> fields = partsNode.fields();
@@ -357,12 +357,12 @@ public class SpeakingAIService {
                             items.add(SimulationContent.SuggestedResponseItem.builder()
                                     .questionId(node.has("questionId") ? node.get("questionId").asText() : null)
                                     .content(node.get("content").asText())
-                                    .explanation(node.has("explanation") ? node.get("explanation").asText() : null)
+                                    .explanation(parseExplanation(node.get("explanation")))
                                     .build());
                         }
                     }
 
-                    resultMap.put(partNum, SimulationContent.SuggestedResponseSet.builder()
+                    resultMap.put(partNum, SimulationContent.SuggestedVersion.builder()
                             .bandScore(bandScore)
                             .type(mode)
                             .generatedAt(System.currentTimeMillis())
@@ -543,5 +543,23 @@ public class SpeakingAIService {
                 .penaltyApplied(node.has("penaltyApplied") ? node.get("penaltyApplied").asDouble() : 0.0)
                 .feedback(node.has("feedback") ? node.get("feedback").asText() : "")
                 .build();
+    }
+
+    private List<String> parseExplanation(JsonNode node) {
+        List<String> list = new ArrayList<>();
+        if (node == null || node.isNull()) return list;
+        
+        if (node.isArray()) {
+            for (JsonNode item : node) {
+                list.add(item.asText());
+            }
+        } else {
+            // Fallback for string
+            String text = node.asText();
+            if (text != null && !text.isBlank()) {
+                list.add(text);
+            }
+        }
+        return list;
     }
 }

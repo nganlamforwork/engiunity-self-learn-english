@@ -26,6 +26,26 @@ export enum QuestionsSource {
   CSV_IMPORT = 'CSV_IMPORT',
 }
 
+export interface SuggestedResponseItem {
+  questionId?: string;
+  content: string;
+  explanation: string[];
+}
+
+export interface SuggestedVersion {
+  bandScore: number;
+  targetBandIncrement?: number;
+  type: 'CREATE' | 'REFINE';
+  generatedAt: number;
+  responses: SuggestedResponseItem[];
+}
+
+export interface GenerateExampleResponseRequest {
+  partNumber?: number;
+  targetBandIncrement: number;
+  mode: 'CREATE' | 'REFINE';
+}
+
 export interface SessionMetadata {
   source?: string;
   difficulty?: SpeakingDifficulty | string; // Keep string for compatibility if needed, but prefer enum
@@ -83,6 +103,7 @@ export interface Part1Content {
   questions: Question[];
   responses: QuestionResponse[];
   grading?: PartGrading;
+  suggestionHistory: SuggestedVersion[];
 }
 
 export interface Part2Content {
@@ -91,12 +112,14 @@ export interface Part2Content {
   mainResponse?: string;
   wordCount?: number;
   grading?: PartGrading;
+  suggestionHistory: SuggestedVersion[];
 }
 
 export interface Part3Content {
   questions: Question[];
   responses: QuestionResponse[];
   grading?: PartGrading;
+  suggestionHistory: SuggestedVersion[];
 }
 
 export interface SpeakingSimulationContent {
@@ -242,6 +265,7 @@ export interface PartDetailsResponse {
   mainResponse?: string;
   wordCount?: number;
   grading?: PartGrading;
+  suggestionHistory: SuggestedVersion[];
 }
 
 // Session summary types
@@ -258,4 +282,5 @@ export interface PartSummary {
   partNumber: number;
   status: PartStatus;
   grading?: PartGrading;
+  suggestionHistory: SuggestedVersion[];
 }

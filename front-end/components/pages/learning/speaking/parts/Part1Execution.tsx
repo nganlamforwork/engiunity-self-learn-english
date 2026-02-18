@@ -8,12 +8,12 @@ import { LoadingBlock } from '@/components/ui/loading-block';
 import { Textarea } from '@/components/ui/textarea';
 import { TTSButton } from '@/components/ui/tts-button';
 import {
-  useGradePart,
-  usePartDetails,
-  useSimulationSession,
-  useSubmitAndGradeAll,
-  useSubmitPart,
-  useSubmitResponse,
+    useGradePart,
+    usePartDetails,
+    useSimulationSession,
+    useSubmitAndGradeAll,
+    useSubmitPart,
+    useSubmitResponse,
 } from '@/hooks/features/use-speaking-sessions';
 import { getNextPartToExecute, getPartPath } from '@/lib/speaking-utils';
 import { GradingMode, PartStatus } from '@/types/speaking-simulation';
@@ -191,6 +191,7 @@ export function Part1Execution({ sessionId }: Part1ExecutionProps) {
         />
       ) : isMarked ? (
         <PostGradingTabs 
+          sessionId={sessionId}
           partNumber={1}
           partDetails={partDetails}
           grading={partDetails.grading!}

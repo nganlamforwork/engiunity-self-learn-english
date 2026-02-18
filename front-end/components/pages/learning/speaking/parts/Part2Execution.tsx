@@ -176,6 +176,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
         />
       ) : isMarked && partDetails.grading ? (
         <PostGradingTabs 
+          sessionId={sessionId}
           partNumber={2}
           partDetails={partDetails}
           grading={partDetails.grading}

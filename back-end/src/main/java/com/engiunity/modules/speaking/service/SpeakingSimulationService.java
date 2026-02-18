@@ -613,29 +613,31 @@ public class SpeakingSimulationService {
     /**
      * Gets details for a specific part including questions and current responses.
      */
-    public com.engiunity.modules.speaking.dtos.PartDetailsResponse getPartDetails(String id, Long userId, Integer partNumber) {
+    public PartDetailsResponse getPartDetails(String id, Long userId, Integer partNumber) {
         SpeakingSimulationSession session = getSessionById(id, userId);
         SpeakingSimulationSession.SimulationContent content = session.getContent();
         
-        com.engiunity.modules.speaking.dtos.PartDetailsResponse.PartDetailsResponseBuilder builder = 
-                com.engiunity.modules.speaking.dtos.PartDetailsResponse.builder()
+        var builder = PartDetailsResponse.builder()
                 .partNumber(partNumber)
                 .status(getPartStatus(session, partNumber));
         
         if (partNumber == 1) {
             builder.questions(content.getPart1().getQuestions())
                    .currentResponses(content.getPart1().getResponses())
-                   .grading(content.getPart1().getGrading());
+                   .grading(content.getPart1().getGrading())
+                   .suggestionHistory(content.getPart1().getSuggestionHistory());
         } else if (partNumber == 2) {
             builder.cueCard(content.getPart2().getCueCard())
                    .preparationNotes(content.getPart2().getPreparationNotes())
                    .mainResponse(content.getPart2().getMainResponse())
                    .wordCount(content.getPart2().getWordCount())
-                   .grading(content.getPart2().getGrading());
+                   .grading(content.getPart2().getGrading())
+                   .suggestionHistory(content.getPart2().getSuggestionHistory());
         } else if (partNumber == 3) {
             builder.questions(content.getPart3().getQuestions())
                    .currentResponses(content.getPart3().getResponses())
-                   .grading(content.getPart3().getGrading());
+                   .grading(content.getPart3().getGrading())
+                   .suggestionHistory(content.getPart3().getSuggestionHistory());
         }
         
         return builder.build();
@@ -653,8 +655,26 @@ public class SpeakingSimulationService {
             throw new RuntimeException("This endpoint is only for FINAL grading mode");
         }
 
-        if (session.getGradingSummary() == null) {
-            throw new RuntimeException("Cannot generate example responses for an ungraded session. Please grade the session first.");
+        if (session.getGradingSummary() == null || session.getGradingSummary().getOverallBand() == null) {
+            throw new RuntimeException("Cannot generate all example responses for an ungraded session. Please grade the session first.");
+        }
+
+        // Uniqueness Check for all parts
+        // We consider it a duplicate if ANY part already has this exact mode+increment
+        // This is a simplified check for the "Generate All" function
+        Double targetInc = request.getTargetBandIncrement();
+        String mode = request.getMode().name();
+        
+        boolean part1Has = session.getContent().getPart1().getSuggestionHistory().stream()
+                .anyMatch(s -> mode.equals(s.getType()) && s.getTargetBandIncrement() != null && Math.abs(s.getTargetBandIncrement() - targetInc) < 0.01);
+        boolean part2Has = session.getContent().getPart2().getSuggestionHistory().stream()
+                .anyMatch(s -> mode.equals(s.getType()) && s.getTargetBandIncrement() != null && Math.abs(s.getTargetBandIncrement() - targetInc) < 0.01);
+        boolean part3Has = session.getContent().getPart3().getSuggestionHistory().stream()
+                .anyMatch(s -> mode.equals(s.getType()) && s.getTargetBandIncrement() != null && Math.abs(s.getTargetBandIncrement() - targetInc) < 0.01);
+
+        if (part1Has && part2Has && part3Has) {
+            log.info("Example response sets already exist for all parts with Mode: {} and Increment: {}. Skipping AI call.", mode, targetInc);
+            return session;
         }
 
         var partStates = session.getJourney().getPartStates();
@@ -705,7 +725,7 @@ public class SpeakingSimulationService {
         }
 
         // Call AI Service
-        Map<Integer, SpeakingSimulationSession.SimulationContent.SuggestedResponseSet> resultMap = 
+        Map<Integer, SpeakingSimulationSession.SimulationContent.SuggestedVersion> resultMap = 
                 speakingAIService.generateAllExampleResponsesFinal(
                         userId.toString(),
                         id,
@@ -720,15 +740,17 @@ public class SpeakingSimulationService {
                         request.getMode().name()
                 );
 
-        // Update session
+        // Update session with results and set targetBandIncrement
+        resultMap.values().forEach(s -> s.setTargetBandIncrement(request.getTargetBandIncrement()));
+
         if (resultMap.containsKey(1)) {
-            session.getContent().getPart1().getSuggestedResponseSets().add(resultMap.get(1));
+            session.getContent().getPart1().getSuggestionHistory().add(resultMap.get(1));
         }
         if (resultMap.containsKey(2)) {
-            session.getContent().getPart2().getSuggestedResponseSets().add(resultMap.get(2));
+            session.getContent().getPart2().getSuggestionHistory().add(resultMap.get(2));
         }
         if (resultMap.containsKey(3)) {
-            session.getContent().getPart3().getSuggestedResponseSets().add(resultMap.get(3));
+            session.getContent().getPart3().getSuggestionHistory().add(resultMap.get(3));
         }
 
         session.setUpdatedAt(System.currentTimeMillis());
@@ -752,6 +774,27 @@ public class SpeakingSimulationService {
             throw new RuntimeException("Cannot generate example responses for an ungraded part. Please grade Part " + partNumber + " first.");
         }
         
+        // Uniqueness Check: Check if a set with the same mode and increment already exists
+        List<SpeakingSimulationSession.SimulationContent.SuggestedVersion> existingSets = null;
+        if (partNumber == 1) existingSets = session.getContent().getPart1().getSuggestionHistory();
+        else if (partNumber == 2) existingSets = session.getContent().getPart2().getSuggestionHistory();
+        else if (partNumber == 3) existingSets = session.getContent().getPart3().getSuggestionHistory();
+
+        if (existingSets != null) {
+            Double targetInc = request.getTargetBandIncrement();
+            String mode = request.getMode().name();
+            boolean isExists = existingSets.stream().anyMatch(s -> 
+                mode.equals(s.getType()) && 
+                s.getTargetBandIncrement() != null && 
+                Math.abs(s.getTargetBandIncrement() - targetInc) < 0.01
+            );
+            
+            if (isExists) {
+                log.info("Example response set already exists for Part {} with Mode: {} and Increment: {}. Skipping AI call.", partNumber, mode, targetInc);
+                return session;
+            }
+        }
+
         // Gather Context
         String topic = partNumber == 1 ? session.getConfig().getPart1Topic() : session.getConfig().getPart2And3Topic();
         String questions = "";
@@ -779,7 +822,7 @@ public class SpeakingSimulationService {
         }
 
         // Call AI Service
-        SpeakingSimulationSession.SimulationContent.SuggestedResponseSet suggestionSet = 
+        SpeakingSimulationSession.SimulationContent.SuggestedVersion suggestionSet = 
                 speakingAIService.generateExampleResponses(
                         userId.toString(),
                         id,
@@ -792,13 +835,16 @@ public class SpeakingSimulationService {
                         currentBand
                 );
 
+        // Set the metadata
+        suggestionSet.setTargetBandIncrement(request.getTargetBandIncrement());
+
         // Update session
         if (partNumber == 1) {
-            session.getContent().getPart1().getSuggestedResponseSets().add(suggestionSet);
+            session.getContent().getPart1().getSuggestionHistory().add(suggestionSet);
         } else if (partNumber == 2) {
-            session.getContent().getPart2().getSuggestedResponseSets().add(suggestionSet);
+            session.getContent().getPart2().getSuggestionHistory().add(suggestionSet);
         } else if (partNumber == 3) {
-            session.getContent().getPart3().getSuggestedResponseSets().add(suggestionSet);
+            session.getContent().getPart3().getSuggestionHistory().add(suggestionSet);
         }
 
         return sessionRepository.save(session);
@@ -840,16 +886,19 @@ public class SpeakingSimulationService {
                         .partNumber(1)
                         .status(partStates.getPart1().getStatus())
                         .grading(content.getPart1().getGrading())
+                        .suggestionHistory(content.getPart1().getSuggestionHistory())
                         .build())
                 .part2(SessionSummaryResponse.PartSummary.builder()
                         .partNumber(2)
                         .status(partStates.getPart2().getStatus())
                         .grading(content.getPart2().getGrading())
+                        .suggestionHistory(content.getPart2().getSuggestionHistory())
                         .build())
                 .part3(SessionSummaryResponse.PartSummary.builder()
                         .partNumber(3)
                         .status(partStates.getPart3().getStatus())
                         .grading(content.getPart3().getGrading())
+                        .suggestionHistory(content.getPart3().getSuggestionHistory())
                         .build())
                 .gradingSummary(session.getGradingSummary())
                 .build();

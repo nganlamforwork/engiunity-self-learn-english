@@ -17,13 +17,14 @@
 import { speakingSimulationService } from '@/lib/services/speaking-simulation-service';
 import { normalizeString } from '@/lib/utils';
 import {
-  CreateSpeakingSimulationSessionRequest,
-  QuestionGenerationRequest,
-  QuestionGenerationResponse,
-  SpeakingSimulationSession,
-  SpeakingSimulationSessionFilter,
-  SubmitPartRequest,
-  SubmitResponseRequest,
+    CreateSpeakingSimulationSessionRequest,
+    GenerateExampleResponseRequest,
+    QuestionGenerationRequest,
+    QuestionGenerationResponse,
+    SpeakingSimulationSession,
+    SpeakingSimulationSessionFilter,
+    SubmitPartRequest,
+    SubmitResponseRequest
 } from '@/types/speaking-simulation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
@@ -190,6 +191,72 @@ export function useGenerateQuestions() {
     mutationFn: (request) => speakingSimulationService.generateQuestions(request),
     onError: (error: any) => {
       const message = error.response?.data?.message || 'Failed to generate questions';
+      toast.error('Generation Failed', {
+        description: message,
+      });
+    },
+  });
+}
+
+/**
+ * Hook for generating AI example responses for a specific part
+ */
+export function useGenerateExampleResponses() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    SpeakingSimulationSession,
+    Error,
+    { sessionId: string; partNumber: number; request: GenerateExampleResponseRequest }
+  >({
+    mutationFn: ({ sessionId, partNumber, request }) =>
+      speakingSimulationService.generateExampleResponses(sessionId, partNumber, request),
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: speakingKeys.detail(variables.sessionId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: speakingKeys.part(variables.sessionId, variables.partNumber),
+      });
+      toast.success('Generated Sample Answers', {
+        description: 'New AI suggested responses have been added to this part.',
+      });
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.message || 'Failed to generate example responses';
+      toast.error('Generation Failed', {
+        description: message,
+      });
+    },
+  });
+}
+
+/**
+ * Hook for generating AI example responses for all parts (FINAL mode only)
+ */
+export function useGenerateAllExampleResponses() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    SpeakingSimulationSession,
+    Error,
+    { sessionId: string; request: GenerateExampleResponseRequest }
+  >({
+    mutationFn: ({ sessionId, request }) =>
+      speakingSimulationService.generateAllExampleResponses(sessionId, request),
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: speakingKeys.detail(variables.sessionId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: speakingKeys.parts(variables.sessionId),
+      });
+      toast.success('Generated All Sample Answers', {
+        description: 'AI suggested responses have been added to all parts.',
+      });
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.message || 'Failed to generate all example responses';
       toast.error('Generation Failed', {
         description: message,
       });

@@ -196,6 +196,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
       ) : isMarked ? (
         <div className="space-y-6">
           <PostGradingTabs 
+            sessionId={sessionId}
             partNumber={3}
             partDetails={partDetails}
             grading={partDetails.grading!}

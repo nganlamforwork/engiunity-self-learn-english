@@ -1,9 +1,9 @@
 "use client"
 
-import * as React from "react"
+import { cn } from "@/lib/utils"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
+import * as React from "react"
 
 const TabsContext = React.createContext<{ size?: "xs" | "sm" | "md" | "lg" | "xl" }>({
   size: "sm",
@@ -65,17 +65,25 @@ const tabsTriggerVariants = cva(
 
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & VariantProps<typeof tabsTriggerVariants>
->(({ className, size: propSize, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & 
+  VariantProps<typeof tabsTriggerVariants> & {
+    startIcon?: React.ReactNode
+    endIcon?: React.ReactNode
+  }
+>(({ className, size: propSize, startIcon, endIcon, children, ...props }, ref) => {
   const { size: contextSize } = React.useContext(TabsContext)
   const size = propSize || contextSize
 
   return (
     <TabsPrimitive.Trigger
       ref={ref}
-      className={cn(tabsTriggerVariants({ size, className }))}
+      className={cn(tabsTriggerVariants({ size, className }), "gap-2")}
       {...props}
-    />
+    >
+      {startIcon}
+      {children}
+      {endIcon}
+    </TabsPrimitive.Trigger>
   )
 })
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
@@ -95,4 +103,5 @@ const TabsContent = React.forwardRef<
 ))
 TabsContent.displayName = TabsPrimitive.Content.displayName
 
-export { Tabs, TabsList, TabsTrigger, TabsContent }
+export { Tabs, TabsContent, TabsList, TabsTrigger }
+

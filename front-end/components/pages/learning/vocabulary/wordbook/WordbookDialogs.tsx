@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { EmptyState } from '@/components/ui/empty-state';
 import { HighlightedText } from '@/components/ui/highlighted-text';
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
@@ -315,10 +316,13 @@ export function WordbookDialogs({
                     })}
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-12 text-muted-foreground gap-3">
-                    <HistoryIcon size={48} strokeWidth={1} />
-                    <p className="font-medium">Chưa có lịch sử ôn tập nào</p>
-                  </div>
+                  <EmptyState
+                    icon={HistoryIcon}
+                    title="Chưa có lịch sử"
+                    description="Chưa có lịch sử ôn tập nào cho từ vựng này."
+                    variant="ghost"
+                    className="py-12"
+                  />
                 )}
               </div>
             )}

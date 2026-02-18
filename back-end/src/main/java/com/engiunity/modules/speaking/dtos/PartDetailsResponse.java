@@ -35,4 +35,7 @@ public class PartDetailsResponse {
     
     // Grading results (null if not graded yet)
     private SimulationContent.PartGrading grading;
+
+    // AI Suggested Responses
+    private List<SimulationContent.SuggestedVersion> suggestionHistory;
 }

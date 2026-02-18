@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * Response DTO for session summary with all parts grading
  */
@@ -33,5 +35,6 @@ public class SessionSummaryResponse {
         private Integer partNumber;
         private PartStatus status;
         private SpeakingSimulationSession.SimulationContent.PartGrading grading;
+        private List<SpeakingSimulationSession.SimulationContent.SuggestedVersion> suggestionHistory;
     }
 }

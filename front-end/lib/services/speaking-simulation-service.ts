@@ -2,6 +2,7 @@ import { apiClient } from '@/lib/api-client';
 import { formatCSVCell } from '@/lib/utils';
 import {
     CreateSpeakingSimulationSessionRequest,
+    GenerateExampleResponseRequest,
     PartDetailsResponse,
     QuestionGenerationRequest,
     QuestionGenerationResponse,
@@ -155,6 +156,35 @@ export const speakingSimulationService = {
   getSessionSummary: async (sessionId: string): Promise<SessionSummaryResponse> => {
     const response = await apiClient.get<SessionSummaryResponse>(
       `/api/v1/speaking/simulation/sessions/${sessionId}/summary`
+    );
+    return response.data;
+  },
+
+  /**
+   * Generate AI example responses for a specific part.
+   */
+  generateExampleResponses: async (
+    sessionId: string,
+    partNumber: number,
+    request: GenerateExampleResponseRequest
+  ): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>(
+      `/api/v1/speaking/simulation/sessions/${sessionId}/parts/${partNumber}/example-responses`,
+      request
+    );
+    return response.data;
+  },
+
+  /**
+   * Generate AI example responses for all parts (FINAL mode only).
+   */
+  generateAllExampleResponses: async (
+    sessionId: string,
+    request: GenerateExampleResponseRequest
+  ): Promise<SpeakingSimulationSession> => {
+    const response = await apiClient.post<SpeakingSimulationSession>(
+      `/api/v1/speaking/simulation/sessions/${sessionId}/example-responses-all`,
+      request
     );
     return response.data;
   },
