@@ -180,6 +180,7 @@ export function Part2Execution({ sessionId }: Part2ExecutionProps) {
           partNumber={2}
           partDetails={partDetails}
           grading={partDetails.grading}
+          gradingMode={session.gradingMode}
         />
       ) : (
         <>

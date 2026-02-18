@@ -200,6 +200,7 @@ export function Part3Execution({ sessionId }: Part3ExecutionProps) {
             partNumber={3}
             partDetails={partDetails}
             grading={partDetails.grading!}
+            gradingMode={session.gradingMode}
           />
         </div>
       ) : (

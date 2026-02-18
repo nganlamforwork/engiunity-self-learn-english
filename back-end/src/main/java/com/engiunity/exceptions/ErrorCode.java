@@ -25,7 +25,10 @@ public enum ErrorCode {
     USER_NOT_FOUND("User not found", "USER_NOT_FOUND"),
     EMAIL_ALREADY_EXISTS("Email is already registered", "EMAIL_ALREADY_EXISTS"),
     INVALID_CURRENT_PASSWORD("Current password is incorrect", "INVALID_CURRENT_PASSWORD"),
-    SELF_DELETION_FORBIDDEN("You cannot delete your own account", "SELF_DELETION_FORBIDDEN");
+    SELF_DELETION_FORBIDDEN("You cannot delete your own account", "SELF_DELETION_FORBIDDEN"),
+
+    // Speaking simulation errors
+    SPEAKING_SAMPLE_EXISTS("Example response with the same mode and band increment already exists", "SPEAKING_SAMPLE_EXISTS");
 
     private final String message;
     private final String code;

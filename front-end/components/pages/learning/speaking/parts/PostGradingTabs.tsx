@@ -3,10 +3,11 @@
 import { EmptyState } from '@/components/ui/empty-state';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useGenerateExampleResponses } from '@/hooks/features/use-speaking-sessions';
-import { PartGrading } from '@/types/speaking-simulation';
+import { useGenerateAllExampleResponses, useGenerateExampleResponses } from '@/hooks/features/use-speaking-sessions';
+import { GradingMode, PartGrading } from '@/types/speaking-simulation';
 import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { GenerateExampleResponseDialog } from './GenerateExampleResponseDialog';
 import { GradingResultsView } from './GradingResultsView';
 import { SampleAnswersView } from './SampleAnswersView';
@@ -17,6 +18,7 @@ interface PostGradingTabsProps {
   partNumber: number;
   partDetails: any;
   grading: PartGrading;
+  gradingMode: GradingMode;
 }
 
 export function PostGradingTabs({
@@ -24,24 +26,46 @@ export function PostGradingTabs({
   partNumber,
   partDetails,
   grading,
+  gradingMode,
 }: PostGradingTabsProps) {
   const [isGenerateDialogOpen, setIsGenerateDialogOpen] = useState(false);
   const generateMutation = useGenerateExampleResponses();
+  const generateAllMutation = useGenerateAllExampleResponses();
 
   const suggestionHistory = partDetails.suggestionHistory || [];
   const latestSet = suggestionHistory.length > 0 ? suggestionHistory[suggestionHistory.length - 1] : null;
 
   const handleGenerate = (values: any) => {
-    generateMutation.mutate({
-      sessionId,
-      partNumber,
-      request: {
-        mode: values.mode,
-        targetBandIncrement: values.targetBandIncrement,
-      },
-    }, {
-      onSuccess: () => setIsGenerateDialogOpen(false),
-    });
+    if (values.scope === 'ALL') {
+      generateAllMutation.mutate({
+        sessionId,
+        request: {
+          mode: values.mode,
+          targetBandIncrement: values.targetBandIncrement,
+        },
+      }, {
+        onSuccess: () => setIsGenerateDialogOpen(false),
+        onError: (error: any) => {
+          const message = error.response?.data?.message || 'Có lỗi xảy ra khi tạo câu trả lời mẫu.';
+          toast.error(message);
+        }
+      });
+    } else {
+      generateMutation.mutate({
+        sessionId,
+        partNumber,
+        request: {
+          mode: values.mode,
+          targetBandIncrement: values.targetBandIncrement,
+        },
+      }, {
+        onSuccess: () => setIsGenerateDialogOpen(false),
+        onError: (error: any) => {
+          const message = error.response?.data?.message || 'Có lỗi xảy ra khi tạo câu trả lời mẫu.';
+          toast.error(message);
+        }
+      });
+    }
   };
 
   return (
@@ -73,9 +97,9 @@ export function PostGradingTabs({
         </TabsContent>
 
         <TabsContent value="samples">
-          {generateMutation.isPending ? (
+          {generateMutation.isPending || generateAllMutation.isPending ? (
             <LoadingBlock 
-              title="Đang tạo câu trả lời mẫu..." 
+              title={generateAllMutation.isPending ? "Đang tạo toàn bộ câu trả lời mẫu..." : "Đang tạo câu trả lời mẫu..."} 
               description="AI đang biên soạn các câu trả lời tham khảo giúp bạn mở rộng ý tưởng."
             />
           ) : suggestionHistory.length > 0 ? (
@@ -105,7 +129,9 @@ export function PostGradingTabs({
         onOpenChange={setIsGenerateDialogOpen}
         onGenerate={handleGenerate}
         currentBand={grading.overallBand}
-        isLoading={generateMutation.isPending}
+        isLoading={generateMutation.isPending || generateAllMutation.isPending}
+        gradingMode={gradingMode}
+        defaultScope="PART"
       />
     </>
   );

@@ -16,9 +16,10 @@ import {
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { cn } from '@/lib/utils';
 import { GradingMode, PartStatus } from '@/types/speaking-simulation';
-import { Award, Info, RefreshCcw, Sparkles } from 'lucide-react';
+import { Award, Info, Plus, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { GenerateExampleResponseDialog } from './parts/GenerateExampleResponseDialog';
 import { SampleAnswersView } from './parts/SampleAnswersView';
 
@@ -45,15 +46,32 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
       },
     }, {
       onSuccess: () => setIsGenerateDialogOpen(false),
+      onError: (error: any) => {
+        const message = error.response?.data?.message || 'Có lỗi xảy ra khi tạo câu trả lời mẫu.';
+        toast.error(message);
+      }
     });
   };
 
+  // Check if any part has suggestions
   // Check if any part has suggestions
   const hasAnySuggestions = [
     session.fullContent?.part1?.suggestionHistory,
     session.fullContent?.part2?.suggestionHistory,
     session.fullContent?.part3?.suggestionHistory,
   ].some(sets => sets && sets.length > 0);
+
+  // Answers available parts
+  const isPart1AnswerAvailable = session.part1Status !== PartStatus.BYPASSED;
+  const isPart2AnswerAvailable = session.part2Status !== PartStatus.BYPASSED;
+  const isPart3AnswerAvailable = session.part3Status !== PartStatus.BYPASSED;
+  const firstAvailableAnswerPart = isPart1AnswerAvailable ? "part1" : (isPart2AnswerAvailable ? "part2" : (isPart3AnswerAvailable ? "part3" : "part1"));
+
+  // Samples available parts
+  const isPart1SampleAvailable = (session.fullContent?.part1?.suggestionHistory?.length ?? 0) > 0;
+  const isPart2SampleAvailable = (session.fullContent?.part2?.suggestionHistory?.length ?? 0) > 0;
+  const isPart3SampleAvailable = (session.fullContent?.part3?.suggestionHistory?.length ?? 0) > 0;
+  const firstAvailableSamplePart = isPart1SampleAvailable ? "part1" : (isPart2SampleAvailable ? "part2" : (isPart3SampleAvailable ? "part3" : "part1"));
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -67,9 +85,10 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
       />
 
       <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full max-w-[600px] grid-cols-3">
+        <div className="flex justify-center">
+          <TabsList>
             <TabsTrigger value="overview">Tổng quan điểm</TabsTrigger>
-            <TabsTrigger value="answers">Câu trả lời nộp</TabsTrigger>
+            <TabsTrigger value="answers">Câu trả lời bạn đã nộp</TabsTrigger>
             <TabsTrigger 
               value="samples" 
               startIcon={<Sparkles className="h-3.5 w-3.5 fill-current text-primary" />}
@@ -77,6 +96,7 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
               Câu trả lời mẫu
             </TabsTrigger>
           </TabsList>
+        </div>
           
         <TabsContent value="overview" className="space-y-4">
            {/* Overall Band if possible, or just Part breakdowns */}
@@ -172,30 +192,27 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
            
            {/* If no grading results yet */}
            {(!session.fullContent?.part1?.grading && !session.fullContent?.part2?.grading && !session.fullContent?.part3?.grading) && (
-             <div className="text-center text-muted-foreground italic py-10">
-               No grading results available yet. Complete the parts to see your scores.
-             </div>
+             <EmptyState
+               icon={Award}
+               title="Chưa có kết quả chấm điểm"
+               description="Hoàn thành các phần thi để xem điểm số và nhận xét chi tiết từ AI."
+               variant="ghost"
+               className="py-12"
+               iconClassName="h-16 w-16 opacity-20"
+             />
            )}
         </TabsContent>
 
-        <TabsContent value="answers" className="space-y-8">
-            {/* Accordion for each part's answers? or just list them? */}
-            {/* Let's use Tabs for parts inside this tab or just stacked cards */}
-            
-            <Tabs defaultValue="part1" className="w-full">
+        <TabsContent value="answers" className="space-y-4">
+            <Tabs defaultValue={firstAvailableAnswerPart} className="w-full">
                 <TabsList className="flex flex-wrap h-auto gap-2 bg-transparent justify-center mb-4">
-                    <TabsTrigger value="part1" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>
-                    <TabsTrigger value="part2" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>
-                    <TabsTrigger value="part3" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>
+                    {isPart1AnswerAvailable && <TabsTrigger value="part1" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>}
+                    {isPart2AnswerAvailable && <TabsTrigger value="part2" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>}
+                    {isPart3AnswerAvailable && <TabsTrigger value="part3" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>}
                 </TabsList>
                 
                 <TabsContent value="part1">
-                    {session.part1Status === PartStatus.BYPASSED ? (
-                        <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed rounded-2xl bg-muted italic text-muted-foreground">
-                            <Info className="h-6 w-6 mb-2" />
-                            Phần này không được chọn trong buổi luyện tập này.
-                        </div>
-                    ) : session.fullContent?.part1 && (
+                    {session.fullContent?.part1 && (
                          <SubmittedAnswersView 
                             partNumber={1} 
                             partDetails={{
@@ -206,22 +223,12 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
                     )}
                 </TabsContent>
                 <TabsContent value="part2">
-                    {session.part2Status === PartStatus.BYPASSED ? (
-                        <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed rounded-2xl bg-muted/30 italic text-muted-foreground">
-                            <Info className="h-6 w-6 mb-2" />
-                            Phần này không được chọn trong buổi luyện tập này.
-                        </div>
-                    ) : session.fullContent?.part2 && (
+                    {session.fullContent?.part2 && (
                          <SubmittedAnswersView partNumber={2} partDetails={{...session.fullContent.part2}} />
                     )}
                 </TabsContent>
                 <TabsContent value="part3">
-                    {session.part3Status === PartStatus.BYPASSED ? (
-                        <div className="flex flex-col items-center justify-center py-12 px-4 border-2 border-dashed rounded-2xl bg-muted/30 italic text-muted-foreground">
-                            <Info className="h-6 w-6 mb-2" />
-                            Phần này không được chọn trong buổi luyện tập này.
-                        </div>
-                    ) : session.fullContent?.part3 && (
+                    {session.fullContent?.part3 && (
                          <SubmittedAnswersView 
                             partNumber={3} 
                             partDetails={{
@@ -252,20 +259,19 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
               iconClassName="bg-primary/10 text-primary h-16 w-16"
             />
           ) : (
-            <div className="space-y-8">
+            <div className="space-y-4">
               {/* Generation Control */}
-              <div className="flex justify-end">
-                <Button variant="ghost" size="sm" onClick={() => setIsGenerateDialogOpen(true)} className="gap-2">
-                  <RefreshCcw className="h-4 w-4" />
-                  Tạo lại tất cả
+              <div className="flex justify-center">
+                <Button onClick={() => setIsGenerateDialogOpen(true)} startIcon={<Plus />}>
+                  Tạo thêm câu trả lời mẫu
                 </Button>
               </div>
 
-              <Tabs defaultValue="part1" className="w-full">
+              <Tabs defaultValue={firstAvailableSamplePart} className="w-full">
                 <TabsList className="flex flex-wrap h-auto gap-2 bg-transparent justify-center mb-4">
-                    <TabsTrigger value="part1" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>
-                    <TabsTrigger value="part2" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>
-                    <TabsTrigger value="part3" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>
+                    {isPart1SampleAvailable && <TabsTrigger value="part1" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 1</TabsTrigger>}
+                    {isPart2SampleAvailable && <TabsTrigger value="part2" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 2</TabsTrigger>}
+                    {isPart3SampleAvailable && <TabsTrigger value="part3" className="data-[state=active]:bg-primary/10 data-[state=active]:text-primary border border-transparent data-[state=active]:border-primary/20">Part 3</TabsTrigger>}
                 </TabsList>
 
                 <TabsContent value="part1">
@@ -278,17 +284,9 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
                       }}
                       suggestionHistory={session.fullContent.part1.suggestionHistory}
                       onReGenerate={() => setIsGenerateDialogOpen(true)}
+                      hideReGenerate={true}
                     />
-                  ) : (
-                    <EmptyState 
-                      icon={Sparkles} 
-                      title="Chưa có mẫu" 
-                      description="Phần này hiện chưa có câu trả lời mẫu." 
-                      variant="ghost"
-                      className="py-8"
-                      iconClassName="h-12 w-12 opacity-20"
-                    />
-                  )}
+                  ) : null}
                 </TabsContent>
 
                 <TabsContent value="part2">
@@ -298,17 +296,9 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
                       partDetails={session.fullContent.part2}
                       suggestionHistory={session.fullContent.part2.suggestionHistory}
                       onReGenerate={() => setIsGenerateDialogOpen(true)}
+                      hideReGenerate={true}
                     />
-                  ) : (
-                    <EmptyState 
-                      icon={Sparkles} 
-                      title="Chưa có mẫu" 
-                      description="Phần này hiện chưa có câu trả lời mẫu." 
-                      variant="ghost"
-                      className="py-8"
-                      iconClassName="h-12 w-12 opacity-20"
-                    />
-                  )}
+                  ) : null}
                 </TabsContent>
 
                 <TabsContent value="part3">
@@ -321,17 +311,9 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
                       }}
                       suggestionHistory={session.fullContent.part3.suggestionHistory}
                       onReGenerate={() => setIsGenerateDialogOpen(true)}
+                      hideReGenerate={true}
                     />
-                  ) : (
-                    <EmptyState 
-                      icon={Sparkles} 
-                      title="Chưa có mẫu" 
-                      description="Phần này hiện chưa có câu trả lời mẫu." 
-                      variant="ghost"
-                      className="py-8"
-                      iconClassName="h-12 w-12 opacity-20"
-                    />
-                  )}
+                  ) : null}
                 </TabsContent>
               </Tabs>
             </div>
@@ -345,6 +327,8 @@ export function SessionFinalResults({ sessionId }: SessionFinalResultsProps) {
         onGenerate={handleGenerateAll}
         currentBand={session.gradingSummary?.overallBand || 0}
         isLoading={generateAllMutation.isPending}
+        gradingMode={session.gradingMode}
+        defaultScope="ALL"
       />
     </div>
   );

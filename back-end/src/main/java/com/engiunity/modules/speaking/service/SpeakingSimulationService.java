@@ -7,6 +7,8 @@ import com.engiunity.modules.speaking.enums.GradingMode;
 import com.engiunity.modules.speaking.enums.PartStatus;
 import com.engiunity.modules.speaking.enums.SessionStatus;
 import com.engiunity.modules.speaking.repositories.SpeakingSimulationSessionRepository;
+import com.engiunity.exceptions.BusinessException;
+import com.engiunity.exceptions.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -651,12 +653,15 @@ public class SpeakingSimulationService {
                 id, request.getTargetBandIncrement(), request.getMode());
         SpeakingSimulationSession session = getSessionById(id, userId);
         
-        if (session.getConfig().getGradingMode() != GradingMode.FINAL) {
-            throw new RuntimeException("This endpoint is only for FINAL grading mode");
-        }
-
+        // Relaxed: Allow for both FINAL and PER_PART modes
+        // but still require at least some grading to have occurred for target calculation
         if (session.getGradingSummary() == null || session.getGradingSummary().getOverallBand() == null) {
-            throw new RuntimeException("Cannot generate all example responses for an ungraded session. Please grade the session first.");
+             boolean hasAnyGradedPart = session.getContent().getPart1().getGrading() != null ||
+                                      session.getContent().getPart2().getGrading() != null ||
+                                      session.getContent().getPart3().getGrading() != null;
+            if (!hasAnyGradedPart) {
+                throw new RuntimeException("Cannot generate all example responses for an ungraded session. Please grade the session or at least one part first.");
+            }
         }
 
         // Uniqueness Check for all parts
@@ -674,7 +679,7 @@ public class SpeakingSimulationService {
 
         if (part1Has && part2Has && part3Has) {
             log.info("Example response sets already exist for all parts with Mode: {} and Increment: {}. Skipping AI call.", mode, targetInc);
-            return session;
+            throw new BusinessException(ErrorCode.SPEAKING_SAMPLE_EXISTS);
         }
 
         var partStates = session.getJourney().getPartStates();
@@ -720,8 +725,20 @@ public class SpeakingSimulationService {
         }
 
         Double currentOverallBand = null;
-        if (session.getGradingSummary() != null) {
+        if (session.getGradingSummary() != null && session.getGradingSummary().getOverallBand() != null) {
             currentOverallBand = session.getGradingSummary().getOverallBand();
+        } else {
+            // Fallback: calculate average of available part scores (likely for PER_PART mode)
+            List<Double> scores = new ArrayList<>();
+            if (session.getContent().getPart1().getGrading() != null) scores.add(session.getContent().getPart1().getGrading().getOverallBand());
+            if (session.getContent().getPart2().getGrading() != null) scores.add(session.getContent().getPart2().getGrading().getOverallBand());
+            if (session.getContent().getPart3().getGrading() != null) scores.add(session.getContent().getPart3().getGrading().getOverallBand());
+            
+            if (!scores.isEmpty()) {
+                currentOverallBand = scores.stream().mapToDouble(d -> d).average().orElse(6.0);
+            } else {
+                currentOverallBand = 6.0; // Default fallback if somehow we got here
+            }
         }
 
         // Call AI Service
@@ -773,6 +790,11 @@ public class SpeakingSimulationService {
         if (grading == null) {
             throw new RuntimeException("Cannot generate example responses for an ungraded part. Please grade Part " + partNumber + " first.");
         }
+
+        // Restrict individual generation if session is in FINAL mode
+        if (session.getConfig().getGradingMode() == GradingMode.FINAL) {
+            throw new RuntimeException("Individual part sample generation is disabled in FINAL mode. Please use full-session generation (Generate All).");
+        }
         
         // Uniqueness Check: Check if a set with the same mode and increment already exists
         List<SpeakingSimulationSession.SimulationContent.SuggestedVersion> existingSets = null;
@@ -791,7 +813,7 @@ public class SpeakingSimulationService {
             
             if (isExists) {
                 log.info("Example response set already exists for Part {} with Mode: {} and Increment: {}. Skipping AI call.", partNumber, mode, targetInc);
-                return session;
+                throw new BusinessException(ErrorCode.SPEAKING_SAMPLE_EXISTS);
             }
         }
 
