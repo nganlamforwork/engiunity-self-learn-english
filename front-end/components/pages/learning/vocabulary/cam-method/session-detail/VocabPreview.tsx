@@ -37,10 +37,10 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
           const definition = wordObj.definition;
           const example = wordObj.example;
           
-          const defVi = typeof definition === 'object' ? definition.vi : (typeof definition === 'string' ? definition : '');
-          const defEn = typeof definition === 'object' ? definition.en : null;
-          const exVi = typeof example === 'object' ? example.vi : null;
-          const exEn = typeof example === 'object' ? example.en : (typeof example === 'string' ? example : null);
+          const defVi = (definition && typeof definition === 'object') ? (definition as any).vi : (typeof definition === 'string' ? definition : '');
+          const defEn = (definition && typeof definition === 'object') ? (definition as any).en : null;
+          const exVi = (example && typeof example === 'object') ? (example as any).vi : null;
+          const exEn = (example && typeof example === 'object') ? (example as any).en : (typeof example === 'string' ? example : null);
 
           return (
             <div 
@@ -49,7 +49,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                 "rounded-xl transition-all duration-300 ",
                 isExpanded 
                   ? "border border-primary bg-card/50 dark:bg-card/20" 
-                  : "hover:bg-muted/50 dark:hover:bg-muted/10"
+                  : "hover:bg-muted dark:hover:bg-muted/10"
               )}
             >
               {/* Trigger Header - Changed from <button> to <div> to avoid nested button error */}
@@ -118,14 +118,14 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                       {/* Definitions */}
                       <div className="space-y-2">
                         <div className="flex gap-3">
-                          <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
+                          <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-primary-subtle text-primary flex items-center justify-center mt-1">V</span>
                           <p className="text-base text-foreground font-bold">
                             {defVi}
                           </p>
                         </div>
                         {defEn && (
                           <div className="flex gap-3">
-                            <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
+                            <span className="shrink-0 text-xs font-bold w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted">E</span>
                             <p className="text-sm text-muted-foreground font-medium italic">
                               {defEn}
                             </p>
@@ -136,7 +136,7 @@ export const VocabPreview: React.FC<VocabPreviewProps> = ({ words }) => {
                       {/* Examples */}
                       {(exEn || exVi) && (
                         <div className="relative pl-6 space-y-2">
-                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20 rounded-full dark:bg-primary/30" />
+                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-subtle rounded-full" />
                           {exEn && (
                             <div className="flex items-start gap-2">
                               <p className="text-sm text-foreground/80 font-medium italic">

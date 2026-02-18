@@ -4,11 +4,11 @@ import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { Input } from '@/components/ui/input';
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { CEFR_LEVEL_LIST } from '@/lib/constants/vocab';
@@ -191,7 +191,7 @@ export function WordbookFilters({
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <Label className="text-sm text-muted-foreground">Số lần ôn tập</Label>
-                <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-medium text-primary bg-primary-subtle px-2 py-0.5 rounded-full">
                   {tempFilters.reviewCountMin || 0} - {tempFilters.reviewCountMax || 100}+
                 </span>
               </div>

@@ -2,13 +2,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog";
+import { EmptyState } from '@/components/ui/empty-state';
 import { HighlightedText } from '@/components/ui/highlighted-text';
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
@@ -151,13 +152,13 @@ export function WordbookDialogs({
 
               <div className="space-y-4">
                 <div className="flex gap-3">
-                  <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
+                  <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary-subtle text-primary flex items-center justify-center mt-1">V</span>
                   <p className="text-sm text-foreground font-bold">
                     {detailWord.lexicalData.defVi || 'Chưa cập nhật'}
                   </p>
                 </div>
                 <div className="flex gap-3">
-                  <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
+                  <span className="shrink-0 text-xs font-black w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted">E</span>
                   <p className="text-sm text-muted-foreground font-medium italic">
                     {detailWord.lexicalData.defEn || 'Chưa cập nhật'}
                   </p>
@@ -167,7 +168,7 @@ export function WordbookDialogs({
               {/* Examples */}
               {(detailWord.lexicalData.exampleEn || detailWord.lexicalData.exampleVi) && (
                 <div className="relative pl-5 space-y-2 py-4">
-                    <div className="absolute left-0 top-4 bottom-4 w-1 bg-primary/20 rounded-full dark:bg-primary/30" />
+                    <div className="absolute left-0 top-4 bottom-4 w-1 bg-primary-subtle rounded-full" />
                     <div className="flex items-start gap-2">
                         <p className="text-sm text-foreground/80 font-medium italic">
                             "
@@ -214,7 +215,7 @@ export function WordbookDialogs({
       <Dialog open={!!discoveryWord} onOpenChange={(open) => !open && setDiscoveryWord(null)}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
+            <DialogTitle>
               <BookOpenText size={22} className="text-primary" />
               Nguồn gốc từ vựng: <span className="text-primary">{discoveryWord?.word}</span>
             </DialogTitle>
@@ -285,7 +286,7 @@ export function WordbookDialogs({
       <Dialog open={!!reviewHistoryWord} onOpenChange={(open) => !open && setReviewHistoryWord(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
+            <DialogTitle>
               <HistoryIcon size={22} className="text-primary" />
               Lịch sử ôn tập: <span className="text-primary">{reviewHistoryWord?.word}</span>
             </DialogTitle>
@@ -302,7 +303,7 @@ export function WordbookDialogs({
                         return (
                           <div key={index} className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
-                              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                              <div className="w-6 h-6 rounded-full bg-primary-subtle flex items-center justify-center text-primary font-bold text-xs group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                                 {reviewNumber}
                               </div>
                               <span className="text-sm font-medium">Ôn tập lần {reviewNumber}</span>
@@ -315,10 +316,13 @@ export function WordbookDialogs({
                     })}
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-12 text-muted-foreground gap-3">
-                    <HistoryIcon size={48} strokeWidth={1} />
-                    <p className="font-medium">Chưa có lịch sử ôn tập nào</p>
-                  </div>
+                  <EmptyState
+                    icon={HistoryIcon}
+                    title="Chưa có lịch sử"
+                    description="Chưa có lịch sử ôn tập nào cho từ vựng này."
+                    variant="ghost"
+                    className="py-12"
+                  />
                 )}
               </div>
             )}

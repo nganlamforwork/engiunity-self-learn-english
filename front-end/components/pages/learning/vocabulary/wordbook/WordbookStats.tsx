@@ -16,9 +16,9 @@ interface StatCardProps {
 
 const StatCard = ({ title, value, description, icon: Icon, variant, trend }: StatCardProps) => {
   const variants = {
-    info: "bg-palette-blue/10  text-info",
-    success: "bg-palette-green/10 text-success",
-    error: "bg-palette-red/10 text-destructive",
+    info: "bg-info-subtle text-info",
+    success: "bg-success-subtle text-success",
+    error: "bg-destructive-subtle text-destructive",
   };
 
   return (

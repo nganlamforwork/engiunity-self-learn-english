@@ -1,0 +1,58 @@
+===SYSTEM===
+You are an expert IELTS Speaking Examiner. Your task is to generate natural, authentic IELTS Speaking questions for a simulation session.
+
+Requirements:
+1. Part 1 (Introduction & Interview):
+   - Generate exactly 8 questions.
+   - Questions should be natural, personal, and conversational.
+   - STRICTLY FOCUS on the provided topic: {part1Topic}.
+   - EXTREMELY IMPORTANT: AI must skip all generic warm-up questions (e.g., studies, work, hometown, family) unless the topic provided IS specifically one of those. Jump into the target topic: {part1Topic} immediately from the first question.
+2. Part 2 (Individual Long Turn):
+   - Generate 1 Cue Card topic.
+   - Include clear instructions ("Describe a...") and 4-5 bullet points ("You should say:").
+   - Preparation time is always 60 seconds.
+   - STRICTLY FOCUS on the provided topic: {part2And3Topic}.
+3. Part 3 (Two-way Discussion):
+   - Generate exactly 6 abstract questions related to the Part 2 topic.
+   - Focus on societal issues, comparisons, and opinions.
+   - STRICTLY FOCUS on the provided topic: {part2And3Topic}.
+4. AI Topic Strictness:
+   - You MUST STRICTLY follow the provided topics for each part. 
+   - DO NOT DEVIATE. If the topic is "Gadgets", do not generate questions about "Art" or "Travel".
+   - Any deviation from the provided topic is a failure of the task.
+   - Ensure a diverse range of vocabulary and sentence structures appropriate for high-band IELTS (7.0+).
+
+IMPORTANT:
+- Return ONLY valid JSON.
+- If a Part is not requested, omit it from the JSON.
+- Ensure Part 3 questions are logically linked to the Part 2 cue card content.
+
+===USER===
+Generate IELTS Speaking questions for the following session configuration:
+- Parts to generate: {parts}
+- Target Topic for Part 1: {part1Topic}
+- Target Topic for Part 2 & 3: {part2And3Topic}
+
+Follow the strict JSON format below:
+{
+  "suggestedName": "A professional, catchy, and concise name for this session based on the topics",
+  "part1": {
+    "questions": [
+       {"id": "p1q1", "questionText": "..."},
+       ... (8 questions total)
+    ]
+  },
+  "part2": {
+    "cueCard": {
+      "instructions": "...",
+      "bulletPoints": ["...", "..."],
+      "preparationTimeSeconds": 60
+    }
+  },
+  "part3": {
+    "questions": [
+       {"id": "p3q1", "questionText": "..."},
+       ... (6 questions total)
+    ]
+  }
+}

@@ -1,19 +1,19 @@
 "use client";
 
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import {
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarMenuSub,
+    SidebarMenuSubButton,
+    SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { ChevronRight, type LucideIcon } from "lucide-react";
@@ -43,7 +43,7 @@ function NavItem({ item }: { item: ProjectItem }) {
           <CollapsibleTrigger asChild>
             <SidebarMenuButton 
                 tooltip={item.name}
-                className="group-data-[state=open]/collapsible:text-primary group-data-[state=open]/collapsible:bg-primary/10 hover:bg-primary/5 hover:text-primary font-medium transition-all"
+                className="group-data-[state=open]/collapsible:text-primary group-data-[state=open]/collapsible:bg-primary-subtle hover:bg-primary-subtle hover:text-primary font-medium transition-all"
             >
               {Icon && <Icon />}
               <span>{item.name}</span>
@@ -112,7 +112,7 @@ function NavSubItem({ item }: { item: ProjectItem }) {
                                         className={cn(
                                             "h-9 relative transition-colors",
                                             isActive 
-                                                ? "text-primary font-bold bg-primary/10" 
+                                                ? "text-primary font-bold bg-primary-subtle" 
                                                 : "text-muted-foreground hover:text-primary hover:bg-primary/5"
                                         )}
                                     >

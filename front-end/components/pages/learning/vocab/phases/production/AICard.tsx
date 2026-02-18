@@ -14,10 +14,10 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
     <div className="space-y-4 p-6">
         <div className="space-y-3">
             <h4 className="flex items-center gap-2 text-sm font-bold text-muted-foreground px-1">
-                <Sparkles size={14} className="text-emerald-500" /> Nhận xét tổng quan
+                <Sparkles size={14} className="text-success" /> Nhận xét tổng quan
             </h4>
             <div className="relative">
-                <div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500/30 rounded-full" />
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-success/30 rounded-full" />
                 <p className="text-sm leading-relaxed text-foreground/80 pl-5 py-1">
                     {lastAttempt.aiEvaluation?.overallFeedback}
                 </p>
@@ -27,16 +27,15 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                 <h4 className="text-sm font-bold text-primary"> Lưu ý ngữ pháp</h4>
                 <div className="space-y-2">
                     {lastAttempt.aiEvaluation?.grammarNotes?.length! > 0 ? (
-                        <ul className="space-y-1.5">
+                        <ul className="space-y-1.5 list-disc list-outside ml-5">
                             {lastAttempt.aiEvaluation?.grammarNotes?.map((note: string, i: number) => (
-                                <li key={i} className="text-muted-foreground flex gap-2">
-                                    <span className="text-primary font-bold">•</span>
-                                    <span>{note}</span>
+                                <li key={i} className="text-muted-foreground">
+                                    {note}
                                 </li>
                             ))}
                         </ul>
                     ) : (
-                        <div className="flex items-center gap-2 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-sm italic text-emerald-600 dark:text-emerald-400">
+                        <div className="flex items-center gap-2 p-4 bg-success/10 border border-success/20 rounded-xl text-sm italic text-success dark:text-success/40">
                             <CheckCircle2 size={16} /> <span>Không phát hiện lỗi ngữ pháp nghiêm trọng.</span>
                         </div>
                     )}
@@ -56,7 +55,7 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                 {/* Original vs Refined Comparison */}
                 <div className="space-y-3">
                     <h4 className="text-sm font-bold text-primary"> Bản viết gốc của bạn</h4>
-                    <div className="p-4 rounded-xl border bg-muted/30">
+                    <div className="p-4 rounded-xl border bg-muted">
                          <InteractiveNarrative 
                             text={lastAttempt.userParagraph} 
                             variant="simple" 
@@ -68,7 +67,7 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
                     <>
                         <div className="space-y-3">
                             <h4 className="text-sm font-bold text-primary"> Bản viết đầy đủ (English Refined)</h4>
-                            <div className="p-4 rounded-xl border bg-muted/30">
+                            <div className="p-4 rounded-xl border bg-muted">
                                 <InteractiveNarrative 
                                     text={lastAttempt.aiEvaluation.refinedVersion.text} 
                                     variant="simple" 
@@ -78,11 +77,10 @@ export const AICard: React.FC<AICardProps> = ({ lastAttempt }) => (
 
                         <div>
                             <h5 className="text-xs font-bold text-primary mb-2">Điểm hay từ bài mẫu:</h5>
-                            <ul className="space-y-1.5">
+                            <ul className="space-y-1.5 list-disc list-outside ml-5">
                                 {lastAttempt.aiEvaluation?.refinedVersion?.improvements.map((improvement: string, i: number) => (
-                                    <li key={i} className="text-xs text-muted-foreground flex gap-2">
-                                        <span className="text-primary font-bold">•</span>
-                                        <span>{improvement}</span>
+                                    <li key={i} className="text-xs text-muted-foreground">
+                                        {improvement}
                                     </li>
                                 ))}
                             </ul>

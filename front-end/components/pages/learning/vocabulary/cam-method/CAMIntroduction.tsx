@@ -58,7 +58,7 @@ export const CAMIntroduction = () => {
                     transition={{ delay: i * 0.1 }}
                     className="relative pl-6 group"
                   >
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-border group-hover:bg-palette-red transition-colors rounded-full" />
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-border group-hover:bg-destructive transition-colors rounded-full" />
                     <p className="text-base font-medium text-muted-foreground leading-relaxed italic group-hover:text-foreground transition-colors">{prob}</p>
                   </motion.div>
                 ))}

@@ -173,7 +173,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
       {/* Header / Stepper & Actions */}
       <Tabs defaultValue="card" className="w-full" onValueChange={(v) => setViewMode(v as any)}>
         <div className="flex items-center justify-between mb-6">
-          <TabsList size="sm" className="bg-muted/50 dark:bg-muted/20">
+          <TabsList size="sm" className="bg-muted dark:bg-muted">
             <TabsTrigger value="card" className="gap-2">
               <LayoutGrid size={14} />
               <span>Thẻ</span>
@@ -295,7 +295,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                   <span className="font-bold">{session.syncStatus?.syncedToWordbook ? "Sync lại Wordbook" : "Sync vào Wordbook"}</span>
                   {session.syncStatus?.syncedToWordbook && session.syncStatus.syncedAt && (
                     <span className="text-xs">
-                      Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm dd/MM/yyyy')}
+                      Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm • dd/MM/yyyy')}
                     </span>
                   )}
                 </div>
@@ -354,38 +354,46 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                     {/* Definitions */}
                     <div className="space-y-3 font-sans">
                         <div className="flex gap-2.5">
-                            <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary/5 text-primary flex items-center justify-center mt-1 dark:bg-primary/20">V</span>
+                            <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-primary-subtle text-primary flex items-center justify-center mt-1">V</span>
                             <p className="text-sm text-foreground font-bold">
-                                {word.definition.vi}
+                                {word.definition?.vi || ""}
                             </p>
                         </div>
-                        <div className="flex gap-2.5">
-                            <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted/20">E</span>
-                            <p className="text-xs text-muted-foreground font-medium italic">
-                                {word.definition.en}
-                            </p>
-                        </div>
+                        {word.definition?.en && (
+                          <div className="flex gap-2.5">
+                              <span className="shrink-0 text-xs font-black w-4 h-4 rounded-full bg-muted text-muted-foreground flex items-center justify-center mt-0.5 dark:bg-muted">E</span>
+                              <p className="text-xs text-muted-foreground font-medium italic">
+                                  {word.definition.en}
+                              </p>
+                          </div>
+                        )}
                     </div>
 
                     {/* Examples */}
-                    <div className="relative pl-5 space-y-2 mt-2">
-                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20 rounded-full dark:bg-primary/30" />
-                        <div className="flex items-start gap-2">
-                            <p className="text-sm text-foreground/80 font-medium italic">
-                                "
-                                <HighlightedText 
-                                    text={word.example.en} 
-                                    highlights={word.word} 
-                                    highlightClassName="text-primary underline-offset-4"
-                                />
-                                "
+                    {(word.example?.en || word.example?.vi) && (
+                      <div className="relative pl-5 space-y-2 mt-2">
+                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-subtle rounded-full" />
+                          {word.example?.en && (
+                            <div className="flex items-start gap-2">
+                                <p className="text-sm text-foreground/80 font-medium italic">
+                                    "
+                                    <HighlightedText 
+                                        text={word.example.en} 
+                                        highlights={word.word} 
+                                        highlightClassName="text-primary underline-offset-4"
+                                    />
+                                    "
+                                </p>
+                                <TTSButton text={word.example.en} size={12} className="p-1 mt-0.5 shrink-0" />
+                            </div>
+                          )}
+                          {word.example?.vi && (
+                            <p className="text-xs text-muted-foreground font-medium">
+                                {word.example.vi}
                             </p>
-                            <TTSButton text={word.example.en} size={12} className="p-1 mt-0.5 shrink-0" />
-                        </div>
-                        <p className="text-xs text-muted-foreground font-medium">
-                            {word.example.vi}
-                        </p>
-                    </div>
+                          )}
+                      </div>
+                    )}
                 </div>
               </Card>
             ))}
@@ -399,7 +407,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                 <div 
                     key={index} 
                     className={cn(
-                        "flex gap-4 p-3 hover:bg-muted/30 transition-colors group dark:hover:bg-muted/10",
+                        "flex gap-4 p-3 hover:bg-muted transition-colors group dark:hover:bg-muted/10",
                         dirtyIndexes.has(index) && "bg-warning/5"
                     )}
                 >
@@ -424,10 +432,10 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                     
                     <div className="flex flex-col md:flex-row md:items-center gap-x-6 gap-y-1">
                       <p className="text-sm font-medium text-foreground max-w-[50%]">
-                        {word.definition.vi}
+                        {word.definition?.vi || ""}
                       </p>
                       <p className="text-xs text-muted-foreground italic border-l border-border pl-4 hidden md:block">
-                        {word.example.en}
+                        {word.example?.en || ""}
                       </p>
                     </div>
                   </div>

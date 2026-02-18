@@ -215,7 +215,7 @@ export default function AIUsageHistoryPage() {
               <SelectItem value="all">Tất cả tính năng</SelectItem>
               {Object.entries(AI_FEATURE_GROUPS).map(([groupId, group]) => (
                 <SelectGroup key={groupId}>
-                  <SelectLabel className="px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wider bg-muted/50">
+                  <SelectLabel className="px-2 py-1.5 text-xs italic text-muted-foreground bg-muted">
                     {group.label}
                   </SelectLabel>
                   {FEATURES.filter(f => f.group === groupId).map(f => (
@@ -393,7 +393,11 @@ export default function AIUsageHistoryPage() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge variant="info" mode="subtle">
+                            <Badge 
+                              variant={AI_FEATURE_GROUPS[featureInfo.group].variant as any} 
+                              mode="subtle"
+                              className="whitespace-nowrap"
+                            >
                               {featureInfo.label}
                             </Badge>
                           </TableCell>
@@ -519,17 +523,21 @@ export default function AIUsageHistoryPage() {
                   <p className="text-sm font-semibold">{selectedRecord.model}</p>
                 </div>
 
-                <div className="space-y-2 sm:col-span-3">
-                  <p className="text-sm text-muted-foreground">Tính năng</p>
-                  <div className="space-y-1.5">
-                    <Badge variant="info" mode="subtle" className="uppercase">
-                      {getFeatureInfo(selectedRecord.feature).label}
-                    </Badge>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {getFeatureInfo(selectedRecord.feature).description}
-                    </p>
+                  <div className="space-y-2 sm:col-span-3">
+                    <p className="text-sm text-muted-foreground">Tính năng</p>
+                    <div className="space-y-1.5">
+                      <Badge 
+                        variant={AI_FEATURE_GROUPS[getFeatureInfo(selectedRecord.feature).group].variant as any} 
+                        mode="subtle" 
+                        className="uppercase whitespace-nowrap"
+                      >
+                        {getFeatureInfo(selectedRecord.feature).label}
+                      </Badge>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        {getFeatureInfo(selectedRecord.feature).description}
+                      </p>
+                    </div>
                   </div>
-                </div>
                 <div className="sm:col-span-3">
                   <Separator />
                 </div>
@@ -555,7 +563,7 @@ export default function AIUsageHistoryPage() {
                 {selectedRecord.cost > 0 && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Chi phí ước tính</p>
-                    <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                    <p className="text-sm font-bold text-success">
                       ${selectedRecord.cost.toFixed(6)}
                     </p>
                   </div>
@@ -564,7 +572,7 @@ export default function AIUsageHistoryPage() {
                 {selectedRecord.latency > 0 && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Độ trễ</p>
-                    <p className="text-sm font-bold font-mono">
+                    <p className="text-sm font-bold">
                       {formatLatency(selectedRecord.latency)}
                     </p>
                   </div>

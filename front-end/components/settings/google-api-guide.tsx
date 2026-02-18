@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { ChevronUp, ExternalLink } from "lucide-react";
+import { useState } from "react";
 
 export function GoogleApiKeyGuide() {
   const [isVisible, setIsVisible] = useState(true);
@@ -21,7 +21,7 @@ export function GoogleApiKeyGuide() {
   }
 
   return (
-    <Card className="bg-muted/30 border-dashed animate-in fade-in zoom-in-95 duration-300">
+    <Card className="bg-muted border-dashed animate-in fade-in zoom-in-95 duration-300">
       <CardHeader className="pb-2 py-3 px-4 flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           Hướng dẫn lấy Google API Key (Miễn phí)

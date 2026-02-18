@@ -34,7 +34,7 @@ const buttonVariants = cva(
         glass:
           "bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 shadow-xl",
         active:
-          "bg-primary/10 text-primary border border-primary/20 dark:bg-primary/20 dark:text-primary-foreground shadow-sm",
+          "bg-primary-subtle text-primary border border-primary/20 dark:bg-primary/20 dark:text-primary-foreground shadow-sm",
       },
       size: {
         default: "h-10 rounded-lg px-4 text-sm",
@@ -54,12 +54,12 @@ const buttonVariants = cva(
       {
         variant: "default",
         mode: "subtle",
-        className: "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20",
+        className: "bg-primary-subtle text-primary border border-primary/20 hover:bg-primary/20",
       },
       {
         variant: "brandPrimary",
         mode: "subtle",
-        className: "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20",
+        className: "bg-primary-subtle text-primary border border-primary/20 hover:bg-primary/20",
       },
       {
         variant: "success",
@@ -144,9 +144,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {!isLoading && startIcon && <span className="mr-2">{startIcon}</span>}
+        {!isLoading && startIcon && <span >{startIcon}</span>}
         {children}
-        {!isLoading && endIcon && <span className="ml-2">{endIcon}</span>}
+        {!isLoading && endIcon && <span>{endIcon}</span>}
       </Comp>
     );
   }

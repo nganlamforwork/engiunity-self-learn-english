@@ -1,16 +1,16 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { format } from "date-fns";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Loader2, Calendar, ShieldCheck, Copy, ArrowRight, Layers, RefreshCw, Clock } from "lucide-react";
-import { useUpdateAIKey, useSyncAIKeyModels, AIKey } from "@/hooks/features/use-ai-config";
+import { AIKey, useSyncAIKeyModels, useUpdateAIKey } from "@/hooks/features/use-ai-config";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { format } from "date-fns";
+import { ArrowRight, Calendar, Clock, Copy, Layers, RefreshCw, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import * as z from "zod";
 import { ModelListDialog } from "./model-list-dialog";
 
 const formSchema = z.object({
@@ -55,7 +55,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
 
           <div className="flex-1 space-y-6 pt-2">
               {/* Status & Info */}
-              <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg border border-border/50">
+              <div className="grid grid-cols-2 gap-4 p-4 bg-muted rounded-lg border border-border/50">
                 <div className="space-y-1">
                   <span className="text-xs text-muted-foreground flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Ngày tạo</span>
                   <p className="text-sm font-medium">{format(apiKey.createdAt, "dd/MM/yyyy HH:mm")}</p>
@@ -78,7 +78,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
               <div className="space-y-2">
                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Api Key (Encrypted)</Label>
                    <div className="relative flex items-center">
-                      <div className="flex-1 p-2.5 bg-muted/50 rounded-md border border-border/50 font-mono text-xs text-muted-foreground break-all">
+                      <div className="flex-1 p-2.5 bg-muted rounded-md border border-border/50 font-mono text-xs text-muted-foreground break-all">
                           {apiKey.encryptedKey}
                       </div>
                       <Button
@@ -100,9 +100,9 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
               </div>
 
               {/* Available Models Summary */}
-              <div className="flex items-center justify-between p-4 rounded-lg bg-muted/20 border border-border/50">
+              <div className="flex items-center justify-between p-4 rounded-lg bg-muted border border-border/50">
                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-md bg-primary/10 text-primary">
+                    <div className="p-2 rounded-md bg-primary-subtle text-primary">
                         <Layers className="h-5 w-5" />
                     </div>
                     <div>
@@ -130,15 +130,11 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="gap-2 text-xs h-8 border-primary/20 hover:bg-primary/10 hover:text-primary transition-colors"
+                    className="gap-2 text-xs h-8 border-primary/20 hover:bg-primary-subtle hover:text-primary transition-colors"
                     onClick={() => syncModels.mutate(apiKey.id)}
-                    disabled={syncModels.isPending}
+                    isLoading={syncModels.isPending}
+                    startIcon={<RefreshCw className="h-3.5 w-3.5" />}
                   >
-                    {syncModels.isPending ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <RefreshCw className="h-3.5 w-3.5" />
-                    )}
                     {syncModels.isPending ? "Đang đồng bộ..." : "Đồng bộ ngay"}
                   </Button>
               </div>
@@ -169,8 +165,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
                   />
                   <DialogFooter className="pt-2">
                     <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Đóng</Button>
-                    <Button type="submit" disabled={updateKey.isPending}>
-                      {updateKey.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    <Button type="submit" isLoading={updateKey.isPending}>
                       Lưu thay đổi
                     </Button>
                   </DialogFooter>

@@ -31,10 +31,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { WordTranscription } from '@/components/ui/word-transcription';
 
@@ -479,8 +479,8 @@ export default function WordbookPage() {
                       ) : (
                         words.map((word: VocabWordbook) => (
                           <TableRow key={word.id} className={cn(
-                            "group hover:bg-muted/30 transition-colors",
-                            selectedIds.has(word.id) && "bg-primary/5 hover:bg-primary/10"
+                            "group hover:bg-muted transition-colors",
+                            selectedIds.has(word.id) && "bg-primary/5 hover:bg-primary-subtle"
                           )}>
                             <TableCell className="px-4">
                               <Checkbox 
@@ -539,7 +539,7 @@ export default function WordbookPage() {
                                 {word.masteryStats.reviewCount}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-right pr-6 sticky right-0 bg-background group-hover:bg-muted/30 transition-colors z-10 border-l shadow-[-4px_0_12px_rgba(0,0,0,0.05)]">
+                            <TableCell className="text-right pr-6 sticky right-0 bg-background group-hover:bg-muted transition-colors z-10 border-l shadow-[-4px_0_12px_rgba(0,0,0,0.05)]">
                               <div className="flex items-center justify-end gap-2">
                                 <Button 
                                   variant="success" 

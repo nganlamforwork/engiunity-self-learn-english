@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { Volume2, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Square, Volume2 } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
 
 interface TTSButtonProps {
   text: string;
@@ -66,13 +66,17 @@ export const TTSButton: React.FC<TTSButtonProps> = ({
     return enVoices[0] || null;
   }, [voices]);
 
-  const speak = (e: React.MouseEvent) => {
+  const toggleSpeech = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent accordion from toggling
     
     if (!isSupported || !text) return;
 
-    // Stop any current speech
-    window.speechSynthesis.cancel();
+    // If already speaking, stop and return
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
 
     const utterance = new SpeechSynthesisUtterance(text);
     
@@ -93,25 +97,38 @@ export const TTSButton: React.FC<TTSButtonProps> = ({
     window.speechSynthesis.speak(utterance);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      // For keyboard events, we don't have a MouseEvent to stop propagation 
+      // but the toggleSpeech function itself can be called.
+      // However, usually we want to stop propagation here too if it's nested.
+      e.stopPropagation();
+      toggleSpeech(e as any);
+    }
+  };
+
   if (!isSupported) return null;
 
   return (
-    <button
-      onClick={speak}
-      disabled={isSpeaking}
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={toggleSpeech}
+      onKeyDown={handleKeyDown}
       className={cn(
-        "inline-flex items-center justify-center rounded-full p-1.5 transition-all duration-300",
-        "bg-primary/5 text-primary hover:bg-primary/10 hover:scale-110 active:scale-95",
-        "disabled:opacity-70 disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center rounded-full p-1.5 transition-all duration-300 cursor-pointer",
+        "bg-primary/5 text-primary hover:bg-primary-subtle hover:scale-110 active:scale-95",
+        isSpeaking && "bg-primary/15 text-primary ring-1 ring-primary/20",
         className
       )}
       title="Nghe phát âm"
     >
       {isSpeaking ? (
-        <Loader2 size={size} className="animate-spin" />
+        <Square size={size} className="fill-current" />
       ) : (
         <Volume2 size={size} strokeWidth={2.5} />
       )}
-    </button>
+    </div>
   );
 };

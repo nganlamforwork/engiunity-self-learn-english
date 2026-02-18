@@ -73,7 +73,7 @@ export default function SessionDetailPage() {
                 </span>
                 {session.syncStatus?.syncedToWordbook && session.syncStatus.syncedAt && (
                   <span className="text-xs font-normal opacity-70">
-                    Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm dd/MM/yyyy')}
+                    Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm • dd/MM/yyyy')}
                   </span>
                 )}
               </div>

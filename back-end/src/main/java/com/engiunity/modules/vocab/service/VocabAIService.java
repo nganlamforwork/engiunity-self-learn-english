@@ -68,13 +68,50 @@ public class VocabAIService {
         String cleanedContent = aiResponseValidator.cleanJsonResponse(aiResponse.getContent());
 
         try {
-            return objectMapper.readValue(
+            List<VocabMasterySession.LearningContent.WordEntry> words = objectMapper.readValue(
                     cleanedContent, 
                     new TypeReference<List<VocabMasterySession.LearningContent.WordEntry>>() {});
+            
+            return words.stream()
+                    .map(word -> normalizeWordEntry(word, topic, subTopic, level))
+                    .toList();
         } catch (Exception e) {
             log.error("Failed to parse AI response for vocabulary generation", e);
             throw new RuntimeException("AI generation failed for vocabulary");
         }
+    }
+
+    private VocabMasterySession.LearningContent.WordEntry normalizeWordEntry(
+            VocabMasterySession.LearningContent.WordEntry entry,
+            String topic,
+            String subTopic,
+            String level) {
+        if (entry == null) return null;
+
+        if (entry.getWord() == null) entry.setWord("");
+        if (entry.getTransliteration() == null) entry.setTransliteration("");
+        if (entry.getPos() == null) entry.setPos("");
+        
+        if (entry.getDefinition() == null) {
+            entry.setDefinition(new VocabMasterySession.LearningContent.Translation("", ""));
+        } else {
+            if (entry.getDefinition().getEn() == null) entry.getDefinition().setEn("");
+            if (entry.getDefinition().getVi() == null) entry.getDefinition().setVi("");
+        }
+
+        if (entry.getExample() == null) {
+            entry.setExample(new VocabMasterySession.LearningContent.Translation("", ""));
+        } else {
+            if (entry.getExample().getEn() == null) entry.getExample().setEn("");
+            if (entry.getExample().getVi() == null) entry.getExample().setVi("");
+        }
+
+        // Add metadata to the entry itself
+        entry.setTopic(topic);
+        entry.setSubTopic(subTopic);
+        entry.setLevel(level);
+
+        return entry;
     }
 
     /**

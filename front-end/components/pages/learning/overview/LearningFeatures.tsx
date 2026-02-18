@@ -54,7 +54,7 @@ const LearningFeatures = () => {
       title: "Luyện Đọc",
       description: "Rèn luyện kỹ năng đọc hiểu văn bản",
       icon: <BookOpen className="h-6 w-6" />,
-      palette: "emerald",
+      palette: "success",
       href: routes.pages.learning.practice.reading.value,
       stats: "2 bài đọc"
     },

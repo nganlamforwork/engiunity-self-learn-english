@@ -1,6 +1,6 @@
-import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { LucideIcon } from "lucide-react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -9,7 +9,7 @@ const infoBlockVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-muted/30 border-border/50",
+        default: "bg-muted border-border/50",
         primary: "bg-primary/5 border-primary/20",
         success: "bg-success/5 border-success/20",
         warning: "bg-warning/5 border-warning/20",

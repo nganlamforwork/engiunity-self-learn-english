@@ -20,7 +20,7 @@
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
+    --muted: 210 20% 98%;
     --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
@@ -44,23 +44,47 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
 
-    --palette-green: 142 65% 82%;
-    --palette-green-foreground: 144 80% 25%;
-    --palette-blue: 217 85% 85%;
-    --palette-blue-foreground: 217 80% 35%;
-    --palette-red: 0 85% 90%;
-    --palette-red-foreground: 0 80% 40%;
-    --palette-orange: 24 90% 82%;
-    --palette-orange-foreground: 24 85% 30%;
-    --palette-pink: 325 85% 90%;
-    --palette-pink-foreground: 325 80% 40%;
+    --success: 142 76% 36%; /* Green 600 */
+    --success-foreground: 0 0% 100%;
+    --success-subtle: 142 76% 96%;
+    --warning: 38 92% 50%; /* Amber 500 */
+    --warning-foreground: 0 0% 100%;
+    --warning-subtle: 38 92% 96%;
+    --destructive: 0 72% 51%; /* Red 600 */
+    --destructive-subtle: 0 72% 96%;
+    --info: 221 83% 53%; /* Blue 600 */
+    --info-foreground: 0 0% 100%;
+    --info-subtle: 221 83% 96%;
+    --primary-subtle: 200 98% 96%;
 
-    --brand-primary: 200 98% 39%;
-    --brand-primary-foreground: 210 40% 98%;
-    --brand-secondary: 198 93% 60%;
-    --brand-secondary-foreground: 210 40% 98%;
-    --brand-accent: 204 94% 94%;
-    --brand-accent-foreground: 200 98% 39%;
+    /* Extended Palette (Tailwind 500/600 based) */
+    --purple: 271 91% 65%;
+    --purple-foreground: 0 0% 100%;
+    --purple-subtle: 271 91% 96%;
+    --pink: 330 81% 60%;
+    --pink-foreground: 0 0% 100%;
+    --pink-subtle: 330 81% 96%;
+    --orange: 24 95% 53%;
+    --orange-foreground: 0 0% 100%;
+    --orange-subtle: 24 95% 96%;
+    --cyan: 189 94% 43%;
+    --cyan-foreground: 0 0% 100%;
+    --cyan-subtle: 189 94% 96%;
+    --brown: 25 30% 50%;
+    --brown-foreground: 0 0% 100%;
+    --brown-subtle: 25 30% 96%;
+    --teal: 172 66% 50%;
+    --teal-foreground: 0 0% 100%;
+    --teal-subtle: 172 66% 96%;
+    --indigo: 239 84% 67%;
+    --indigo-foreground: 0 0% 100%;
+    --indigo-subtle: 239 84% 96%;
+    --yellow: 45 93% 47%;
+    --yellow-foreground: 0 0% 100%;
+    --yellow-subtle: 45 93% 96%;
+    --lime: 84 81% 44%;
+    --lime-foreground: 0 0% 100%;
+    --lime-subtle: 84 81% 96%;
   }
 
   .dark {
@@ -74,7 +98,7 @@
     --primary-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
+    --muted: 217.2 20% 12%;
     --muted-foreground: 215 20.2% 65.1%;
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
@@ -97,18 +121,46 @@
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
 
-    --palette-green: 142 70% 45%;
-    --palette-blue: 217 91% 65%;
-    --palette-red: 0 75% 60%;
-    --palette-orange: 24 95% 60%;
-    --palette-pink: 325 75% 60%;
+    --success: 142 71% 45%; /* Green 500 (Dark) */
+    --success-foreground: 142 76% 5%;
+    --success-subtle: 142 71% 10%;
+    --warning: 38 92% 50%; /* Amber 500 (Dark) */
+    --warning-foreground: 38 92% 5%;
+    --warning-subtle: 38 92% 10%;
+    --destructive-subtle: 0 72% 10%;
+    --info: 217 91% 60%; /* Blue 500 (Dark) */
+    --info-foreground: 217 91% 5%;
+    --info-subtle: 217 91% 10%;
+    --primary-subtle: 217 91% 10%;
 
-    --brand-primary: 217.2 91.2% 59.8%;
-    --brand-primary-foreground: 222.2 47.4% 11.2%;
-    --brand-secondary: 198 93% 60%;
-    --brand-secondary-foreground: 222.2 47.4% 11.2%;
-    --brand-accent: 217.2 32.6% 25%;
-    --brand-accent-foreground: 210 40% 98%;
+    /* Extended Palette Dark */
+    --purple: 271 91% 65%;
+    --purple-foreground: 271 91% 5%;
+    --purple-subtle: 271 91% 10%;
+    --pink: 330 81% 60%;
+    --pink-foreground: 330 81% 5%;
+    --pink-subtle: 330 81% 10%;
+    --orange: 24 95% 60%;
+    --orange-foreground: 24 95% 5%;
+    --orange-subtle: 24 95% 10%;
+    --cyan: 189 94% 43%;
+    --cyan-foreground: 189 94% 5%;
+    --cyan-subtle: 189 94% 10%;
+    --brown: 25 30% 60%;
+    --brown-foreground: 25 30% 5%;
+    --brown-subtle: 25 30% 12%;
+    --teal: 172 66% 50%;
+    --teal-foreground: 172 66% 5%;
+    --teal-subtle: 172 66% 10%;
+    --indigo: 239 84% 67%;
+    --indigo-foreground: 239 84% 5%;
+    --indigo-subtle: 239 84% 10%;
+    --yellow: 45 93% 47%;
+    --yellow-foreground: 45 93% 5%;
+    --yellow-subtle: 45 93% 10%;
+    --lime: 84 81% 44%;
+    --lime-foreground: 84 81% 5%;
+    --lime-subtle: 84 81% 10%;
   }
 }
 

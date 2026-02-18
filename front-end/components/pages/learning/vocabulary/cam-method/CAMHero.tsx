@@ -1,9 +1,7 @@
 "use client";
 
 import { PageBanner } from "@/components/ui/page-banner";
-import BannerBook from "@/public/practice-banner-book.svg";
 import { Brain, Sparkles } from 'lucide-react';
-import Image from "next/image";
 
 export const CAMHero = () => {
   const chips = [
@@ -12,7 +10,7 @@ export const CAMHero = () => {
       label: "Phương pháp học tập khoa học"
     },
     {
-      icon: <Brain className="h-3.5 w-3.5 text-palette-red" />,
+      icon: <Brain className="h-3.5 w-3.5 text-destructive" />,
       label: "Vốn từ chủ động"
     }
   ];
@@ -28,15 +26,6 @@ export const CAMHero = () => {
         </>
       }
       description="Dựa trên Cognitive Psychology, CAM giúp bạn chuyển đổi từ vựng từ hiểu biết thụ động sang khả năng sử dụng chủ động trong mọi ngữ cảnh."
-      rightContent={
-        <Image
-          src={BannerBook}
-          alt="CAM Methodology"
-          width={480}
-          height={360}
-          className="drop-shadow-2xl brightness-110"
-        />
-      }
     />
   );
 };

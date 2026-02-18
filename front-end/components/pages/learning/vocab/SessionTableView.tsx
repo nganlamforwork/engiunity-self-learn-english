@@ -4,18 +4,18 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow
 } from '@/components/ui/table';
 import { useArchiveSession, useDeleteSession, useSyncToWordbook, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
 import { cn } from '@/lib/utils';
@@ -31,19 +31,19 @@ interface SessionTableViewProps {
 const statusMap = {
   [SessionStatus.NEW]: { 
     label: 'Mới', 
-    className: 'bg-blue-500/10 text-blue-500 border-blue-500/20' 
+    className: 'bg-info/10 text-info border-info/20' 
   },
   [SessionStatus.LEARNING]: { 
     label: 'Đang học', 
-    className: 'bg-orange-500/10 text-orange-500 border-orange-500/20' 
+    className: 'bg-warning/10 text-warning border-warning/20' 
   },
   [SessionStatus.COMPLETED]: { 
     label: 'Hoàn thành', 
-    className: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
+    className: 'bg-success/10 text-success border-success/20' 
   },
   [SessionStatus.ARCHIVED]: { 
     label: 'Lưu trữ', 
-    className: 'bg-slate-500/10 text-slate-500 border-slate-500/20' 
+    className: 'bg-muted/10 text-muted border-muted/20' 
   },
   [SessionStatus.DELETED]: { 
     label: 'Đã xóa', 
@@ -118,7 +118,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                 </TableCell>
                 <TableCell className="text-muted-foreground font-medium text-xs whitespace-nowrap">
                   <div className="flex flex-col gap-1">
-                    <span>{format(new Date(updatedAt || createdAt), 'HH:mm dd/MM/yyyy')}</span>
+                    <span>{format(new Date(updatedAt || createdAt), 'HH:mm • dd/MM/yyyy')}</span>
                     {session.syncStatus?.syncedToWordbook && (
                       <span className="text-palette-blue flex items-center gap-1 font-bold">
                         <RefreshCw size={10} />
@@ -133,7 +133,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="h-8 w-8 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                        className="h-8 w-8 text-success hover:bg-success/10 dark:text-success/40 dark:hover:bg-success/10"
                         onClick={() => unarchiveSession(id)}
                         disabled={isUnarchiving}
                         title="Phục hồi"
@@ -149,7 +149,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                         </Link>
                         {!isArchived && !isDeleted && (
                           <Link href={continueUrl} title="Tiếp tục">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/10">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary-subtle">
                               <ArrowRight size={16} />
                             </Button>
                           </Link>

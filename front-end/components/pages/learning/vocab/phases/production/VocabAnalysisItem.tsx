@@ -22,9 +22,9 @@ export const VocabAnalysisItem: React.FC<VocabAnalysisItemProps> = ({ item }) =>
                 "p-3 rounded-lg border transition-all duration-300 cursor-pointer overflow-hidden group",
                 used 
                     ? correctContext 
-                        ? "bg-emerald-500/5 border-emerald-500/20 hover:border-emerald-500/40" 
-                        : "bg-amber-500/5 border-amber-500/20 hover:border-amber-500/40"
-                    : "bg-muted/30 border-dashed border-muted-foreground/20 opacity-60 hover:opacity-100"
+                        ? "bg-success/5 border-success/20 hover:border-success/40" 
+                        : "bg-warning/5 border-warning/20 hover:border-warning/40"
+                    : "bg-muted border-dashed border-muted-foreground/20 opacity-60 hover:opacity-100"
             )}
             onClick={() => used && setIsExpanded(!isExpanded)}
         >
@@ -35,9 +35,9 @@ export const VocabAnalysisItem: React.FC<VocabAnalysisItemProps> = ({ item }) =>
                 {used ? (
                     <div className="flex items-center gap-2">
                         {correctContext ? (
-                            <CheckCircle2 size={14} className="text-emerald-500" />
+                            <CheckCircle2 size={14} className="text-success" />
                         ) : (
-                            <AlertCircle size={14} className="text-amber-500" />
+                            <AlertCircle size={14} className="text-warning" />
                         )}
                         <ChevronRight 
                             size={12} 

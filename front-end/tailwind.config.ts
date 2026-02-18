@@ -24,17 +24,7 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
-          50: "#f0f7ff",
-          100: "#e0effe",
-          200: "#bae0fd",
-          300: "#7cc8fb",
-          400: "#36aaf5",
-          500: "#0c8ee7",
-          600: "#0072c6",
-          700: "#0058a2",
-          800: "#064b85",
-          900: "#0a406e",
-          950: "#062a4a",
+          subtle: "hsl(var(--primary-subtle))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -47,28 +37,6 @@ export default {
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
-        },
-        palette: {
-          green: {
-            DEFAULT: "hsl(var(--palette-green) / <alpha-value>)",
-            foreground: "hsl(var(--palette-green-foreground) / <alpha-value>)",
-          },
-          red: {
-            DEFAULT: "hsl(var(--palette-red) / <alpha-value>)",
-            foreground: "hsl(var(--palette-red-foreground) / <alpha-value>)",
-          },
-          blue: {
-            DEFAULT: "hsl(var(--palette-blue) / <alpha-value>)",
-            foreground: "hsl(var(--palette-blue-foreground) / <alpha-value>)",
-          },
-          orange: {
-            DEFAULT: "hsl(var(--palette-orange) / <alpha-value>)",
-            foreground: "hsl(var(--palette-orange-foreground) / <alpha-value>)",
-          },
-          pink: {
-            DEFAULT: "hsl(var(--palette-pink) / <alpha-value>)",
-            foreground: "hsl(var(--palette-pink-foreground) / <alpha-value>)",
-          },
         },
         brand: {
           accent: {
@@ -87,6 +55,7 @@ export default {
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+          subtle: "hsl(var(--destructive-subtle))",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -109,42 +78,64 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
         success: {
-          DEFAULT: "#16a34a", // green-600
-          foreground: "#ffffff",
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+          subtle: "hsl(var(--success-subtle))",
         },
         warning: {
-          DEFAULT: "#f59e0b", // amber-500
-          foreground: "#ffffff",
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+          subtle: "hsl(var(--warning-subtle))",
         },
         info: {
-          DEFAULT: "#2563eb", // blue-600
-          foreground: "#ffffff",
+          DEFAULT: "hsl(var(--info))",
+          foreground: "hsl(var(--info-foreground))",
+          subtle: "hsl(var(--info-subtle))",
+        },
+        purple: {
+          DEFAULT: "hsl(var(--purple))",
+          foreground: "hsl(var(--purple-foreground))",
+          subtle: "hsl(var(--purple-subtle))",
+        },
+        pink: {
+          DEFAULT: "hsl(var(--pink))",
+          foreground: "hsl(var(--pink-foreground))",
+          subtle: "hsl(var(--pink-subtle))",
         },
         orange: {
-          50: '#fff7ed',
-          100: '#ffedd5',
-          200: '#fed7aa',
-          300: '#fdba74',
-          400: '#fb923c',
-          500: '#f97316',
-          600: '#ea580c',
-          700: '#c2410c',
-          800: '#9a3412',
-          900: '#7c2d12',
-          950: '#431407',
+          DEFAULT: "hsl(var(--orange))",
+          foreground: "hsl(var(--orange-foreground))",
+          subtle: "hsl(var(--orange-subtle))",
+        },
+        cyan: {
+          DEFAULT: "hsl(var(--cyan))",
+          foreground: "hsl(var(--cyan-foreground))",
+          subtle: "hsl(var(--cyan-subtle))",
         },
         brown: {
-          50: '#fdf8f6',
-          100: '#f2e8e5',
-          200: '#eaddd7',
-          300: '#e0c1b3',
-          400: '#d3a28e',
-          500: '#c27d5f',
-          600: '#ab5e3f',
-          700: '#8d462d',
-          800: '#713522',
-          900: '#5e2c1e',
-          950: '#33160f',
+          DEFAULT: "hsl(var(--brown))",
+          foreground: "hsl(var(--brown-foreground))",
+          subtle: "hsl(var(--brown-subtle))",
+        },
+        teal: {
+          DEFAULT: "hsl(var(--teal))",
+          foreground: "hsl(var(--teal-foreground))",
+          subtle: "hsl(var(--teal-subtle))",
+        },
+        indigo: {
+          DEFAULT: "hsl(var(--indigo))",
+          foreground: "hsl(var(--indigo-foreground))",
+          subtle: "hsl(var(--indigo-subtle))",
+        },
+        yellow: {
+          DEFAULT: "hsl(var(--yellow))",
+          foreground: "hsl(var(--yellow-foreground))",
+          subtle: "hsl(var(--yellow-subtle))",
+        },
+        lime: {
+          DEFAULT: "hsl(var(--lime))",
+          foreground: "hsl(var(--lime-foreground))",
+          subtle: "hsl(var(--lime-subtle))",
         },
       },
       borderRadius: {

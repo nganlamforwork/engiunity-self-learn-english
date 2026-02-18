@@ -2,32 +2,32 @@
 
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from '@/components/ui/button';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InteractiveNarrative } from '@/components/ui/interactive-narrative';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  useRegenerateNarrative,
-  useStartContextualization,
-  useTransitionToProduction
+    useRegenerateNarrative,
+    useStartContextualization,
+    useTransitionToProduction
 } from '@/hooks/features/use-vocab-sessions';
 import { cn } from '@/lib/utils';
 import { SESSION_PHASE_METADATA, SessionPhase, VocabSessionResponse } from '@/types/vocab';
@@ -35,16 +35,16 @@ import { format } from 'date-fns';
 import { formatDistanceToNow } from 'date-fns/formatDistanceToNow';
 import { vi } from 'date-fns/locale';
 import {
-  Brain,
-  Check,
-  ChevronDown,
-  Clock,
-  Columns2,
-  Languages,
-  LayoutTemplate,
-  Rows2,
-  Sparkles,
-  Volume2
+    Brain,
+    Check,
+    ChevronDown,
+    Clock,
+    Columns2,
+    Languages,
+    LayoutTemplate,
+    Rows2,
+    Sparkles,
+    Volume2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
@@ -115,7 +115,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
     return (
       <div className="max-w-2xl mx-auto text-center">
         <div className="space-y-6">
-            <div className="mx-auto w-20 h-20 bg-primary/5 rounded-full flex items-center justify-center text-primary border border-primary/10 dark:bg-primary/10 dark:border-primary/20">
+            <div className="mx-auto w-20 h-20 bg-primary-subtle rounded-full flex items-center justify-center text-primary border border-primary/20">
                 <Brain size={40} />
             </div>
             
@@ -134,7 +134,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
                     { title: "Song ngữ", desc: "Mixed-English độc đáo" },
                     { title: "Luyện nghe", desc: "Giọng đọc AI chuẩn xác" }
                 ].map((item, i) => (
-                    <div key={i} className="space-y-1 border rounded-xl p-3 bg-muted/30">
+                    <div key={i} className="space-y-1 border rounded-xl p-3 bg-muted">
                         <div className="text-primary font-bold">{item.title}</div>
                         <p className="text-muted-foreground leading-snug text-xs">{item.desc}</p>
                     </div>
@@ -207,7 +207,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
               value={viewMode} 
               onValueChange={(v) => setViewMode(v as 'tabs' | 'split' | 'stacked')}
             >
-              <TabsList className="bg-muted/50 p-1 rounded-xl h-auto border">
+              <TabsList className="bg-muted p-1 rounded-xl h-auto border">
                 <TabsTrigger 
                   value="tabs" 
                   className="gap-2 px-3 rounded-lg font-bold data-[state=active]:shadow-sm data-[state=active]:bg-background py-1.5"
@@ -241,7 +241,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="h-9 px-3 rounded-full bg-muted hover:bg-muted/60 flex items-center gap-2 group transition-all"
+                    className="h-9 px-3 rounded-full bg-muted hover:bg-muted flex items-center gap-2 group transition-all"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-muted-foreground whitespace-nowrap">Phiên bản: {selectedVersionIndex + 1}</span>

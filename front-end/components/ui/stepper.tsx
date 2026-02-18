@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
 import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
 
 export interface StepItem {
   id: string | number;
@@ -75,7 +75,7 @@ export const Stepper: React.FC<StepperProps> = ({
   return (
     <div className={cn("w-full relative", className)}>
       {/* Absolute Connector Background Line */}
-      <div className={cn("absolute left-0 right-0 h-[2px] bg-muted/40 rounded-full", config.connectorTop)} 
+      <div className={cn("absolute left-0 right-0 h-[2px] bg-muted rounded-full", config.connectorTop)} 
            style={{ left: `${100 / (steps.length * 2)}%`, right: `${100 / (steps.length * 2)}%` }} />
 
       <div className="flex items-start justify-between relative">
@@ -101,21 +101,22 @@ export const Stepper: React.FC<StepperProps> = ({
             >
               {/* Dot Wrapper */}
               <div className="relative flex items-center justify-center">
-                {/* Heartbeat Animation for "Viewing" Dot */}
+                {/* Heartbeat Animation for "Viewing" Dot (lub-dub + pause) */}
                 {isViewing && (
                   <motion.div
                     animate={{
-                      scale: [1, 1.4, 1],
-                      opacity: [0.5, 0, 0.5],
+                      scale: [1, 1.5, 1, 1.35, 1],
+                      opacity: [0.6, 0.12, 0.6, 0.15, 0.6],
                     }}
                     transition={{
-                      duration: 2,
+                      duration: 1.4,
                       repeat: Infinity,
-                      ease: "easeInOut",
+                      times: [0, 0.12, 0.26, 0.38, 0.52],
+                      ease: "easeOut",
                     }}
                     className={cn(
-                      "absolute rounded-full",
-                      isCompleted ? "bg-emerald-500/20" : (isActive || isViewing) ? "bg-primary/20" : "bg-muted/20",
+                      "absolute rounded-full pointer-events-none",
+                      isCompleted ? "bg-success/30" : (isActive || isViewing) ? "bg-primary/25" : "bg-muted",
                       config.dot
                     )}
                   />
@@ -128,12 +129,12 @@ export const Stepper: React.FC<StepperProps> = ({
                     "rounded-full flex items-center justify-center font-bold border transition-all duration-500",
                     config.dot,
                     isCompleted 
-                      ? "bg-emerald-500 border-emerald-500 text-white" : 
+                      ? "bg-success border-success text-white" : 
                     (isActive || isViewing)
-                      ? "bg-primary border-primary text-white shadow-md shadow-primary/20" : 
-                      "bg-background border-border text-muted-foreground/40",
-                    isViewing ? "cursor-default" : isClickable ? "cursor-pointer" : "cursor-not-allowed opacity-50",
-                    isViewing && (isCompleted ? "ring-4 ring-emerald-500/20" : "ring-4 ring-primary/20")
+                      ? "bg-primary border-primary text-white" : 
+                      "bg-background border-border text-muted-foreground",
+                    isViewing ? "cursor-default" : isClickable ? "cursor-pointer" : "cursor-not-allowed bg-muted",
+                    isViewing && (isCompleted ? "ring-4 ring-success/20" : "ring-4 ring-primary/20")
                   )}
                 >
                   <AnimatePresence mode="wait">
@@ -160,40 +161,45 @@ export const Stepper: React.FC<StepperProps> = ({
                   <motion.div 
                     initial={false}
                     animate={{ width: isCompleted ? "100%" : "0%" }}
-                    className="h-full bg-emerald-500 transition-all duration-700"
+                    className="h-full bg-success transition-all duration-700"
                   />
                 </div>
               )}
 
               {/* Text Content */}
               <div className="text-center mt-3 space-y-0.5 px-1 max-w-full overflow-hidden">
+                {/* Title */}
                 <h3 className={cn(
                   "font-bold transition-all duration-500 truncate",
                   config.title,
-                  isCompleted ? "text-emerald-600 dark:text-emerald-400" : 
+                  isCompleted ? "text-success" : 
                   (isActive || isViewing) ? "text-primary" : 
-                  "text-muted-foreground/40",
+                  "text-muted-foreground",
                   isViewing && "scale-105 origin-center"
                 )}>
                   {step.title}
                 </h3>
+                {/* Label */}
                 <span className={cn(
-                  "block text-muted-foreground/60 font-medium truncate transition-colors duration-500",
+                  "block text-muted-foreground font-medium truncate transition-colors duration-500",
                   config.label,
-                  isCompleted && "text-emerald-500/60",
-                  (isActive || isViewing) && "text-primary/60"
+                  isCompleted ? "text-success" : 
+                  (isActive || isViewing) ? "text-primary" : 
+                  "text-muted-foreground",
+                  isViewing && "scale-105 origin-center"
                 )}>
                   {step.label}
                 </span>
                 
+                {/* Description */}
                 {isViewing && showDescription && step.description && (
                   <motion.p 
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     className={cn(
                       "text-xs font-medium italic max-w-[140px] mx-auto hidden lg:block mt-1.5 transition-colors duration-500",
-                      isCompleted ? "text-emerald-600/60" :
-                      (isActive || isViewing) ? "text-primary/60" :
+                      isCompleted ? "text-success" :
+                      (isActive || isViewing) ? "text-primary" :
                       "text-muted-foreground"
                     )}
                   >

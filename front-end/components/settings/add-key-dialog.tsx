@@ -1,16 +1,16 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useAddAIKey, useSetupAI } from "@/hooks/features/use-ai-config";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Eye, EyeOff, Plus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Plus, Loader2, Eye, EyeOff } from "lucide-react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useSetupAI, useAddAIKey } from "@/hooks/features/use-ai-config";
 import { GoogleApiKeyGuide } from "./google-api-guide";
 
 const formSchema = z.object({
@@ -140,8 +140,7 @@ export function AddKeyDialog({ isFirstSetup = false, open: controlledOpen, onOpe
             />
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Hủy</Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button type="submit" isLoading={isLoading}>
                 {isFirstSetup ? "Thiết lập" : "Thêm Key"}
               </Button>
             </DialogFooter>

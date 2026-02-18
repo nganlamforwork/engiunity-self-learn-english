@@ -1,32 +1,21 @@
 "use client";
 
-import { AIConfig, useAIUsage, useUpdateAIUsageLimits } from "@/hooks/features/use-ai-config";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoBlock } from "@/components/ui/info-block";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { 
-  Activity, 
-  Coins, 
-  Zap, 
-  Calendar, 
-  TrendingUp, 
-  Shield, 
-  Target, 
-  AlertCircle, 
-  Info,
-  ShieldCheck,
-  RefreshCw
-} from "lucide-react";
-import { useState, useEffect } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AIConfig, useAIUsage, useUpdateAIUsageLimits } from "@/hooks/features/use-ai-config";
 import { cn } from "@/lib/utils";
-import { SettingsHeader } from "./settings-header";
+import {
+    Shield,
+    Target,
+    Zap
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { FloatingSaveToolbar } from "./floating-save-toolbar";
-import { InfoBlock } from "@/components/ui/info-block";
+import { SettingsHeader } from "./settings-header";
 
 interface AIUsageMonitorProps {
   config: AIConfig;
@@ -63,7 +52,7 @@ function UsageLimitCard({
           <div className="flex items-center gap-2">
             <div className={cn(
               "p-1.5 rounded-md transition-colors",
-              enabled ? "bg-primary/10" : "bg-muted text-muted-foreground",
+              enabled ? "bg-primary-subtle" : "bg-muted text-muted-foreground",
               enabled && "text-primary"
             )}>
               {icon}
@@ -106,7 +95,7 @@ function UsageLimitCard({
             type="number" 
             value={tokenLimit || ""} 
             onChange={(e) => onTokenLimitChange(parseInt(e.target.value) || 0)}
-            className="h-9 text-sm font-mono border-dashed bg-muted/20"
+            className="h-9 text-sm font-mono border-dashed bg-muted"
             disabled={!enabled || disabled}
             placeholder="Nhập số tokens..."
           />
@@ -138,7 +127,7 @@ function UsageLimitCard({
                          t === 90 && "bg-destructive/10 border-destructive/30 text-destructive/80",
                          t === 100 && "bg-destructive/25 border-destructive/50 text-destructive"
                        )
-                     : "bg-muted/10 border-muted-foreground/10 text-muted-foreground hover:bg-muted/30 hover:border-muted-foreground/30"
+                     : "bg-muted/10 border-muted-foreground/10 text-muted-foreground hover:bg-muted hover:border-muted-foreground/30"
                 )}
               >
                 {t}%
@@ -202,7 +191,7 @@ export function AIUsageMonitor({ config }: AIUsageMonitorProps) {
         icon={Shield}
         className="px-1"
       >
-        <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-full border border-border/50">
+        <div className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full border border-border/50">
           <span className="text-xs font-medium opacity-70">Bật giới hạn AI</span>
           <Switch 
             checked={localUsageEnabled} 

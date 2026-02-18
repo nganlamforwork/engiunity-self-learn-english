@@ -1,48 +1,82 @@
 "use client";
 
+import { getCEFRFromIELTSBand } from '@/lib/constants/ielts-mapping';
 import { getCEFRCode, getCEFRFullLabel, getCEFRLabel } from '@/lib/constants/vocab';
 import { cn } from '@/lib/utils';
 import React from 'react';
 
-interface CEFRBadgeProps {
-  level: string;
-  className?: string;
-  size?: 'sm' | 'md' | 'lg';
-  mode?: 'code' | 'label' | 'full';
-}
-
-const levelColors: Record<string, string> = {
-  'A1': 'bg-cyan-500/10 text-cyan-600 border-cyan-200 dark:bg-cyan-500/20 dark:text-cyan-400 dark:border-cyan-900/30',
-  'A2': 'bg-blue-500/10 text-blue-600 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-900/30',
-  'B1': 'bg-amber-500/10 text-amber-600 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-900/30',
-  'B2': 'bg-orange-500/10 text-orange-600 border-orange-200 dark:bg-orange-500/20 dark:text-orange-400 dark:border-orange-900/30',
-  'C1': 'bg-emerald-500/10 text-emerald-600 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-900/30',
-  'C2': 'bg-rose-500/10 text-rose-600 border-rose-200 dark:bg-rose-500/20 dark:text-rose-400 dark:border-rose-900/30',
+/** CEFR-based colors for badges (by level/score). Used for both CEFR and IELTS display. */
+export const cefrLevelColors: Record<string, string> = {
+  'A1': 'bg-cyan-subtle text-cyan border-cyan',
+  'A2': 'bg-info-subtle text-info border-info',
+  'B1': 'bg-warning-subtle text-warning border-warning',
+  'B2': 'bg-warning-subtle text-warning border-warning',
+  'C1': 'bg-success-subtle text-success border-success',
+  'C2': 'bg-pink-subtle text-pink border-pink',
 };
 
-export const CEFRBadge: React.FC<CEFRBadgeProps> = ({ 
-  level, 
+interface CEFRBadgeProps {
+  /** CEFR level (code or label) when showing CEFR-only badge */
+  level?: string;
+  /** IELTS band score: shows "Band X.X" and uses CEFR color from IELTS→CEFR mapping */
+  ieltsBand?: number;
+  /** Optional increment to show e.g. "(+1.0)" next to band */
+  targetBandIncrement?: number;
+  className?: string;
+  size?: 'sm' | 'md' | 'lg';
+  /** Only when level is used: 'code' | 'label' | 'full' */
+  mode?: 'code' | 'label' | 'full';
+  /** When true (default for IELTS), use rounded-full; else rounded-md */
+  rounded?: 'full' | 'md';
+}
+
+export const CEFRBadge: React.FC<CEFRBadgeProps> = ({
+  level,
+  ieltsBand,
+  targetBandIncrement,
   className,
   size = 'md',
-  mode = 'code'
+  mode = 'code',
+  rounded,
 }) => {
-  const code = getCEFRCode(level);
-  const colorClass = levelColors[code] || 'bg-secondary text-secondary-foreground border-border';
+  const isIelts = ieltsBand != null;
+  const cefrCode = isIelts ? getCEFRFromIELTSBand(ieltsBand) : getCEFRCode(level);
+  const colorClass = cefrLevelColors[cefrCode] || 'bg-secondary text-secondary-foreground border-border';
 
-  const displayText = mode === 'full' 
-    ? getCEFRFullLabel(level) 
-    : (mode === 'label' ? getCEFRLabel(level) : code);
+  const displayText = isIelts
+    ? undefined
+    : (mode === 'full' ? getCEFRFullLabel(level) : (mode === 'label' ? getCEFRLabel(level) : cefrCode));
+
+  const sizeClass =
+    size === 'sm' ? 'text-xs px-1.5 py-0' :
+    size === 'md' ? (isIelts ? 'text-xs px-2.5 py-1' : 'text-xs px-2 py-0.5') :
+    'text-sm px-3 py-1';
+
+  const roundedClass = rounded ?? (isIelts ? 'rounded-full' : 'rounded-md');
+  const roundedStyle = roundedClass === 'full' ? 'rounded-full' : 'rounded-md';
 
   return (
-    <span className={cn(
-      "inline-flex items-center justify-center font-bold border rounded-lg transition-colors whitespace-nowrap",
-      size === 'sm' && "text-xs px-1.5 py-0",
-      size === 'md' && "text-xs px-2 py-0.5",
-      size === 'lg' && "text-sm px-3 py-1",
-      colorClass,
-      className
-    )}>
-      {displayText}
+    <span
+      className={cn(
+        'inline-flex items-center justify-center font-bold border transition-colors whitespace-nowrap',
+        sizeClass,
+        roundedStyle,
+        colorClass,
+        className
+      )}
+    >
+      {isIelts ? (
+        <>
+          Band {ieltsBand.toFixed(1)}
+          {targetBandIncrement != null && targetBandIncrement > 0 && (
+            <span className="ml-1 opacity-80 font-medium">
+              (+{targetBandIncrement.toFixed(1)})
+            </span>
+          )}
+        </>
+      ) : (
+        displayText
+      )}
     </span>
   );
 };

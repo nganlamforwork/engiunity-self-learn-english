@@ -60,7 +60,17 @@ public enum AIFeature {
     NARRATIVE_GENERATION,
     CODE_SWITCHING,
     WRITING_EVALUATION,
-    CONTENT_REWRITE
+    CONTENT_REWRITE,
+    // Speaking Simulation
+    SPEAKING_QUESTION_GEN,
+    SPEAKING_GRADING_PER_PART,
+    SPEAKING_GRADING_FINAL,
+    SPEAKING_EXAMPLE_RESPONSE_GEN,
+    // Writing Simulation (IELTS Mock Test + AI Grading)
+    WRITING_TASK_GEN,
+    WRITING_GRADING,
+    WRITING_SAMPLE_ANSWER_REFINE,
+    WRITING_SAMPLE_ANSWER_CREATE
 }
 ```
 
@@ -682,7 +692,7 @@ public class AIConstants {
 | Category | Enum/Constant | Values | Storage Location |
 |----------|---------------|--------|------------------|
 | **Provider** | `AIProvider` | `google_gemini` | `aiConfiguration.provider` |
-| **Features** | `AIFeature` | `VOCAB_GENERATION`, `NARRATIVE_GENERATION`, `CODE_SWITCHING`, `WRITING_EVALUATION`, `CONTENT_REWRITE` | `ai_usage_history.feature` |
+| **Features** | `AIFeature` | `VOCAB_GENERATION`, `NARRATIVE_GENERATION`, `CODE_SWITCHING`, `WRITING_EVALUATION`, `CONTENT_REWRITE`, `SPEAKING_*`, `WRITING_*` (see enum) | `ai_usage_history.feature` |
 | **Mode** | `ModelSelectionMode` | `flexible`, `strict` | `aiConfiguration.modelSelectionMode` |
 | **Models** | `GeminiModel` | `gemini-1.5-flash-002`, `gemini-1.5-pro-002`, `gemini-1.5-flash-8b`, `gemini-2.0-flash-exp` | `aiConfiguration.strictModeModel` |
 | **Retry** | `RetryMode` | `first_only`, `retry_in_order` | `aiConfiguration.retryMode` |

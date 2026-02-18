@@ -55,3 +55,24 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /api-docs
+
+# Image upload storage (Writing Task 1 illustrations, etc.)
+# Provider: CLOUDFLARE_R2 (default) or BUNNY_CDN. See docs/setup/image-upload-setup.md
+app:
+  storage:
+    provider: CLOUDFLARE_R2
+    max-image-size-bytes: 5242880  # 5MB
+    allowed-image-types: image/jpeg,image/png,image/webp,image/gif
+    cloudflare:
+      account-id: ${CLOUDFLARE_R2_ACCOUNT_ID:}
+      access-key-id: ${CLOUDFLARE_R2_ACCESS_KEY_ID:}
+      secret-access-key: ${CLOUDFLARE_R2_SECRET_ACCESS_KEY:}
+      bucket-name: ${CLOUDFLARE_R2_BUCKET_NAME:}
+      # Optional: custom domain or R2 public bucket URL (e.g. https://pub-xxx.r2.dev)
+      public-base-url: ${CLOUDFLARE_R2_PUBLIC_BASE_URL:}
+    bunny:
+      storage-zone-name: ${BUNNY_STORAGE_ZONE_NAME:}
+      storage-zone-password: ${BUNNY_STORAGE_ZONE_PASSWORD:}
+      region: ${BUNNY_STORAGE_REGION:ny}
+      # Pull Zone URL for public file access (e.g. https://my-pullzone.b-cdn.net)
+      public-base-url: ${BUNNY_PULL_ZONE_URL:}

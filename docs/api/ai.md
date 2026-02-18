@@ -376,7 +376,7 @@ Retrieves the recommended AI model for a specific feature.
 ### Query Parameters
 | Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `feature` | String | Yes | Feature code (e.g., `VOCAB_GENERATION`, `NARRATIVE_GENERATION`, `CODE_SWITCHING`, `WRITING_EVALUATION`, `CONTENT_REWRITE`) |
+| `feature` | String | Yes | Feature code (e.g., `VOCAB_GENERATION`, `NARRATIVE_GENERATION`, `CODE_SWITCHING`, `WRITING_EVALUATION`, `CONTENT_REWRITE`, `SPEAKING_QUESTION_GEN`, `SPEAKING_GRADING_PER_PART`, `SPEAKING_GRADING_FINAL`, `SPEAKING_EXAMPLE_RESPONSE_GEN`, `WRITING_TASK_GEN`, `WRITING_GRADING`, `WRITING_SAMPLE_ANSWER_REFINE`, `WRITING_SAMPLE_ANSWER_CREATE`) |
 
 ### Response (200 OK)
 ```json

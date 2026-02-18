@@ -119,4 +119,32 @@ public class JsonUtils {
             throw new RuntimeException("Error converting JsonNode to object", e);
         }
     }
+    /**
+     * Extracts JSON content from a string that might contain markdown formatting.
+     */
+    public static String extractJson(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return text;
+        }
+
+        String cleaned = text.trim();
+        // Remove markdown code blocks if present
+        if (cleaned.startsWith("```")) {
+            // Remove the first line which might be ```json or just ```
+            int firstNewline = cleaned.indexOf('\n');
+            if (firstNewline != -1) {
+                cleaned = cleaned.substring(firstNewline + 1);
+            } else {
+                cleaned = cleaned.substring(3);
+            }
+
+            // Remove the ending ```
+            int lastBackticks = cleaned.lastIndexOf("```");
+            if (lastBackticks != -1) {
+                cleaned = cleaned.substring(0, lastBackticks);
+            }
+        }
+
+        return cleaned.trim();
+    }
 }

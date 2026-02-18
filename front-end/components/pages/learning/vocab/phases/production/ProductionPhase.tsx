@@ -2,10 +2,10 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  useCompleteSession,
-  useProductionHistory,
-  useSaveDraft,
-  useSubmitWriting
+    useCompleteSession,
+    useProductionHistory,
+    useSaveDraft,
+    useSubmitWriting
 } from '@/hooks/features/use-vocab-sessions';
 import { SessionPhase, VocabSessionResponse } from '@/types/vocab';
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -180,7 +180,7 @@ export const ProductionPhase: React.FC<ProductionPhaseProps> = ({ session }) => 
       >
         {completedHistory.length > 0 && (
           <div className="flex items-center justify-between mb-4 px-1">
-            <TabsList className="bg-muted/50 p-1">
+            <TabsList className="bg-muted p-1">
               <TabsTrigger value="writing" className="gap-2">
                 <PenTool size={14} /> Thử thách mới
               </TabsTrigger>

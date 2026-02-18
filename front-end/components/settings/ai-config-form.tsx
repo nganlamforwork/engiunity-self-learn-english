@@ -1,60 +1,53 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { AIConfig, useDeleteAIKey, useUpdateAIPreferences, useRearrangeAIKeys, AIKey } from "@/hooks/features/use-ai-config";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Key, 
-  Trash2, 
-  ShieldCheck, 
-  ShieldAlert, 
-  Cpu, 
-  Repeat, 
-  Info, 
-  GripVertical, 
-  Calendar, 
-  RefreshCw, 
-  Layers, 
-  Clock,
-  AlertCircle,
-  Zap,
-  Shield,
-  Target,
-  Plus
-} from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { AddKeyDialog } from "./add-key-dialog";
-import { KeyDetailDialog } from "./key-detail-dialog";
-import { ModelSelectionDialog } from "./model-selection-dialog";
-import { format } from "date-fns";
-import { useSyncAIKeyModels, useSyncAllAIKeys } from "@/hooks/features/use-ai-config";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { AIConfig, AIKey, useDeleteAIKey, useRearrangeAIKeys, useSyncAIKeyModels, useSyncAllAIKeys, useUpdateAIPreferences } from "@/hooks/features/use-ai-config";
+import { cn } from "@/lib/utils";
 import {
-  DndContext, 
   closestCenter,
+  DndContext,
+  DragEndEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
-  useSensors,
-  DragEndEvent
+  useSensors
 } from '@dnd-kit/core';
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-  useSortable
+  useSortable,
+  verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { SettingsHeader } from "./settings-header";
-import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import {
+  Calendar,
+  Clock,
+  Cpu,
+  GripVertical,
+  Info,
+  Key,
+  Layers,
+  Plus,
+  RefreshCw,
+  Repeat,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  Zap
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { AddKeyDialog } from "./add-key-dialog";
 import { FloatingSaveToolbar } from "./floating-save-toolbar";
+import { KeyDetailDialog } from "./key-detail-dialog";
+import { ModelSelectionDialog } from "./model-selection-dialog";
+import { SettingsHeader } from "./settings-header";
 
 interface AIConfigFormProps {
   config?: AIConfig;
@@ -349,7 +342,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
         <CardContent variant="none">
           {!config || config.apiKeys.length === 0 ? (
             <div className="p-12 text-center space-y-6">
-              <div className={cn("w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 animate-in zoom-in-50 duration-500 ring-4 ring-primary/5 bg-primary/10")}>
+              <div className={cn("w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 animate-in zoom-in-50 duration-500 ring-4 ring-primary-subtle bg-primary-subtle")}>
                 <Key className="h-10 w-10 text-primary" />
               </div>
               
@@ -412,7 +405,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
       {config && (
         <div className="grid md:grid-cols-2 gap-4">
           <Card variant="settings" className="flex flex-col">
-            <CardHeader variant="settings" className="bg-muted/20 pb-3">
+            <CardHeader variant="settings" className="bg-muted pb-3">
               <SettingsHeader title="Chế độ chọn Model" icon={Cpu} />
             </CardHeader>
             <CardContent className="space-y-4 p-4 flex-1">
@@ -480,7 +473,7 @@ export function AIConfigForm({ config }: AIConfigFormProps) {
           </Card>
 
           <Card variant="settings" className="flex flex-col">
-            <CardHeader variant="settings" className="bg-muted/20 pb-3">
+            <CardHeader variant="settings" className="bg-muted pb-3">
               <SettingsHeader title="Tự động Chuyển tiếp" icon={Repeat} />
             </CardHeader>
             <CardContent className="space-y-4 p-4 flex-1">

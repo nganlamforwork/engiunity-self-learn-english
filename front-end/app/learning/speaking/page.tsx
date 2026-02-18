@@ -1,13 +1,18 @@
 "use client";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { SpeakingHero } from "@/components/pages/learning/speaking/overview/SpeakingHero";
+import { SpeakingModes } from "@/components/pages/learning/speaking/overview/SpeakingModes";
 
 export default function SpeakingPage() {
   return (
-    <ComingSoon 
-      title="Luyện nói" 
-      description="Chức năng luyện kỹ năng Nói đang được phát triển."
-      icon="rocket"
-    />
+    <div className="flex flex-col gap-10 w-full animate-in fade-in duration-700 relative min-h-screen pb-20 focus:outline-none">
+      <div className="space-y-16">
+        <SpeakingHero />
+
+        <section className="container-mx-auto">
+          <SpeakingModes />
+        </section>
+      </div>
+    </div>
   );
 }

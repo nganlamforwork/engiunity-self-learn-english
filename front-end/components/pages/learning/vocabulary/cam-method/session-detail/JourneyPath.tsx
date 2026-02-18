@@ -3,7 +3,7 @@
 import { cn } from '@/lib/utils';
 import { CAMJourney, SESSION_PHASE_METADATA, SessionPhase } from '@/types/vocab';
 import { motion } from 'framer-motion';
-import { CheckCircle2, ChevronRight } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Lock } from 'lucide-react';
 import React from 'react';
 
 import { useRouter } from 'next/navigation';
@@ -50,7 +50,7 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
               {index < phases.length - 1 && (
                 <div className={cn(
                   "absolute -left-[34.5px] md:-left-[50.5px] top-6 w-1 h-[calc(100%+24px)] transition-colors duration-500",
-                  isPast ? "bg-success shadow-[0_0_8px_rgba(34,197,94,0.3)]" : "bg-muted/30"
+                  isPast ? "bg-success shadow-[0_0_8px_rgba(34,197,94,0.3)]" : "bg-muted"
                 )} />
               )}
  
@@ -64,7 +64,7 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
                   "absolute -left-[42px] md:-left-[58px] top-1 h-5 w-5 rounded-full border-4 transition-all duration-500 z-10",
                   isActive ? "bg-primary border-primary ring-4 ring-primary/10 dark:ring-primary/20" : 
                   isPast ? "bg-success border-success shadow-sm" : 
-                  "bg-muted border-border dark:bg-muted/20"
+                  "bg-muted border-border"
                 )} 
               />
               
@@ -76,9 +76,9 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
                 }}
                 className={cn(
                   "group relative p-4 rounded-2xl transition-all duration-500 border overflow-hidden",
-                  isActive ? "bg-primary/5 border-primary shadow-md shadow-primary/5 dark:bg-primary/10 dark:border-primary/50" : 
+                  isActive ? "bg-primary-subtle border-primary shadow-md shadow-primary/5 dark:border-primary/50" : 
                   isPast ? "bg-success/5 border-success/30 hover:border-success/60 opacity-90 dark:bg-success/5 dark:border-success/20" : 
-                  "bg-muted/30 border-transparent opacity-40 dark:bg-muted/10 shadow-sm",
+                  "bg-muted border-transparent shadow-sm",
                   isAccessible ? "cursor-pointer hover:shadow-lg" : "cursor-not-allowed"
                 )}
               >
@@ -92,13 +92,18 @@ export const JourneyPath: React.FC<JourneyPathProps> = ({ journey, sessionId }) 
 
                   <div className="flex items-center gap-2">
                     {isActive && (
-                      <div className="whitespace-nowrap inline-flex items-center gap-2 text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20 dark:bg-primary/20 dark:border-primary/30">
+                      <div className="whitespace-nowrap inline-flex items-center gap-2 text-xs font-bold text-primary bg-primary-subtle px-2.5 py-1 rounded-full border border-primary/20">
                         Đang thực hiện
                       </div>
                     )}
                     {isPast && (
                       <div className="whitespace-nowrap inline-flex items-center gap-2 text-xs font-bold text-success bg-success/10 px-2.5 py-1 rounded-full border border-success/20 dark:bg-success/5 dark:border-success/10">
                         <CheckCircle2 size={10} strokeWidth={3} /> Đã hoàn thành
+                      </div>
+                    )}
+                    {!isAccessible && (
+                      <div className="whitespace-nowrap inline-flex items-center gap-2 text-xs font-bold text-muted-foreground bg-muted px-2.5 py-1 rounded-full border border-border">
+                        <Lock size={10} /> Đang khóa
                       </div>
                     )}
                   </div>

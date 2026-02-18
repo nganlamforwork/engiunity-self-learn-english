@@ -2,11 +2,12 @@
 
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogBody,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -246,15 +247,18 @@ export const ImportWordbookDialog: React.FC<{
       if (!val && !isSubmitting) resetState();
       onOpenChange(val);
     }}>
-      <DialogContent className="max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
+      <DialogContent className={cn(
+        "max-h-[90vh] flex flex-col transition-all duration-500 ease-in-out overflow-hidden p-6",
+        !file ? "max-w-xl" : "max-w-6xl"
+      )}>
         <DialogHeader >
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle>
             <Upload size={20} className="text-primary" />
             Nhập từ vựng từ CSV
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex-1 min-h-0 ">
+        <DialogBody>
           {!file ? (
             <div className="space-y-4">
               <div className="flex items-center justify-center gap-2 text-sm">
@@ -263,10 +267,10 @@ export const ImportWordbookDialog: React.FC<{
                   Tải tệp mẫu tại đây
                 </Button>
               </div>
-                <div className="max-w-3xl min-h-[300px] mx-auto p-4 rounded-xl border-2 border-dashed border-primary/20 hover:border-primary hover:bg-primary/10 transition-all group flex flex-col items-center justify-center text-center space-y-3 py-10 cursor-pointer"
+                <div className="max-w-3xl min-h-[300px] mx-auto p-4 rounded-xl border-2 border-dashed border-primary/20 hover:border-primary hover:bg-primary-subtle transition-all group flex flex-col items-center justify-center text-center space-y-3 py-10 cursor-pointer"
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                  <div className="h-12 w-12 rounded-full bg-primary-subtle flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
                     <Upload size={24} />
                   </div>
                   <div>
@@ -294,8 +298,8 @@ export const ImportWordbookDialog: React.FC<{
               </div>
             </div>
           ) : (
-            <div className="space-y-6 flex flex-col h-full">
-              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border flex-shrink-0">
+            <div className="space-y-4 flex flex-col h-full">
+              <div className="flex items-center justify-between p-3 bg-muted rounded-lg border flex-shrink-0">
                 <div className="flex items-center gap-3">
                     <CheckCircle2 size={24} className="text-success"/>
                   <div>
@@ -336,13 +340,13 @@ export const ImportWordbookDialog: React.FC<{
                     <div className="overflow-auto flex-1">
                         <Table>
                             <TableHeader className="sticky top-0 bg-background z-10 shadow-sm">
-                                <TableRow className="bg-muted/50">
+                                <TableRow className="bg-muted">
                                     <TableHead className="w-16">Dòng</TableHead>
                                     <TableHead className="w-32">Từ vựng</TableHead>
                                     <TableHead className="w-24">Loại từ</TableHead>
                                     <TableHead className="w-24">Phiên âm</TableHead>
                                     <TableHead className="w-24">Chủ đề</TableHead>
-                                    <TableHead className="w-24">Chủ đề con</TableHead>
+                                    <TableHead className="w-24">Chủ đề phụ</TableHead>
                                     <TableHead className="w-24">Cấp độ</TableHead>
                                     <TableHead>Định nghĩa (En)</TableHead>
                                     <TableHead>Định nghĩa (Vi)</TableHead>
@@ -394,7 +398,7 @@ export const ImportWordbookDialog: React.FC<{
               </div>
             </div>
           )}
-        </div>
+        </DialogBody>
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
