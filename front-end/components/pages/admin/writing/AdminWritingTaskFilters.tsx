@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { AdminWritingTaskFilter } from "../types";
+import type { AdminWritingTaskFilter } from "@/types/admin-writing";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { Filter, Search, X } from "lucide-react";

@@ -9,7 +9,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import type { WritingTaskResponse } from "@/types/writing";
-import { displayName } from "../utils";
+import { displayName } from "@/lib/admin-writing-utils";
 
 interface AdminWritingTaskPreviewSheetProps {
   task: WritingTaskResponse | null;

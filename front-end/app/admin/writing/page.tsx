@@ -4,20 +4,20 @@ import { Button } from "@/components/ui/button";
 import {
   useAdminWritingTasks,
   useCreateWritingTask,
-  useUpdateWritingTaskMetadata,
   useDeleteWritingTask,
+  useUpdateWritingTaskMetadata,
 } from "@/hooks/features/use-admin-writing-tasks";
-import type { WritingTaskResponse } from "@/types/writing";
 import { cn } from "@/lib/utils";
+import type { WritingTaskResponse } from "@/types/writing";
 import { Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import type { AdminWritingTaskFilter } from "./types";
-import { PAGE_SIZE } from "./constants";
-import { AdminWritingTaskFilters } from "./components/AdminWritingTaskFilters";
-import { AdminWritingTaskTable } from "./components/AdminWritingTaskTable";
-import { AdminWritingTaskCreateDialog } from "./components/AdminWritingTaskCreateDialog";
-import { AdminWritingTaskPreviewSheet } from "./components/AdminWritingTaskPreviewSheet";
-import { AdminWritingTaskEditDialog } from "./components/AdminWritingTaskEditDialog";
+import { AdminWritingTaskCreateDialog } from "@/components/pages/admin/writing/AdminWritingTaskCreateDialog";
+import { AdminWritingTaskEditDialog } from "@/components/pages/admin/writing/AdminWritingTaskEditDialog";
+import { AdminWritingTaskFilters } from "@/components/pages/admin/writing/AdminWritingTaskFilters";
+import { AdminWritingTaskPreviewSheet } from "@/components/pages/admin/writing/AdminWritingTaskPreviewSheet";
+import { AdminWritingTaskTable } from "@/components/pages/admin/writing/AdminWritingTaskTable";
+import { PAGE_SIZE } from "@/constants/admin-writing";
+import type { AdminWritingTaskFilter } from "@/types/admin-writing";
 
 export default function AdminWritingPage() {
   const [page, setPage] = useState(0);
@@ -40,9 +40,8 @@ export default function AdminWritingPage() {
   const updateMutation = useUpdateWritingTaskMetadata();
   const deleteMutation = useDeleteWritingTask();
 
-  const pageData = data?.data;
-  const tasks = pageData?.content ?? [];
-  const totalPages = pageData?.totalPages ?? 0;
+  const tasks = data?.content ?? [];
+  const totalPages = data?.totalPages ?? 0;
 
   const handleFilterChange = (next: AdminWritingTaskFilter) => {
     setFilters(next);

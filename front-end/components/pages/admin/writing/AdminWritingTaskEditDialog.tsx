@@ -1,5 +1,6 @@
 "use client";
 
+import { TopicSelector } from "@/components/pages/learning/speaking/creation/TopicSelector";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,9 +20,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { ImageUploadField } from "@/components/ui/image-upload-field";
-import { useFormContext } from "react-hook-form";
 import { Input } from "@/components/ui/input";
-import { TopicSelector } from "@/components/pages/learning/speaking/creation/TopicSelector";
 import {
   Select,
   SelectContent,
@@ -30,41 +29,39 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  type CreateWritingTaskInput,
-  uploadWritingImage,
-} from "@/hooks/features/use-admin-writing-tasks";
-import type { TaskType, WritingTaskDifficulty } from "@/types/writing";
-import type { AdminCreateWritingTaskRequest } from "@/types/writing";
-import type { CreateFormValues } from "../schemas";
-import { createSchema } from "../schemas";
+import { adminWritingService } from "@/lib/services/admin-writing-service";
+import type { AdminUpdateWritingTaskRequest, WritingTaskDifficulty, WritingTaskResponse } from "@/types/writing";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useFormContext } from "react-hook-form";
 import { toast } from "sonner";
+import type { UpdateFormValues } from "./schemas";
+import { updateSchema } from "./schemas";
 
-interface AdminWritingTaskCreateDialogProps {
+interface AdminWritingTaskEditDialogProps {
+  task: WritingTaskResponse | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (input: CreateWritingTaskInput) => Promise<void>;
+  onSubmit: (id: string, body: AdminUpdateWritingTaskRequest) => Promise<void>;
   isPending: boolean;
 }
 
-export function AdminWritingTaskCreateDialog({
+export function AdminWritingTaskEditDialog({
+  task,
   open,
   onOpenChange,
   onSubmit,
   isPending,
-}: AdminWritingTaskCreateDialogProps) {
+}: AdminWritingTaskEditDialogProps) {
   const [isUploadingIllustration, setIsUploadingIllustration] = useState(false);
 
-  const form = useForm<CreateFormValues>({
-    resolver: zodResolver(createSchema),
+  const form = useForm<UpdateFormValues>({
+    resolver: zodResolver(updateSchema),
     defaultValues: {
-      body: "",
       taskType: "TASK_2",
-      topic: "",
       name: "",
+      body: "",
+      topic: "",
       subtopic: "",
       illustration: null,
       difficulty: undefined,
@@ -74,48 +71,53 @@ export function AdminWritingTaskCreateDialog({
   });
 
   useEffect(() => {
-    if (open) {
+    if (task && open) {
       setIsUploadingIllustration(false);
       form.reset({
-        body: "",
-        taskType: "TASK_2",
-        topic: "",
-        name: "",
-        subtopic: "",
-        illustration: null,
-        difficulty: undefined,
-        sourceLabel: "",
-        notes: "",
+        taskType: task.taskType,
+        name: task.name ?? "",
+        body: task.body ?? "",
+        topic: task.topic ?? "",
+        subtopic: task.subtopic ?? "",
+        illustration: task.illustrationImageUrl?.trim()
+          ? { url: task.illustrationImageUrl!.trim() }
+          : null,
+        difficulty: task.difficulty ?? undefined,
+        sourceLabel: task.sourceLabel ?? "",
+        notes: task.notes ?? "",
       });
     }
-  }, [open, form]);
+  }, [task, open, form]);
 
-  const handleSubmit = async (values: CreateFormValues) => {
+  const handleSubmit = async (values: UpdateFormValues) => {
+    if (!task) return;
     if (isUploadingIllustration) return;
-    const illustrationImageUrl = values.illustration?.url?.trim();
-    const payload: AdminCreateWritingTaskRequest = {
-      body: values.body.trim(),
-      taskType: values.taskType as TaskType,
-      topic: values.topic.trim(),
+    const illustrationImageUrl =
+      values.taskType === "TASK_1"
+        ? (values.illustration?.url?.trim() ?? null)
+        : null;
+    const body: AdminUpdateWritingTaskRequest = {
+      taskType: values.taskType as "TASK_1" | "TASK_2",
       name: values.name?.trim() || undefined,
+      body: values.body.trim(),
+      illustrationImageUrl: illustrationImageUrl ?? null,
+      topic: values.topic.trim(),
       subtopic: values.subtopic?.trim() || undefined,
-      illustrationImageUrl: illustrationImageUrl || undefined,
       difficulty: (values.difficulty as WritingTaskDifficulty) || undefined,
       sourceLabel: values.sourceLabel?.trim() || undefined,
       notes: values.notes?.trim() || undefined,
     };
-    await onSubmit({ type: "json", body: payload });
+    await onSubmit(task.id, body);
     onOpenChange(false);
-    form.reset();
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[720px] max-h-[90vh] flex flex-col overflow-hidden">
         <DialogHeader>
-          <DialogTitle>Thêm đề thi Writing (SYSTEM)</DialogTitle>
+          <DialogTitle>Sửa đề thi</DialogTitle>
           <DialogDescription>
-            Tạo đề thi Task 1 hoặc Task 2. Nội dung và chủ đề là bắt buộc.
+            Sửa toàn bộ thông tin đề thi (giống phần tạo đề). ID không đổi.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -151,7 +153,7 @@ export function AdminWritingTaskCreateDialog({
                 name="topic"
                 required
                 render={({ field }) => {
-                  const ctx = useFormContext();
+                  const ctx = useFormContext<UpdateFormValues>();
                   return (
                     <FormItem>
                       <FormLabel className="sr-only">Chủ đề</FormLabel>
@@ -212,7 +214,7 @@ export function AdminWritingTaskCreateDialog({
                               field.onChange(value);
                               setIsUploadingIllustration(true);
                               try {
-                                const url = await uploadWritingImage(value.file);
+                                const url = await adminWritingService.uploadImage(value.file);
                                 field.onChange({ url });
                               } catch {
                                 toast.error("Tải ảnh lên thất bại. Thử lại hoặc dán URL ảnh.");
@@ -321,8 +323,8 @@ export function AdminWritingTaskCreateDialog({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Hủy
               </Button>
-              <Button type="submit" isLoading={isPending}>
-                Tạo đề thi
+              <Button type="submit" isLoading={isPending} disabled={isUploadingIllustration}>
+                Lưu
               </Button>
             </DialogFooter>
           </form>
