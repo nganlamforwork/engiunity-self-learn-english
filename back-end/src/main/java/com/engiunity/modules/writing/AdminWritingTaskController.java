@@ -57,11 +57,11 @@ public class AdminWritingTaskController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<WritingTaskResponse>> createWithMultipart(
             @RequestPart("body") String body,
-            @RequestPart("taskType") TaskType taskType,
+            @RequestParam("taskType") TaskType taskType,
             @RequestPart("topic") String topic,
             @RequestPart(value = "name", required = false) String name,
             @RequestPart(value = "subtopic", required = false) String subtopic,
-            @RequestPart(value = "difficulty", required = false) WritingTaskDifficulty difficulty,
+            @RequestParam(value = "difficulty", required = false) WritingTaskDifficulty difficulty,
             @RequestPart(value = "sourceLabel", required = false) String sourceLabel,
             @RequestPart(value = "notes", required = false) String notes,
             @RequestPart(value = "illustrationImageUrl", required = false) String illustrationImageUrl,

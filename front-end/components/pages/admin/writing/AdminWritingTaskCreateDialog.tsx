@@ -30,14 +30,12 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { CreateWritingTaskInput } from "@/hooks/features/use-admin-writing-tasks";
-import { adminWritingService } from "@/lib/services/admin-writing-service";
 import type { AdminCreateWritingTaskRequest, TaskType, WritingTaskDifficulty } from "@/types/writing";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm, useFormContext } from "react-hook-form";
-import { toast } from "sonner";
-import { createSchema } from "./schemas";
 import type { CreateFormValues } from "./schemas";
+import { createSchema } from "./schemas";
 
 interface AdminWritingTaskCreateDialogProps {
   open: boolean;
@@ -52,8 +50,6 @@ export function AdminWritingTaskCreateDialog({
   onSubmit,
   isPending,
 }: AdminWritingTaskCreateDialogProps) {
-  const [isUploadingIllustration, setIsUploadingIllustration] = useState(false);
-
   const form = useForm<CreateFormValues>({
     resolver: zodResolver(createSchema),
     defaultValues: {
@@ -71,7 +67,6 @@ export function AdminWritingTaskCreateDialog({
 
   useEffect(() => {
     if (open) {
-      setIsUploadingIllustration(false);
       form.reset({
         body: "",
         taskType: "TASK_2",
@@ -87,20 +82,40 @@ export function AdminWritingTaskCreateDialog({
   }, [open, form]);
 
   const handleSubmit = async (values: CreateFormValues) => {
-    if (isUploadingIllustration) return;
-    const illustrationImageUrl = values.illustration?.url?.trim();
-    const payload: AdminCreateWritingTaskRequest = {
-      body: values.body.trim(),
-      taskType: values.taskType as TaskType,
-      topic: values.topic.trim(),
-      name: values.name?.trim() || undefined,
-      subtopic: values.subtopic?.trim() || undefined,
-      illustrationImageUrl: illustrationImageUrl || undefined,
-      difficulty: (values.difficulty as WritingTaskDifficulty) || undefined,
-      sourceLabel: values.sourceLabel?.trim() || undefined,
-      notes: values.notes?.trim() || undefined,
-    };
-    await onSubmit({ type: "json", body: payload });
+    // If we have a local file, we use multipart
+    if (values.illustration?.file) {
+      const formData = new FormData();
+      formData.append("body", values.body.trim());
+      formData.append("taskType", values.taskType);
+      formData.append("topic", values.topic.trim());
+      
+      if (values.name?.trim()) formData.append("name", values.name.trim());
+      if (values.subtopic?.trim()) formData.append("subtopic", values.subtopic.trim());
+      if (values.difficulty) formData.append("difficulty", values.difficulty);
+      if (values.sourceLabel?.trim()) formData.append("sourceLabel", values.sourceLabel.trim());
+      if (values.notes?.trim()) formData.append("notes", values.notes.trim());
+      
+      // Append the file
+      formData.append("illustration", values.illustration.file);
+
+      await onSubmit({ type: "multipart", formData });
+    } else {
+      // Otherwise use JSON
+      const illustrationImageUrl = values.illustration?.url?.trim();
+      const payload: AdminCreateWritingTaskRequest = {
+        body: values.body.trim(),
+        taskType: values.taskType as TaskType,
+        topic: values.topic.trim(),
+        name: values.name?.trim() || undefined,
+        subtopic: values.subtopic?.trim() || undefined,
+        illustrationImageUrl: illustrationImageUrl || undefined,
+        difficulty: (values.difficulty as WritingTaskDifficulty) || undefined,
+        sourceLabel: values.sourceLabel?.trim() || undefined,
+        notes: values.notes?.trim() || undefined,
+      };
+      await onSubmit({ type: "json", body: payload });
+    }
+    
     onOpenChange(false);
     form.reset();
   };
@@ -195,36 +210,13 @@ export function AdminWritingTaskCreateDialog({
                       <FormControl>
                         <ImageUploadField
                           value={field.value ?? null}
-                          onChange={async (value) => {
-                            if (!value) {
-                              field.onChange(null);
-                              return;
-                            }
-                            if ("url" in value && value.url) {
-                              field.onChange(value);
-                              return;
-                            }
-                            if ("file" in value && value.file) {
-                              field.onChange(value);
-                              setIsUploadingIllustration(true);
-                              try {
-                                const url = await adminWritingService.uploadImage(value.file);
-                                field.onChange({ url });
-                              } catch {
-                                toast.error("Tải ảnh lên thất bại. Thử lại hoặc dán URL ảnh.");
-                              } finally {
-                                setIsUploadingIllustration(false);
-                              }
-                            }
+                          onChange={(value) => {
+                            // Simple update, no immediate upload anymore
+                            field.onChange(value);
                           }}
                           size="md"
                           mode="full"
-                          disabled={isUploadingIllustration}
-                          placeholder={
-                            isUploadingIllustration
-                              ? "Đang tải ảnh lên..."
-                              : "Kéo thả ảnh vào đây hoặc nhấn để chọn. Ảnh sẽ được tải lên ngay."
-                          }
+                          placeholder="Kéo thả ảnh vào đây hoặc nhấn để chọn. Ảnh sẽ được gửi đi khi bạn nhấn 'Tạo đề thi'."
                           error={form.formState.errors.illustration?.message as string | undefined}
                         />
                       </FormControl>

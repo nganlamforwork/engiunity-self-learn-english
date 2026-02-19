@@ -8,8 +8,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import type { WritingTaskResponse } from "@/types/writing";
 import { displayName } from "@/lib/admin-writing-utils";
+import type { WritingTaskResponse } from "@/types/writing";
 
 interface AdminWritingTaskPreviewSheetProps {
   task: WritingTaskResponse | null;
@@ -28,10 +28,10 @@ export function AdminWritingTaskPreviewSheet({
         <SheetHeader>
           <SheetTitle>{task ? displayName(task) : ""}</SheetTitle>
           <SheetDescription asChild>
-            <div className="text-sm text-muted-foreground">
+            <div>
               {task && (
-                <Badge variant="outline" className="mt-1">
-                  {task.taskType === "TASK_1" ? "Task 1" : "Task 2"} · {task.topic}
+                <Badge variant="secondary">
+                  {task.taskType === "TASK_1" ? "Task 1" : "Task 2"}
                 </Badge>
               )}
             </div>
@@ -43,12 +43,12 @@ export function AdminWritingTaskPreviewSheet({
               <img
                 src={task.illustrationImageUrl}
                 alt="Illustration"
-                className="rounded-lg border border-border w-full object-contain max-h-[240px]"
+                className="w-full object-contain max-h-[240px]"
               />
             )}
-            <div className="text-sm whitespace-pre-wrap border border-border rounded-lg p-4 bg-muted/30">
+            <p className="text-sm whitespace-pre-wrap">
               {task.body}
-            </div>
+            </p>
           </div>
         )}
       </SheetContent>

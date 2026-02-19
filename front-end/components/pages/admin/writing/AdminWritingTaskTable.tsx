@@ -21,6 +21,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { EmptyState } from "@/components/ui/empty-state";
+import { LoadingBlock } from "@/components/ui/loading-block";
+import { Pagination } from "@/components/ui/pagination";
+import { SourceBadge } from "@/components/ui/source-badge";
 import {
   Table,
   TableBody,
@@ -29,15 +33,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { EmptyState } from "@/components/ui/empty-state";
-import { LoadingBlock } from "@/components/ui/loading-block";
-import { Pagination } from "@/components/ui/pagination";
-import { SourceBadge } from "@/components/ui/source-badge";
-import { WRITING_TASK_SOURCE_BADGE } from "@/lib/constants/writing-source-badges";
-import type { WritingTaskResponse } from "@/types/writing";
-import type { AdminWritingTaskFilter } from "@/types/admin-writing";
 import { displayName } from "@/lib/admin-writing-utils";
+import { WRITING_TASK_SOURCE_BADGE } from "@/lib/constants/writing-source-badges";
 import { cn } from "@/lib/utils";
+import type { AdminWritingTaskFilter } from "@/types/admin-writing";
+import type { WritingTaskResponse } from "@/types/writing";
 import { format } from "date-fns";
 import { Eye, FileText, MoreHorizontal, Trash2 } from "lucide-react";
 
@@ -124,7 +124,7 @@ export function AdminWritingTaskTable({
               <TableRow key={task.id} className="transition-colors group">
                 <TableCell>
                   <div
-                    className="font-medium text-foreground max-w-[200px] truncate"
+                    className="font-medium text-foreground max-w-[200px]"
                     title={displayName(task)}
                   >
                     {displayName(task)}

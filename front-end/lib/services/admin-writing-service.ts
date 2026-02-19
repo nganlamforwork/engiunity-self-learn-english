@@ -1,9 +1,9 @@
 import { apiClient } from "@/lib/api-client";
 import type {
-  WritingTaskResponse,
-  WritingTaskPageResponse,
   AdminCreateWritingTaskRequest,
   AdminUpdateWritingTaskRequest,
+  WritingTaskPageResponse,
+  WritingTaskResponse,
 } from "@/types/writing";
 
 export interface AdminWritingListParams {
@@ -62,7 +62,12 @@ export const adminWritingService = {
   createTaskWithFile: async (formData: FormData): Promise<WritingTaskResponse> => {
     const res = await apiClient.post<{ data: WritingTaskResponse }>(
       "/admin/writing/tasks",
-      formData
+      formData,
+      {
+        // null explicitly removes the header in Axios 1.x, overriding the instance default.
+        // This lets the browser set multipart/form-data + boundary automatically.
+        headers: { "Content-Type": null as any },
+      }
     );
     return res.data.data;
   },
@@ -88,7 +93,9 @@ export const adminWritingService = {
   uploadImage: async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append("file", file);
-    const res = await apiClient.post<{ url: string }>("/api/v1/upload/image", formData);
+    const res = await apiClient.post<{ url: string }>("/api/v1/upload/image", formData, {
+      headers: { "Content-Type": null as any },
+    });
     return res.data.url;
   },
 };

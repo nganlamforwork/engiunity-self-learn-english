@@ -3,30 +3,30 @@
 import { TopicSelector } from "@/components/pages/learning/speaking/creation/TopicSelector";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogBody,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
 } from "@/components/ui/form";
 import { ImageUploadField } from "@/components/ui/image-upload-field";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { adminWritingService } from "@/lib/services/admin-writing-service";
@@ -53,7 +53,7 @@ export function AdminWritingTaskEditDialog({
   onSubmit,
   isPending,
 }: AdminWritingTaskEditDialogProps) {
-  const [isUploadingIllustration, setIsUploadingIllustration] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<UpdateFormValues>({
     resolver: zodResolver(updateSchema),
@@ -72,7 +72,6 @@ export function AdminWritingTaskEditDialog({
 
   useEffect(() => {
     if (task && open) {
-      setIsUploadingIllustration(false);
       form.reset({
         taskType: task.taskType,
         name: task.name ?? "",
@@ -91,16 +90,30 @@ export function AdminWritingTaskEditDialog({
 
   const handleSubmit = async (values: UpdateFormValues) => {
     if (!task) return;
-    if (isUploadingIllustration) return;
-    const illustrationImageUrl =
-      values.taskType === "TASK_1"
-        ? (values.illustration?.url?.trim() ?? null)
-        : null;
+
+    // If a new local file was selected, upload it now at submit time
+    let illustrationImageUrl: string | null = null;
+    if (values.taskType === "TASK_1") {
+      if (values.illustration?.file) {
+        setIsUploading(true);
+        try {
+          illustrationImageUrl = await adminWritingService.uploadImage(values.illustration.file);
+        } catch {
+          toast.error("Tải ảnh lên thất bại. Thử lại hoặc dán URL ảnh.");
+          return;
+        } finally {
+          setIsUploading(false);
+        }
+      } else {
+        illustrationImageUrl = values.illustration?.url?.trim() ?? null;
+      }
+    }
+
     const body: AdminUpdateWritingTaskRequest = {
       taskType: values.taskType as "TASK_1" | "TASK_2",
       name: values.name?.trim() || undefined,
       body: values.body.trim(),
-      illustrationImageUrl: illustrationImageUrl ?? null,
+      illustrationImageUrl,
       topic: values.topic.trim(),
       subtopic: values.subtopic?.trim() || undefined,
       difficulty: (values.difficulty as WritingTaskDifficulty) || undefined,
@@ -117,7 +130,7 @@ export function AdminWritingTaskEditDialog({
         <DialogHeader>
           <DialogTitle>Sửa đề thi</DialogTitle>
           <DialogDescription>
-            Sửa toàn bộ thông tin đề thi (giống phần tạo đề). ID không đổi.
+            Sửa toàn bộ thông tin đề thi. ID không đổi.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -201,36 +214,13 @@ export function AdminWritingTaskEditDialog({
                       <FormControl>
                         <ImageUploadField
                           value={field.value ?? null}
-                          onChange={async (value) => {
-                            if (!value) {
-                              field.onChange(null);
-                              return;
-                            }
-                            if ("url" in value && value.url) {
-                              field.onChange(value);
-                              return;
-                            }
-                            if ("file" in value && value.file) {
-                              field.onChange(value);
-                              setIsUploadingIllustration(true);
-                              try {
-                                const url = await adminWritingService.uploadImage(value.file);
-                                field.onChange({ url });
-                              } catch {
-                                toast.error("Tải ảnh lên thất bại. Thử lại hoặc dán URL ảnh.");
-                              } finally {
-                                setIsUploadingIllustration(false);
-                              }
-                            }
+                          onChange={(value) => {
+                            // Just store locally, upload happens on submit
+                            field.onChange(value);
                           }}
                           size="md"
                           mode="full"
-                          disabled={isUploadingIllustration}
-                          placeholder={
-                            isUploadingIllustration
-                              ? "Đang tải ảnh lên..."
-                              : "Kéo thả ảnh vào đây hoặc nhấn để chọn. Ảnh sẽ được tải lên ngay."
-                          }
+                          placeholder="Kéo thả ảnh vào đây hoặc nhấn để chọn. Ảnh sẽ được gửi đi khi bạn nhấn 'Lưu'."
                           error={form.formState.errors.illustration?.message as string | undefined}
                         />
                       </FormControl>
@@ -323,7 +313,7 @@ export function AdminWritingTaskEditDialog({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Hủy
               </Button>
-              <Button type="submit" isLoading={isPending} disabled={isUploadingIllustration}>
+              <Button type="submit" isLoading={isPending || isUploading}>
                 Lưu
               </Button>
             </DialogFooter>
