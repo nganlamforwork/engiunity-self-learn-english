@@ -1,26 +1,27 @@
 "use client";
 
 import { Badge } from '@/components/ui/badge';
-import { SourceBadge } from '@/components/ui/source-badge';
-import { SPEAKING_SOURCE_BADGE } from '@/lib/constants/speaking-source-badges';
 import { Button } from '@/components/ui/button';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import { SourceBadge } from '@/components/ui/source-badge';
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@/components/ui/table';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP } from '@/lib/constants/speaking-simulation';
+import { SPEAKING_SOURCE_BADGE } from '@/lib/constants/speaking-source-badges';
 import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
 import { SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
@@ -50,7 +51,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
   };
 
   return (
-    <div className="rounded-xl border border-border overflow-hidden shadow-sm bg-card">
+    <TableContainer>
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary/50 hover:bg-secondary/50">
@@ -254,6 +255,6 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
           })}
         </TableBody>
       </Table>
-    </div>
+    </TableContainer>
   );
 };

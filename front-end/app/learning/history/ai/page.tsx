@@ -35,6 +35,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableHeader,
   TableRow
@@ -323,7 +324,7 @@ export default function AIUsageHistoryPage() {
             />
           ) : (
             <div className="space-y-4">
-              <div className="rounded-xl border border-border overflow-hidden">
+              <TableContainer>
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-secondary">
@@ -480,7 +481,7 @@ export default function AIUsageHistoryPage() {
                     })}
                   </TableBody>
                 </Table>
-              </div>
+              </TableContainer>
 
               <Pagination 
                 currentPage={page} 

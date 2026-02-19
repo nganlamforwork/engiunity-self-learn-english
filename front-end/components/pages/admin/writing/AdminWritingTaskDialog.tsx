@@ -3,39 +3,40 @@
 import { TopicSelector } from "@/components/pages/learning/speaking/creation/TopicSelector";
 import { Button } from "@/components/ui/button";
 import {
-    Dialog,
-    DialogBody,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { ImageUploadField } from "@/components/ui/image-upload-field";
 import { Input } from "@/components/ui/input";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
-    useCreateWritingTask,
-    useUpdateWritingTaskMetadata,
+  useCreateWritingTask,
+  useUpdateWritingTaskMetadata,
 } from "@/hooks/features/use-admin-writing-tasks";
 import { adminWritingService } from "@/lib/services/admin-writing-service";
 import type { TaskType, WritingTaskDifficulty, WritingTaskResponse } from "@/types/writing";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm, useFormContext } from "react-hook-form";
 import { toast } from "sonner";
@@ -75,6 +76,8 @@ export function AdminWritingTaskDialog({
       notes: "",
     },
   });
+  
+  const { isDirty } = form.formState;
 
   useEffect(() => {
     if (!open) return;
@@ -125,8 +128,11 @@ export function AdminWritingTaskDialog({
             setIsUploading(false);
           }
         } else {
-          illustrationImageUrl = values.illustration?.url?.trim() ?? null;
+          illustrationImageUrl = values.illustration?.url?.trim() || "";
         }
+      } else {
+        // Task 2: No illustration allowed
+        illustrationImageUrl = "";
       }
 
       await updateMutation.mutateAsync({
@@ -205,7 +211,11 @@ export function AdminWritingTaskDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Loại đề</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select 
+                      onValueChange={field.onChange} 
+                      value={field.value}
+                      disabled={isEdit}
+                    >
                       <FormControl>
                         <SelectTrigger className="h-10">
                           <SelectValue />
@@ -369,13 +379,21 @@ export function AdminWritingTaskDialog({
                 )}
               />
             </DialogBody>
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Hủy
-              </Button>
-              <Button type="submit" isLoading={isPending}>
-                {isEdit ? "Lưu" : "Tạo đề thi"}
-              </Button>
+            <DialogFooter className="flex-col sm:flex-row gap-3 pt-2">
+              {isEdit && !isDirty && (
+                <div className="flex items-center gap-2 text-destructive text-sm font-medium animate-in fade-in slide-in-from-bottom-2 duration-300 mr-auto mb-2 sm:mb-0">
+                  <AlertCircle size={16} />
+                  <span>Chưa có thay đổi nào để lưu.</span>
+                </div>
+              )}
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                  Hủy
+                </Button>
+                <Button type="submit" isLoading={isPending} disabled={isEdit && !isDirty}>
+                  {isEdit ? "Lưu" : "Tạo đề thi"}
+                </Button>
+              </div>
             </DialogFooter>
           </form>
         </Form>

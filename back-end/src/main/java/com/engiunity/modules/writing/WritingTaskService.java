@@ -249,7 +249,16 @@ public class WritingTaskService {
 
         boolean hasUpdate = false;
         if (request.getTaskType() != null) {
-            task.setTaskType(request.getTaskType());
+            TaskType newType = request.getTaskType();
+            TaskType oldType = task.getTaskType();
+            if (oldType == TaskType.TASK_1 && newType == TaskType.TASK_2) {
+                if (task.getIllustrationImageUrl() != null) {
+                    cleanupOldImage(task.getIllustrationImageUrl());
+                    task.setIllustrationImageUrl(null);
+                    hasUpdate = true;
+                }
+            }
+            task.setTaskType(newType);
             hasUpdate = true;
         }
         if (request.getName() != null) {
@@ -341,6 +350,11 @@ public class WritingTaskService {
         WritingTask task = writingTaskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
         
+        if (task.getIllustrationImageUrl() != null) {
+            cleanupOldImage(task.getIllustrationImageUrl());
+            task.setIllustrationImageUrl(null);
+        }
+
         task.setDeletedAt(System.currentTimeMillis());
         task.setDeletedBy(admin.getId());
         writingTaskRepository.save(task);
@@ -356,6 +370,10 @@ public class WritingTaskService {
         Long adminId = admin.getId();
 
         tasks.forEach(task -> {
+            if (task.getIllustrationImageUrl() != null) {
+                cleanupOldImage(task.getIllustrationImageUrl());
+                task.setIllustrationImageUrl(null);
+            }
             task.setDeletedAt(now);
             task.setDeletedBy(adminId);
         });
@@ -367,9 +385,9 @@ public class WritingTaskService {
         if (imageStorageService == null || storageProperties == null) return;
         
         String cdnBase = null;
-        if (storageProperties.getBunny() != null) {
+        if (storageProperties.getProvider() == StorageProperties.StorageProvider.BUNNY_CDN) {
             cdnBase = storageProperties.getBunny().getPublicBaseUrl();
-        } else if (storageProperties.getCloudflare() != null) {
+        } else if (storageProperties.getProvider() == StorageProperties.StorageProvider.CLOUDFLARE_R2) {
             cdnBase = storageProperties.getCloudflare().getPublicBaseUrl();
         }
 

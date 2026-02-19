@@ -58,6 +58,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
@@ -461,7 +462,7 @@ export default function UserManagementPage() {
         </AnimatePresence>
       </div>
 
-      <div className="rounded-xl border border-border overflow-hidden shadow-sm bg-card">
+      <TableContainer>
         <Table>
           <TableHeader>
             <TableRow className="bg-secondary/50 hover:bg-secondary/50">
@@ -644,7 +645,7 @@ export default function UserManagementPage() {
             )}
           </TableBody>
         </Table>
-      </div>
+      </TableContainer>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col overflow-hidden">

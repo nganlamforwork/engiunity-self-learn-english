@@ -13,6 +13,7 @@ import {
     Table,
     TableBody,
     TableCell,
+    TableContainer,
     TableHead,
     TableHeader,
     TableRow
@@ -58,7 +59,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
   const { mutate: syncToWordbook, isPending: isSyncing } = useSyncToWordbook();
 
   return (
-    <div className="rounded-xl border overflow-hidden">
+    <TableContainer>
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary">
@@ -213,6 +214,6 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
           })}
         </TableBody>
       </Table>
-    </div>
+    </TableContainer>
   );
 };
