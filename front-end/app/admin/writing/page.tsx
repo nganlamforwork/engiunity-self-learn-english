@@ -1,28 +1,25 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import {
-  useAdminWritingTasks,
-  useCreateWritingTask,
-  useDeleteWritingTask,
-  useUpdateWritingTaskMetadata,
-} from "@/hooks/features/use-admin-writing-tasks";
-import { cn } from "@/lib/utils";
-import type { WritingTaskResponse } from "@/types/writing";
-import { Plus, RefreshCw } from "lucide-react";
-import { useState } from "react";
-import { AdminWritingTaskCreateDialog } from "@/components/pages/admin/writing/AdminWritingTaskCreateDialog";
-import { AdminWritingTaskEditDialog } from "@/components/pages/admin/writing/AdminWritingTaskEditDialog";
+import { AdminWritingTaskDialog } from "@/components/pages/admin/writing/AdminWritingTaskDialog";
 import { AdminWritingTaskFilters } from "@/components/pages/admin/writing/AdminWritingTaskFilters";
 import { AdminWritingTaskPreviewSheet } from "@/components/pages/admin/writing/AdminWritingTaskPreviewSheet";
 import { AdminWritingTaskTable } from "@/components/pages/admin/writing/AdminWritingTaskTable";
+import { Button } from "@/components/ui/button";
 import { PAGE_SIZE } from "@/constants/admin-writing";
+import {
+    useAdminWritingTasks,
+    useDeleteWritingTask
+} from "@/hooks/features/use-admin-writing-tasks";
+import { cn } from "@/lib/utils";
 import type { AdminWritingTaskFilter } from "@/types/admin-writing";
+import type { WritingTaskResponse } from "@/types/writing";
+import { Plus, RefreshCw } from "lucide-react";
+import { useState } from "react";
 
 export default function AdminWritingPage() {
   const [page, setPage] = useState(0);
   const [filters, setFilters] = useState<AdminWritingTaskFilter>({});
-  const [createOpen, setCreateOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [previewTask, setPreviewTask] = useState<WritingTaskResponse | null>(null);
   const [editTask, setEditTask] = useState<WritingTaskResponse | null>(null);
 
@@ -36,8 +33,6 @@ export default function AdminWritingPage() {
     search: filters.search,
   });
 
-  const createMutation = useCreateWritingTask();
-  const updateMutation = useUpdateWritingTaskMetadata();
   const deleteMutation = useDeleteWritingTask();
 
   const tasks = data?.content ?? [];
@@ -46,18 +41,6 @@ export default function AdminWritingPage() {
   const handleFilterChange = (next: AdminWritingTaskFilter) => {
     setFilters(next);
     setPage(0);
-  };
-
-  const handleCreateSubmit = async (payload: Parameters<typeof createMutation.mutateAsync>[0]) => {
-    await createMutation.mutateAsync(payload);
-  };
-
-  const handleUpdateSubmit = async (
-    id: string,
-    body: Parameters<typeof updateMutation.mutateAsync>[0]["body"]
-  ) => {
-    await updateMutation.mutateAsync({ id, body });
-    setEditTask(null);
   };
 
   const handleDelete = async (task: WritingTaskResponse) => {
@@ -90,7 +73,8 @@ export default function AdminWritingPage() {
             startIcon={<Plus size={16} />}
             className="h-10 bg-primary hover:bg-primary/90 shadow-sm shadow-primary/20"
             onClick={() => {
-              setCreateOpen(true);
+              setEditTask(null);
+              setIsDialogOpen(true);
             }}
           >
             Thêm đề thi
@@ -108,31 +92,28 @@ export default function AdminWritingPage() {
         filters={filters}
         onPageChange={setPage}
         onPreview={setPreviewTask}
-        onEdit={setEditTask}
+        onEdit={(task) => {
+          setEditTask(task);
+          setIsDialogOpen(true);
+        }}
         onDelete={handleDelete}
-        onAddTask={() => setCreateOpen(true)}
+        onAddTask={() => {
+          setEditTask(null);
+          setIsDialogOpen(true);
+        }}
         isDeletePending={deleteMutation.isPending}
       />
 
-      <AdminWritingTaskCreateDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onSubmit={handleCreateSubmit}
-        isPending={createMutation.isPending}
+      <AdminWritingTaskDialog
+        task={editTask}
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
       />
 
       <AdminWritingTaskPreviewSheet
         task={previewTask}
         open={!!previewTask}
         onOpenChange={(open) => !open && setPreviewTask(null)}
-      />
-
-      <AdminWritingTaskEditDialog
-        task={editTask}
-        open={!!editTask}
-        onOpenChange={(open) => !open && setEditTask(null)}
-        onSubmit={handleUpdateSubmit}
-        isPending={updateMutation.isPending}
       />
     </div>
   );
