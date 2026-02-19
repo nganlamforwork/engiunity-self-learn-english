@@ -17,9 +17,11 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -39,7 +41,8 @@ import { cn } from "@/lib/utils";
 import type { AdminWritingTaskFilter } from "@/types/admin-writing";
 import type { WritingTaskResponse } from "@/types/writing";
 import { format } from "date-fns";
-import { Eye, FileText, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Eye, FileText, MoreHorizontal, Pencil, Settings2, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 interface AdminWritingTaskTableProps {
   tasks: WritingTaskResponse[];
@@ -71,6 +74,44 @@ export function AdminWritingTaskTable({
   onToggleAll,
   isAllSelected,
 }: AdminWritingTaskTableProps) {
+  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
+    taskType: true,
+    topic: true,
+    subtopic: true,
+    difficulty: true,
+    sourceLabel: true,
+    createdAt: true,
+    deletedAt: true,
+    deletedBy: true,
+  });
+
+  const toggleColumn = (key: string) => {
+    setVisibleColumns(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const columns = [
+    { key: "id", label: "ID", required: true },
+    { key: "name", label: "Tên", required: true },
+    { key: "sourceType", label: "Loại nguồn", required: true },
+    { key: "taskType", label: "Loại", required: true },
+    { key: "topic", label: "Chủ đề" },
+    { key: "subtopic", label: "Chủ đề phụ" },
+    { key: "difficulty", label: "Độ khó" },
+    { key: "sourceLabel", label: "Nguồn" },
+    { key: "createdAt", label: "Ngày tạo" },
+    { key: "deletedAt", label: "Ngày xóa" },
+    { key: "deletedBy", label: "Người xóa" },
+  ];
+
+  const visibleCount = Object.entries(visibleColumns).filter(([key, val]) => {
+     // only count the ones that ARE toggleable (not hardcoded in the list)
+     // actually totalColSpan should match the active columns in TableHeader
+     return val;
+  }).length;
+  // 4 hardcoded (ID, Name, SourceType, TaskType) + 1 checkbox + 1 actions = 6 fixed
+  // But wait, ID, Name, SourceType are already rendered without visibleColumns check.
+  // And now TaskType is also rendered without check.
+  const totalColSpan = 5 + visibleCount; 
   const hasFilter =
     !!filters.source ||
     !!filters.taskType ||
@@ -83,6 +124,31 @@ export function AdminWritingTaskTable({
 
   return (
     <>
+      <div className="flex justify-end p-2 border-b">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" startIcon={<Settings2 size={14} />}>
+              Cột hiển thị
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-[180px]">
+            <DropdownMenuLabel>Hiển thị các cột</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {columns.map(col => (
+              <DropdownMenuCheckboxItem
+                key={col.key}
+                checked={col.required || visibleColumns[col.key]}
+                onCheckedChange={() => !col.required && toggleColumn(col.key)}
+                onSelect={(e) => e.preventDefault()}
+                disabled={col.required}
+              >
+                {col.label}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary/50 hover:bg-secondary/50">
@@ -97,13 +163,13 @@ export function AdminWritingTaskTable({
             <TableHead className="font-bold py-4 min-w-[200px]">Tên</TableHead>
             <TableHead className="font-bold whitespace-nowrap">Loại nguồn</TableHead>
             <TableHead className="font-bold whitespace-nowrap">Loại</TableHead>
-            <TableHead className="font-bold whitespace-nowrap">Chủ đề</TableHead>
-            <TableHead className="font-bold whitespace-nowrap">Chủ đề phụ</TableHead>
-            <TableHead className="font-bold whitespace-nowrap">Độ khó</TableHead>
-            <TableHead className="font-bold whitespace-nowrap">Nguồn</TableHead>
-            <TableHead className="font-bold whitespace-nowrap">Ngày tạo</TableHead>
-            <TableHead className="font-bold whitespace-nowrap">Ngày xóa</TableHead>
-            <TableHead className="font-bold whitespace-nowrap">Người xóa</TableHead>
+            {visibleColumns.topic && <TableHead className="font-bold whitespace-nowrap">Chủ đề</TableHead>}
+            {visibleColumns.subtopic && <TableHead className="font-bold whitespace-nowrap">Chủ đề phụ</TableHead>}
+            {visibleColumns.difficulty && <TableHead className="font-bold whitespace-nowrap">Độ khó</TableHead>}
+            {visibleColumns.sourceLabel && <TableHead className="font-bold whitespace-nowrap">Nguồn</TableHead>}
+            {visibleColumns.createdAt && <TableHead className="font-bold whitespace-nowrap">Ngày tạo</TableHead>}
+            {visibleColumns.deletedAt && <TableHead className="font-bold whitespace-nowrap">Ngày xóa</TableHead>}
+            {visibleColumns.deletedBy && <TableHead className="font-bold whitespace-nowrap">Người xóa</TableHead>}
             <TableHead className="sticky right-0 bg-secondary/50 z-20 text-right font-bold pr-6 border-l shadow-[-4px_0_12px_rgba(0,0,0,0.05)] backdrop-blur-sm">
               Thao tác
             </TableHead>
@@ -112,7 +178,7 @@ export function AdminWritingTaskTable({
         <TableBody>
           {isLoading ? (
             <TableRow>
-              <TableCell colSpan={13} className="p-0">
+              <TableCell colSpan={totalColSpan} className="p-0">
                 <LoadingBlock
                   size="sm"
                   title="Đang tải..."
@@ -122,7 +188,7 @@ export function AdminWritingTaskTable({
             </TableRow>
           ) : tasks.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={13} className="p-0">
+              <TableCell colSpan={totalColSpan} className="p-0">
                 <EmptyState
                   icon={FileText}
                   title="Không có đề thi"
@@ -180,48 +246,62 @@ export function AdminWritingTaskTable({
                     {task.taskType === "TASK_1" ? "Task 1" : "Task 2"}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-sm max-w-[140px] truncate">
-                  {task.topic || "—"}
-                </TableCell>
-                <TableCell className="text-sm text-muted-foreground max-w-[120px] truncate">
-                  {task.subtopic || "—"}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {task.difficulty ? (
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "rounded-md",
-                        task.difficulty === "HARD" &&
-                          "border-warning bg-warning-subtle text-warning",
-                        task.difficulty === "MEDIUM" &&
-                          "border-info bg-info-subtle text-info",
-                        task.difficulty === "EASY" &&
-                          "border-success bg-success-subtle text-success"
-                      )}
-                    >
-                      {task.difficulty}
-                    </Badge>
-                  ) : (
-                    <span className="text-muted-foreground text-sm">—</span>
-                  )}
-                </TableCell>
-                <TableCell className="text-sm text-muted-foreground max-w-[100px] truncate">
-                  {task.sourceLabel || "—"}
-                </TableCell>
-                <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                  {task.createdAt
-                    ? format(new Date(task.createdAt), "HH:mm • dd/MM/yyyy")
-                    : "—"}
-                </TableCell>
-                <TableCell className="text-muted-foreground text-xs whitespace-nowrap">
-                  {task.deletedAt
-                    ? format(new Date(task.deletedAt), "HH:mm • dd/MM/yyyy")
-                    : "—"}
-                </TableCell>
-                <TableCell className="text-muted-foreground text-xs">
-                  {task.deletedBy ?? "—"}
-                </TableCell>
+                {visibleColumns.topic && (
+                  <TableCell className="text-sm max-w-[140px] truncate" title={task.topic}>
+                    {task.topic || "—"}
+                  </TableCell>
+                )}
+                {visibleColumns.subtopic && (
+                  <TableCell className="text-sm text-muted-foreground max-w-[120px] truncate">
+                    {task.subtopic || "—"}
+                  </TableCell>
+                )}
+                {visibleColumns.difficulty && (
+                  <TableCell className="whitespace-nowrap">
+                    {task.difficulty ? (
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "rounded-md",
+                          task.difficulty === "HARD" &&
+                            "border-warning bg-warning-subtle text-warning",
+                          task.difficulty === "MEDIUM" &&
+                            "border-info bg-info-subtle text-info",
+                          task.difficulty === "EASY" &&
+                            "border-success bg-success-subtle text-success"
+                        )}
+                      >
+                        {task.difficulty}
+                      </Badge>
+                    ) : (
+                      <span className="text-muted-foreground text-sm">—</span>
+                    )}
+                  </TableCell>
+                )}
+                {visibleColumns.sourceLabel && (
+                  <TableCell className="text-sm text-muted-foreground max-w-[100px] truncate">
+                    {task.sourceLabel || "—"}
+                  </TableCell>
+                )}
+                {visibleColumns.createdAt && (
+                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                    {task.createdAt
+                      ? format(new Date(task.createdAt), "HH:mm • dd/MM/yyyy")
+                      : "—"}
+                  </TableCell>
+                )}
+                {visibleColumns.deletedAt && (
+                  <TableCell className="text-muted-foreground text-xs whitespace-nowrap">
+                    {task.deletedAt
+                      ? format(new Date(task.deletedAt), "HH:mm • dd/MM/yyyy")
+                      : "—"}
+                  </TableCell>
+                )}
+                {visibleColumns.deletedBy && (
+                  <TableCell className="text-muted-foreground text-xs">
+                    {task.deletedBy ?? "—"}
+                  </TableCell>
+                )}
                 <TableCell className="sticky right-0 bg-background/95 backdrop-blur-sm z-10 text-right pr-6 border-l shadow-[-4px_0_12px_rgba(0,0,0,0.05)] group-hover:bg-accent/50 transition-colors">
                   <div className="flex items-center justify-end gap-1">
                     <Button
