@@ -5,7 +5,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -37,8 +36,8 @@ public class WritingTask {
     private String topic;
     private String subtopic;
 
-    private Instant createdAt;
-    private Instant updatedAt;
+    private Long createdAt;
+    private Long updatedAt;
 
     /** User who created/uploaded (optional for SYSTEM, required for USER/AI). */
     @Indexed
@@ -52,12 +51,17 @@ public class WritingTask {
     private String sourceLabel;
     private String notes;
 
+    @Indexed
+    private Long deletedAt;
+    @Indexed
+    private Long deletedBy;
+
     /** Call before first persist: set id, createdAt, updatedAt. */
     public void onBeforeCreate() {
         if (id == null) {
             id = UUID.randomUUID().toString();
         }
-        Instant now = Instant.now();
+        long now = System.currentTimeMillis();
         if (createdAt == null) {
             createdAt = now;
         }
@@ -68,6 +72,6 @@ public class WritingTask {
 
     /** Call before update: set updatedAt. */
     public void onBeforeUpdate() {
-        updatedAt = Instant.now();
+        updatedAt = System.currentTimeMillis();
     }
 }

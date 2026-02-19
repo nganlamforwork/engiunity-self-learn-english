@@ -104,8 +104,9 @@ public class AdminWritingTaskController {
             @RequestParam(required = false) TaskType taskType,
             @RequestParam(required = false) String searchBody,
             @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "false") boolean includeDeleted,
             @CurrentUser User currentUser) {
-        Page<WritingTaskResponse> page = writingTaskService.listTasks(pageable, source, taskType, searchBody, search, currentUser);
+        Page<WritingTaskResponse> page = writingTaskService.listTasks(pageable, source, taskType, searchBody, search, includeDeleted, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Tasks retrieved successfully", page));
     }
 
@@ -142,5 +143,16 @@ public class AdminWritingTaskController {
             @CurrentUser User currentUser) {
         writingTaskService.deleteTask(id, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Task deleted successfully"));
+    }
+
+    /**
+     * Delete multiple tasks.
+     */
+    @DeleteMapping("/batch")
+    public ResponseEntity<ApiResponse<Void>> batchDelete(
+            @RequestBody java.util.List<String> ids,
+            @CurrentUser User currentUser) {
+        writingTaskService.batchDeleteTasks(ids, currentUser);
+        return ResponseEntity.ok(ApiResponse.success("Tasks deleted successfully"));
     }
 }

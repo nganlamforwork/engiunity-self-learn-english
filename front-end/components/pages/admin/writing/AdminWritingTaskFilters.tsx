@@ -3,18 +3,20 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
-import type { AdminWritingTaskFilter } from "@/types/admin-writing";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import type { AdminWritingTaskFilter } from "@/types/admin-writing";
 import { AnimatePresence, motion } from "framer-motion";
 import { Filter, Search, X } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 type SourceOption = "ALL" | "SYSTEM" | "USER" | "AI";
 type TaskTypeOption = "ALL" | "TASK_1" | "TASK_2";
@@ -24,6 +26,7 @@ interface LocalFilterState {
   taskType: TaskTypeOption;
   searchBody: string;
   search: string;
+  includeDeleted: boolean;
 }
 
 function toApplied(local: LocalFilterState): AdminWritingTaskFilter {
@@ -32,6 +35,7 @@ function toApplied(local: LocalFilterState): AdminWritingTaskFilter {
     taskType: local.taskType === "ALL" ? undefined : local.taskType,
     searchBody: local.searchBody.trim() || undefined,
     search: local.search.trim() || undefined,
+    includeDeleted: local.includeDeleted || undefined,
   };
 }
 
@@ -41,6 +45,7 @@ function fromApplied(applied: AdminWritingTaskFilter): LocalFilterState {
     taskType: (applied.taskType as TaskTypeOption) ?? "ALL",
     searchBody: applied.searchBody ?? "",
     search: applied.search ?? "",
+    includeDeleted: applied.includeDeleted ?? false,
   };
 }
 
@@ -65,7 +70,7 @@ export function AdminWritingTaskFilters({
   };
 
   const handleClear = () => {
-    setLocalFilters({ source: "ALL", taskType: "ALL", searchBody: "", search: "" });
+    setLocalFilters({ source: "ALL", taskType: "ALL", searchBody: "", search: "", includeDeleted: false });
     onFilterChange({});
   };
 
@@ -76,7 +81,8 @@ export function AdminWritingTaskFilters({
     (localFilters.source !== "ALL" ? 1 : 0) +
     (localFilters.taskType !== "ALL" ? 1 : 0) +
     (localFilters.searchBody.trim() ? 1 : 0) +
-    (localFilters.search.trim() ? 1 : 0);
+    (localFilters.search.trim() ? 1 : 0) +
+    (localFilters.includeDeleted ? 1 : 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -228,6 +234,19 @@ export function AdminWritingTaskFilters({
                     <SelectItem value="TASK_2">Task 2</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div className="flex items-center space-x-2 py-2">
+                <Switch
+                  id="include-deleted"
+                  checked={localFilters.includeDeleted}
+                  onCheckedChange={(checked) =>
+                    setLocalFilters((prev) => ({ ...prev, includeDeleted: checked }))
+                  }
+                />
+                <Label htmlFor="include-deleted" className="text-sm font-medium cursor-pointer">
+                  Bao gồm đề đã xóa
+                </Label>
               </div>
             </div>
           </motion.div>

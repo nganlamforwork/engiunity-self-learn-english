@@ -18,6 +18,13 @@ public interface ImageStorageService {
     String upload(byte[] bytes, String contentType, String objectKey);
 
     /**
+     * Delete an image from storage.
+     *
+     * @param objectKey path/key without leading slash
+     */
+    void delete(String objectKey);
+
+    /**
      * Provider name for logging and configuration.
      */
     String getProviderName();

@@ -6,4 +6,5 @@ export interface AdminWritingTaskFilter {
   searchBody?: string;
   /** Search in name, topic, subtopic (combined) */
   search?: string;
+  includeDeleted?: boolean;
 }

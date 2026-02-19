@@ -91,6 +91,29 @@ public class CloudflareR2ImageStorageService implements ImageStorageService {
     }
 
     @Override
+    public void delete(String objectKey) {
+        StorageProperties.CloudflareR2 cfg = properties.getCloudflare();
+        if (s3Client == null) {
+            log.warn("R2 not configured, skipping delete for key={}", objectKey);
+            return;
+        }
+        String bucket = cfg.getBucketName();
+        if (bucket == null || bucket.isBlank()) {
+            log.warn("app.storage.cloudflare.bucket-name not set, skipping delete for key={}", objectKey);
+            return;
+        }
+
+        try {
+            s3Client.deleteObject(software.amazon.awssdk.services.s3.model.DeleteObjectRequest.builder()
+                .bucket(bucket)
+                .key(objectKey)
+                .build());
+        } catch (Exception e) {
+            log.warn("R2 delete failed key={}", objectKey, e);
+        }
+    }
+
+    @Override
     public String getProviderName() {
         return "CloudflareR2";
     }

@@ -9,7 +9,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
 
 @Data
 @Builder
@@ -25,13 +24,15 @@ public class WritingTaskResponse {
     private String illustrationImageUrl;
     private String topic;
     private String subtopic;
-    private Instant createdAt;
-    private Instant updatedAt;
+    private Long createdAt;
+    private Long updatedAt;
     private Long createdBy;
     private Long ownerId;
     private WritingTaskDifficulty difficulty;
     private String sourceLabel;
     private String notes;
+    private Long deletedAt;
+    private Long deletedBy;
 
     public static WritingTaskResponse fromEntity(WritingTask task) {
         return WritingTaskResponse.builder()
@@ -50,6 +51,8 @@ public class WritingTaskResponse {
                 .difficulty(task.getDifficulty())
                 .sourceLabel(task.getSourceLabel())
                 .notes(task.getNotes())
+                .deletedAt(task.getDeletedAt())
+                .deletedBy(task.getDeletedBy())
                 .build();
     }
 }

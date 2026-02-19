@@ -8,8 +8,8 @@
 
 import { adminWritingService, type AdminWritingListParams } from "@/lib/services/admin-writing-service";
 import type {
-  AdminCreateWritingTaskRequest,
-  AdminUpdateWritingTaskRequest,
+    AdminCreateWritingTaskRequest,
+    AdminUpdateWritingTaskRequest,
 } from "@/types/writing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -114,6 +114,23 @@ export function useDeleteWritingTask() {
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message ?? "Xóa thất bại");
+    },
+  });
+}
+
+/**
+ * Hook for batch deleting writing tasks.
+ */
+export function useBatchDeleteWritingTasks() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => adminWritingService.batchDeleteTasks(ids),
+    onSuccess: (_, ids) => {
+      toast.success(`Đã xóa thành công ${ids.length} đề thi`);
+      queryClient.invalidateQueries({ queryKey: adminWritingKeys.lists() });
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message ?? "Xóa hàng loạt thất bại");
     },
   });
 }

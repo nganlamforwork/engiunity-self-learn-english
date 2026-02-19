@@ -198,42 +198,34 @@ public class WritingTaskService {
      */
     @Transactional(readOnly = true)
     public Page<WritingTaskResponse> listTasks(Pageable pageable, TaskSource source, TaskType taskType,
-            String searchBody, String search, User admin) {
+            String searchBody, String search, boolean includeDeleted, User admin) {
         validateAdmin(admin);
-        boolean hasSearch = (searchBody != null && !searchBody.isBlank()) || (search != null && !search.isBlank());
-        if (hasSearch) {
-            List<Criteria> andList = new ArrayList<>();
-            if (source != null) andList.add(Criteria.where("source").is(source));
-            if (taskType != null) andList.add(Criteria.where("taskType").is(taskType));
-            if (searchBody != null && !searchBody.isBlank()) {
-                Pattern bodyPattern = Pattern.compile(Pattern.quote(searchBody.trim()), Pattern.CASE_INSENSITIVE);
-                andList.add(Criteria.where("body").regex(bodyPattern));
-            }
-            if (search != null && !search.isBlank()) {
-                Pattern searchPattern = Pattern.compile(Pattern.quote(search.trim()), Pattern.CASE_INSENSITIVE);
-                andList.add(new Criteria().orOperator(
-                        Criteria.where("name").regex(searchPattern),
-                        Criteria.where("topic").regex(searchPattern),
-                        Criteria.where("subtopic").regex(searchPattern)
-                ));
-            }
-            Criteria main = new Criteria().andOperator(andList.toArray(new Criteria[0]));
-            Query query = new Query(main);
-            long total = mongoTemplate.count(query, WritingTask.class);
-            List<WritingTask> list = mongoTemplate.find(query.with(pageable), WritingTask.class);
-            return new PageImpl<>(list.stream().map(WritingTaskResponse::fromEntity).toList(), pageable, total);
+        
+        List<Criteria> andList = new ArrayList<>();
+        if (source != null) andList.add(Criteria.where("source").is(source));
+        if (taskType != null) andList.add(Criteria.where("taskType").is(taskType));
+        if (!includeDeleted) {
+            andList.add(Criteria.where("deletedAt").is(null));
         }
-        if (source != null && taskType != null) {
-            return writingTaskRepository.findBySourceAndTaskType(source, taskType, pageable)
-                    .map(WritingTaskResponse::fromEntity);
+
+        if (searchBody != null && !searchBody.isBlank()) {
+            Pattern bodyPattern = Pattern.compile(Pattern.quote(searchBody.trim()), Pattern.CASE_INSENSITIVE);
+            andList.add(Criteria.where("body").regex(bodyPattern));
         }
-        if (source != null) {
-            return writingTaskRepository.findBySource(source, pageable).map(WritingTaskResponse::fromEntity);
+
+        if (search != null && !search.isBlank()) {
+            Pattern searchPattern = Pattern.compile(Pattern.quote(search.trim()), Pattern.CASE_INSENSITIVE);
+            andList.add(new Criteria().orOperator(
+                    Criteria.where("name").regex(searchPattern),
+                    Criteria.where("topic").regex(searchPattern),
+                    Criteria.where("subtopic").regex(searchPattern)
+            ));
         }
-        if (taskType != null) {
-            return writingTaskRepository.findByTaskType(taskType, pageable).map(WritingTaskResponse::fromEntity);
-        }
-        return writingTaskRepository.findAll(pageable).map(WritingTaskResponse::fromEntity);
+
+        Query query = andList.isEmpty() ? new Query() : new Query(new Criteria().andOperator(andList.toArray(new Criteria[0])));
+        long total = mongoTemplate.count(query, WritingTask.class);
+        List<WritingTask> list = mongoTemplate.find(query.with(pageable), WritingTask.class);
+        return new PageImpl<>(list.stream().map(WritingTaskResponse::fromEntity).toList(), pageable, total);
     }
 
     /**
@@ -280,11 +272,19 @@ public class WritingTaskService {
             hasUpdate = true;
         }
         if (request.getIllustrationImageUrl() != null) {
-            String url = request.getIllustrationImageUrl().trim();
-            task.setIllustrationImageUrl(url.isEmpty() ? null : url);
-            hasUpdate = true;
-        } else {
-            task.setIllustrationImageUrl(null);
+            String newUrl = request.getIllustrationImageUrl().trim();
+            String oldUrl = task.getIllustrationImageUrl();
+            
+            if (newUrl.isEmpty()) {
+                newUrl = null;
+            }
+
+            // Cleanup old image if it changed and was a local CDN image
+            if (oldUrl != null && !oldUrl.equals(newUrl)) {
+                cleanupOldImage(oldUrl);
+            }
+
+            task.setIllustrationImageUrl(newUrl);
             hasUpdate = true;
         }
         if (request.getTopic() != null) {
@@ -335,11 +335,57 @@ public class WritingTaskService {
     /**
      * Delete a task. Admin can delete any task (SYSTEM, USER, AI).
      */
+    @Transactional
     public void deleteTask(String id, User admin) {
         validateAdmin(admin);
         WritingTask task = writingTaskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
-        writingTaskRepository.delete(task);
+        
+        task.setDeletedAt(System.currentTimeMillis());
+        task.setDeletedBy(admin.getId());
+        writingTaskRepository.save(task);
+    }
+
+    @Transactional
+    public void batchDeleteTasks(List<String> ids, User admin) {
+        validateAdmin(admin);
+        if (ids == null || ids.isEmpty()) return;
+
+        List<WritingTask> tasks = writingTaskRepository.findAllById(ids);
+        long now = System.currentTimeMillis();
+        Long adminId = admin.getId();
+
+        tasks.forEach(task -> {
+            task.setDeletedAt(now);
+            task.setDeletedBy(adminId);
+        });
+
+        writingTaskRepository.saveAll(tasks);
+    }
+
+    private void cleanupOldImage(String imageUrl) {
+        if (imageStorageService == null || storageProperties == null) return;
+        
+        String cdnBase = null;
+        if (storageProperties.getBunny() != null) {
+            cdnBase = storageProperties.getBunny().getPublicBaseUrl();
+        } else if (storageProperties.getCloudflare() != null) {
+            cdnBase = storageProperties.getCloudflare().getPublicBaseUrl();
+        }
+
+        if (cdnBase != null && imageUrl.startsWith(cdnBase)) {
+            String objectKey = imageUrl.substring(cdnBase.length());
+            if (objectKey.startsWith("/")) {
+                objectKey = objectKey.substring(1);
+            }
+            try {
+                imageStorageService.delete(objectKey);
+            } catch (Exception e) {
+                // Just log warning, don't fail the whole update
+                org.slf4j.LoggerFactory.getLogger(WritingTaskService.class)
+                    .warn("Failed to cleanup old image from storage: {}", objectKey, e);
+            }
+        }
     }
 
     private void validateAdmin(User user) {

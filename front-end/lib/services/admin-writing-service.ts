@@ -18,6 +18,8 @@ export interface AdminWritingListParams {
   searchBody?: string;
   /** Search in name, topic, subtopic (combined) */
   search?: string;
+  /** Include soft-deleted tasks in the result */
+  includeDeleted?: boolean;
 }
 
 export const adminWritingService = {
@@ -33,6 +35,7 @@ export const adminWritingService = {
     if (params?.taskType) searchParams.set("taskType", params.taskType);
     if (params?.searchBody?.trim()) searchParams.set("searchBody", params.searchBody.trim());
     if (params?.search?.trim()) searchParams.set("search", params.search.trim());
+    if (params?.includeDeleted) searchParams.set("includeDeleted", "true");
     const query = searchParams.toString();
     const res = await apiClient.get<{ data: WritingTaskPageResponse; message?: string }>(
       `/admin/writing/tasks${query ? `?${query}` : ""}`
@@ -85,6 +88,13 @@ export const adminWritingService = {
    */
   deleteTask: async (id: string): Promise<void> => {
     await apiClient.delete(`/admin/writing/tasks/${id}`);
+  },
+
+  /**
+   * Delete multiple writing tasks.
+   */
+  batchDeleteTasks: async (ids: string[]): Promise<void> => {
+    await apiClient.delete("/admin/writing/tasks/batch", { data: ids });
   },
 
   /**

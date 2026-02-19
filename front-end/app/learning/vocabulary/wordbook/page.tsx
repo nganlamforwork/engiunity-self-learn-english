@@ -8,35 +8,33 @@ import { WordbookDialogs } from '@/components/pages/learning/vocabulary/wordbook
 import { WordbookFilters } from '@/components/pages/learning/vocabulary/wordbook/WordbookFilters';
 import { WordbookStats } from '@/components/pages/learning/vocabulary/wordbook/WordbookStats';
 import { Badge } from '@/components/ui/badge';
+import { BatchActionBar } from '@/components/ui/batch-action-bar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
-import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
+import { WordTranscription } from '@/components/ui/word-transcription';
 import { useWordbook, useWordbookStats } from '@/hooks/features/use-wordbook';
 import { wordbookService } from '@/lib/services/wordbook-service';
 import { cn, formatCSVCell } from '@/lib/utils';
 import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
 import { format } from 'date-fns';
-import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpenText, CheckCircle2, Download, Edit3, Eye, History as HistoryIcon, MoreVertical, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu';
-import { WordTranscription } from '@/components/ui/word-transcription';
 
 export default function WordbookPage() {
   const [filters, setFilters] = useState<VocabWordbookFilters>({
@@ -373,72 +371,27 @@ export default function WordbookPage() {
             />
           ) : (
             <div className="space-y-4">
-              <div className="rounded-xl border overflow-hidden relative">
-                <AnimatePresence initial={false}>
-                  {selectedIds.size > 0 && !isBatchProcessing && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="bg-primary/5 backdrop-blur-md border-b px-6 py-2.5 flex items-center justify-between shadow-sm">
-                        <div className="flex items-center gap-4">
-                          <div className="flex items-center gap-3">
-                            <CheckCircle2 size={18} className="text-primary" />
-                            <span className="text-sm font-bold">
-                              Đã chọn <span className="text-primary">{selectedIds.size}</span> từ vựng
-                            </span>
-                          </div>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            onClick={() => setSelectedIds(new Set())} 
-                          >
-                            Bỏ chọn
-                          </Button>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            onClick={handleBatchExport}
-                            startIcon={<Download size={14} />}
-                          >
-                            Xuất CSV {selectedIds.size} từ
-                          </Button>
-                          <Button 
-                            variant="destructive" 
-                            size="sm" 
-                            onClick={initiateBatchDelete}
-                            startIcon={<Trash2 size={14} />}
-                          >
-                            Xóa vĩnh viễn {selectedIds.size} từ
-                          </Button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                {isBatchProcessing && (
-                  <div className="absolute inset-0 z-40 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-4">
-                    <div className="w-full max-w-xs space-y-4">
-                      <div className="flex flex-col items-center gap-2">
-                        <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin mb-2" />
-                        <p className="font-bold text-lg text-primary">Đang xử lý hàng loạt...</p>
-                        <p className="text-sm text-muted-foreground italic">Vui lòng không đóng trang web</p>
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-xs font-mono">
-                          <span>Tiến độ</span>
-                          <span>{batchProgress}%</span>
-                        </div>
-                        <Progress value={batchProgress} className="h-2" />
-                      </div>
-                    </div>
-                  </div>
-                )}
+              <TableContainer>
+                <BatchActionBar
+                  selectedCount={selectedIds.size}
+                  onClearSelection={() => setSelectedIds(new Set())}
+                  isProcessing={isBatchProcessing}
+                  progress={batchProgress}
+                  itemName="từ vựng"
+                  actions={[
+                    {
+                      label: `Xuất CSV ${selectedIds.size} từ`,
+                      onClick: handleBatchExport,
+                      icon: <Download size={14} />,
+                    },
+                    {
+                      label: `Xóa vĩnh viễn ${selectedIds.size} từ`,
+                      onClick: initiateBatchDelete,
+                      variant: "destructive",
+                      icon: <Trash2 size={14} />,
+                    },
+                  ]}
+                />
 
                 <div className="overflow-x-auto">
                   <Table className="min-w-[1200px]">
@@ -598,7 +551,7 @@ export default function WordbookPage() {
                     </TableBody>
                   </Table>
                 </div>
-              </div>
+              </TableContainer>
 
               <Pagination 
                 currentPage={filters.page || 0} 

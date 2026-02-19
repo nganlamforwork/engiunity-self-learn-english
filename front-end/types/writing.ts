@@ -17,13 +17,15 @@ export interface WritingTaskResponse {
   illustrationImageUrl: string | null;
   topic: string;
   subtopic: string | null;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: number;
+  updatedAt: number;
   createdBy: number | null;
   ownerId: number | null;
   difficulty: WritingTaskDifficulty | null;
   sourceLabel: string | null;
   notes: string | null;
+  deletedAt: number | null;
+  deletedBy: number | null;
 }
 
 /** Admin create SYSTEM task request */
