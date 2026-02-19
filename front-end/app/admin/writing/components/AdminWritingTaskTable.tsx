@@ -32,6 +32,8 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingBlock } from "@/components/ui/loading-block";
 import { Pagination } from "@/components/ui/pagination";
+import { SourceBadge } from "@/components/ui/source-badge";
+import { WRITING_TASK_SOURCE_BADGE } from "@/lib/constants/writing-source-badges";
 import type { WritingTaskResponse } from "@/types/writing";
 import type { AdminWritingTaskFilter } from "../types";
 import { displayName } from "../utils";
@@ -66,7 +68,11 @@ export function AdminWritingTaskTable({
   onAddTask,
   isDeletePending,
 }: AdminWritingTaskTableProps) {
-  const hasFilter = !!filters.source || !!filters.taskType;
+  const hasFilter =
+    !!filters.source ||
+    !!filters.taskType ||
+    !!filters.searchBody?.trim() ||
+    !!filters.search?.trim();
   const emptyDescription = hasFilter
     ? "Thử đổi bộ lọc hoặc thêm đề thi SYSTEM mới."
     : "Nhấn Thêm đề thi để tạo đề Writing (SYSTEM).";
@@ -77,11 +83,13 @@ export function AdminWritingTaskTable({
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary/50 hover:bg-secondary/50">
-            <TableHead className="font-bold py-4">Tên / Topic</TableHead>
-            <TableHead className="font-bold">Nguồn</TableHead>
+            <TableHead className="font-bold py-4">Tên</TableHead>
+            <TableHead className="font-bold">Loại nguồn</TableHead>
             <TableHead className="font-bold">Loại</TableHead>
+            <TableHead className="font-bold">Chủ đề</TableHead>
+            <TableHead className="font-bold">Chủ đề phụ</TableHead>
             <TableHead className="font-bold">Độ khó</TableHead>
-            <TableHead className="font-bold">Nhãn nguồn</TableHead>
+            <TableHead className="font-bold">Nguồn</TableHead>
             <TableHead className="font-bold">Ngày tạo</TableHead>
             <TableHead className="text-right font-bold pr-6">Thao tác</TableHead>
           </TableRow>
@@ -89,7 +97,7 @@ export function AdminWritingTaskTable({
         <TableBody>
           {isLoading ? (
             <TableRow>
-              <TableCell colSpan={7} className="p-0">
+              <TableCell colSpan={9} className="p-0">
                 <LoadingBlock
                   size="sm"
                   title="Đang tải..."
@@ -99,7 +107,7 @@ export function AdminWritingTaskTable({
             </TableRow>
           ) : tasks.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={7} className="p-0">
+              <TableCell colSpan={9} className="p-0">
                 <EmptyState
                   icon={FileText}
                   title="Không có đề thi"
@@ -115,33 +123,29 @@ export function AdminWritingTaskTable({
               <TableRow key={task.id} className="transition-colors group">
                 <TableCell>
                   <div
-                    className="font-medium text-foreground max-w-[260px] truncate"
+                    className="font-medium text-foreground max-w-[200px] truncate"
                     title={displayName(task)}
                   >
                     {displayName(task)}
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{task.topic}</div>
                 </TableCell>
                 <TableCell>
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      "rounded-md font-medium",
-                      task.source === "SYSTEM" &&
-                        "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-500/30 dark:bg-slate-500/10 dark:text-slate-400",
-                      task.source === "USER" &&
-                        "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-400",
-                      task.source === "AI" &&
-                        "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-400"
-                    )}
-                  >
-                    {task.source}
-                  </Badge>
+                  <SourceBadge
+                    variant={WRITING_TASK_SOURCE_BADGE[task.source].variant}
+                    label={WRITING_TASK_SOURCE_BADGE[task.source].label}
+                    size="xs"
+                  />
                 </TableCell>
                 <TableCell>
                   <Badge variant="outline" className="rounded-md font-medium">
                     {task.taskType === "TASK_1" ? "Task 1" : "Task 2"}
                   </Badge>
+                </TableCell>
+                <TableCell className="text-sm text-muted-foreground max-w-[140px] truncate">
+                  {task.topic || "—"}
+                </TableCell>
+                <TableCell className="text-sm text-muted-foreground max-w-[120px] truncate">
+                  {task.subtopic || "—"}
                 </TableCell>
                 <TableCell>
                   {task.difficulty ? (
@@ -163,7 +167,7 @@ export function AdminWritingTaskTable({
                     <span className="text-muted-foreground text-sm">—</span>
                   )}
                 </TableCell>
-                <TableCell className="text-sm text-muted-foreground max-w-[120px] truncate">
+                <TableCell className="text-sm text-muted-foreground max-w-[100px] truncate">
                   {task.sourceLabel || "—"}
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
@@ -190,7 +194,7 @@ export function AdminWritingTaskTable({
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onEdit(task)}>
                         <FileText className="mr-2 h-4 w-4" />
-                        Sửa tên & metadata
+                        Sửa đề thi
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <AlertDialog>

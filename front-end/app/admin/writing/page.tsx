@@ -32,6 +32,8 @@ export default function AdminWritingPage() {
     sort: "createdAt,desc",
     source: filters.source,
     taskType: filters.taskType,
+    searchBody: filters.searchBody,
+    search: filters.search,
   });
 
   const createMutation = useCreateWritingTask();
@@ -71,7 +73,7 @@ export default function AdminWritingPage() {
             Quản lý đề thi Writing
           </h2>
           <p className="text-muted-foreground mt-1">
-            Xem và quản lý tất cả đề thi (SYSTEM, USER, AI). Lọc theo nguồn và loại đề; bộ lọc xử lý
+            Xem và quản lý tất cả đề thi (ở tất cả các mode). Lọc theo nguồn và loại đề; bộ lọc xử lý
             ở server.
           </p>
         </div>

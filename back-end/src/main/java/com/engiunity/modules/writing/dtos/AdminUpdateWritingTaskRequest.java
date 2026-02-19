@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * PATCH body: only name and metadata (difficulty, sourceLabel, notes).
+ * PATCH body for admin: name, body, topic, subtopic, difficulty, sourceLabel (Nguồn), notes.
  * At least one field should be present.
  */
 @Data
@@ -19,6 +19,15 @@ public class AdminUpdateWritingTaskRequest {
 
     @Size(max = 200)
     private String name;
+
+    @Size(max = 10_000)
+    private String body;
+
+    @Size(max = 100)
+    private String topic;
+
+    @Size(max = 100)
+    private String subtopic;
 
     private WritingTaskDifficulty difficulty;
 

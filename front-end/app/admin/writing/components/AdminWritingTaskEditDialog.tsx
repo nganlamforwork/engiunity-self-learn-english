@@ -53,13 +53,24 @@ export function AdminWritingTaskEditDialog({
 }: AdminWritingTaskEditDialogProps) {
   const form = useForm<UpdateFormValues>({
     resolver: zodResolver(updateSchema),
-    defaultValues: { name: "", difficulty: undefined, sourceLabel: "", notes: "" },
+    defaultValues: {
+      name: "",
+      body: "",
+      topic: "",
+      subtopic: "",
+      difficulty: undefined,
+      sourceLabel: "",
+      notes: "",
+    },
   });
 
   useEffect(() => {
     if (task && open) {
       form.reset({
         name: task.name ?? "",
+        body: task.body ?? "",
+        topic: task.topic ?? "",
+        subtopic: task.subtopic ?? "",
         difficulty: task.difficulty ?? undefined,
         sourceLabel: task.sourceLabel ?? "",
         notes: task.notes ?? "",
@@ -71,6 +82,9 @@ export function AdminWritingTaskEditDialog({
     if (!task) return;
     const body: AdminUpdateWritingTaskRequest = {
       name: values.name?.trim() || undefined,
+      body: values.body?.trim() || undefined,
+      topic: values.topic?.trim() || undefined,
+      subtopic: values.subtopic?.trim() || undefined,
       difficulty: values.difficulty as WritingTaskDifficulty | undefined,
       sourceLabel: values.sourceLabel?.trim() || undefined,
       notes: values.notes?.trim() || undefined,
@@ -78,7 +92,7 @@ export function AdminWritingTaskEditDialog({
     if (
       Object.keys(body).every((k) => (body as Record<string, unknown>)[k] === undefined)
     ) {
-      toast.error("Cần thay đổi ít nhất một trường (tên, độ khó, nguồn hoặc ghi chú).");
+      toast.error("Cần thay đổi ít nhất một trường.");
       return;
     }
     await onSubmit(task.id, body);
@@ -87,15 +101,18 @@ export function AdminWritingTaskEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px]">
+      <DialogContent className="sm:max-w-[560px] max-h-[90vh] flex flex-col overflow-hidden">
         <DialogHeader>
-          <DialogTitle>Sửa tên & metadata</DialogTitle>
+          <DialogTitle>Sửa đề thi</DialogTitle>
           <DialogDescription>
-            Chỉ sửa được tên hiển thị, độ khó, nguồn và ghi chú. Nội dung đề không đổi.
+            Admin có thể sửa toàn bộ: tên, nội dung, chủ đề, chủ đề phụ, độ khó, nguồn, ghi chú.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+          <form
+            onSubmit={form.handleSubmit(handleSubmit)}
+            className="flex flex-col flex-1 min-h-0 overflow-y-auto space-y-4"
+          >
             <FormField
               control={form.control}
               name="name"
@@ -109,6 +126,47 @@ export function AdminWritingTaskEditDialog({
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="body"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nội dung đề thi</FormLabel>
+                  <FormControl>
+                    <Textarea className="min-h-[100px] resize-y" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="topic"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Chủ đề</FormLabel>
+                    <FormControl>
+                      <Input className="h-10" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="subtopic"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Chủ đề phụ</FormLabel>
+                    <FormControl>
+                      <Input className="h-10" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="difficulty"
@@ -142,7 +200,7 @@ export function AdminWritingTaskEditDialog({
                 <FormItem>
                   <FormLabel>Nguồn</FormLabel>
                   <FormControl>
-                    <Input className="h-10" {...field} />
+                    <Input className="h-10" placeholder="vd. Cambridge 18" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

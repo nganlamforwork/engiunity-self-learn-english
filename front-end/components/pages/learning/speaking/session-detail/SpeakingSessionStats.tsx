@@ -1,11 +1,13 @@
 "use client";
 
 import { Badge } from '@/components/ui/badge';
-import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from '@/lib/constants/speaking-simulation';
+import { SourceBadge } from '@/components/ui/source-badge';
+import { SPEAKING_SOURCE_BADGE } from '@/lib/constants/speaking-source-badges';
+import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP } from '@/lib/constants/speaking-simulation';
 import { cn } from '@/lib/utils';
 import { QuestionsSource, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
 import { format } from 'date-fns';
-import { FileText, Layers } from 'lucide-react';
+import { Layers } from 'lucide-react';
 import React from 'react';
 
 interface SpeakingSessionStatsProps {
@@ -15,15 +17,13 @@ interface SpeakingSessionStatsProps {
 export const SpeakingSessionStats: React.FC<SpeakingSessionStatsProps> = ({ session }) => {
   const { overallStatus, questionsSource, gradingMode, metadata, createdAt, updatedAt } = session;
   const status = SPEAKING_SESSION_STATUS_MAP[overallStatus as keyof typeof SPEAKING_SESSION_STATUS_MAP] || SPEAKING_SESSION_STATUS_MAP[SessionStatus.NEW];
-  const sourceInfo = SPEAKING_SOURCE_LABELS[questionsSource];
-  const SourceIcon = sourceInfo?.icon || FileText;
+  const sourceBadge = SPEAKING_SOURCE_BADGE[questionsSource];
 
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-4 py-4 text-sm border-b border-border">
       {/* Source */}
-      <div className="flex items-center gap-2 text-muted-foreground" title="Nguồn câu hỏi">
-        <SourceIcon size={16} className={sourceInfo?.color} />
-        <span className="font-medium text-foreground">{sourceInfo?.label}</span>
+      <div className="flex items-center gap-2" title="Nguồn câu hỏi">
+        <SourceBadge variant={sourceBadge.variant} label={sourceBadge.label} size="sm" />
       </div>
       
       {/* Difficulty - Only show for Manual/CSV */}

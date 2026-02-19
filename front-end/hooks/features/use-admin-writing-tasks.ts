@@ -24,6 +24,10 @@ export interface AdminWritingListParams {
   source?: "SYSTEM" | "USER" | "AI";
   /** Filter by task type: TASK_1, TASK_2. Omit = all */
   taskType?: "TASK_1" | "TASK_2";
+  /** Search in body (đề bài) only */
+  searchBody?: string;
+  /** Search in name, topic, subtopic (combined) */
+  search?: string;
 }
 
 async function fetchList(params?: AdminWritingListParams): Promise<{ data: WritingTaskPageResponse }> {
@@ -33,6 +37,8 @@ async function fetchList(params?: AdminWritingListParams): Promise<{ data: Writi
   if (params?.sort) searchParams.set("sort", params.sort);
   if (params?.source) searchParams.set("source", params.source);
   if (params?.taskType) searchParams.set("taskType", params.taskType);
+  if (params?.searchBody?.trim()) searchParams.set("searchBody", params.searchBody.trim());
+  if (params?.search?.trim()) searchParams.set("search", params.search.trim());
   const query = searchParams.toString();
   const res = await apiClient.get<{ data: WritingTaskPageResponse; message?: string }>(
     `/admin/writing/tasks${query ? `?${query}` : ""}`
@@ -60,11 +66,29 @@ export function useAdminWritingTask(id: string | null) {
   });
 }
 
+export type CreateWritingTaskInput =
+  | { type: "json"; body: AdminCreateWritingTaskRequest }
+  | { type: "multipart"; formData: FormData };
+
 export function useCreateWritingTask() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (body: AdminCreateWritingTaskRequest) => {
-      const res = await apiClient.post<{ data: WritingTaskResponse }>("/admin/writing/tasks", body);
+    mutationFn: async (input: CreateWritingTaskInput) => {
+      if (input.type === "multipart") {
+        const res = await apiClient.post<{ data: WritingTaskResponse }>(
+          "/admin/writing/tasks",
+          input.formData,
+          {
+            // Omit Content-Type so browser sets multipart/form-data; boundary=...
+            headers: { "Content-Type": false } as Record<string, unknown>,
+          }
+        );
+        return res.data.data;
+      }
+      const res = await apiClient.post<{ data: WritingTaskResponse }>(
+        "/admin/writing/tasks",
+        input.body
+      );
       return res.data.data;
     },
     onSuccess: () => {
@@ -125,7 +149,7 @@ export async function uploadWritingImage(file: File): Promise<string> {
   const formData = new FormData();
   formData.append("file", file);
   const res = await apiClient.post<{ url: string }>("/api/v1/upload/image", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
+    headers: { "Content-Type": false } as Record<string, unknown>,
   });
   return res.data.url;
 }

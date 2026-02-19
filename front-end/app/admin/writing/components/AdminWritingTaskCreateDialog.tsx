@@ -18,6 +18,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { ImageUploadField } from "@/components/ui/image-upload-field";
 import { useFormContext } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { TopicSelector } from "@/components/pages/learning/speaking/creation/TopicSelector";
@@ -29,21 +30,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { uploadWritingImage } from "@/hooks/features/use-admin-writing-tasks";
+import {
+  type CreateWritingTaskInput,
+  uploadWritingImage,
+} from "@/hooks/features/use-admin-writing-tasks";
 import type { TaskType, WritingTaskDifficulty } from "@/types/writing";
 import type { AdminCreateWritingTaskRequest } from "@/types/writing";
 import type { CreateFormValues } from "../schemas";
 import { createSchema } from "../schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Upload } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 interface AdminWritingTaskCreateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (payload: AdminCreateWritingTaskRequest) => Promise<void>;
+  onSubmit: (input: CreateWritingTaskInput) => Promise<void>;
   isPending: boolean;
 }
 
@@ -53,7 +56,7 @@ export function AdminWritingTaskCreateDialog({
   onSubmit,
   isPending,
 }: AdminWritingTaskCreateDialogProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploadingIllustration, setIsUploadingIllustration] = useState(false);
 
   const form = useForm<CreateFormValues>({
     resolver: zodResolver(createSchema),
@@ -63,7 +66,7 @@ export function AdminWritingTaskCreateDialog({
       topic: "",
       name: "",
       subtopic: "",
-      illustrationImageUrl: "",
+      illustration: null,
       difficulty: undefined,
       sourceLabel: "",
       notes: "",
@@ -72,13 +75,14 @@ export function AdminWritingTaskCreateDialog({
 
   useEffect(() => {
     if (open) {
+      setIsUploadingIllustration(false);
       form.reset({
         body: "",
         taskType: "TASK_2",
         topic: "",
         name: "",
         subtopic: "",
-        illustrationImageUrl: "",
+        illustration: null,
         difficulty: undefined,
         sourceLabel: "",
         notes: "",
@@ -86,32 +90,21 @@ export function AdminWritingTaskCreateDialog({
     }
   }, [open, form]);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const url = await uploadWritingImage(file);
-      form.setValue("illustrationImageUrl", url);
-      toast.success("Đã tải ảnh lên");
-    } catch {
-      toast.error("Tải ảnh thất bại. Kiểm tra kết nối hoặc cấu hình storage.");
-    }
-    e.target.value = "";
-  };
-
   const handleSubmit = async (values: CreateFormValues) => {
+    if (isUploadingIllustration) return;
+    const illustrationImageUrl = values.illustration?.url?.trim();
     const payload: AdminCreateWritingTaskRequest = {
       body: values.body.trim(),
       taskType: values.taskType as TaskType,
       topic: values.topic.trim(),
       name: values.name?.trim() || undefined,
       subtopic: values.subtopic?.trim() || undefined,
-      illustrationImageUrl: values.illustrationImageUrl?.trim() || undefined,
+      illustrationImageUrl: illustrationImageUrl || undefined,
       difficulty: (values.difficulty as WritingTaskDifficulty) || undefined,
       sourceLabel: values.sourceLabel?.trim() || undefined,
       notes: values.notes?.trim() || undefined,
     };
-    await onSubmit(payload);
+    await onSubmit({ type: "json", body: payload });
     onOpenChange(false);
     form.reset();
   };
@@ -196,6 +189,54 @@ export function AdminWritingTaskCreateDialog({
                   </FormItem>
                 )}
               />
+              {form.watch("taskType") === "TASK_1" && (
+                <FormField
+                  control={form.control}
+                  name="illustration"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Ảnh minh họa (bắt buộc)</FormLabel>
+                      <FormControl>
+                        <ImageUploadField
+                          value={field.value ?? null}
+                          onChange={async (value) => {
+                            if (!value) {
+                              field.onChange(null);
+                              return;
+                            }
+                            if ("url" in value && value.url) {
+                              field.onChange(value);
+                              return;
+                            }
+                            if ("file" in value && value.file) {
+                              field.onChange(value);
+                              setIsUploadingIllustration(true);
+                              try {
+                                const url = await uploadWritingImage(value.file);
+                                field.onChange({ url });
+                              } catch {
+                                toast.error("Tải ảnh lên thất bại. Thử lại hoặc dán URL ảnh.");
+                              } finally {
+                                setIsUploadingIllustration(false);
+                              }
+                            }
+                          }}
+                          size="md"
+                          mode="full"
+                          disabled={isUploadingIllustration}
+                          placeholder={
+                            isUploadingIllustration
+                              ? "Đang tải ảnh lên..."
+                              : "Kéo thả ảnh vào đây hoặc nhấn để chọn. Ảnh sẽ được tải lên ngay."
+                          }
+                          error={form.formState.errors.illustration?.message as string | undefined}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               <FormField
                 control={form.control}
                 name="body"
@@ -203,6 +244,9 @@ export function AdminWritingTaskCreateDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Nội dung đề thi</FormLabel>
+                    <p className="text-xs text-muted-foreground mb-1">
+                      Có thể xuống dòng (đoạn văn). Hiển thị theo thứ tự: ảnh minh họa (nếu có) → nội dung.
+                    </p>
                     <FormControl>
                       <Textarea
                         placeholder="Nhập nội dung đề bài..."
@@ -214,54 +258,6 @@ export function AdminWritingTaskCreateDialog({
                   </FormItem>
                 )}
               />
-              {form.watch("taskType") === "TASK_1" && (
-                <FormField
-                  control={form.control}
-                  name="illustrationImageUrl"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ảnh minh họa (tùy chọn)</FormLabel>
-                      <div className="space-y-3">
-                        <div className="flex gap-2">
-                          <FormControl>
-                            <Input
-                              placeholder="https://... hoặc tải lên"
-                              className="h-10 flex-1"
-                              {...field}
-                            />
-                          </FormControl>
-                          <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={handleImageUpload}
-                          />
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            className="h-10 w-10 shrink-0"
-                            onClick={() => fileInputRef.current?.click()}
-                          >
-                            <Upload size={18} />
-                          </Button>
-                        </div>
-                        {field.value?.trim() && (
-                          <div className="rounded-lg border border-border overflow-hidden bg-muted/30">
-                            <img
-                              src={field.value}
-                              alt="Preview"
-                              className="w-full max-h-[200px] object-contain"
-                            />
-                          </div>
-                        )}
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
               <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}

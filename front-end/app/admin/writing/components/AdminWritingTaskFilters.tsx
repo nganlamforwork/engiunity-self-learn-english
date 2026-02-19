@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -21,12 +22,16 @@ type TaskTypeOption = "ALL" | "TASK_1" | "TASK_2";
 interface LocalFilterState {
   source: SourceOption;
   taskType: TaskTypeOption;
+  searchBody: string;
+  search: string;
 }
 
 function toApplied(local: LocalFilterState): AdminWritingTaskFilter {
   return {
     source: local.source === "ALL" ? undefined : local.source,
     taskType: local.taskType === "ALL" ? undefined : local.taskType,
+    searchBody: local.searchBody.trim() || undefined,
+    search: local.search.trim() || undefined,
   };
 }
 
@@ -34,6 +39,8 @@ function fromApplied(applied: AdminWritingTaskFilter): LocalFilterState {
   return {
     source: (applied.source as SourceOption) ?? "ALL",
     taskType: (applied.taskType as TaskTypeOption) ?? "ALL",
+    searchBody: applied.searchBody ?? "",
+    search: applied.search ?? "",
   };
 }
 
@@ -58,7 +65,7 @@ export function AdminWritingTaskFilters({
   };
 
   const handleClear = () => {
-    setLocalFilters({ source: "ALL", taskType: "ALL" });
+    setLocalFilters({ source: "ALL", taskType: "ALL", searchBody: "", search: "" });
     onFilterChange({});
   };
 
@@ -66,14 +73,44 @@ export function AdminWritingTaskFilters({
     JSON.stringify(toApplied(localFilters)) !== JSON.stringify(filters);
   const hasClearActive = Object.keys(filters).length > 0;
   const activeAdvancedCount =
-    (localFilters.source !== "ALL" ? 1 : 0) + (localFilters.taskType !== "ALL" ? 1 : 0);
+    (localFilters.source !== "ALL" ? 1 : 0) +
+    (localFilters.taskType !== "ALL" ? 1 : 0) +
+    (localFilters.searchBody.trim() ? 1 : 0) +
+    (localFilters.search.trim() ? 1 : 0);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col sm:flex-row gap-3 items-center">
-        <div className="flex-1 w-full" />
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 min-w-0">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground ml-1">
+              Tìm theo đề bài (nội dung)
+            </label>
+            <Input
+              placeholder="Tìm trong nội dung đề..."
+              className="h-10 bg-background"
+              value={localFilters.searchBody}
+              onChange={(e) =>
+                setLocalFilters((prev) => ({ ...prev, searchBody: e.target.value }))
+              }
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground ml-1">
+              Tìm theo tên, chủ đề, chủ đề phụ
+            </label>
+            <Input
+              placeholder="Tên / chủ đề / chủ đề phụ..."
+              className="h-10 bg-background"
+              value={localFilters.search}
+              onChange={(e) =>
+                setLocalFilters((prev) => ({ ...prev, search: e.target.value }))
+              }
+            />
+          </div>
+        </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
           <Button
             variant={showAdvanced ? "secondary" : "outline"}
             onClick={() => setShowAdvanced(!showAdvanced)}

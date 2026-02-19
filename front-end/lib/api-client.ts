@@ -18,6 +18,11 @@ apiClient.interceptors.request.use(
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
+    // FormData: do not set Content-Type so browser sets multipart/form-data with boundary.
+    // (Axios default is application/json; without this, server may get application/octet-stream.)
+    if (config.data instanceof FormData) {
+      config.headers['Content-Type'] = false as unknown as string;
+    }
     return config;
   },
   (error) => Promise.reject(error)

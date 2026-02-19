@@ -1,6 +1,8 @@
 "use client";
 
 import { Badge } from '@/components/ui/badge';
+import { SourceBadge } from '@/components/ui/source-badge';
+import { SPEAKING_SOURCE_BADGE } from '@/lib/constants/speaking-source-badges';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -18,7 +20,7 @@ import {
 } from '@/components/ui/table';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
-import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from '@/lib/constants/speaking-simulation';
+import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP } from '@/lib/constants/speaking-simulation';
 import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
 import { SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
@@ -121,9 +123,11 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                   </span>
                 </TableCell>
                 <TableCell className="px-2 text-center">
-                  <Badge variant="secondary" className={SPEAKING_SOURCE_LABELS[session.questionsSource].className}>
-                    {SPEAKING_SOURCE_LABELS[session.questionsSource].label}
-                  </Badge>
+                  <SourceBadge
+                    variant={SPEAKING_SOURCE_BADGE[session.questionsSource].variant}
+                    label={SPEAKING_SOURCE_BADGE[session.questionsSource].label}
+                    size="xs"
+                  />
                 </TableCell>
                 <TableCell className="text-center">
                   <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold shadow-none border whitespace-nowrap", status.className)}>

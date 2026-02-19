@@ -27,12 +27,14 @@ export function AdminWritingTaskPreviewSheet({
       <SheetContent className="sm:max-w-lg overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{task ? displayName(task) : ""}</SheetTitle>
-          <SheetDescription>
-            {task && (
-              <Badge variant="outline" className="mt-1">
-                {task.taskType === "TASK_1" ? "Task 1" : "Task 2"} · {task.topic}
-              </Badge>
-            )}
+          <SheetDescription asChild>
+            <div className="text-sm text-muted-foreground">
+              {task && (
+                <Badge variant="outline" className="mt-1">
+                  {task.taskType === "TASK_1" ? "Task 1" : "Task 2"} · {task.topic}
+                </Badge>
+              )}
+            </div>
           </SheetDescription>
         </SheetHeader>
         {task && (

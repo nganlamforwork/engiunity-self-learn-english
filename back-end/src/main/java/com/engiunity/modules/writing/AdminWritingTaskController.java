@@ -10,13 +10,16 @@ import com.engiunity.modules.writing.dtos.AdminUpdateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.WritingTaskResponse;
 import com.engiunity.modules.writing.entities.TaskSource;
 import com.engiunity.modules.writing.entities.TaskType;
+import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
@@ -33,10 +36,10 @@ public class AdminWritingTaskController {
     private final WritingTaskService writingTaskService;
 
     /**
-     * Create a new SYSTEM task (Task 1 or Task 2).
+     * Create a new SYSTEM task (Task 1 or Task 2) with JSON body.
      * Body: body, taskType, topic required; name, illustrationImageUrl, subtopic, difficulty, sourceLabel, notes optional.
      */
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<WritingTaskResponse>> create(
             @Valid @RequestBody AdminCreateWritingTaskRequest request,
             @CurrentUser User currentUser,
@@ -47,16 +50,62 @@ public class AdminWritingTaskController {
     }
 
     /**
-     * List tasks with pagination. Filter on BE: source (SYSTEM, USER, AI) and/or taskType (TASK_1, TASK_2).
-     * Query: page, size, sort (e.g. sort=createdAt,desc), source (optional), taskType (optional).
+     * Create a new SYSTEM task with multipart (e.g. Task 1 with illustration file).
+     * Illustration file is stored as {@code writing/illustrations/{taskId}_task1_1.{ext}} for easy find/query/delete.
+     * Form parts: body, taskType, topic (required); name, subtopic, difficulty, sourceLabel, notes (optional); illustration (file, required for Task 1 when not using URL).
+     */
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<WritingTaskResponse>> createWithMultipart(
+            @RequestPart("body") String body,
+            @RequestPart("taskType") TaskType taskType,
+            @RequestPart("topic") String topic,
+            @RequestPart(value = "name", required = false) String name,
+            @RequestPart(value = "subtopic", required = false) String subtopic,
+            @RequestPart(value = "difficulty", required = false) WritingTaskDifficulty difficulty,
+            @RequestPart(value = "sourceLabel", required = false) String sourceLabel,
+            @RequestPart(value = "notes", required = false) String notes,
+            @RequestPart(value = "illustrationImageUrl", required = false) String illustrationImageUrl,
+            @RequestPart(value = "illustration", required = false) MultipartFile illustrationFile,
+            @CurrentUser User currentUser,
+            UriComponentsBuilder uriBuilder) {
+        AdminCreateWritingTaskRequest request = AdminCreateWritingTaskRequest.builder()
+                .body(body != null ? body : "")
+                .taskType(taskType)
+                .topic(topic != null ? topic : "")
+                .name(trimOrNull(name))
+                .subtopic(trimOrNull(subtopic))
+                .difficulty(difficulty)
+                .sourceLabel(trimOrNull(sourceLabel))
+                .notes(trimOrNull(notes))
+                .illustrationImageUrl(trimOrNull(illustrationImageUrl))
+                .build();
+        WritingTaskResponse created;
+        if (illustrationFile != null && !illustrationFile.isEmpty()) {
+            created = writingTaskService.createSystemTaskWithIllustrationFile(request, illustrationFile, currentUser);
+        } else {
+            created = writingTaskService.createSystemTask(request, currentUser);
+        }
+        var uri = uriBuilder.path("/admin/writing/tasks/{id}").buildAndExpand(created.getId()).toUri();
+        return ResponseEntity.created(uri).body(ApiResponse.success("Writing task created successfully", created));
+    }
+
+    private static String trimOrNull(String s) {
+        return s != null && !s.isBlank() ? s.trim() : null;
+    }
+
+    /**
+     * List tasks with pagination. Filter: source, taskType. Search: searchBody (body only), search (name/topic/subtopic).
+     * Query: page, size, sort, source, taskType, searchBody, search.
      */
     @GetMapping
     public ResponseEntity<ApiResponse<Page<WritingTaskResponse>>> list(
             @PageableDefault(size = 20, sort = "createdAt") Pageable pageable,
             @RequestParam(required = false) TaskSource source,
             @RequestParam(required = false) TaskType taskType,
+            @RequestParam(required = false) String searchBody,
+            @RequestParam(required = false) String search,
             @CurrentUser User currentUser) {
-        Page<WritingTaskResponse> page = writingTaskService.listTasks(pageable, source, taskType, currentUser);
+        Page<WritingTaskResponse> page = writingTaskService.listTasks(pageable, source, taskType, searchBody, search, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Tasks retrieved successfully", page));
     }
 
