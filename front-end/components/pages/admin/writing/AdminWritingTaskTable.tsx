@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyButton } from "@/components/copy-button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,9 +39,7 @@ import { cn } from "@/lib/utils";
 import type { AdminWritingTaskFilter } from "@/types/admin-writing";
 import type { WritingTaskResponse } from "@/types/writing";
 import { format } from "date-fns";
-import { Check, Copy, Eye, FileText, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import React, { useState } from "react";
-import { toast } from "sonner";
+import { Eye, FileText, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
 interface AdminWritingTaskTableProps {
   tasks: WritingTaskResponse[];
@@ -57,37 +56,6 @@ interface AdminWritingTaskTableProps {
   isAllSelected?: boolean;
 }
 
-function IdCell({ id }: { id: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(id);
-    setCopied(true);
-    toast.success("Đã sao chép ID");
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <div className="flex items-center gap-2 group/id">
-      <code className="text-[10px] font-mono text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded transition-colors group-hover/id:bg-muted group-hover/id:text-foreground">
-        {id.slice(-6).toUpperCase()}
-      </code>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-6 w-6 opacity-0 group-hover/id:opacity-100 transition-opacity"
-        onClick={handleCopy}
-      >
-        {copied ? (
-          <Check size={12} className="text-success" />
-        ) : (
-          <Copy size={12} className="text-muted-foreground" />
-        )}
-      </Button>
-    </div>
-  );
-}
 
 export function AdminWritingTaskTable({
   tasks,
@@ -118,25 +86,27 @@ export function AdminWritingTaskTable({
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary/50 hover:bg-secondary/50">
-            <TableHead className="w-12 px-4">
+            <TableHead className="w-12 px-4 sticky left-0 bg-secondary/50 z-20">
               <Checkbox
                 checked={isAllSelected}
                 onCheckedChange={onToggleAll}
                 aria-label="Chọn tất cả"
               />
             </TableHead>
-            <TableHead className="font-bold py-4">Tên</TableHead>
-            <TableHead className="font-bold">ID</TableHead>
-            <TableHead className="font-bold">Loại nguồn</TableHead>
-            <TableHead className="font-bold">Loại</TableHead>
-            <TableHead className="font-bold">Chủ đề</TableHead>
-            <TableHead className="font-bold">Chủ đề phụ</TableHead>
-            <TableHead className="font-bold">Độ khó</TableHead>
-            <TableHead className="font-bold">Nguồn</TableHead>
-            <TableHead className="font-bold">Ngày tạo</TableHead>
-            <TableHead className="font-bold">Ngày xóa</TableHead>
-            <TableHead className="font-bold">Người xóa</TableHead>
-            <TableHead className="text-right font-bold pr-6">Thao tác</TableHead>
+            <TableHead className="font-bold whitespace-nowrap min-w-[120px]">ID</TableHead>
+            <TableHead className="font-bold py-4 min-w-[200px]">Tên</TableHead>
+            <TableHead className="font-bold whitespace-nowrap">Loại nguồn</TableHead>
+            <TableHead className="font-bold whitespace-nowrap">Loại</TableHead>
+            <TableHead className="font-bold whitespace-nowrap">Chủ đề</TableHead>
+            <TableHead className="font-bold whitespace-nowrap">Chủ đề phụ</TableHead>
+            <TableHead className="font-bold whitespace-nowrap">Độ khó</TableHead>
+            <TableHead className="font-bold whitespace-nowrap">Nguồn</TableHead>
+            <TableHead className="font-bold whitespace-nowrap">Ngày tạo</TableHead>
+            <TableHead className="font-bold whitespace-nowrap">Ngày xóa</TableHead>
+            <TableHead className="font-bold whitespace-nowrap">Người xóa</TableHead>
+            <TableHead className="sticky right-0 bg-secondary/50 z-20 text-right font-bold pr-6 border-l shadow-[-4px_0_12px_rgba(0,0,0,0.05)] backdrop-blur-sm">
+              Thao tác
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -172,7 +142,7 @@ export function AdminWritingTaskTable({
                   selectedIds.has(task.id) && "bg-primary/5 hover:bg-primary-subtle"
                 )}
               >
-                <TableCell className="px-4">
+                <TableCell className="sticky left-0 bg-background/95 backdrop-blur-sm z-10 px-4 group-hover:bg-accent/50 transition-colors">
                   <Checkbox
                     checked={selectedIds.has(task.id)}
                     onCheckedChange={() => onSelectionChange?.(task.id)}
@@ -180,15 +150,23 @@ export function AdminWritingTaskTable({
                   />
                 </TableCell>
                 <TableCell>
+                  <div className="flex items-center gap-1 group/id">
+                    <span className="text-xs truncate max-w-[120px]" title={task.id}>
+                      {task.id}
+                    </span>
+                    <CopyButton 
+                      text={task.id} 
+                      iconSize={14} 
+                    />
+                  </div>
+                </TableCell>
+                <TableCell>
                   <div
-                    className="font-medium text-foreground max-w-[200px]"
+                    className="font-medium text-foreground max-w-[250px] truncate"
                     title={displayName(task)}
                   >
                     {displayName(task)}
                   </div>
-                </TableCell>
-                <TableCell>
-                  <IdCell id={task.id} />
                 </TableCell>
                 <TableCell>
                   <SourceBadge
@@ -197,7 +175,7 @@ export function AdminWritingTaskTable({
                     size="sm"
                   />
                 </TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap">
                   <Badge variant="secondary">
                     {task.taskType === "TASK_1" ? "Task 1" : "Task 2"}
                   </Badge>
@@ -208,7 +186,7 @@ export function AdminWritingTaskTable({
                 <TableCell className="text-sm text-muted-foreground max-w-[120px] truncate">
                   {task.subtopic || "—"}
                 </TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap">
                   {task.difficulty ? (
                     <Badge
                       variant="outline"
@@ -244,7 +222,7 @@ export function AdminWritingTaskTable({
                 <TableCell className="text-muted-foreground text-xs">
                   {task.deletedBy ?? "—"}
                 </TableCell>
-                <TableCell className="text-right pr-6">
+                <TableCell className="sticky right-0 bg-background/95 backdrop-blur-sm z-10 text-right pr-6 border-l shadow-[-4px_0_12px_rgba(0,0,0,0.05)] group-hover:bg-accent/50 transition-colors">
                   <div className="flex items-center justify-end gap-1">
                     <Button
                       variant="ghost"
