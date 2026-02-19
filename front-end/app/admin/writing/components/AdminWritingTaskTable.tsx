@@ -79,6 +79,7 @@ export function AdminWritingTaskTable({
   const showAddAction = !hasFilter;
 
   return (
+    <>
     <div className="rounded-xl border border-border overflow-hidden shadow-sm bg-card">
       <Table>
         <TableHeader>
@@ -133,15 +134,15 @@ export function AdminWritingTaskTable({
                   <SourceBadge
                     variant={WRITING_TASK_SOURCE_BADGE[task.source].variant}
                     label={WRITING_TASK_SOURCE_BADGE[task.source].label}
-                    size="xs"
+                    size="sm"
                   />
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline" className="rounded-md font-medium">
+                  <Badge variant="secondary">
                     {task.taskType === "TASK_1" ? "Task 1" : "Task 2"}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-sm text-muted-foreground max-w-[140px] truncate">
+                <TableCell className="text-sm max-w-[140px] truncate">
                   {task.topic || "—"}
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground max-w-[120px] truncate">
@@ -154,11 +155,11 @@ export function AdminWritingTaskTable({
                       className={cn(
                         "rounded-md",
                         task.difficulty === "HARD" &&
-                          "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-500",
+                          "border-warning bg-warning-subtle text-warning",
                         task.difficulty === "MEDIUM" &&
-                          "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-400",
+                          "border-info bg-info-subtle text-info",
                         task.difficulty === "EASY" &&
-                          "border-green-200 bg-green-50 text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-500"
+                          "border-success bg-success-subtle text-success"
                       )}
                     >
                       {task.difficulty}
@@ -172,7 +173,7 @@ export function AdminWritingTaskTable({
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
                   {task.createdAt
-                    ? format(new Date(task.createdAt), "dd/MM/yyyy HH:mm")
+                    ? format(new Date(task.createdAt), "HH:mm • dd/MM/yyyy")
                     : "—"}
                 </TableCell>
                 <TableCell className="text-right pr-6">
@@ -237,16 +238,14 @@ export function AdminWritingTaskTable({
           )}
         </TableBody>
       </Table>
+      </div>
       {totalPages > 0 && (
-        <div className="border-t border-border p-3 flex justify-center">
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-            className="mt-0"
-          />
-        </div>
-      )}
-    </div>
+        <Pagination
+        currentPage={page}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+        className="mt-0"
+      />
+      )}</>
   );
 }

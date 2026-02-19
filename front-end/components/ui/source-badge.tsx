@@ -11,17 +11,17 @@ const SOURCE_STYLES: Record<
   { className: string; icon: LucideIcon; defaultLabel: string }
 > = {
   system: {
-    className: "text-muted-foreground bg-muted/50 border-muted/50 dark:bg-muted/30 dark:border-muted/50",
+    className: "text-info bg-info-subtle",
     icon: FileText,
     defaultLabel: "System",
   },
   ai: {
-    className: "text-info bg-info/10 border-info/20 dark:bg-info/10 dark:border-info/30",
+    className: "text-purple bg-purple-subtle",
     icon: Sparkles,
     defaultLabel: "AI Generated",
   },
   user: {
-    className: "text-success bg-success/10 border-success/20 dark:bg-success/10 dark:border-success/30",
+    className: "text-success bg-success-subtle",
     icon: Upload,
     defaultLabel: "User",
   },

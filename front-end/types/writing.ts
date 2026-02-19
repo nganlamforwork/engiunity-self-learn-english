@@ -39,10 +39,12 @@ export interface AdminCreateWritingTaskRequest {
   notes?: string;
 }
 
-/** Admin PATCH: full edit (name, body, topic, subtopic, difficulty, source, notes) */
+/** Admin PATCH: full edit (same as create except id) */
 export interface AdminUpdateWritingTaskRequest {
+  taskType?: TaskType;
   name?: string;
   body?: string;
+  illustrationImageUrl?: string | null;
   topic?: string;
   subtopic?: string;
   difficulty?: WritingTaskDifficulty;

@@ -248,7 +248,7 @@ public class WritingTaskService {
     }
 
     /**
-     * PATCH: admin can update name, body, topic, subtopic, difficulty, sourceLabel, notes.
+     * PATCH: admin full edit (same as create except id): taskType, name, body, illustrationImageUrl, topic, subtopic, difficulty, sourceLabel, notes.
      */
     public WritingTaskResponse updateTaskMetadata(String id, AdminUpdateWritingTaskRequest request, User admin) {
         validateAdmin(admin);
@@ -256,6 +256,10 @@ public class WritingTaskService {
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
 
         boolean hasUpdate = false;
+        if (request.getTaskType() != null) {
+            task.setTaskType(request.getTaskType());
+            hasUpdate = true;
+        }
         if (request.getName() != null) {
             String trimmed = request.getName().trim();
             if (trimmed.length() > NAME_MAX_LENGTH) {
@@ -273,6 +277,14 @@ public class WritingTaskService {
                 throw new BusinessException(ErrorCode.INVALID_REQUEST, "Body cannot be empty");
             }
             task.setBody(b);
+            hasUpdate = true;
+        }
+        if (request.getIllustrationImageUrl() != null) {
+            String url = request.getIllustrationImageUrl().trim();
+            task.setIllustrationImageUrl(url.isEmpty() ? null : url);
+            hasUpdate = true;
+        } else {
+            task.setIllustrationImageUrl(null);
             hasUpdate = true;
         }
         if (request.getTopic() != null) {
