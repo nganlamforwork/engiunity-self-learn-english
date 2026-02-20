@@ -25,9 +25,9 @@ import { getSubtypeLabel } from '@/lib/constants/writing-task-subtypes';
 import { WritingTaskResponse } from '@/types/writing';
 import { format } from 'date-fns';
 import { ArrowRight, Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import Link from 'next/link';
 import React, { useState } from 'react';
 import { CreateManualDialog } from './creation/CreateManualDialog';
+import { PracticeModeDialog } from './PracticeModeDialog';
 import { TaskPreviewDialog } from './TaskPreviewDialog';
 
 interface WritingTaskTableViewProps {
@@ -37,8 +37,10 @@ interface WritingTaskTableViewProps {
 export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ tasks }) => {
   const [editingTask, setEditingTask] = useState<WritingTaskResponse | null>(null);
   const [previewTask, setPreviewTask] = useState<WritingTaskResponse | null>(null);
+  const [practiceTask, setPracticeTask] = useState<WritingTaskResponse | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isPracticeModeOpen, setIsPracticeModeOpen] = useState(false);
   const deleteMutation = useDeleteWritingTask(); 
 
   const handleDelete = async (id: string) => {
@@ -55,6 +57,11 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
   const handlePreview = (task: WritingTaskResponse) => {
     setPreviewTask(task);
     setIsPreviewOpen(true);
+  };
+
+  const handlePractice = (task: WritingTaskResponse) => {
+    setPracticeTask(task);
+    setIsPracticeModeOpen(true);
   };
 
   return (
@@ -76,7 +83,6 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
           {tasks.map((task) => {
             const { id, name, topic, taskType, taskSubtype, source, difficulty, updatedAt, createdAt } = task;
             const sourceInfo = WRITING_TASK_SOURCE_BADGE[source];
-            const practiceUrl = `/learning/writing/test/${id}`;
 
             return (
               <TableRow key={id} className="transition-colors group hover:bg-secondary/10">
@@ -116,19 +122,19 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
                       size="sm" 
                       onClick={() => handlePreview(task)}
                       startIcon={<Eye />}
+                      className="font-bold gap-2 hover:bg-muted rounded-xl"
                     >
                       Xem trước
                     </Button>
-                    <Link href={practiceUrl}>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="text-primary hover:bg-primary-subtle"
-                        endIcon={<ArrowRight size={16} />}
-                      >
-                        Luyện tập
-                      </Button>
-                    </Link>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="font-bold gap-2 text-primary hover:bg-primary-subtle rounded-xl"
+                      onClick={() => handlePractice(task)}
+                      endIcon={<ArrowRight size={16} />}
+                    >
+                      Luyện tập
+                    </Button>
 
                     {source !== 'SYSTEM' && (
                       <DropdownMenu>
@@ -171,6 +177,19 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
       open={isPreviewOpen}
       onOpenChange={setIsPreviewOpen}
       task={previewTask}
+      onBackToSelection={() => setIsPracticeModeOpen(true)}
+    />
+
+    <PracticeModeDialog
+      open={isPracticeModeOpen}
+      onOpenChange={setIsPracticeModeOpen}
+      taskId={practiceTask?.id || null}
+      onShowPreview={() => {
+        if (practiceTask) {
+          setPreviewTask(practiceTask);
+          setIsPreviewOpen(true);
+        }
+      }}
     />
     </>
   );

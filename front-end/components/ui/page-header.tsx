@@ -50,7 +50,7 @@ export const PageHeader = ({
             variant="secondary"
             size="icon"
             onClick={handleBack}
-            className="mt-0.5 h-10 w-10 rounded-xl transition-all duration-300"
+            className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-subtle text-primary border border-primary/20"
           >
             <BackIcon size={20} />
           </Button>

@@ -11,8 +11,8 @@ import { WritingTaskResponse } from "@/types/writing";
 import { format } from "date-fns";
 import { ArrowRight, BookOpen, Clock, Eye, Tag } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import React from "react";
+import { PracticeModeDialog } from "./PracticeModeDialog";
 import { Task2Thumbnail } from "./Task2Thumbnail";
 import { TaskPreviewDialog } from "./TaskPreviewDialog";
 
@@ -24,8 +24,8 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
   const { id, name, topic, taskType, taskSubtype, source, difficulty, updatedAt, createdAt, illustrationImageUrl } = task;
   
   const sourceInfo = WRITING_TASK_SOURCE_BADGE[source];
-  const practiceUrl = `/learning/writing/test/${id}`;
   const [showPreview, setShowPreview] = React.useState(false);
+  const [showPracticeMode, setShowPracticeMode] = React.useState(false);
 
   return (
     <>
@@ -81,19 +81,19 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
         <CardFooter className="flex gap-2">
           <Button 
             variant="ghost" 
+            className="flex-1 font-bold group"
             onClick={() => setShowPreview(true)}
             startIcon={<Eye />}
           >
             Xem trước
           </Button>
-          <Link href={practiceUrl} className="flex-[2]">
-            <Button 
-              className="w-full font-bold group"
-              endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />}
-            >
-              Luyện tập ngay
-            </Button>
-          </Link>
+          <Button 
+            className="flex-[2] font-bold group"
+            onClick={() => setShowPracticeMode(true)}
+            endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />}
+          >
+            Luyện tập ngay
+          </Button>
         </CardFooter>
       </Card>
 
@@ -101,6 +101,14 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
         task={task} 
         open={showPreview} 
         onOpenChange={setShowPreview} 
+        onBackToSelection={() => setShowPracticeMode(true)}
+      />
+
+      <PracticeModeDialog
+        taskId={id}
+        open={showPracticeMode}
+        onOpenChange={setShowPracticeMode}
+        onShowPreview={() => setShowPreview(true)}
       />
     </>
   );
