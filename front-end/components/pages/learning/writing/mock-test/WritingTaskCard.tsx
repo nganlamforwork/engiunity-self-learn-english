@@ -24,12 +24,14 @@ interface WritingTaskCardProps {
 
 export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
   const { id, name, topic, taskType, taskSubtype, source, difficulty, updatedAt, createdAt, illustrationImageUrl, attemptCount, inProgressAttemptId } = task;
+  const router = useRouter();
+  
+  console.log("Task attempt details:", { id, attemptCount, inProgressAttemptId });
   
   const sourceInfo = WRITING_TASK_SOURCE_BADGE[source];
   const [showPreview, setShowPreview] = React.useState(false);
   const [showPracticeMode, setShowPracticeMode] = React.useState(false);
   const [showResumeAlert, setShowResumeAlert] = React.useState(false);
-  const router = useRouter();
 
   const handleStartPractice = () => {
     if (inProgressAttemptId) {
@@ -104,7 +106,7 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
               variant="success"
               mode="subtle"
               className="w-full font-bold group"
-              onClick={() => router.push(`/learning/writing/test/${id}/history`)}
+              onClick={() => router.push(`/learning/writing/task/${id}/history`)}
               endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />}
             >
               Lịch sử làm

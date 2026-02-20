@@ -43,12 +43,6 @@ export const WritingTaskList: React.FC = () => {
 
   const tasks = data?.content || [];
   const totalPages = data?.totalPages || 0;
-  
-  React.useEffect(() => {
-    if (tasks.length > 0) {
-      console.log("Fetched tasks with attempt metadata:", tasks.map(t => ({ id: t.id, attemptCount: t.attemptCount })));
-    }
-  }, [tasks]);
 
   // Handle automatic preview discovery
   React.useEffect(() => {
