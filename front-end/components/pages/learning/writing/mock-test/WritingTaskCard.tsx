@@ -11,8 +11,10 @@ import { WritingTaskResponse } from "@/types/writing";
 import { format } from "date-fns";
 import { ArrowRight, BookOpen, Clock, Eye, Tag } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import React from "react";
 import { PracticeModeDialog } from "./PracticeModeDialog";
+import { ResumeAttemptAlertDialog } from "./ResumeAttemptAlertDialog";
 import { Task2Thumbnail } from "./Task2Thumbnail";
 import { TaskPreviewDialog } from "./TaskPreviewDialog";
 
@@ -21,11 +23,21 @@ interface WritingTaskCardProps {
 }
 
 export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
-  const { id, name, topic, taskType, taskSubtype, source, difficulty, updatedAt, createdAt, illustrationImageUrl } = task;
+  const { id, name, topic, taskType, taskSubtype, source, difficulty, updatedAt, createdAt, illustrationImageUrl, attemptCount, inProgressAttemptId } = task;
   
   const sourceInfo = WRITING_TASK_SOURCE_BADGE[source];
   const [showPreview, setShowPreview] = React.useState(false);
   const [showPracticeMode, setShowPracticeMode] = React.useState(false);
+  const [showResumeAlert, setShowResumeAlert] = React.useState(false);
+  const router = useRouter();
+
+  const handleStartPractice = () => {
+    if (inProgressAttemptId) {
+      setShowResumeAlert(true);
+    } else {
+      setShowPracticeMode(true);
+    }
+  };
 
   return (
     <>
@@ -81,19 +93,31 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
         <CardFooter className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <Button 
             variant="ghost" 
-            className="w-full font-bold group"
+            className="w-full group"
             onClick={() => setShowPreview(true)}
             startIcon={<Eye />}
           >
             Xem trước
           </Button>
-          <Button 
-            className="w-full font-bold group"
-            onClick={() => setShowPracticeMode(true)}
-            endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />}
-          >
-            Luyện tập
-          </Button>
+          {(attemptCount ?? 0) > 0 ? (
+            <Button 
+              variant="success"
+              mode="subtle"
+              className="w-full font-bold group"
+              onClick={() => router.push(`/learning/writing/test/${id}/history`)}
+              endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />}
+            >
+              Lịch sử làm
+            </Button>
+          ) : (
+            <Button 
+              className="w-full font-bold group"
+              onClick={handleStartPractice}
+              endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />}
+            >
+              Luyện tập
+            </Button>
+          )}
         </CardFooter>
       </Card>
 
@@ -101,7 +125,7 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
         task={task} 
         open={showPreview} 
         onOpenChange={setShowPreview} 
-        onBackToSelection={() => setShowPracticeMode(true)}
+        onBackToSelection={handleStartPractice}
       />
 
       <PracticeModeDialog
@@ -109,6 +133,14 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
         open={showPracticeMode}
         onOpenChange={setShowPracticeMode}
         onShowPreview={() => setShowPreview(true)}
+      />
+
+      <ResumeAttemptAlertDialog
+        taskId={id}
+        inProgressAttemptId={inProgressAttemptId || ""}
+        open={showResumeAlert}
+        onOpenChange={setShowResumeAlert}
+        onStartNew={() => setShowPracticeMode(true)}
       />
     </>
   );

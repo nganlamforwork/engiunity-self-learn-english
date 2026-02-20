@@ -14,7 +14,10 @@ import com.engiunity.modules.writing.entities.TaskSource;
 import com.engiunity.modules.writing.entities.TaskType;
 import com.engiunity.modules.writing.entities.WritingTask;
 import com.engiunity.modules.writing.entities.WritingTaskSubtype;
+import com.engiunity.modules.writing.repositories.WritingAttemptRepository;
 import com.engiunity.modules.writing.repositories.WritingTaskRepository;
+import com.engiunity.modules.writing.entities.WritingAttempt;
+import com.engiunity.modules.writing.entities.WritingAttemptStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -44,6 +47,7 @@ public class WritingTaskService {
     private final MongoTemplate mongoTemplate;
     private final WritingAIService writingAIService;
     private final AIUsageService aiUsageService;
+    private final WritingAttemptRepository attemptRepository;
 
     @Autowired(required = false)
     private ImageStorageService imageStorageService;
@@ -89,7 +93,14 @@ public class WritingTaskService {
         Query query = new Query(new Criteria().andOperator(andList.toArray(new Criteria[0])));
         long total = mongoTemplate.count(query, WritingTask.class);
         List<WritingTask> list = mongoTemplate.find(query.with(pageable), WritingTask.class);
-        return new PageImpl<>(list.stream().map(WritingTaskResponse::fromEntity).toList(), pageable, total);
+        
+        List<WritingTaskResponse> responses = list.stream().map(task -> {
+            WritingTaskResponse response = WritingTaskResponse.fromEntity(task);
+            populateAttemptMetadata(userId, response);
+            return response;
+        }).toList();
+
+        return new PageImpl<>(responses, pageable, total);
     }
 
     /**
@@ -110,7 +121,19 @@ public class WritingTaskService {
             throw new ResourceNotFoundException("Writing task not found (deleted)", ErrorCode.WRITING_TASK_NOT_FOUND);
         }
 
-        return WritingTaskResponse.fromEntity(task);
+        WritingTaskResponse response = WritingTaskResponse.fromEntity(task);
+        populateAttemptMetadata(userId, response);
+        return response;
+    }
+
+    private void populateAttemptMetadata(Long userId, WritingTaskResponse response) {
+        List<WritingAttempt> attempts = attemptRepository.findByUserIdAndTaskId(userId, response.getId());
+        response.setAttemptCount(attempts.size());
+        
+        attempts.stream()
+                .filter(a -> a.getStatus() == WritingAttemptStatus.IN_PROGRESS)
+                .findFirst()
+                .ifPresent(a -> response.setInProgressAttemptId(a.getId()));
     }
 
     /**

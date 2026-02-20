@@ -8,6 +8,7 @@ import { toast } from "sonner";
 export const attemptKeys = {
   all: ["writing-attempts"] as const,
   detail: (id: string) => [...attemptKeys.all, "detail", id] as const,
+  byTask: (taskId: string) => [...attemptKeys.all, "task", taskId] as const,
 };
 
 /**
@@ -82,5 +83,16 @@ export function useWritingAttempt(id: string | null) {
     queryKey: attemptKeys.detail(id ?? ""),
     queryFn: () => writingAttemptService.getAttempt(id!),
     enabled: !!id,
+  });
+}
+
+/**
+ * Hook to fetch attempts history for a specific task.
+ */
+export function useAttemptsByTask(taskId: string | null) {
+  return useQuery({
+    queryKey: attemptKeys.byTask(taskId ?? ""),
+    queryFn: () => writingAttemptService.getAttemptsByTaskId(taskId!),
+    enabled: !!taskId,
   });
 }

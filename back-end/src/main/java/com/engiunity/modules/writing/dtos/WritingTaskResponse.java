@@ -35,6 +35,10 @@ public class WritingTaskResponse {
     private Long deletedAt;
     private Long deletedBy;
 
+    // Added for UI tracking
+    private Integer attemptCount;
+    private String inProgressAttemptId;
+
     public static WritingTaskResponse fromEntity(WritingTask task) {
         return WritingTaskResponse.builder()
                 .id(task.getId())

@@ -85,6 +85,18 @@ public class WritingAttemptController {
     }
 
     /**
+     * Get all attempts for a specific task.
+     */
+    @GetMapping("/task/{taskId}")
+    public ResponseEntity<ApiResponse<java.util.List<WritingAttempt>>> getAttemptsByTaskId(
+            @PathVariable String taskId,
+            @CurrentUser User currentUser) {
+        log.info("User {} requesting attempts for task {}", currentUser.getId(), taskId);
+        java.util.List<WritingAttempt> attempts = writingAttemptService.getAttemptsByTaskId(currentUser.getId(), taskId);
+        return ResponseEntity.ok(ApiResponse.success("Attempts retrieved successfully", attempts));
+    }
+
+    /**
      * Request AI grading for a submitted attempt (Placeholder).
      */
     @PostMapping("/{id}/grade")

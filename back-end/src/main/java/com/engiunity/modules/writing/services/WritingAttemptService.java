@@ -117,6 +117,13 @@ public class WritingAttemptService {
     }
 
     /**
+     * Get all attempts for a specific task and user.
+     */
+    public java.util.List<WritingAttempt> getAttemptsByTaskId(Long userId, String taskId) {
+        return attemptRepository.findByUserIdAndTaskId(userId, taskId);
+    }
+
+    /**
      * AI Grading functionality (placeholder).
      */
     public WritingAttempt gradeAttempt(Long userId, String attemptId) {

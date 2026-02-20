@@ -1,15 +1,17 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Textarea } from "@/components/ui/textarea";
 import { getSubtypeLabel } from "@/lib/constants/writing-task-subtypes";
 import { cn } from "@/lib/utils";
 import { WritingTaskResponse } from "@/types/writing";
-import { BookOpen, Tag } from "lucide-react";
+import { BookOpen, Minus, Plus, Settings, Tag, Type } from "lucide-react";
 import Image from "next/image";
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 interface WritingPracticeWorkspaceProps {
   task: WritingTaskResponse;
@@ -39,6 +41,22 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
   isPaused
 }) => {
   const targetWords = task.taskType === "TASK_1" ? 150 : 250;
+  const [fontSize, setFontSize] = useState<number>(18);
+
+  // Load font size preference from localStorage
+  useEffect(() => {
+    const savedSize = localStorage.getItem("writing-editor-font-size");
+    if (savedSize) {
+      setFontSize(parseInt(savedSize, 10));
+    }
+  }, []);
+
+  // Save font size preference
+  const handleFontSizeChange = (newSize: number) => {
+    const clampedSize = Math.min(Math.max(newSize, 14), 32);
+    setFontSize(clampedSize);
+    localStorage.setItem("writing-editor-font-size", clampedSize.toString());
+  };
 
   return (
     <div className="flex-1 overflow-hidden h-[calc(100vh-64px)]">
@@ -117,8 +135,50 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
                 onClick={onDisabledClick}
               />
             )}
+            
+            {/* Floating Settings Button */}
+            <div className="absolute top-4 right-6 z-20">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="icon" className="h-10 w-10 rounded-full shadow-sm bg-secondary backdrop-blur-sm">
+                    <Settings className="h-5 w-5" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-56 p-4" align="end">
+                  <div className="space-y-4">
+                    <div className="font-semibold text-sm flex items-center gap-2">
+                       <Type className="h-4 w-4 text-primary" />
+                       Cỡ chữ soạn thảo
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <Button 
+                        variant="outline" 
+                        size="icon" 
+                        onClick={() => handleFontSizeChange(fontSize - 2)}
+                        disabled={fontSize <= 14}
+                      >
+                        <Minus className="h-4 w-4" />
+                      </Button>
+                      <div className="flex-1 text-center font-bold text-lg">
+                        {fontSize} px
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="icon" 
+                        onClick={() => handleFontSizeChange(fontSize + 2)}
+                        disabled={fontSize >= 32}
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+
             <Textarea
-              className="flex-1 resize-none border-none focus-visible:ring-0 p-8 pt-10 text-lg leading-relaxed bg-transparent font-medium"
+              className="flex-1 resize-none border-none focus-visible:ring-0 px-8 pt-16 pb-8 bg-transparent font-medium"
+              style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}
               placeholder={
                 isPaused ? "Bài làm đang tạm dừng. Bấm tiếp tục để viết tiếp..." :
                 (!hasStarted ? "Bấm Bắt đầu để làm bài..." : "Bắt đầu viết bài của bạn ở đây...")
@@ -130,9 +190,10 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
             />
 
             {/* Word Count Indicator */}
-            <div className="flex items-center justify-end px-6 py-4 border-t bg-background backdrop-blur-sm">
+            <div className="flex items-center justify-end px-6 py-4 border-t bg-background backdrop-blur-sm gap-2">
+                 <span>{wordCountStatus.label}</span>
                <div className={cn(
-                 "flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold transition-all",
+                 "flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold transition-all border",
                  wordCountStatus.color
                )}>
                  {wordCountStatus.icon}

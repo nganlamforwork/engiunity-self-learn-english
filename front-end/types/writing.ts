@@ -42,6 +42,8 @@ export interface WritingTaskResponse {
   notes: string | null;
   deletedAt: number | null;
   deletedBy: number | null;
+  attemptCount?: number;
+  inProgressAttemptId?: string;
 }
 
 /** Admin create SYSTEM task request */

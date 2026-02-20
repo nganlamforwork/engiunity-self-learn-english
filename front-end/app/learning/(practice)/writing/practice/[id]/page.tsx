@@ -7,7 +7,6 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle
@@ -17,7 +16,7 @@ import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { useTimer } from "@/hooks/use-timer";
 import { countWords, getWordCountStatus } from "@/lib/writing-utils";
 import { WritingAttemptSubmitRequest } from "@/types/writing";
-import { AlertTriangle, CheckCircle, Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -224,37 +223,38 @@ export default function WritingPracticePage() {
       />
 
       {/* Submission Dialog */}
-      <Dialog open={showSubmitDialog} onOpenChange={isSubmitting ? undefined : setShowSubmitDialog}>
-        <DialogContent className="sm:max-w-[420px] text-center">
-          <DialogHeader>
-            <DialogTitle className="flex justify-center">
-              {isSubmitting ? (
-                <Loader2 className="w-12 h-12 animate-spin text-primary" />
-              ) : submitSuccess ? (
-                <CheckCircle className="w-12 h-12 text-success" />
-              ) : (
-                <AlertTriangle className="w-12 h-12 text-destructive" />
-              )}
-            </DialogTitle>
+      <Dialog open={showSubmitDialog} onOpenChange={isSubmitting ? undefined : setShowSubmitDialog} >
+        <DialogContent variant="success">
+          <DialogHeader className="border-0">
             <DialogTitle className="text-xl">
               {isSubmitting ? "Đang nộp bài..." : submitSuccess ? "Nộp bài thành công!" : "Lỗi khi nộp bài"}
             </DialogTitle>
-            <DialogDescription>
+          </DialogHeader>
+          <DialogBody>
               {isSubmitting 
                 ? "Hệ thống đang lưu lại bài viết của bạn. Vui lòng không tắt trình duyệt."
                 : submitSuccess 
-                ? "Bài viết của bạn đã được gửi. Bạn có thể xem kết quả ngay bây giờ."
+                ? "Bài viết của bạn đã được nộp thành công, tuy nhiên bài của bạn chưa được AI chấm điểm. Bạn có muốn chấm điểm luôn không?"
                 : "Đã xảy ra lỗi trong quá trình kết nối. Vui lòng thử nộp lại."}
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="sm:justify-center mt-4">
+          </DialogBody>
+          <DialogFooter className="border-0">
+            <Button
+              variant="outline" 
+              disabled={isSubmitting}
+              onClick={() => {
+                window.close();
+                router.push("/learning/writing");
+              }}
+            >
+              Để sau
+            </Button>
             {submitSuccess ? (
               <Button 
                 onClick={() => router.push(`/learning/writing/result/${attemptId}`)}
                 className="font-bold px-8"
+                variant="success"
               >
-                Xem kết quả
+                Chấm và xem kết quả
               </Button>
             ) : !isSubmitting && (
               <Button onClick={handleSubmit} className="font-bold px-8">

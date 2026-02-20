@@ -46,6 +46,14 @@ class WritingAttemptService {
     const response = await apiClient.get(`${this.baseUrl}/${id}`);
     return response.data.data;
   }
+
+  /**
+   * Get all attempts for a specific task.
+   */
+  async getAttemptsByTaskId(taskId: string): Promise<WritingAttempt[]> {
+    const response = await apiClient.get(`${this.baseUrl}/task/${taskId}`);
+    return response.data.data;
+  }
 }
 
 export const writingAttemptService = new WritingAttemptService();
