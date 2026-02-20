@@ -6,7 +6,7 @@ import { Pencil } from "lucide-react";
 
 export default function WritingPracticeTestPage() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="space-y-6">
       <PageHeader
         title="Làm bài tập Writing"
         description="Danh sách các bài tập writing dành cho bạn luyện tập."
