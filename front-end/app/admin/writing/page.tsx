@@ -51,6 +51,8 @@ export default function AdminWritingPage() {
     sort: "createdAt,desc",
     source: filters.source,
     taskType: filters.taskType,
+    taskSubtype: filters.taskSubtype,
+    difficulty: filters.difficulty,
     searchBody: filters.searchBody,
     search: filters.search,
     includeDeleted: filters.includeDeleted,

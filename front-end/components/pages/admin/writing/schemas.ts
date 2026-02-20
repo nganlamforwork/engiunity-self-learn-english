@@ -13,7 +13,8 @@ export const writingTaskSchema = z
   .object({
     body: z.string().min(1, "Nội dung đề thi là bắt buộc").max(10000),
     taskType: z.enum(["TASK_1", "TASK_2"]),
-    topic: z.string().min(1, "Chủ đề là bắt buộc").max(100),
+    taskSubtype: z.string().optional().default("UNKNOWN"),
+    topic: z.string().max(100).optional(),
     name: z.string().max(200).optional(),
     subtopic: z.string().max(100).optional(),
     /** Pending file or URL; resolved to illustrationImageUrl on submit. */

@@ -33,8 +33,9 @@ import {
   useCreateWritingTask,
   useUpdateWritingTaskMetadata,
 } from "@/hooks/features/use-admin-writing-tasks";
+import { TASK_1_SUBTYPES, TASK_2_SUBTYPES, WRITING_TASK_SUBTYPES } from "@/lib/constants/writing-task-subtypes";
 import { adminWritingService } from "@/lib/services/admin-writing-service";
-import type { TaskType, WritingTaskDifficulty, WritingTaskResponse } from "@/types/writing";
+import type { TaskType, WritingTaskDifficulty, WritingTaskResponse, WritingTaskSubtype } from "@/types/writing";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -67,6 +68,7 @@ export function AdminWritingTaskDialog({
     defaultValues: {
       body: "",
       taskType: "TASK_2",
+      taskSubtype: "UNKNOWN",
       topic: "",
       name: "",
       subtopic: "",
@@ -85,6 +87,7 @@ export function AdminWritingTaskDialog({
     if (task) {
       form.reset({
         taskType: task.taskType,
+        taskSubtype: task.taskSubtype ?? "UNKNOWN",
         name: task.name ?? "",
         body: task.body ?? "",
         topic: task.topic ?? "",
@@ -100,6 +103,7 @@ export function AdminWritingTaskDialog({
       form.reset({
         body: "",
         taskType: "TASK_2",
+        taskSubtype: "UNKNOWN",
         topic: "",
         name: "",
         subtopic: "",
@@ -139,10 +143,11 @@ export function AdminWritingTaskDialog({
         id: task.id,
         body: {
           taskType: values.taskType,
+          taskSubtype: values.taskSubtype as WritingTaskSubtype,
           name: values.name?.trim() || undefined,
           body: values.body.trim(),
           illustrationImageUrl,
-          topic: values.topic.trim(),
+          topic: values.topic?.trim() || "",
           subtopic: values.subtopic?.trim() || undefined,
           difficulty: values.difficulty as WritingTaskDifficulty || undefined,
           sourceLabel: values.sourceLabel?.trim() || undefined,
@@ -155,11 +160,12 @@ export function AdminWritingTaskDialog({
         const formData = new FormData();
         formData.append("body", values.body.trim());
         formData.append("taskType", values.taskType);
-        formData.append("topic", values.topic.trim());
+        if (values.topic?.trim()) formData.append("topic", values.topic.trim());
         
         if (values.name?.trim()) formData.append("name", values.name.trim());
         if (values.subtopic?.trim()) formData.append("subtopic", values.subtopic.trim());
         if (values.difficulty) formData.append("difficulty", values.difficulty);
+        if (values.taskSubtype) formData.append("taskSubtype", values.taskSubtype);
         if (values.sourceLabel?.trim()) formData.append("sourceLabel", values.sourceLabel.trim());
         if (values.notes?.trim()) formData.append("notes", values.notes.trim());
         formData.append("illustration", values.illustration.file);
@@ -171,7 +177,8 @@ export function AdminWritingTaskDialog({
           body: {
             body: values.body.trim(),
             taskType: values.taskType as TaskType,
-            topic: values.topic.trim(),
+            taskSubtype: values.taskSubtype as WritingTaskSubtype,
+            topic: values.topic?.trim() || "",
             name: values.name?.trim() || undefined,
             subtopic: values.subtopic?.trim() || undefined,
             illustrationImageUrl: values.illustration?.url?.trim() || undefined,
@@ -204,36 +211,73 @@ export function AdminWritingTaskDialog({
             className="flex flex-col flex-1 min-h-0"
           >
             <DialogBody className="flex-1 min-h-0 overflow-y-auto space-y-4 pb-4">
-              <FormField
-                control={form.control}
-                name="taskType"
-                required
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Loại đề</FormLabel>
-                    <Select 
-                      onValueChange={field.onChange} 
-                      value={field.value}
-                      disabled={isEdit}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="h-10">
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="TASK_1">Task 1</SelectItem>
-                        <SelectItem value="TASK_2">Task 2</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="taskType"
+                  required
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Loại đề</FormLabel>
+                      <Select 
+                        onValueChange={(v) => {
+                          field.onChange(v);
+                          form.setValue("taskSubtype", "UNKNOWN");
+                        }} 
+                        value={field.value}
+                        disabled={isEdit}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="h-10">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="TASK_1">Task 1</SelectItem>
+                          <SelectItem value="TASK_2">Task 2</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="taskSubtype"
+                  render={({ field }) => {
+                    const currentTaskType = form.watch("taskType");
+                    const currentSubtypes = currentTaskType === "TASK_1" ? TASK_1_SUBTYPES : TASK_2_SUBTYPES;
+
+                    return (
+                      <FormItem>
+                        <FormLabel>Kiểu bài viết (Subtype)</FormLabel>
+                        <Select 
+                          onValueChange={field.onChange} 
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="h-10">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="UNKNOWN">Chưa chọn</SelectItem>
+                            {currentSubtypes.map(key => (
+                               <SelectItem key={key} value={key}>
+                                 {WRITING_TASK_SUBTYPES[key].label.vi}
+                               </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+              </div>
               <FormField
                 control={form.control}
                 name="topic"
-                required
                 render={({ field }) => {
                   const ctx = useFormContext<WritingTaskFormValues>();
                   return (

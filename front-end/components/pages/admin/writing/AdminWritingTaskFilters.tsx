@@ -5,25 +5,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { TASK_1_SUBTYPES, TASK_2_SUBTYPES, WRITING_TASK_SUBTYPES } from "@/lib/constants/writing-task-subtypes";
 import { cn } from "@/lib/utils";
 import type { AdminWritingTaskFilter } from "@/types/admin-writing";
+import type { WritingTaskDifficulty, WritingTaskSubtype } from "@/types/writing";
 import { AnimatePresence, motion } from "framer-motion";
 import { Filter, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 type SourceOption = "ALL" | "SYSTEM" | "USER" | "AI";
 type TaskTypeOption = "ALL" | "TASK_1" | "TASK_2";
+type DifficultyOption = "ALL" | WritingTaskDifficulty;
+type SubtypeOptionFilter = "ALL" | WritingTaskSubtype;
 
 interface LocalFilterState {
   source: SourceOption;
   taskType: TaskTypeOption;
+  taskSubtype: SubtypeOptionFilter;
+  difficulty: DifficultyOption;
   searchBody: string;
   search: string;
   includeDeleted: boolean;
@@ -31,8 +37,10 @@ interface LocalFilterState {
 
 function toApplied(local: LocalFilterState): AdminWritingTaskFilter {
   return {
-    source: local.source === "ALL" ? undefined : local.source,
-    taskType: local.taskType === "ALL" ? undefined : local.taskType,
+    source: local.source === "ALL" ? undefined : (local.source as any),
+    taskType: local.taskType === "ALL" ? undefined : (local.taskType as any),
+    taskSubtype: local.taskSubtype === "ALL" ? undefined : (local.taskSubtype as any),
+    difficulty: local.difficulty === "ALL" ? undefined : (local.difficulty as any),
     searchBody: local.searchBody.trim() || undefined,
     search: local.search.trim() || undefined,
     includeDeleted: local.includeDeleted || undefined,
@@ -43,6 +51,8 @@ function fromApplied(applied: AdminWritingTaskFilter): LocalFilterState {
   return {
     source: (applied.source as SourceOption) ?? "ALL",
     taskType: (applied.taskType as TaskTypeOption) ?? "ALL",
+    taskSubtype: (applied.taskSubtype as SubtypeOptionFilter) ?? "ALL",
+    difficulty: (applied.difficulty as DifficultyOption) ?? "ALL",
     searchBody: applied.searchBody ?? "",
     search: applied.search ?? "",
     includeDeleted: applied.includeDeleted ?? false,
@@ -70,7 +80,15 @@ export function AdminWritingTaskFilters({
   };
 
   const handleClear = () => {
-    setLocalFilters({ source: "ALL", taskType: "ALL", searchBody: "", search: "", includeDeleted: false });
+    setLocalFilters({ 
+      source: "ALL", 
+      taskType: "ALL", 
+      taskSubtype: "ALL",
+      difficulty: "ALL",
+      searchBody: "", 
+      search: "", 
+      includeDeleted: false 
+    });
     onFilterChange({});
   };
 
@@ -80,6 +98,8 @@ export function AdminWritingTaskFilters({
   const activeAdvancedCount =
     (localFilters.source !== "ALL" ? 1 : 0) +
     (localFilters.taskType !== "ALL" ? 1 : 0) +
+    (localFilters.taskSubtype !== "ALL" ? 1 : 0) +
+    (localFilters.difficulty !== "ALL" ? 1 : 0) +
     (localFilters.searchBody.trim() ? 1 : 0) +
     (localFilters.search.trim() ? 1 : 0) +
     (localFilters.includeDeleted ? 1 : 0);
@@ -192,7 +212,7 @@ export function AdminWritingTaskFilters({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-secondary/20 border border-border/50">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-secondary/20 border border-border/50">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground ml-1">
                   Nguồn
@@ -232,6 +252,63 @@ export function AdminWritingTaskFilters({
                     <SelectItem value="ALL">Tất cả</SelectItem>
                     <SelectItem value="TASK_1">Task 1</SelectItem>
                     <SelectItem value="TASK_2">Task 2</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground ml-1">
+                  Kiểu bài viết (Subtype)
+                </label>
+                <Select
+                  value={localFilters.taskSubtype}
+                  onValueChange={(val) =>
+                    setLocalFilters((prev) => ({ ...prev, taskSubtype: val as SubtypeOptionFilter }))
+                  }
+                >
+                  <SelectTrigger className="h-10 bg-background">
+                    <SelectValue placeholder="Tất cả kiểu bài" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">Tất cả kiểu bài</SelectItem>
+                    <SelectItem value="UNKNOWN">Chưa chọn</SelectItem>
+                    {localFilters.taskType === "ALL" ? (
+                      Object.keys(WRITING_TASK_SUBTYPES)
+                        .filter(k => k !== "UNKNOWN")
+                        .map(key => (
+                          <SelectItem key={key} value={key}>
+                            {WRITING_TASK_SUBTYPES[key as WritingTaskSubtype].label.vi}
+                          </SelectItem>
+                        ))
+                    ) : (
+                      (localFilters.taskType === "TASK_1" ? TASK_1_SUBTYPES : TASK_2_SUBTYPES).map(key => (
+                        <SelectItem key={key} value={key}>
+                          {WRITING_TASK_SUBTYPES[key].label.vi}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground ml-1">
+                  Độ khó
+                </label>
+                <Select
+                  value={localFilters.difficulty}
+                  onValueChange={(val) =>
+                    setLocalFilters((prev) => ({ ...prev, difficulty: val as DifficultyOption }))
+                  }
+                >
+                  <SelectTrigger className="h-10 bg-background">
+                    <SelectValue placeholder="Tất cả độ khó" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">Tất cả độ khó</SelectItem>
+                    <SelectItem value="EASY">Dễ (Easy)</SelectItem>
+                    <SelectItem value="MEDIUM">Trung bình (Medium)</SelectItem>
+                    <SelectItem value="HARD">Khó (Hard)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

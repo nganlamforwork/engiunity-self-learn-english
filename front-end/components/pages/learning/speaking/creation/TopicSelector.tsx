@@ -74,7 +74,6 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
             isForm ? "text-sm font-medium text-foreground" : "text-xs font-semibold text-foreground"
           )}>
             Chủ đề chính
-            <span className="text-destructive">*</span>
           </label>
           <Popover open={openTopic} onOpenChange={setOpenTopic}>
             <PopoverTrigger asChild>

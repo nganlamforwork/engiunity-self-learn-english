@@ -2,6 +2,7 @@ package com.engiunity.modules.writing.dtos;
 
 import com.engiunity.modules.writing.entities.TaskType;
 import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
+import com.engiunity.modules.writing.entities.WritingTaskSubtype;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +21,8 @@ import lombok.NoArgsConstructor;
 public class AdminUpdateWritingTaskRequest {
 
     private TaskType taskType;
+
+    private WritingTaskSubtype taskSubtype;
 
     @Size(max = 200)
     private String name;

@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/table";
 import { displayName } from "@/lib/admin-writing-utils";
 import { WRITING_TASK_SOURCE_BADGE } from "@/lib/constants/writing-source-badges";
+import { getSubtypeLabel } from "@/lib/constants/writing-task-subtypes";
 import { cn } from "@/lib/utils";
 import type { AdminWritingTaskFilter } from "@/types/admin-writing";
 import type { WritingTaskResponse } from "@/types/writing";
@@ -76,13 +77,14 @@ export function AdminWritingTaskTable({
 }: AdminWritingTaskTableProps) {
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
     taskType: true,
+    taskSubtype: true,
     topic: true,
     subtopic: true,
     difficulty: true,
-    sourceLabel: true,
+    sourceLabel: false,
     createdAt: true,
-    deletedAt: true,
-    deletedBy: true,
+    deletedAt: false,
+    deletedBy: false,
   });
 
   const toggleColumn = (key: string) => {
@@ -94,6 +96,7 @@ export function AdminWritingTaskTable({
     { key: "name", label: "Tên", required: true },
     { key: "sourceType", label: "Loại nguồn", required: true },
     { key: "taskType", label: "Loại", required: true },
+    { key: "taskSubtype", label: "Kiểu bài" },
     { key: "topic", label: "Chủ đề" },
     { key: "subtopic", label: "Chủ đề phụ" },
     { key: "difficulty", label: "Độ khó" },
@@ -163,6 +166,7 @@ export function AdminWritingTaskTable({
             <TableHead className="font-bold py-4 min-w-[200px]">Tên</TableHead>
             <TableHead className="font-bold whitespace-nowrap">Loại nguồn</TableHead>
             <TableHead className="font-bold whitespace-nowrap">Loại</TableHead>
+            {visibleColumns.taskSubtype && <TableHead className="font-bold whitespace-nowrap">Kiểu bài</TableHead>}
             {visibleColumns.topic && <TableHead className="font-bold whitespace-nowrap">Chủ đề</TableHead>}
             {visibleColumns.subtopic && <TableHead className="font-bold whitespace-nowrap">Chủ đề phụ</TableHead>}
             {visibleColumns.difficulty && <TableHead className="font-bold whitespace-nowrap">Độ khó</TableHead>}
@@ -246,6 +250,11 @@ export function AdminWritingTaskTable({
                     {task.taskType === "TASK_1" ? "Task 1" : "Task 2"}
                   </Badge>
                 </TableCell>
+                {visibleColumns.taskSubtype && (
+                  <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                    {getSubtypeLabel(task.taskSubtype)}
+                  </TableCell>
+                )}
                 {visibleColumns.topic && (
                   <TableCell className="text-sm max-w-[140px] truncate" title={task.topic}>
                     {task.topic || "—"}

@@ -2,6 +2,7 @@ package com.engiunity.modules.writing.dtos;
 
 import com.engiunity.modules.writing.entities.TaskType;
 import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
+import com.engiunity.modules.writing.entities.WritingTaskSubtype;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -23,14 +24,15 @@ public class AdminCreateWritingTaskRequest {
     @NotNull(message = "Task type is required (TASK_1 or TASK_2)")
     private TaskType taskType;
 
+    private WritingTaskSubtype taskSubtype;
+
     @Size(max = 200)
     private String name;
 
     @Size(max = 2048)
     private String illustrationImageUrl;
 
-    @NotBlank(message = "Topic is required")
-    @Size(min = 1, max = 100)
+    @Size(max = 100)
     private String topic;
 
     @Size(max = 100)

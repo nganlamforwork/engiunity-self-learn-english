@@ -11,6 +11,7 @@ import com.engiunity.modules.writing.dtos.WritingTaskResponse;
 import com.engiunity.modules.writing.entities.TaskSource;
 import com.engiunity.modules.writing.entities.TaskType;
 import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
+import com.engiunity.modules.writing.entities.WritingTaskSubtype;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -58,10 +59,11 @@ public class AdminWritingTaskController {
     public ResponseEntity<ApiResponse<WritingTaskResponse>> createWithMultipart(
             @RequestPart("body") String body,
             @RequestParam("taskType") TaskType taskType,
-            @RequestPart("topic") String topic,
+            @RequestPart(value = "topic", required = false) String topic,
             @RequestPart(value = "name", required = false) String name,
             @RequestPart(value = "subtopic", required = false) String subtopic,
             @RequestParam(value = "difficulty", required = false) WritingTaskDifficulty difficulty,
+            @RequestParam(value = "taskSubtype", required = false) WritingTaskSubtype taskSubtype,
             @RequestPart(value = "sourceLabel", required = false) String sourceLabel,
             @RequestPart(value = "notes", required = false) String notes,
             @RequestPart(value = "illustrationImageUrl", required = false) String illustrationImageUrl,
@@ -75,6 +77,7 @@ public class AdminWritingTaskController {
                 .name(trimOrNull(name))
                 .subtopic(trimOrNull(subtopic))
                 .difficulty(difficulty)
+                .taskSubtype(taskSubtype)
                 .sourceLabel(trimOrNull(sourceLabel))
                 .notes(trimOrNull(notes))
                 .illustrationImageUrl(trimOrNull(illustrationImageUrl))
@@ -102,11 +105,13 @@ public class AdminWritingTaskController {
             @PageableDefault(size = 20, sort = "createdAt") Pageable pageable,
             @RequestParam(required = false) TaskSource source,
             @RequestParam(required = false) TaskType taskType,
+            @RequestParam(required = false) WritingTaskSubtype taskSubtype,
+            @RequestParam(required = false) WritingTaskDifficulty difficulty,
             @RequestParam(required = false) String searchBody,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "false") boolean includeDeleted,
             @CurrentUser User currentUser) {
-        Page<WritingTaskResponse> page = writingTaskService.listTasks(pageable, source, taskType, searchBody, search, includeDeleted, currentUser);
+        Page<WritingTaskResponse> page = writingTaskService.listTasks(pageable, source, taskType, taskSubtype, difficulty, searchBody, search, includeDeleted, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Tasks retrieved successfully", page));
     }
 
@@ -126,11 +131,11 @@ public class AdminWritingTaskController {
      * Cannot change body, taskType, topic, illustrationImageUrl, etc.
      */
     @PatchMapping("/{id}")
-    public ResponseEntity<ApiResponse<WritingTaskResponse>> updateMetadata(
+    public ResponseEntity<ApiResponse<WritingTaskResponse>> update(
             @PathVariable String id,
             @Valid @RequestBody AdminUpdateWritingTaskRequest request,
             @CurrentUser User currentUser) {
-        WritingTaskResponse updated = writingTaskService.updateTaskMetadata(id, request, currentUser);
+        WritingTaskResponse updated = writingTaskService.updateTask(id, request, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Task updated successfully", updated));
     }
 

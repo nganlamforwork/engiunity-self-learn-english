@@ -4,6 +4,7 @@ import com.engiunity.modules.writing.entities.TaskSource;
 import com.engiunity.modules.writing.entities.TaskType;
 import com.engiunity.modules.writing.entities.WritingTask;
 import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
+import com.engiunity.modules.writing.entities.WritingTaskSubtype;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,6 +20,7 @@ public class WritingTaskResponse {
     private String id;
     private TaskSource source;
     private TaskType taskType;
+    private WritingTaskSubtype taskSubtype;
     private String name;
     private String body;
     private String illustrationImageUrl;
@@ -39,6 +41,7 @@ public class WritingTaskResponse {
                 .id(task.getId())
                 .source(task.getSource())
                 .taskType(task.getTaskType())
+                .taskSubtype(task.getTaskSubtype())
                 .name(task.getName())
                 .body(task.getBody())
                 .illustrationImageUrl(task.getIllustrationImageUrl())

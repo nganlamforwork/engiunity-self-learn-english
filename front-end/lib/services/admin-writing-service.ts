@@ -2,8 +2,10 @@ import { apiClient } from "@/lib/api-client";
 import type {
   AdminCreateWritingTaskRequest,
   AdminUpdateWritingTaskRequest,
+  WritingTaskDifficulty,
   WritingTaskPageResponse,
   WritingTaskResponse,
+  WritingTaskSubtype,
 } from "@/types/writing";
 
 export interface AdminWritingListParams {
@@ -18,6 +20,10 @@ export interface AdminWritingListParams {
   searchBody?: string;
   /** Search in name, topic, subtopic (combined) */
   search?: string;
+  /** Filter by task subtype. Omit = all */
+  taskSubtype?: WritingTaskSubtype;
+  /** Filter by difficulty. Omit = all */
+  difficulty?: WritingTaskDifficulty;
   /** Include soft-deleted tasks in the result */
   includeDeleted?: boolean;
 }
@@ -35,6 +41,8 @@ export const adminWritingService = {
     if (params?.taskType) searchParams.set("taskType", params.taskType);
     if (params?.searchBody?.trim()) searchParams.set("searchBody", params.searchBody.trim());
     if (params?.search?.trim()) searchParams.set("search", params.search.trim());
+    if (params?.taskSubtype) searchParams.set("taskSubtype", params.taskSubtype);
+    if (params?.difficulty) searchParams.set("difficulty", params.difficulty);
     if (params?.includeDeleted) searchParams.set("includeDeleted", "true");
     const query = searchParams.toString();
     const res = await apiClient.get<{ data: WritingTaskPageResponse; message?: string }>(

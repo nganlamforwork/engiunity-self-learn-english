@@ -30,6 +30,9 @@ public class WritingTask {
     @Indexed
     private TaskType taskType;
 
+    @Indexed
+    private WritingTaskSubtype taskSubtype;
+
     private String name;
     private String body;
     private String illustrationImageUrl;
