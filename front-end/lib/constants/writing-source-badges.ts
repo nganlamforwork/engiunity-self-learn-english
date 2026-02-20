@@ -6,7 +6,7 @@ export const WRITING_TASK_SOURCE_BADGE: Record<
   TaskSource,
   { variant: SourceVariant; label: string }
 > = {
-  SYSTEM: { variant: "system", label: "System" },
+  SYSTEM: { variant: "system", label: "Hệ thống" },
   AI: { variant: "ai", label: "AI" },
-  USER: { variant: "user", label: "User" },
+  USER: { variant: "user", label: "Chính bạn" },
 };

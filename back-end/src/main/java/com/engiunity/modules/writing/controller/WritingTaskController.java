@@ -74,9 +74,6 @@ public class WritingTaskController {
             @Valid @RequestBody com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest request,
             @CurrentUser User currentUser) {
         log.info("User {} creating personal writing task: {}", currentUser.getId(), request.getTopic());
-        if (request.getTaskSubtype() == null || request.getTaskSubtype() == WritingTaskSubtype.UNKNOWN) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Task subtype is required");
-        }
         WritingTaskResponse response = writingTaskService.createTask(currentUser.getId(), request);
         return ResponseEntity.ok(ApiResponse.success("Task created successfully", response));
     }
@@ -97,19 +94,6 @@ public class WritingTaskController {
             @RequestPart(value = "illustration", required = false) MultipartFile illustrationFile,
             @CurrentUser User currentUser) {
         log.info("User {} creating personal writing task with multipart: {}", currentUser.getId(), topic);
-        
-        if (topic == null || topic.isBlank()) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Topic is required");
-        }
-        if (taskSubtype == null || taskSubtype == WritingTaskSubtype.UNKNOWN) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Task subtype is required");
-        }
-        if (taskType == null) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Task type is required");
-        }
-        if (body == null || body.isBlank()) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Body is required");
-        }
         
         AdminCreateWritingTaskRequest request = AdminCreateWritingTaskRequest.builder()
                 .body(body != null ? body : "")

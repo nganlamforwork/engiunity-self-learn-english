@@ -16,6 +16,7 @@ export type WritingTaskDifficulty = "EASY" | "MEDIUM" | "HARD";
 /** Filter for searching writing tasks */
 export interface WritingTaskFilter {
   source?: TaskSource;
+  sources?: TaskSource[];
   taskType?: TaskType;
   taskSubtype?: WritingTaskSubtype;
   difficulty?: WritingTaskDifficulty;

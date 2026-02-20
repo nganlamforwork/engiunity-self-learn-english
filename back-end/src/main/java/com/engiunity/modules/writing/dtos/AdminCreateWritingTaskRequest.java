@@ -33,7 +33,6 @@ public class AdminCreateWritingTaskRequest {
     @Size(max = 2048)
     private String illustrationImageUrl;
 
-    @NotBlank(message = "Topic is required")
     @Size(max = 100)
     private String topic;
 

@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { WRITING_TASK_SOURCE_BADGE } from '@/lib/constants/writing-source-badges';
 import { TASK_1_SUBTYPES, TASK_2_SUBTYPES, WRITING_TASK_SUBTYPES } from '@/lib/constants/writing-task-subtypes';
 import { cn } from '@/lib/utils';
 import { WritingTaskDifficulty, WritingTaskFilter } from '@/types/writing';
@@ -114,21 +113,6 @@ export const WritingTaskFilters: React.FC<WritingTaskFiltersProps> = ({
           </Select>
 
 
-          {/* Source Filter */}
-          <Select 
-            value={localFilters.source || 'all'} 
-            onValueChange={(val) => handleInputChange('source', val)}
-          >
-            <SelectTrigger className="w-full sm:w-[150px] h-10">
-              <SelectValue placeholder="Nguồn đề" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tất cả nguồn</SelectItem>
-              {Object.entries(WRITING_TASK_SOURCE_BADGE).map(([value, info]) => (
-                <SelectItem key={value} value={value}>{info.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
           {/* Advanced Filter Toggle */}
           <Button 
             variant={showAdvanced ? "secondary" : "outline"}

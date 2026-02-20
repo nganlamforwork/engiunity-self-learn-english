@@ -54,11 +54,12 @@ const manualWritingTaskSchema = z
     taskSubtype: z.string().refine((val) => val !== "UNKNOWN", {
       message: "Vui lòng chọn kiểu bài viết",
     }),
-    topic: z.string().min(1, "Chủ đề là bắt buộc").max(100),
+    topic: z.string().max(100).optional(),
     name: z.string().max(200).optional(),
     subtopic: z.string().max(100).optional(),
     illustration: illustrationValueSchema,
     difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
+    sourceLabel: z.string().max(100).optional(),
     notes: z.string().max(500).optional(),
   })
   .refine(
@@ -98,6 +99,7 @@ export function CreateManualDialog({
       subtopic: "",
       illustration: null,
       difficulty: "MEDIUM",
+      sourceLabel: "",
       notes: "",
     },
   });
@@ -119,6 +121,7 @@ export function CreateManualDialog({
           ? { url: task.illustrationImageUrl!.trim() }
           : null,
         difficulty: task.difficulty ?? "MEDIUM",
+        sourceLabel: task.sourceLabel ?? "",
         notes: task.notes ?? "",
       });
     } else {
@@ -131,6 +134,7 @@ export function CreateManualDialog({
         subtopic: "",
         illustration: null,
         difficulty: "MEDIUM",
+        sourceLabel: "",
         notes: "",
       });
     }
@@ -153,9 +157,10 @@ export function CreateManualDialog({
           taskSubtype: values.taskSubtype as WritingTaskSubtype,
           name: values.name?.trim() || undefined,
           body: values.body.trim(),
-          topic: values.topic.trim(),
+          topic: values.topic?.trim() || undefined,
           subtopic: values.subtopic?.trim() || undefined,
           difficulty: values.difficulty as WritingTaskDifficulty || undefined,
+          sourceLabel: values.sourceLabel?.trim() || undefined,
           notes: values.notes?.trim() || undefined,
           illustrationImageUrl: values.illustration?.url?.trim() || (values.illustration?.file ? undefined : ""),
         },
@@ -166,11 +171,12 @@ export function CreateManualDialog({
         const formData = new FormData();
         formData.append("body", values.body.trim());
         formData.append("taskType", values.taskType);
-        formData.append("topic", values.topic.trim());
+        formData.append("topic", values.topic?.trim() || "");
         if (values.name?.trim()) formData.append("name", values.name.trim());
         if (values.subtopic?.trim()) formData.append("subtopic", values.subtopic.trim());
         if (values.difficulty) formData.append("difficulty", values.difficulty);
         if (values.taskSubtype) formData.append("taskSubtype", values.taskSubtype);
+        if (values.sourceLabel?.trim()) formData.append("sourceLabel", values.sourceLabel.trim());
         if (values.notes?.trim()) formData.append("notes", values.notes.trim());
         formData.append("illustration", values.illustration.file);
 
@@ -180,11 +186,12 @@ export function CreateManualDialog({
           body: values.body.trim(),
           taskType: values.taskType as TaskType,
           taskSubtype: values.taskSubtype as WritingTaskSubtype,
-          topic: values.topic.trim(),
+          topic: values.topic?.trim() || "",
           name: values.name?.trim() || undefined,
           subtopic: values.subtopic?.trim() || undefined,
           illustrationImageUrl: values.illustration?.url?.trim() || undefined,
           difficulty: values.difficulty as WritingTaskDifficulty || undefined,
+          sourceLabel: values.sourceLabel?.trim() || undefined,
           notes: values.notes?.trim() || undefined,
         });
       }
@@ -281,7 +288,7 @@ export function CreateManualDialog({
                   return (
                     <FormItem>
                       <TopicSelector
-                        label="Chủ đề chính"
+                        label="Chủ đề"
                         variant="form"
                         topicValue={field.value}
                         subtopicValue={ctx.watch("subtopic") ?? ""}
@@ -343,6 +350,9 @@ export function CreateManualDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Nội dung đề bài</FormLabel>
+                    <p className="text-xs text-muted-foreground mb-1">
+                      Có thể xuống dòng (đoạn văn). Hiển thị theo thứ tự: ảnh minh họa (nếu có) → nội dung.
+                    </p>
                     <FormControl>
                       <Textarea
                         placeholder="Nhập yêu cầu của đề bài..."
@@ -361,17 +371,18 @@ export function CreateManualDialog({
                   name="difficulty"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Độ khó mong muốn</FormLabel>
+                      <FormLabel>Độ khó</FormLabel>
                       <Select
-                        onValueChange={field.onChange}
-                        value={field.value}
+                        onValueChange={(v) => field.onChange(v === "NONE" ? undefined : v)}
+                        value={field.value ?? "NONE"}
                       >
                         <FormControl>
                           <SelectTrigger className="h-10">
-                            <SelectValue />
+                            <SelectValue placeholder="Không chọn" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
+                          <SelectItem value="NONE">Không chọn</SelectItem>
                           <SelectItem value="EASY">Dễ</SelectItem>
                           <SelectItem value="MEDIUM">Trung bình</SelectItem>
                           <SelectItem value="HARD">Khó</SelectItem>
@@ -383,18 +394,35 @@ export function CreateManualDialog({
                 />
                 <FormField
                   control={form.control}
-                  name="notes"
+                  name="sourceLabel"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Ghi chú (tùy chọn)</FormLabel>
+                      <FormLabel>Nguồn (vd. Cambridge 18)</FormLabel>
                       <FormControl>
-                        <Input placeholder="Ghi chú cá nhân..." className="h-10" {...field} />
+                        <Input placeholder="Tùy chọn" className="h-10" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
+              <FormField
+                control={form.control}
+                name="notes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Ghi chú cá nhân</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Tùy chọn"
+                        className="min-h-[60px] resize-y"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </DialogBody>
             <DialogFooter className="flex-col sm:flex-row gap-3 pt-2">
               {isEdit && !isDirty && (

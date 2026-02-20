@@ -6,6 +6,7 @@ import com.engiunity.exceptions.ResourceNotFoundException;
 import com.engiunity.modules.storage.ImageStorageService;
 import com.engiunity.modules.storage.config.StorageProperties;
 import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
+import com.engiunity.modules.writing.dtos.AdminUpdateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.WritingTaskFilter;
 import com.engiunity.modules.writing.dtos.WritingTaskResponse;
 import com.engiunity.modules.writing.entities.TaskSource;
@@ -65,6 +66,9 @@ public class WritingTaskService {
 
         if (filter != null) {
             if (filter.getSource() != null) andList.add(Criteria.where("source").is(filter.getSource()));
+            if (filter.getSources() != null && !filter.getSources().isEmpty()) {
+                andList.add(Criteria.where("source").in(filter.getSources()));
+            }
             if (filter.getTaskType() != null) andList.add(Criteria.where("taskType").is(filter.getTaskType()));
             if (filter.getTaskSubtype() != null) andList.add(Criteria.where("taskSubtype").is(filter.getTaskSubtype()));
             if (filter.getDifficulty() != null) andList.add(Criteria.where("difficulty").is(filter.getDifficulty()));
@@ -133,7 +137,7 @@ public class WritingTaskService {
      * Update an existing task for the current user.
      * Only works for USER or AI source tasks created by this user.
      */
-    public WritingTaskResponse updateTask(Long userId, String taskId, com.engiunity.modules.writing.dtos.AdminUpdateWritingTaskRequest request) {
+    public WritingTaskResponse updateTask(Long userId, String taskId, AdminUpdateWritingTaskRequest request) {
         WritingTask task = writingTaskRepository.findById(taskId)
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
 

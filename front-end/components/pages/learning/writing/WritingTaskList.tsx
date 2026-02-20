@@ -2,8 +2,9 @@
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import { BookOpen, LayoutGrid, List, RefreshCw } from 'lucide-react';
+import { BookOpen, LayoutGrid, Library, List, RefreshCw, User } from 'lucide-react';
 import React, { useState } from 'react';
 
 import { SessionPagination } from '@/components/shared/SessionPagination';
@@ -20,6 +21,7 @@ type ViewMode = 'grid' | 'list';
 export const WritingTaskList: React.FC = () => {
   const [filters, setFilters] = useState<WritingTaskFilter>({});
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [currentTab, setCurrentTab] = useState('all');
   const [page, setPage] = useState(0);
   const pageSize = 12;
 
@@ -34,7 +36,19 @@ export const WritingTaskList: React.FC = () => {
   const totalPages = data?.totalPages || 0;
 
   const handleFilterChange = (newFilters: WritingTaskFilter) => {
-    setFilters(newFilters);
+    setFilters(prev => ({
+      ...newFilters,
+      sources: currentTab === 'personal' ? ['USER', 'AI'] : undefined
+    }));
+    setPage(0);
+  };
+
+  const handleTabChange = (value: string) => {
+    setCurrentTab(value);
+    setFilters(prev => ({
+      ...prev,
+      sources: value === 'personal' ? ['USER', 'AI'] : undefined
+    }));
     setPage(0);
   };
 
@@ -45,10 +59,24 @@ export const WritingTaskList: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Header Row: View Mode & Actions */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        {/* Left side: Empty for now (can add Tabs here later) */}
-        <div className="hidden sm:block" />
+      {/* Top Header Row: Source Tabs & View Mode & Actions */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <Tabs value={currentTab} onValueChange={handleTabChange} className="w-full sm:w-auto">
+          <TabsList>
+            <TabsTrigger 
+              value="all" 
+              startIcon={<Library size={16} />}
+            >
+              Tất cả
+            </TabsTrigger>
+            <TabsTrigger 
+              value="personal" 
+              startIcon={<User size={16} />}
+            >
+              Của tôi
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
           <div className="flex items-center gap-1 bg-secondary/30 dark:bg-black/20 p-1 rounded-xl border border-border/40 shadow-sm">

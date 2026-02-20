@@ -70,16 +70,14 @@ export const SessionList: React.FC = () => {
           <TabsList>
             <TabsTrigger 
               value="active" 
-              className="gap-2 flex-1 sm:flex-none"
+              startIcon={<PlayCircle size={16} />}
             >
-              <PlayCircle size={16} />
               Đang học
             </TabsTrigger>
             <TabsTrigger 
               value="archived" 
-              className="gap-2 flex-1 sm:flex-none"
+              startIcon={<Archive size={16} />}
             >
-              <Archive size={16} />
               Lưu trữ
             </TabsTrigger>
           </TabsList>
