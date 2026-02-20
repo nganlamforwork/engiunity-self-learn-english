@@ -95,7 +95,7 @@ export interface WritingTaskPageResponse {
 }
 
 /** Writing Attempt Status */
-export type WritingAttemptStatus = "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "ABANDONED";
+export type WritingAttemptStatus = "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "ABANDONED";
 
 /** Writing Practice Mode */
 export type WritingPracticeMode = "MOCK_TEST" | "PRACTICE";
@@ -122,6 +122,7 @@ export interface WritingAttempt {
   status: WritingAttemptStatus;
   practiceMode: WritingPracticeMode;
   content: string;
+  createdAt: number;
   startedAt: number;
   submittedAt: number | null;
   abandonedAt: number | null;

@@ -12,7 +12,7 @@ class WritingAttemptService {
    */
   async createAttempt(body: WritingAttemptStartRequest): Promise<WritingAttempt> {
     const response = await apiClient.post(`${this.baseUrl}`, body);
-    return response.data.data;
+    return response.data?.data ?? null;
   }
 
   /**
@@ -20,7 +20,7 @@ class WritingAttemptService {
    */
   async startAttempt(id: string): Promise<WritingAttempt> {
     const response = await apiClient.post(`${this.baseUrl}/${id}/start`);
-    return response.data.data;
+    return response.data?.data ?? null;
   }
 
   /**
@@ -28,7 +28,7 @@ class WritingAttemptService {
    */
   async submitAttempt(id: string, body: WritingAttemptSubmitRequest): Promise<WritingAttempt> {
     const response = await apiClient.post(`${this.baseUrl}/${id}/submit`, body);
-    return response.data.data;
+    return response.data?.data ?? null;
   }
 
   /**
@@ -36,7 +36,7 @@ class WritingAttemptService {
    */
   async abandonAttempt(id: string): Promise<WritingAttempt> {
     const response = await apiClient.post(`${this.baseUrl}/${id}/abandon`);
-    return response.data.data;
+    return response.data?.data ?? null;
   }
 
   /**
@@ -44,7 +44,7 @@ class WritingAttemptService {
    */
   async getAttempt(id: string): Promise<WritingAttempt> {
     const response = await apiClient.get(`${this.baseUrl}/${id}`);
-    return response.data.data;
+    return response.data?.data ?? null;
   }
 
   /**
@@ -52,7 +52,18 @@ class WritingAttemptService {
    */
   async getAttemptsByTaskId(taskId: string): Promise<WritingAttempt[]> {
     const response = await apiClient.get(`${this.baseUrl}/task/${taskId}`);
-    return response.data.data;
+    return response.data?.data ?? [];
+  }
+
+  /**
+   * Get the current active writing session for the user.
+   * @param taskId Optional task ID to filter by.
+   */
+  async getActiveAttempt(taskId?: string): Promise<WritingAttempt | null> {
+    const response = await apiClient.get(`${this.baseUrl}/active`, {
+      params: { taskId }
+    });
+    return response.data?.data ?? null;
   }
 }
 

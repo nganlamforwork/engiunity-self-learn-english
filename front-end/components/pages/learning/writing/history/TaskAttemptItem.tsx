@@ -4,21 +4,32 @@ import { Button } from "@/components/ui/button";
 import { formatFullDateTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import { WritingAttempt } from "@/types/writing";
-import { BookOpen, Calendar, CheckCircle2, ChevronRight, Clock, PenLine, RefreshCw } from "lucide-react";
+import { BookOpen, Calendar, CheckCircle2, ChevronRight, Clock, PenLine, RefreshCw, XCircle } from "lucide-react";
 
 interface TaskAttemptItemProps {
   attempt: WritingAttempt;
   index: number;
   isLast: boolean;
-  onAction: (attemptId: string, status: string) => void;
+  onAction: (attemptId: string, status: string, practiceMode?: string) => void;
+  lineColor?: string;
 }
 
-function getStatusMeta(status: string) {
+export function getStatusMeta(status: string) {
   switch (status) {
+    case "NOT_STARTED":
+      return {
+        dot: "bg-muted-foreground border-muted-foreground ring-4 ring-muted",
+        line: "bg-muted",
+        card: "bg-muted border-muted shadow-sm shadow-muted",
+        label: "Chưa bắt đầu",
+        labelClass: "text-muted-foreground bg-muted border-muted",
+        titleClass: "text-muted-foreground",
+        primaryBtn: "outline" as const,
+      };
     case "IN_PROGRESS":
       return {
-        dot: "bg-warning border-warning ring-4 ring-warning",
-        line: "bg-warning",
+        dot: "bg-warning border-warning ring-4 ring-warning-subtle",
+        line: "bg-warning-subtle",
         card: "bg-warning-subtle border-warning shadow-sm shadow-warning-subtle",
         label: "Đang dở",
         labelClass: "text-warning bg-warning-subtle border-warning",
@@ -27,8 +38,8 @@ function getStatusMeta(status: string) {
       };
     case "SUBMITTED":
       return {
-        dot: "bg-info border-info",
-        line: "bg-info",
+        dot: "bg-info border-info ring-4 ring-info-subtle",
+        line: "bg-info-subtle",
         card: "bg-info-subtle border-info shadow-sm shadow-info-subtle",
         label: "Chờ chấm",
         labelClass: "text-info bg-info-subtle border-info",
@@ -37,8 +48,8 @@ function getStatusMeta(status: string) {
       };
     case "GRADED":
       return {
-        dot: "bg-success border-success",
-        line: "bg-success shadow-[0_0_8px_rgba(34,197,94,0.3)]",
+        dot: "bg-success border-success ring-4 ring-success-subtle",
+        line: "bg-success-subtle",
         card: "bg-success-subtle border-success shadow-sm shadow-success-subtle",
         label: "Đã chấm",
         labelClass: "text-success bg-success-subtle border-success",
@@ -47,8 +58,8 @@ function getStatusMeta(status: string) {
       };
     default: // ABANDONED
       return {
-        dot: "bg-destructive border-destructive",
-        line: "bg-muted",
+        dot: "bg-destructive border-destructive ring-4 ring-destructive-subtle",
+        line: "bg-destructive-subtle",
         card: "bg-destructive-subtle border-destructive shadow-sm shadow-destructive-subtle",
         label: "Bỏ cuộc",
         labelClass: "text-destructive bg-destructive-subtle border-destructive",
@@ -58,9 +69,9 @@ function getStatusMeta(status: string) {
   }
 }
 
-export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemptItemProps) {
+export function TaskAttemptItem({ attempt, index, isLast, onAction, lineColor }: TaskAttemptItemProps) {
   const meta = getStatusMeta(attempt.status);
-  const isActive = attempt.status === "IN_PROGRESS";
+  const isActive = attempt.status === "IN_PROGRESS" || attempt.status === "NOT_STARTED";
 
   return (
     <div className="relative">
@@ -68,7 +79,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemp
       {!isLast && (
         <div className={cn(
           "absolute -left-[34.5px] md:-left-[50.5px] top-6 w-1 h-[calc(100%+24px)] transition-colors duration-500",
-          meta.line
+          lineColor || meta.line
         )} />
       )}
 
@@ -120,7 +131,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemp
           {/* Active indicator */}
           {isActive && (
             <span className="flex items-center gap-1.5 font-medium text-warning animate-pulse">
-              <RefreshCw size={12} className="animate-spin" /> Chưa nộp
+              <RefreshCw size={12} /> Chưa nộp
             </span>
           )}
         </div>
@@ -131,24 +142,28 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemp
             <Calendar size={12} className="text-info shrink-0" />
             <span>Bắt đầu:</span>
             <span className="font-semibold text-foreground whitespace-nowrap">
-              {formatFullDateTime(attempt.startedAt)}
+              {formatFullDateTime(attempt.startedAt || attempt.createdAt)}
             </span>
           </span>
-          {attempt.submittedAt && (
+          {(attempt.submittedAt || attempt.abandonedAt) && (
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 size={12} className="text-success shrink-0" />
-              <span>Nộp bài:</span>
+              {attempt.status === "ABANDONED" ? (
+                <XCircle size={12} className="text-destructive shrink-0" />
+              ) : (
+                <CheckCircle2 size={12} className="text-success shrink-0" />
+              )}
+              <span>{attempt.status === "ABANDONED" ? "Hủy bài:" : "Nộp bài:"}</span>
               <span className="font-semibold text-foreground whitespace-nowrap">
-                {formatFullDateTime(attempt.submittedAt)}
+                {formatFullDateTime((attempt.submittedAt || attempt.abandonedAt) ?? 0)}
               </span>
             </span>
           )}
         </div>
 
         <div className="flex gap-2">
-          {attempt.status === "IN_PROGRESS" ? (
+          {attempt.status === "IN_PROGRESS" || attempt.status === "NOT_STARTED" ? (
             <Button
-              onClick={() => onAction(attempt.id, attempt.status)}
+              onClick={() => onAction(attempt.id, attempt.status, attempt.practiceMode)}
               variant={meta.primaryBtn}
               size="sm"
               endIcon={<ChevronRight size={13} />}
@@ -157,7 +172,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemp
             </Button>
           ) : attempt.status === "ABANDONED" ? (
             <Button
-              onClick={() => onAction(attempt.id, "VIEW_CONTENT")}
+              onClick={() => onAction(attempt.id, "VIEW_CONTENT", attempt.practiceMode)}
               variant="ghost"
               size="sm"
             >
@@ -166,7 +181,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemp
           ) : (
             <>
               <Button
-                onClick={() => onAction(attempt.id, "VIEW_CONTENT")}
+                onClick={() => onAction(attempt.id, "VIEW_CONTENT", attempt.practiceMode)}
                 variant="ghost"
                 size="sm"
               >
@@ -174,7 +189,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemp
               </Button>
               {attempt.status === "SUBMITTED" && (
                 <Button
-                  onClick={() => onAction(attempt.id, attempt.status)}
+                  onClick={() => onAction(attempt.id, attempt.status, attempt.practiceMode)}
                   variant={meta.primaryBtn}
                   size="sm"
                 >
@@ -183,7 +198,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemp
               )}
               {attempt.status === "GRADED" && (
                 <Button
-                  onClick={() => onAction(attempt.id, attempt.status)}
+                  onClick={() => onAction(attempt.id, attempt.status, attempt.practiceMode)}
                   variant={meta.primaryBtn}
                   size="sm"
                   endIcon={<ChevronRight size={13} />}

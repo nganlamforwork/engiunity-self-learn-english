@@ -11,9 +11,9 @@ import java.util.Optional;
 @Repository
 public interface WritingAttemptRepository extends MongoRepository<WritingAttempt, String> {
     
-    List<WritingAttempt> findByUserId(Long userId);
-    
-    List<WritingAttempt> findByUserIdAndTaskId(Long userId, String taskId);
-    
-    Optional<WritingAttempt> findFirstByUserIdAndStatusOrderByStartedAtDesc(Long userId, WritingAttemptStatus status);
+    List<WritingAttempt> findByUserIdAndTaskIdOrderByCreatedAtDesc(Long userId, String taskId);
+
+    Optional<WritingAttempt> findFirstByUserIdAndStatusInOrderByCreatedAtDesc(Long userId, List<WritingAttemptStatus> statuses);
+
+    Optional<WritingAttempt> findFirstByUserIdAndTaskIdAndStatusInOrderByCreatedAtDesc(Long userId, String taskId, List<WritingAttemptStatus> statuses);
 }

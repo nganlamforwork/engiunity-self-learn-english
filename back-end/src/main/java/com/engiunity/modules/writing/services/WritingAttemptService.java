@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -25,6 +26,11 @@ public class WritingAttemptService {
     private final WritingAttemptRepository attemptRepository;
     private final WritingTaskRepository taskRepository;
 
+    private static final List<WritingAttemptStatus> ACTIVE_STATUSES = List.of(
+            WritingAttemptStatus.NOT_STARTED, 
+            WritingAttemptStatus.IN_PROGRESS
+    );
+
     /**
      * Create a new writing attempt in NOT_STARTED state.
      */
@@ -34,15 +40,10 @@ public class WritingAttemptService {
             throw new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND);
         }
 
-        // 1. Check if there is an existing IN_PROGRESS attempt for this task
-        var existingInProgress = attemptRepository.findFirstByUserIdAndStatusOrderByStartedAtDesc(userId, WritingAttemptStatus.IN_PROGRESS);
-        if (existingInProgress.isPresent()) {
-            WritingAttempt existing = existingInProgress.get();
-            if (existing.getTaskId().equals(request.getTaskId())) {
-                return existing;
-            } else {
-                throw new BusinessException(ErrorCode.INVALID_REQUEST, "You already have an active session for another task. Please finish or abandon it first.");
-            }
+        // 1. Check if there is an existing ACTIVE attempt (NOT_STARTED or IN_PROGRESS) for THIS specific task
+        var existingActive = attemptRepository.findFirstByUserIdAndTaskIdAndStatusInOrderByCreatedAtDesc(userId, request.getTaskId(), ACTIVE_STATUSES);
+        if (existingActive.isPresent()) {
+            return existingActive.get();
         }
 
         WritingAttempt attempt = WritingAttempt.builder()
@@ -99,13 +100,18 @@ public class WritingAttemptService {
      */
     public WritingAttempt abandonAttempt(Long userId, String attemptId) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
+        long now = System.currentTimeMillis();
 
         if (attempt.getStatus() != WritingAttemptStatus.IN_PROGRESS && attempt.getStatus() != WritingAttemptStatus.NOT_STARTED) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Only in-progress or unstarted attempts can be abandoned.");
         }
 
+        if (attempt.getStatus() == WritingAttemptStatus.NOT_STARTED) {
+            attempt.setStartedAt(now);
+        }
+
         attempt.setStatus(WritingAttemptStatus.ABANDONED);
-        attempt.setAbandonedAt(System.currentTimeMillis());
+        attempt.setAbandonedAt(now);
 
         return attemptRepository.save(attempt);
     }
@@ -121,7 +127,7 @@ public class WritingAttemptService {
      * Get all attempts for a specific task and user.
      */
     public List<WritingAttempt> getAttemptsByTaskId(Long userId, String taskId) {
-        return attemptRepository.findByUserIdAndTaskId(userId, taskId);
+        return attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, taskId);
     }
 
     /**
@@ -137,6 +143,17 @@ public class WritingAttemptService {
         log.info("Grading requested for attempt: {} by user: {}", attemptId, userId);
         // Implementation will call AI service and update status to GRADED
         return attempt;
+    }
+
+    /**
+     * Get the current active (NOT_STARTED or IN_PROGRESS) attempt for the user.
+     * Optionally filtered by task ID.
+     */
+    public Optional<WritingAttempt> getActiveAttempt(Long userId, String taskId) {
+        if (taskId != null) {
+            return attemptRepository.findFirstByUserIdAndTaskIdAndStatusInOrderByCreatedAtDesc(userId, taskId, ACTIVE_STATUSES);
+        }
+        return attemptRepository.findFirstByUserIdAndStatusInOrderByCreatedAtDesc(userId, ACTIVE_STATUSES);
     }
 
     /**

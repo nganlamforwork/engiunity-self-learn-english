@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
-import { useAttemptsByTask } from "@/hooks/features/use-writing-attempts";
+import { useActiveWritingAttempt, useAttemptsByTask } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { cn } from "@/lib/utils";
 import { BookX, Plus } from "lucide-react";
@@ -31,21 +31,23 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
   const [showPracticeMode, setShowPracticeMode] = useState(false);
   const [showResumeAlert, setShowResumeAlert] = useState(false);
 
+  const { data: activeTaskAttempt } = useActiveWritingAttempt(taskId);
   const activeAttemptId = attempts?.find(a => a.status === "IN_PROGRESS")?.id;
 
   const handleStartPractice = () => {
-    if (activeAttemptId) {
+    if (activeAttemptId || activeTaskAttempt) {
       setShowResumeAlert(true);
     } else {
       setShowPracticeMode(true);
     }
   };
 
-  const handleAction = (attemptId: string, status: string) => {
+  const handleAction = (attemptId: string, status: string, practiceMode?: string) => {
     if (status === "IN_PROGRESS") {
-      router.push(`/learning/writing/practice/${attemptId}`);
+      const mode = practiceMode === "MOCK_TEST" ? "MOCK" : "PRACTICE";
+      window.open(`/learning/writing/practice/${taskId}?attemptId=${attemptId}&mode=${mode}`, "_blank");
     } else {
-      router.push(`/learning/writing/result/${attemptId}`);
+      window.open(`/learning/writing/result/${attemptId}`, "_blank");
     }
   };
 
@@ -118,7 +120,7 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
 
       <ResumeAttemptAlertDialog
         taskId={taskId}
-        inProgressAttemptId={activeAttemptId || ""}
+        inProgressAttemptId={activeAttemptId || activeTaskAttempt?.id || ""}
         open={showResumeAlert}
         onOpenChange={setShowResumeAlert}
         onStartNew={() => setShowPracticeMode(true)}

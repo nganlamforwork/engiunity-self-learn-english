@@ -9,7 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { WritingAttempt } from "@/types/writing";
 import { PanelLeftOpen, PenLine } from "lucide-react";
-import { TaskAttemptItem } from "./TaskAttemptItem";
+import { getStatusMeta, TaskAttemptItem } from "./TaskAttemptItem";
 
 interface TaskAttemptHistorySidebarProps {
   attempts: WritingAttempt[] | undefined;
@@ -17,7 +17,7 @@ interface TaskAttemptHistorySidebarProps {
   isPreviewOpen: boolean;
   onTogglePreview: () => void;
   onStartPractice: () => void;
-  onViewDetail: (attemptId: string, status: string) => void;
+  onViewDetail: (attemptId: string, status: string, practiceMode?: string) => void;
 }
 
 export function TaskAttemptHistorySidebar({
@@ -29,7 +29,7 @@ export function TaskAttemptHistorySidebar({
   onViewDetail
 }: TaskAttemptHistorySidebarProps) {
   const sortedAttempts = attempts
-    ? [...attempts].sort((a, b) => b.startedAt - a.startedAt)
+    ? [...attempts].sort((a, b) => b.createdAt - a.createdAt)
     : [];
 
   return (
@@ -70,15 +70,19 @@ export function TaskAttemptHistorySidebar({
         <ScrollArea className="flex-1 overflow-y-auto">
           {/* Journey path container */}
           <div className="relative pl-8 md:pl-12 ml-4 md:ml-6 space-y-6 pb-8">
-            {sortedAttempts.map((attempt, index) => (
-              <TaskAttemptItem
-                key={attempt.id}
-                attempt={attempt}
-                index={index}
-                isLast={index === sortedAttempts.length - 1}
-                onAction={onViewDetail}
-              />
-            ))}
+            {sortedAttempts.map((attempt, index) => {
+              const nextAttempt = sortedAttempts[index + 1];
+              return (
+                <TaskAttemptItem
+                  key={attempt.id}
+                  attempt={attempt}
+                  index={sortedAttempts.length - index - 1}
+                  isLast={index === sortedAttempts.length - 1}
+                  lineColor={nextAttempt ? getStatusMeta(nextAttempt.status).line : undefined}
+                  onAction={onViewDetail}
+                />
+              );
+            })}
           </div>
         </ScrollArea>
       ) : (

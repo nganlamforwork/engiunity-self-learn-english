@@ -97,6 +97,19 @@ public class WritingAttemptController {
     }
 
     /**
+     * Get the current active writing session for the current user.
+     */
+    @GetMapping("/active")
+    public ResponseEntity<ApiResponse<WritingAttempt>> getActiveAttempt(
+            @RequestParam(required = false) String taskId,
+            @CurrentUser User currentUser) {
+        log.info("User {} requesting active writing session for task {}", currentUser.getId(), taskId);
+        return writingAttemptService.getActiveAttempt(currentUser.getId(), taskId)
+                .map(attempt -> ResponseEntity.ok(ApiResponse.success("Active attempt found", attempt)))
+                .orElseGet(() -> ResponseEntity.ok(ApiResponse.success("No active attempt found", null)));
+    }
+
+    /**
      * Request AI grading for a submitted attempt (Placeholder).
      */
     @PostMapping("/{id}/grade")

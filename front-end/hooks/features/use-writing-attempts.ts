@@ -4,11 +4,13 @@ import { writingAttemptService } from "@/lib/services/writing-attempt-service";
 import { WritingAttemptStartRequest, WritingAttemptSubmitRequest } from "@/types/writing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { writingKeys } from "./use-writing-tasks";
 
 export const attemptKeys = {
   all: ["writing-attempts"] as const,
   detail: (id: string) => [...attemptKeys.all, "detail", id] as const,
   byTask: (taskId: string) => [...attemptKeys.all, "task", taskId] as const,
+  active: () => [...attemptKeys.all, "active"] as const,
 };
 
 /**
@@ -20,6 +22,8 @@ export function useCreateWritingAttempt() {
     mutationFn: (body: WritingAttemptStartRequest) => writingAttemptService.createAttempt(body),
     onSuccess: (data) => {
       queryClient.setQueryData(attemptKeys.detail(data.id), data);
+      queryClient.invalidateQueries({ queryKey: attemptKeys.all });
+      queryClient.invalidateQueries({ queryKey: writingKeys.all });
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || "Không thể khởi tạo lượt làm bài");
@@ -54,6 +58,8 @@ export function useSubmitWritingAttempt() {
     onSuccess: (data) => {
       toast.success("Nộp bài thành công!");
       queryClient.setQueryData(attemptKeys.detail(data.id), data);
+      queryClient.invalidateQueries({ queryKey: attemptKeys.all });
+      queryClient.invalidateQueries({ queryKey: writingKeys.all });
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || "Nộp bài thất bại");
@@ -71,6 +77,8 @@ export function useAbandonWritingAttempt() {
     onSuccess: (data) => {
       toast.info("Đã hủy lượt làm bài");
       queryClient.setQueryData(attemptKeys.detail(data.id), data);
+      queryClient.invalidateQueries({ queryKey: attemptKeys.all });
+      queryClient.invalidateQueries({ queryKey: writingKeys.all });
     }
   });
 }
@@ -94,5 +102,16 @@ export function useAttemptsByTask(taskId: string | null) {
     queryKey: attemptKeys.byTask(taskId ?? ""),
     queryFn: () => writingAttemptService.getAttemptsByTaskId(taskId!),
     enabled: !!taskId,
+  });
+}
+
+/**
+ * Hook to fetch the current active writing attempt (if any).
+ */
+export function useActiveWritingAttempt(taskId?: string) {
+  return useQuery({
+    queryKey: taskId ? [...attemptKeys.active(), taskId] : attemptKeys.active(),
+    queryFn: () => writingAttemptService.getActiveAttempt(taskId),
+    staleTime: 1000 * 30, // 30 seconds
   });
 }

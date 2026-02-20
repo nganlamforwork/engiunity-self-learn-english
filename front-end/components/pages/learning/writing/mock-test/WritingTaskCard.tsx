@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { DifficultyBadge } from "@/components/ui/difficulty-badge";
 import { SourceBadge } from "@/components/ui/source-badge";
+import { useActiveWritingAttempt } from "@/hooks/features/use-writing-attempts";
 import { WRITING_TASK_SOURCE_BADGE } from "@/lib/constants/writing-source-badges";
 import { getSubtypeLabel } from "@/lib/constants/writing-task-subtypes";
 import { WritingTaskResponse } from "@/types/writing";
@@ -33,8 +34,10 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
   const [showPracticeMode, setShowPracticeMode] = React.useState(false);
   const [showResumeAlert, setShowResumeAlert] = React.useState(false);
 
+  const { data: activeTaskAttempt } = useActiveWritingAttempt(id);
+
   const handleStartPractice = () => {
-    if (inProgressAttemptId) {
+    if (inProgressAttemptId || activeTaskAttempt) {
       setShowResumeAlert(true);
     } else {
       setShowPracticeMode(true);
@@ -139,7 +142,7 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
 
       <ResumeAttemptAlertDialog
         taskId={id}
-        inProgressAttemptId={inProgressAttemptId || ""}
+        inProgressAttemptId={inProgressAttemptId || activeTaskAttempt?.id || ""}
         open={showResumeAlert}
         onOpenChange={setShowResumeAlert}
         onStartNew={() => setShowPracticeMode(true)}

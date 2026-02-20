@@ -13,6 +13,8 @@ interface ResumeAttemptAlertDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onStartNew: () => void;
+  title?: string;
+  description?: string;
 }
 
 export const ResumeAttemptAlertDialog = ({
@@ -20,7 +22,9 @@ export const ResumeAttemptAlertDialog = ({
   inProgressAttemptId,
   open,
   onOpenChange,
-  onStartNew
+  onStartNew,
+  title = "Phát hiện bài làm dang dở",
+  description = "Bạn đang có một bài làm thao tác dở dang cho đề tài này. Bạn muốn tiếp tục bài làm cũ hay hủy bỏ bài đó để làm một bài viết hoàn toàn mới?"
 }: ResumeAttemptAlertDialogProps) => {
   const router = useRouter();
   const { mutateAsync: abandonAttempt } = useAbandonWritingAttempt();
@@ -30,7 +34,7 @@ export const ResumeAttemptAlertDialog = ({
     onOpenChange(false);
     // Continue means we just route them to the practice page with the existing attempt.
     // However, we just need to route to practice page, the page logic already resumes it.
-    router.push(`/learning/writing/practice/${inProgressAttemptId}`);
+    window.open(`/learning/writing/practice/${taskId}?attemptId=${inProgressAttemptId}`, '_blank');
   };
 
   const handleStartNew = async () => {
@@ -51,17 +55,17 @@ export const ResumeAttemptAlertDialog = ({
 
   return (
     <AlertDialog open={open} onOpenChange={isAbandoning ? undefined : onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent variant="warning">
         <AlertDialogHeader>
-          <AlertDialogTitle>Phát hiện bài làm dang dở</AlertDialogTitle>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>
-            Bạn đang có một bài làm thao tác dở dang cho đề tài này. Bạn muốn tiếp tục bài làm cũ hay hủy bỏ bài đó để làm một bài viết hoàn toàn mới?
+            {description}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-col sm:flex-row gap-2 mt-4">
           <Button 
-            variant="outline" 
-            className="flex-1 border-destructive text-destructive hover:bg-destructive/10"
+            variant="destructive" 
+            mode="subtle"
             onClick={handleStartNew}
             isLoading={isAbandoning}
             disabled={isAbandoning}
@@ -69,9 +73,9 @@ export const ResumeAttemptAlertDialog = ({
             Hủy bài cũ, Làm mới
           </Button>
           <Button 
-            className="flex-1"
             onClick={handleContinue}
             disabled={isAbandoning}
+            variant="warning"
           >
             Tiếp tục bài viết cũ
           </Button>

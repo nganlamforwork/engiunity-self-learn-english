@@ -127,11 +127,11 @@ public class WritingTaskService {
     }
 
     private void populateAttemptMetadata(Long userId, WritingTaskResponse response) {
-        List<WritingAttempt> attempts = attemptRepository.findByUserIdAndTaskId(userId, response.getId());
+        List<WritingAttempt> attempts = attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, response.getId());
         response.setAttemptCount(attempts.size());
         
         attempts.stream()
-                .filter(a -> a.getStatus() == WritingAttemptStatus.IN_PROGRESS)
+                .filter(a -> a.getStatus() == WritingAttemptStatus.NOT_STARTED || a.getStatus() == WritingAttemptStatus.IN_PROGRESS)
                 .findFirst()
                 .ifPresent(a -> response.setInProgressAttemptId(a.getId()));
     }
