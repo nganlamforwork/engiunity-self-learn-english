@@ -70,7 +70,7 @@ export const ResumeAttemptAlertDialog = ({
             isLoading={isAbandoning}
             disabled={isAbandoning}
           >
-            Hủy bài cũ, Làm mới
+            Bỏ cuộc cũ, Làm mới
           </Button>
           <Button 
             onClick={handleContinue}

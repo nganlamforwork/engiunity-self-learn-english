@@ -9,6 +9,14 @@ import { BookX, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog";
 
 // Components
 import { TaskAttemptHistorySidebar } from "@/components/pages/learning/writing/history/TaskAttemptHistorySidebar";
@@ -30,8 +38,10 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
 
   const [showPracticeMode, setShowPracticeMode] = useState(false);
   const [showResumeAlert, setShowResumeAlert] = useState(false);
+  const [showAbandonDialog, setShowAbandonDialog] = useState(false);
+  const [attemptToAbandon, setAttemptToAbandon] = useState<string | null>(null);
 
-  const { mutate: abandonAttempt } = useAbandonWritingAttempt();
+  const { mutateAsync: abandonAttempt, isPending: isAbandoning } = useAbandonWritingAttempt();
 
   const { data: activeTaskAttempt } = useActiveWritingAttempt(taskId);
   const activeAttemptId = attempts?.find(a => a.status === "IN_PROGRESS" || a.status === "NOT_STARTED")?.id;
@@ -46,7 +56,8 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
 
   const handleAction = (attemptId: string, status: string, practiceMode?: string) => {
     if (status === "ABANDON") {
-      abandonAttempt(attemptId);
+      setAttemptToAbandon(attemptId);
+      setShowAbandonDialog(true);
       return;
     }
     
@@ -55,6 +66,18 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
       window.open(`/learning/writing/practice/${taskId}?attemptId=${attemptId}&mode=${mode}`, "_blank");
     } else {
       window.open(`/learning/writing/result/${attemptId}`, "_blank");
+    }
+  };
+
+  const handleConfirmAbandon = async () => {
+    if (attemptToAbandon) {
+      try {
+        await abandonAttempt(attemptToAbandon);
+        setShowAbandonDialog(false);
+        setAttemptToAbandon(null);
+      } catch (error) {
+        // Error handled in hook's toast
+      }
     }
   };
 
@@ -132,6 +155,39 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
         onOpenChange={setShowResumeAlert}
         onStartNew={() => setShowPracticeMode(true)}
       />
+
+      {/* Abandon Confirmation Dialog */}
+      <Dialog open={showAbandonDialog} onOpenChange={isAbandoning ? undefined : setShowAbandonDialog}>
+        <DialogContent variant="error">
+          <DialogHeader className="flex flex-row items-center gap-2 border-0">
+            <DialogTitle className="text-xl text-destructive">
+              Xác nhận bỏ cuộc
+            </DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            Bạn có chắc chắn muốn bỏ cuộc lượt làm bài này không? Nếu bỏ cuộc, bài làm hiện tại của bạn sẽ bị hủy bỏ và trạng thái được tính là <b>Bỏ cuộc</b>. Bạn không thể quay lại làm tiếp bài này một cách liền mạch!
+          </DialogBody>
+
+          <DialogFooter className="sm:justify-stretch border-0 flex flex-col gap-2 sm:flex-row">
+            <Button 
+               variant="ghost" 
+               className="flex-1 text-destructive"
+               onClick={handleConfirmAbandon}
+               isLoading={isAbandoning}
+             >
+               Bỏ cuộc
+            </Button>
+            <Button 
+               variant="outline" 
+               className="flex-1"
+               onClick={() => setShowAbandonDialog(false)}
+               disabled={isAbandoning}
+             >
+               Tiếp tục làm bài
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

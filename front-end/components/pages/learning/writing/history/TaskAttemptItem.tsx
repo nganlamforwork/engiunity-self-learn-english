@@ -152,7 +152,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction, lineColor }:
               ) : (
                 <CheckCircle2 size={12} className="text-success shrink-0" />
               )}
-              <span>{attempt.status === "ABANDONED" ? "Hủy bài:" : "Nộp bài:"}</span>
+              <span>{attempt.status === "ABANDONED" ? "Bỏ cuộc:" : "Nộp bài:"}</span>
               <span className="font-semibold text-foreground whitespace-nowrap">
                 {formatFullDateTime((attempt.submittedAt || attempt.abandonedAt) ?? 0)}
               </span>
@@ -177,7 +177,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction, lineColor }:
                 mode="subtle"
                 size="sm"
               >
-                Hủy bài
+                Bỏ cuộc
               </Button>
             </>
           ) : attempt.status === "ABANDONED" ? (
