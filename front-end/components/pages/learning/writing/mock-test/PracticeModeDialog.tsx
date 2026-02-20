@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useStartWritingAttempt } from "@/hooks/features/use-writing-attempts";
 import { cn } from "@/lib/utils";
 import { ArrowRight, PencilLine, Timer, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -27,12 +28,22 @@ interface PracticeModeDialogProps {
 export function PracticeModeDialog({ taskId, open, onOpenChange, onShowPreview }: PracticeModeDialogProps) {
   const router = useRouter();
   const [selectedMode, setSelectedMode] = useState<PracticeMode>("PRACTICE");
+  const { mutate: startAttempt, isPending: isStarting } = useStartWritingAttempt();
 
   const handleStart = () => {
     if (!taskId) return;
-    const modeParam = selectedMode === "MOCK" ? "mock" : "practice";
-    router.push(`/learning/writing/test/${taskId}?mode=${modeParam}`);
-    onOpenChange(false);
+    
+    startAttempt({
+      taskId,
+      practiceMode: selectedMode === "MOCK" ? "MOCK_TEST" : "PRACTICE"
+    }, {
+      onSuccess: (attempt) => {
+        const modeParam = selectedMode === "MOCK" ? "mock" : "practice";
+        const url = `/learning/writing/practice/${taskId}?mode=${modeParam}&attemptId=${attempt.id}`;
+        window.open(url, '_blank');
+        onOpenChange(false);
+      }
+    });
   };
 
   const modeOptions = [
@@ -120,8 +131,10 @@ export function PracticeModeDialog({ taskId, open, onOpenChange, onShowPreview }
             Để sau
           </Button>
           <Button 
-            className="group" 
+            className="group font-bold" 
             onClick={handleStart}
+            disabled={isStarting}
+            isLoading={isStarting}
             endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />}
           >
             Bắt đầu ngay

@@ -203,7 +203,7 @@ export const PremiumFeatureCard = ({
         )}>
           {/* Mirror Shine Effect on Card */}
           <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent w-full h-full -translate-x-full group-hover:translate-x-[200%] transition-transform duration-[1500ms] ease-in-out skew-x-[-20deg]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent w-full h-full -translate-x-full group-hover:translate-x-[200%] transition-transform duration-1000 ease-in-out skew-x-[-20deg]" />
           </div>
 
           {/* Left Line Indicator (Hidden initially, appears on hover) */}

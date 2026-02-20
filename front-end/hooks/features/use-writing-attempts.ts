@@ -1,0 +1,70 @@
+"use client";
+
+import { writingAttemptService } from "@/lib/services/writing-attempt-service";
+import { WritingAttemptStartRequest, WritingAttemptSubmitRequest } from "@/types/writing";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+export const attemptKeys = {
+  all: ["writing-attempts"] as const,
+  detail: (id: string) => [...attemptKeys.all, "detail", id] as const,
+};
+
+/**
+ * Hook to start a writing attempt.
+ */
+export function useStartWritingAttempt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: WritingAttemptStartRequest) => writingAttemptService.startAttempt(body),
+    onSuccess: (data) => {
+      queryClient.setQueryData(attemptKeys.detail(data.id), data);
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Không thể bắt đầu lượt làm bài");
+    }
+  });
+}
+
+/**
+ * Hook to submit a writing attempt.
+ */
+export function useSubmitWritingAttempt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: WritingAttemptSubmitRequest }) => 
+      writingAttemptService.submitAttempt(id, body),
+    onSuccess: (data) => {
+      toast.success("Nộp bài thành công!");
+      queryClient.setQueryData(attemptKeys.detail(data.id), data);
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Nộp bài thất bại");
+    }
+  });
+}
+
+/**
+ * Hook to abandon a writing attempt.
+ */
+export function useAbandonWritingAttempt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => writingAttemptService.abandonAttempt(id),
+    onSuccess: (data) => {
+      toast.info("Đã hủy lượt làm bài");
+      queryClient.setQueryData(attemptKeys.detail(data.id), data);
+    }
+  });
+}
+
+/**
+ * Hook to fetch a single writing attempt.
+ */
+export function useWritingAttempt(id: string | null) {
+  return useQuery({
+    queryKey: attemptKeys.detail(id ?? ""),
+    queryFn: () => writingAttemptService.getAttempt(id!),
+    enabled: !!id,
+  });
+}

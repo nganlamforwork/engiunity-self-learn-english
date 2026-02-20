@@ -91,3 +91,53 @@ export interface WritingTaskPageResponse {
   first: boolean;
   last: boolean;
 }
+
+/** Writing Attempt Status */
+export type WritingAttemptStatus = "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "ABANDONED";
+
+/** Writing Practice Mode */
+export type WritingPracticeMode = "MOCK_TEST" | "PRACTICE";
+
+/** Example response structure */
+export interface ExampleResponse {
+  content: string;
+  generatedAt: number;
+}
+
+/** Grading content structure */
+export interface GradingContent {
+  overallBand: number | null;
+  feedback: string | null;
+  detailedCriteria: any | null;
+  analysis: any | null;
+}
+
+/** Writing Attempt record */
+export interface WritingAttempt {
+  id: string;
+  taskId: string;
+  userId: number;
+  status: WritingAttemptStatus;
+  practiceMode: WritingPracticeMode;
+  content: string;
+  startedAt: number;
+  submittedAt: number | null;
+  abandonedAt: number | null;
+  gradingAt: number | null;
+  timeSpentSeconds: number | null;
+  gradingContent: GradingContent | null;
+  exampleResponses: ExampleResponse[] | null;
+}
+
+/** Request to start an attempt */
+export interface WritingAttemptStartRequest {
+  taskId: string;
+  practiceMode: WritingPracticeMode;
+}
+
+/** Request to submit an attempt */
+export interface WritingAttemptSubmitRequest {
+  content: string;
+  timeSpentSeconds: number;
+}
+
