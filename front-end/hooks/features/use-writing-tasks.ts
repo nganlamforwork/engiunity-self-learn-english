@@ -1,7 +1,7 @@
 "use client";
 
 import { writingService, type WritingListParams } from "@/lib/services/writing-service";
-import { AdminCreateWritingTaskRequest } from "@/types/writing";
+import { AdminCreateWritingTaskRequest, AdminUpdateWritingTaskRequest } from "@/types/writing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -46,6 +46,25 @@ export function useCreateUserWritingTask() {
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || "Tạo đề thất bại");
+    }
+  });
+}
+
+/**
+ * Hook for users to update their own writing tasks.
+ */
+export function useUpdateUserWritingTask() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: AdminUpdateWritingTaskRequest }) => 
+      writingService.updateTask(id, body),
+    onSuccess: (_, variables) => {
+      toast.success("Cập nhật đề thi thành công");
+      queryClient.invalidateQueries({ queryKey: writingKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: writingKeys.detail(variables.id) });
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Cập nhật đề thất bại");
     }
   });
 }

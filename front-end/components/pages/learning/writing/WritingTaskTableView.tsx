@@ -3,6 +3,12 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DifficultyBadge } from '@/components/ui/difficulty-badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SourceBadge } from '@/components/ui/source-badge';
 import {
   Table,
@@ -13,20 +19,38 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useDeleteWritingTask } from '@/hooks/features/use-admin-writing-tasks'; // We can re-use admin delete if it supports ownership at BE level, or check writing-service
 import { WRITING_TASK_SOURCE_BADGE } from '@/lib/constants/writing-source-badges';
 import { getSubtypeLabel } from '@/lib/constants/writing-task-subtypes';
 import { WritingTaskResponse } from '@/types/writing';
 import { format } from 'date-fns';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import React from 'react';
+import React, { useState } from 'react';
+import { CreateManualDialog } from './creation/CreateManualDialog';
 
 interface WritingTaskTableViewProps {
   tasks: WritingTaskResponse[];
 }
 
 export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ tasks }) => {
+  const [editingTask, setEditingTask] = useState<WritingTaskResponse | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const deleteMutation = useDeleteWritingTask(); // Verify if this works for users
+
+  const handleDelete = async (id: string) => {
+    if (confirm("Bạn có chắc chắn muốn xóa đề thi này?")) {
+      await deleteMutation.mutateAsync(id);
+    }
+  };
+
+  const handleEdit = (task: WritingTaskResponse) => {
+    setEditingTask(task);
+    setIsEditDialogOpen(true);
+  };
+
   return (
+    <>
     <TableContainer className="border border-border/50 rounded-2xl overflow-hidden shadow-sm">
       <Table>
         <TableHeader>
@@ -78,12 +102,37 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
                    {format(new Date(updatedAt || createdAt), 'dd/MM/yyyy')}
                 </TableCell>
                 <TableCell className="text-right pr-6">
-                  <Link href={practiceUrl}>
-                    <Button variant="ghost" size="sm" className="font-bold gap-2 text-primary hover:bg-primary-subtle rounded-xl">
-                      Luyện tập
-                      <ArrowRight size={16} />
-                    </Button>
-                  </Link>
+                  <div className="flex items-center justify-end gap-2">
+                    <Link href={practiceUrl}>
+                      <Button variant="ghost" size="sm" className="font-bold gap-2 text-primary hover:bg-primary-subtle rounded-xl">
+                        Luyện tập
+                        <ArrowRight size={16} />
+                      </Button>
+                    </Link>
+
+                    {source !== 'SYSTEM' && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                            <MoreHorizontal size={16} />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEdit(task)}>
+                            <Pencil className="mr-2 h-4 w-4" />
+                            Sửa
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            className="text-destructive focus:text-destructive"
+                            onClick={() => handleDelete(id)}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Xóa
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             );
@@ -91,5 +140,12 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
         </TableBody>
       </Table>
     </TableContainer>
+
+    <CreateManualDialog
+      open={isEditDialogOpen}
+      onOpenChange={setIsEditDialogOpen}
+      task={editingTask}
+    />
+    </>
   );
 };

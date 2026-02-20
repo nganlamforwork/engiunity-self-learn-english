@@ -130,6 +130,45 @@ public class WritingTaskService {
     }
 
     /**
+     * Update an existing task for the current user.
+     * Only works for USER or AI source tasks created by this user.
+     */
+    public WritingTaskResponse updateTask(Long userId, String taskId, com.engiunity.modules.writing.dtos.AdminUpdateWritingTaskRequest request) {
+        WritingTask task = writingTaskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
+
+        // Ownership check: must be created by this user and NOT from SYSTEM
+        if (task.getSource() == TaskSource.SYSTEM || task.getCreatedBy() == null || !task.getCreatedBy().equals(userId)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "You cannot edit this task.");
+        }
+
+        if (task.getDeletedAt() != null) {
+            throw new BusinessException(ErrorCode.WRITING_TASK_NOT_FOUND, "Task is deleted.");
+        }
+
+        // Apply updates
+        if (request.getBody() != null) task.setBody(request.getBody().trim());
+        if (request.getName() != null) task.setName(trimOrNull(request.getName()));
+        if (request.getTopic() != null) task.setTopic(request.getTopic().trim());
+        if (request.getSubtopic() != null) task.setSubtopic(trimOrNull(request.getSubtopic()));
+        if (request.getDifficulty() != null) task.setDifficulty(request.getDifficulty());
+        if (request.getTaskSubtype() != null) task.setTaskSubtype(request.getTaskSubtype());
+        if (request.getNotes() != null) task.setNotes(trimOrNull(request.getNotes()));
+        
+        // Illustration update (URL only for this general patch, multipart handled separately if needed, 
+        // but User FE usually uploads first or sends new URL)
+        // If illustrationImageUrl is provided as empty string, it means "remove"
+        if (request.getIllustrationImageUrl() != null) {
+            String url = trimOrNull(request.getIllustrationImageUrl());
+            task.setIllustrationImageUrl(url);
+        }
+
+        task.onBeforeUpdate();
+        task = writingTaskRepository.save(task);
+        return WritingTaskResponse.fromEntity(task);
+    }
+
+    /**
      * Create a task for the current user with illustration file.
      */
     public WritingTaskResponse createTaskWithIllustrationFile(

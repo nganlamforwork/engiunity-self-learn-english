@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api-client";
-import { AdminCreateWritingTaskRequest, WritingTaskFilter, WritingTaskPageResponse, WritingTaskResponse } from "@/types/writing";
+import { AdminCreateWritingTaskRequest, AdminUpdateWritingTaskRequest, WritingTaskFilter, WritingTaskPageResponse, WritingTaskResponse } from "@/types/writing";
 
 /**
  * Service for user-facing writing task operations.
@@ -31,6 +31,14 @@ class WritingService {
     const isMultipart = body instanceof FormData;
     const config = isMultipart ? { headers: { 'Content-Type': 'multipart/form-data' } } : {};
     const response = await apiClient.post(this.baseUrl, body, config);
+    return response.data.data;
+  }
+
+  /**
+   * Update a personal task.
+   */
+  async updateTask(id: string, body: AdminUpdateWritingTaskRequest): Promise<WritingTaskResponse> {
+    const response = await apiClient.patch(`${this.baseUrl}/${id}`, body);
     return response.data.data;
   }
 }

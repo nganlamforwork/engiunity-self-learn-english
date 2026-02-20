@@ -131,6 +131,19 @@ public class WritingTaskController {
         return ResponseEntity.ok(ApiResponse.success("Task created successfully", response));
     }
 
+    /**
+     * Update a personal writing task.
+     */
+    @PatchMapping("/{id}")
+    public ResponseEntity<ApiResponse<WritingTaskResponse>> update(
+            @PathVariable String id,
+            @Valid @RequestBody com.engiunity.modules.writing.dtos.AdminUpdateWritingTaskRequest request,
+            @CurrentUser User currentUser) {
+        log.info("User {} updating personal writing task: {}", currentUser.getId(), id);
+        WritingTaskResponse response = writingTaskService.updateTask(currentUser.getId(), id, request);
+        return ResponseEntity.ok(ApiResponse.success("Task updated successfully", response));
+    }
+
     private static String trimOrNull(String s) {
         return s != null && !s.isBlank() ? s.trim() : null;
     }

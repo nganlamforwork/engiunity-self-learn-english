@@ -29,10 +29,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useCreateUserWritingTask } from "@/hooks/features/use-writing-tasks";
+import { useCreateUserWritingTask, useUpdateUserWritingTask } from "@/hooks/features/use-writing-tasks";
 import { TASK_1_SUBTYPES, TASK_2_SUBTYPES, WRITING_TASK_SUBTYPES } from "@/lib/constants/writing-task-subtypes";
-import type { TaskType, WritingTaskDifficulty, WritingTaskSubtype } from "@/types/writing";
+import type { TaskType, WritingTaskDifficulty, WritingTaskResponse, WritingTaskSubtype } from "@/types/writing";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertCircle } from "lucide-react";
+import { useEffect } from "react";
 import { useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 
@@ -71,15 +73,19 @@ const manualWritingTaskSchema = z
 type ManualWritingTaskFormValues = z.infer<typeof manualWritingTaskSchema>;
 
 interface CreateManualDialogProps {
+  task?: WritingTaskResponse | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function CreateManualDialog({
+  task,
   open,
   onOpenChange,
 }: CreateManualDialogProps) {
+  const isEdit = !!task;
   const createMutation = useCreateUserWritingTask();
+  const updateMutation = useUpdateUserWritingTask();
 
   const form = useForm<ManualWritingTaskFormValues>({
     resolver: zodResolver(manualWritingTaskSchema),
@@ -96,35 +102,92 @@ export function CreateManualDialog({
     },
   });
 
-  const handleSubmit = async (values: ManualWritingTaskFormValues) => {
-    if (values.illustration?.file) {
-      // Multipart submission
-      const formData = new FormData();
-      formData.append("body", values.body.trim());
-      formData.append("taskType", values.taskType);
-      formData.append("topic", values.topic.trim());
-      
-      if (values.name?.trim()) formData.append("name", values.name.trim());
-      if (values.subtopic?.trim()) formData.append("subtopic", values.subtopic.trim());
-      if (values.difficulty) formData.append("difficulty", values.difficulty);
-      if (values.taskSubtype) formData.append("taskSubtype", values.taskSubtype);
-      if (values.notes?.trim()) formData.append("notes", values.notes.trim());
-      formData.append("illustration", values.illustration.file);
+  const { isDirty } = form.formState;
 
-      await createMutation.mutateAsync(formData);
-    } else {
-      // JSON submission
-      await createMutation.mutateAsync({
-        body: values.body.trim(),
-        taskType: values.taskType as TaskType,
-        taskSubtype: values.taskSubtype as WritingTaskSubtype,
-        topic: values.topic.trim(),
-        name: values.name?.trim() || undefined,
-        subtopic: values.subtopic?.trim() || undefined,
-        illustrationImageUrl: values.illustration?.url?.trim() || undefined,
-        difficulty: values.difficulty as WritingTaskDifficulty || undefined,
-        notes: values.notes?.trim() || undefined,
+  useEffect(() => {
+    if (!open) return;
+
+    if (task) {
+      form.reset({
+        taskType: task.taskType,
+        taskSubtype: task.taskSubtype ?? "UNKNOWN",
+        name: task.name ?? "",
+        body: task.body ?? "",
+        topic: task.topic ?? "",
+        subtopic: task.subtopic ?? "",
+        illustration: task.illustrationImageUrl?.trim()
+          ? { url: task.illustrationImageUrl!.trim() }
+          : null,
+        difficulty: task.difficulty ?? "MEDIUM",
+        notes: task.notes ?? "",
       });
+    } else {
+      form.reset({
+        body: "",
+        taskType: "TASK_2",
+        taskSubtype: "UNKNOWN",
+        topic: "",
+        name: "",
+        subtopic: "",
+        illustration: null,
+        difficulty: "MEDIUM",
+        notes: "",
+      });
+    }
+  }, [task, open, form]);
+
+  const handleSubmit = async (values: ManualWritingTaskFormValues) => {
+    if (isEdit) {
+      if (!task) return;
+      
+      // For personal tasks, if user uploads a new file, we usually need multipart. 
+      // But for simplicity in this refactor, let's match the backend expectation 
+      // where PATCH /api/v1/writing/tasks/{id} takes JSON.
+      // If illustration.file exists, we might need a separate upload flow or handle as multipart.
+      // AdminWritingTaskService has uploadImage. For now, let's handle JSON update.
+      
+      await updateMutation.mutateAsync({
+        id: task.id,
+        body: {
+          taskType: values.taskType,
+          taskSubtype: values.taskSubtype as WritingTaskSubtype,
+          name: values.name?.trim() || undefined,
+          body: values.body.trim(),
+          topic: values.topic.trim(),
+          subtopic: values.subtopic?.trim() || undefined,
+          difficulty: values.difficulty as WritingTaskDifficulty || undefined,
+          notes: values.notes?.trim() || undefined,
+          illustrationImageUrl: values.illustration?.url?.trim() || (values.illustration?.file ? undefined : ""),
+        },
+      });
+    } else {
+      // Create mode
+      if (values.illustration?.file) {
+        const formData = new FormData();
+        formData.append("body", values.body.trim());
+        formData.append("taskType", values.taskType);
+        formData.append("topic", values.topic.trim());
+        if (values.name?.trim()) formData.append("name", values.name.trim());
+        if (values.subtopic?.trim()) formData.append("subtopic", values.subtopic.trim());
+        if (values.difficulty) formData.append("difficulty", values.difficulty);
+        if (values.taskSubtype) formData.append("taskSubtype", values.taskSubtype);
+        if (values.notes?.trim()) formData.append("notes", values.notes.trim());
+        formData.append("illustration", values.illustration.file);
+
+        await createMutation.mutateAsync(formData);
+      } else {
+        await createMutation.mutateAsync({
+          body: values.body.trim(),
+          taskType: values.taskType as TaskType,
+          taskSubtype: values.taskSubtype as WritingTaskSubtype,
+          topic: values.topic.trim(),
+          name: values.name?.trim() || undefined,
+          subtopic: values.subtopic?.trim() || undefined,
+          illustrationImageUrl: values.illustration?.url?.trim() || undefined,
+          difficulty: values.difficulty as WritingTaskDifficulty || undefined,
+          notes: values.notes?.trim() || undefined,
+        });
+      }
     }
     onOpenChange(false);
     form.reset();
@@ -134,9 +197,11 @@ export function CreateManualDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[720px] max-h-[90vh] flex flex-col overflow-hidden">
         <DialogHeader>
-          <DialogTitle>Tạo đề Writing thủ công</DialogTitle>
+          <DialogTitle>{isEdit ? "Sửa đề Writing" : "Tạo đề Writing thủ công"}</DialogTitle>
           <DialogDescription>
-            Tự thêm đề bài của bạn để luyện tập và nhận đánh giá từ AI.
+            {isEdit 
+              ? "Cập nhật thông tin đề đề bài của bạn." 
+              : "Tự thêm đề bài của bạn để luyện tập và nhận đánh giá từ AI."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -159,6 +224,7 @@ export function CreateManualDialog({
                           form.setValue("taskSubtype", "UNKNOWN");
                         }} 
                         value={field.value}
+                        disabled={isEdit}
                       >
                         <FormControl>
                           <SelectTrigger className="h-10">
@@ -188,7 +254,7 @@ export function CreateManualDialog({
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger className="h-10">
-                              <SelectValue />
+                              <SelectValue placeholder="Chọn kiểu bài..." />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -215,8 +281,7 @@ export function CreateManualDialog({
                   return (
                     <FormItem>
                       <TopicSelector
-                        label="Chủ đề"
-                        required
+                        label="Chủ đề chính"
                         variant="form"
                         topicValue={field.value}
                         subtopicValue={ctx.watch("subtopic") ?? ""}
@@ -331,13 +396,21 @@ export function CreateManualDialog({
                 />
               </div>
             </DialogBody>
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Hủy
-              </Button>
-              <Button type="submit" isLoading={createMutation.isPending}>
-                Tạo đề thi
-              </Button>
+            <DialogFooter className="flex-col sm:flex-row gap-3 pt-2">
+              {isEdit && !isDirty && (
+                <div className="flex items-center gap-2 text-destructive text-sm font-medium animate-in fade-in slide-in-from-bottom-2 duration-300 mr-auto mb-2 sm:mb-0">
+                  <AlertCircle size={16} />
+                  <span>Chưa có thay đổi nào để lưu.</span>
+                </div>
+              )}
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                  Hủy
+                </Button>
+                <Button type="submit" isLoading={isEdit ? updateMutation.isPending : createMutation.isPending} disabled={isEdit && !isDirty}>
+                  {isEdit ? "Lưu" : "Tạo đề thi"}
+                </Button>
+              </div>
             </DialogFooter>
           </form>
         </Form>
