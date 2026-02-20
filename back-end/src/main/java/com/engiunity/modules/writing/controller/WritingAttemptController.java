@@ -45,7 +45,7 @@ public class WritingAttemptController {
             @Valid @RequestBody WritingAttemptSubmitRequest request,
             @CurrentUser User currentUser) {
         log.info("User {} submitting attempt {}", currentUser.getId(), id);
-        WritingAttempt attempt = writingAttemptService.submitAttempt(currentUser.getId(), id, request.getContent());
+        WritingAttempt attempt = writingAttemptService.submitAttempt(currentUser.getId(), id, request);
         return ResponseEntity.ok(ApiResponse.success("Attempt submitted successfully", attempt));
     }
 

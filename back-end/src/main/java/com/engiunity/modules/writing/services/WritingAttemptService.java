@@ -33,9 +33,15 @@ public class WritingAttemptService {
             throw new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND);
         }
 
-        // Check for existing in-progress attempt for this task? 
-        // Logic: Usually we allow multiple attempts, but maybe we should warn or resume?
-        // For now, let's just create a new one.
+        // 1. Check if there is an existing IN_PROGRESS attempt for this task
+        attemptRepository.findFirstByUserIdAndStatusOrderByStartedAtDesc(userId, WritingAttemptStatus.IN_PROGRESS)
+                .ifPresent(existing -> {
+                    // Option: Throw error or return existing. 
+                    // To follow "don't start again" if one is active:
+                    if (existing.getTaskId().equals(request.getTaskId())) {
+                        throw new BusinessException(ErrorCode.INVALID_REQUEST, "You already have an active session for this task. Please finish or abandon it first.");
+                    }
+                });
 
         WritingAttempt attempt = WritingAttempt.builder()
                 .userId(userId)
@@ -52,14 +58,15 @@ public class WritingAttemptService {
     /**
      * Submit a writing attempt.
      */
-    public WritingAttempt submitAttempt(Long userId, String attemptId, String content) {
+    public WritingAttempt submitAttempt(Long userId, String attemptId, com.engiunity.modules.writing.dtos.WritingAttemptSubmitRequest request) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
 
         if (attempt.getStatus() != WritingAttemptStatus.IN_PROGRESS) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Attempt is not in progress and cannot be submitted.");
         }
 
-        attempt.setContent(content);
+        attempt.setContent(request.getContent());
+        attempt.setTimeSpentSeconds(request.getTimeSpentSeconds());
         attempt.setStatus(WritingAttemptStatus.SUBMITTED);
         attempt.setSubmittedAt(System.currentTimeMillis());
 
@@ -93,18 +100,30 @@ public class WritingAttemptService {
      * AI Grading functionality (placeholder).
      */
     public WritingAttempt gradeAttempt(Long userId, String attemptId) {
+        WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
+        
+        if (attempt.getStatus() != WritingAttemptStatus.SUBMITTED && attempt.getStatus() != WritingAttemptStatus.GRADED) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Only submitted or already graded attempts can be graded.");
+        }
+
         log.info("Grading requested for attempt: {} by user: {}", attemptId, userId);
         // Implementation will call AI service and update status to GRADED
-        return getAttemptAndVerifyOwnership(attemptId, userId);
+        return attempt;
     }
 
     /**
      * AI Generate example response (placeholder).
      */
     public WritingAttempt generateExamples(Long userId, String attemptId) {
+        WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
+
+        if (attempt.getStatus() != WritingAttemptStatus.GRADED) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Examples can only be generated for graded attempts.");
+        }
+
         log.info("Example generation requested for attempt: {} by user: {}", attemptId, userId);
         // Implementation will call AI service and append to the list
-        return getAttemptAndVerifyOwnership(attemptId, userId);
+        return attempt;
     }
 
     private WritingAttempt getAttemptAndVerifyOwnership(String attemptId, Long userId) {

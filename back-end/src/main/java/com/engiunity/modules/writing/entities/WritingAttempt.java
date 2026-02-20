@@ -45,6 +45,9 @@ public class WritingAttempt {
     private Long abandonedAt;
     private Long gradingAt;
 
+    /** Actual time spent on the attempt in seconds (excluding pauses). */
+    private Integer timeSpentSeconds;
+
     /** Results from AI grading. */
     private GradingContent gradingContent;
 
