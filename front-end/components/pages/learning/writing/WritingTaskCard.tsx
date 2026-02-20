@@ -9,10 +9,12 @@ import { WRITING_TASK_SOURCE_BADGE } from "@/lib/constants/writing-source-badges
 import { getSubtypeLabel } from "@/lib/constants/writing-task-subtypes";
 import { WritingTaskResponse } from "@/types/writing";
 import { format } from "date-fns";
-import { ArrowRight, BookOpen, Clock, Tag } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Eye, Tag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import React from "react";
 import { Task2Thumbnail } from "./Task2Thumbnail";
+import { TaskPreviewDialog } from "./TaskPreviewDialog";
 
 interface WritingTaskCardProps {
   task: WritingTaskResponse;
@@ -23,67 +25,83 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
   
   const sourceInfo = WRITING_TASK_SOURCE_BADGE[source];
   const practiceUrl = `/learning/writing/test/${id}`;
+  const [showPreview, setShowPreview] = React.useState(false);
 
   return (
-    <Card className="group overflow-hidden transition-all hover:shadow-xl flex flex-col h-full">
-      {/* Thumbnail / Header */}
-      <div className="relative h-40 w-full overflow-hidden bg-secondary">
-        {illustrationImageUrl ? (
-          <Image 
-            src={illustrationImageUrl} 
-            alt={topic} 
-            fill 
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
-          />
-        ) : taskType === 'TASK_2' ? (
-          <Task2Thumbnail subtype={taskSubtype} />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-primary/20">
-            <BookOpen size={64} strokeWidth={1} />
+    <>
+      <Card className="group overflow-hidden transition-all hover:shadow-xl flex flex-col h-full">
+        {/* Thumbnail / Header */}
+        <div className="relative h-40 w-full overflow-hidden bg-secondary">
+          {illustrationImageUrl ? (
+            <Image 
+              src={illustrationImageUrl} 
+              alt={topic} 
+              fill 
+              className="object-cover transition-transform duration-500 group-hover:scale-110"
+            />
+          ) : taskType === 'TASK_2' ? (
+            <Task2Thumbnail subtype={taskSubtype} />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center text-primary/20">
+              <BookOpen size={64} strokeWidth={1} />
+            </div>
+          )}
+          <div className="absolute top-3 left-3 flex gap-2">
+            <Badge variant="secondary" rounded="full">
+              {taskType === 'TASK_1' ? "Task 1" : "Task 2"}
+            </Badge>
+            <DifficultyBadge difficulty={difficulty} />
           </div>
-        )}
-        <div className="absolute top-3 left-3 flex gap-2">
-          <Badge variant="secondary" rounded="full">
-            {taskType === 'TASK_1' ? "Task 1" : "Task 2"}
-          </Badge>
-          <DifficultyBadge difficulty={difficulty} />
-        </div>
-        <div className="absolute top-3 right-3">
-          <SourceBadge variant={sourceInfo.variant} label={sourceInfo.label} size="sm" showIcon={true} className="rounded-full"/>
-        </div>
-      </div>
-
-      <CardHeader>
-          <CardTitle className="text-lg font-bold line-clamp-2 leading-tight">
-            {name || topic}
-          </CardTitle>
-      </CardHeader>
-
-      <CardContent className="flex-1 space-y-2">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
-             <Tag size={12} className="text-primary/70" />
-             <span className="truncate">{getSubtypeLabel(taskSubtype)}</span>
+          <div className="absolute top-3 right-3">
+            <SourceBadge variant={sourceInfo.variant} label={sourceInfo.label} size="sm" showIcon={true} className="rounded-full"/>
           </div>
-        <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
-          {task.body}
-        </p>
-
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
-          <Clock size={12} className="text-primary" />
-          <span>Cập nhật: {format(new Date(updatedAt || createdAt), 'dd/MM/yyyy')}</span>
         </div>
-      </CardContent>
 
-      <CardFooter>
-        <Link href={practiceUrl} className="w-full">
+        <CardHeader>
+            <CardTitle className="text-lg font-bold line-clamp-2 leading-tight">
+              {name || topic}
+            </CardTitle>
+        </CardHeader>
+
+        <CardContent className="flex-1 space-y-2">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
+               <Tag size={12} className="text-primary/70" />
+               <span className="truncate">{getSubtypeLabel(taskSubtype)}</span>
+            </div>
+          <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
+            {task.body}
+          </p>
+
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
+            <Clock size={12} className="text-primary" />
+            <span>Cập nhật: {format(new Date(updatedAt || createdAt), 'dd/MM/yyyy')}</span>
+          </div>
+        </CardContent>
+
+        <CardFooter className="flex gap-2">
           <Button 
-            className="w-full font-bold group"
-            endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />}
+            variant="ghost" 
+            onClick={() => setShowPreview(true)}
+            startIcon={<Eye />}
           >
-            Luyện tập ngay
+            Xem trước
           </Button>
-        </Link>
-      </CardFooter>
-    </Card>
+          <Link href={practiceUrl} className="flex-[2]">
+            <Button 
+              className="w-full font-bold group"
+              endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />}
+            >
+              Luyện tập ngay
+            </Button>
+          </Link>
+        </CardFooter>
+      </Card>
+
+      <TaskPreviewDialog 
+        task={task} 
+        open={showPreview} 
+        onOpenChange={setShowPreview} 
+      />
+    </>
   );
 };

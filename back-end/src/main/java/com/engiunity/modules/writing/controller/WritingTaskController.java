@@ -79,6 +79,18 @@ public class WritingTaskController {
     }
 
     /**
+     * Create a personal writing task using AI.
+     */
+    @PostMapping("/ai")
+    public ResponseEntity<ApiResponse<WritingTaskResponse>> createWithAI(
+            @Valid @RequestBody com.engiunity.modules.writing.dtos.CreateAIWritingTaskRequest request,
+            @CurrentUser User currentUser) {
+        log.info("User {} creating personal writing task with AI: {}", currentUser.getId(), request.getTopic());
+        WritingTaskResponse response = writingTaskService.createAITask(currentUser.getId(), request);
+        return ResponseEntity.ok(ApiResponse.success("AI Task created successfully", response));
+    }
+
+    /**
      * Create a personal writing task with multipart (illustration file).
      */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

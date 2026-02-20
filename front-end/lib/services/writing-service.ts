@@ -41,7 +41,17 @@ class WritingService {
     const response = await apiClient.patch(`${this.baseUrl}/${id}`, body);
     return response.data.data;
   }
+
+  /**
+   * Create a personal task using AI.
+   */
+  async createAITask(body: CreateAIWritingTaskRequest): Promise<WritingTaskResponse> {
+    const response = await apiClient.post(`${this.baseUrl}/ai`, body);
+    return response.data.data;
+  }
 }
 
 export const writingService = new WritingService();
 export type WritingListParams = WritingTaskFilter & { page?: number; size?: number };
+
+import { CreateAIWritingTaskRequest } from "@/types/writing";

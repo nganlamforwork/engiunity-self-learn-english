@@ -24,10 +24,11 @@ import { WRITING_TASK_SOURCE_BADGE } from '@/lib/constants/writing-source-badges
 import { getSubtypeLabel } from '@/lib/constants/writing-task-subtypes';
 import { WritingTaskResponse } from '@/types/writing';
 import { format } from 'date-fns';
-import { ArrowRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { ArrowRight, Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import React, { useState } from 'react';
 import { CreateManualDialog } from './creation/CreateManualDialog';
+import { TaskPreviewDialog } from './TaskPreviewDialog';
 
 interface WritingTaskTableViewProps {
   tasks: WritingTaskResponse[];
@@ -35,8 +36,10 @@ interface WritingTaskTableViewProps {
 
 export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ tasks }) => {
   const [editingTask, setEditingTask] = useState<WritingTaskResponse | null>(null);
+  const [previewTask, setPreviewTask] = useState<WritingTaskResponse | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const deleteMutation = useDeleteWritingTask(); // Verify if this works for users
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const deleteMutation = useDeleteWritingTask(); 
 
   const handleDelete = async (id: string) => {
     if (confirm("Bạn có chắc chắn muốn xóa đề thi này?")) {
@@ -47,6 +50,11 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
   const handleEdit = (task: WritingTaskResponse) => {
     setEditingTask(task);
     setIsEditDialogOpen(true);
+  };
+
+  const handlePreview = (task: WritingTaskResponse) => {
+    setPreviewTask(task);
+    setIsPreviewOpen(true);
   };
 
   return (
@@ -103,10 +111,22 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
                 </TableCell>
                 <TableCell className="text-right pr-6">
                   <div className="flex items-center justify-end gap-2">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => handlePreview(task)}
+                      startIcon={<Eye />}
+                    >
+                      Xem trước
+                    </Button>
                     <Link href={practiceUrl}>
-                      <Button variant="ghost" size="sm" className="font-bold gap-2 text-primary hover:bg-primary-subtle rounded-xl">
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="text-primary hover:bg-primary-subtle"
+                        endIcon={<ArrowRight size={16} />}
+                      >
                         Luyện tập
-                        <ArrowRight size={16} />
                       </Button>
                     </Link>
 
@@ -145,6 +165,12 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
       open={isEditDialogOpen}
       onOpenChange={setIsEditDialogOpen}
       task={editingTask}
+    />
+
+    <TaskPreviewDialog
+      open={isPreviewOpen}
+      onOpenChange={setIsPreviewOpen}
+      task={previewTask}
     />
     </>
   );

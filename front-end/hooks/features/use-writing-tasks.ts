@@ -68,3 +68,22 @@ export function useUpdateUserWritingTask() {
     }
   });
 }
+
+/**
+ * Hook to create a writing task using AI.
+ */
+export function useCreateAIWritingTask() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateAIWritingTaskRequest) => writingService.createAITask(body),
+    onSuccess: () => {
+      toast.success("Đã tạo đề thi bằng AI thành công");
+      queryClient.invalidateQueries({ queryKey: writingKeys.lists() });
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Tạo đề bằng AI thất bại");
+    }
+  });
+}
+
+import { CreateAIWritingTaskRequest } from "@/types/writing";

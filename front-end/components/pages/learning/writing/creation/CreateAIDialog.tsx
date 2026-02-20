@@ -3,24 +3,26 @@
 import { TopicSelector } from "@/components/pages/learning/speaking/creation/TopicSelector";
 import { Button } from "@/components/ui/button";
 import {
-    Dialog,
-    DialogBody,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useCreateAIWritingTask } from "@/hooks/features/use-writing-tasks";
 import { TASK_2_SUBTYPES, WRITING_TASK_SUBTYPES } from "@/lib/constants/writing-task-subtypes";
+import { WritingTaskSubtype } from "@/types/writing";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, ArrowRight, Sparkles } from "lucide-react";
 import { useForm, useFormContext } from "react-hook-form";
@@ -56,10 +58,20 @@ export function CreateAIDialog({
     },
   });
 
+  const { mutate: createAI, isPending: isCreating } = useCreateAIWritingTask();
+
   const handleSubmit = async (values: AIWritingTaskFormValues) => {
-    // BE not implemented yet as per request
-    console.log("AI Creation triggered with values:", values);
-    onOpenChange(false);
+    createAI({
+      taskType: values.taskType,
+      taskSubtype: values.taskSubtype as WritingTaskSubtype,
+      topic: values.topic,
+      subtopic: values.subtopic,
+    }, {
+      onSuccess: () => {
+        onOpenChange(false);
+        form.reset();
+      }
+    });
   };
 
   return (
@@ -178,7 +190,9 @@ export function CreateAIDialog({
               <Button 
                 type="submit" 
                 className="group"
-                endIcon={<ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
+                isLoading={isCreating}
+                disabled={isCreating}
+                endIcon={!isCreating && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
               >
                 Tạo đề bài ngay
               </Button>

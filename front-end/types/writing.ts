@@ -58,6 +58,14 @@ export interface AdminCreateWritingTaskRequest {
   notes?: string;
 }
 
+/** User create AI task request */
+export interface CreateAIWritingTaskRequest {
+  taskType: TaskType;
+  taskSubtype: WritingTaskSubtype;
+  topic: string;
+  subtopic?: string;
+}
+
 /** Admin PATCH: full edit (same as create except id) */
 export interface AdminUpdateWritingTaskRequest {
   taskType?: TaskType;

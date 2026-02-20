@@ -41,6 +41,7 @@ public class WritingTaskService {
 
     private final WritingTaskRepository writingTaskRepository;
     private final MongoTemplate mongoTemplate;
+    private final WritingAIService writingAIService;
 
     @Autowired(required = false)
     private ImageStorageService imageStorageService;
@@ -128,6 +129,34 @@ public class WritingTaskService {
                 .sourceLabel("User created")
                 .notes(trimOrNull(request.getNotes()))
                 .build();
+        task.onBeforeCreate();
+        task = writingTaskRepository.save(task);
+        return WritingTaskResponse.fromEntity(task);
+    }
+
+    /**
+     * Create a task using AI for the current user.
+     */
+    public WritingTaskResponse createAITask(Long userId, com.engiunity.modules.writing.dtos.CreateAIWritingTaskRequest request) {
+        if (request.getTaskType() != com.engiunity.modules.writing.entities.TaskType.TASK_2) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Only Task 2 is supported for AI generation.");
+        }
+
+        WritingAIService.GeneratedWritingTask generated = writingAIService.generateTask(userId.toString(), request);
+
+        WritingTask task = WritingTask.builder()
+                .source(TaskSource.AI)
+                .taskType(request.getTaskType())
+                .name(generated.getSuggestedName())
+                .body(generated.getBody())
+                .topic(generated.getTopic())
+                .subtopic(generated.getSubtopic())
+                .createdBy(userId)
+                .difficulty(null) // AI tasks don't have preset difficulty unless we ask AI for it
+                .taskSubtype(request.getTaskSubtype())
+                .sourceLabel("AI Generated")
+                .build();
+        
         task.onBeforeCreate();
         task = writingTaskRepository.save(task);
         return WritingTaskResponse.fromEntity(task);

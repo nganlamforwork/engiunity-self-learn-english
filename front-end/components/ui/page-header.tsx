@@ -47,7 +47,7 @@ export const PageHeader = ({
       <div className="flex items-start gap-4">
         {showBack ? (
           <Button
-            variant="ghost"
+            variant="secondary"
             size="icon"
             onClick={handleBack}
             className="mt-0.5 h-10 w-10 rounded-xl transition-all duration-300"
