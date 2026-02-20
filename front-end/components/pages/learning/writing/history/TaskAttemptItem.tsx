@@ -162,14 +162,24 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction, lineColor }:
 
         <div className="flex gap-2">
           {attempt.status === "IN_PROGRESS" || attempt.status === "NOT_STARTED" ? (
-            <Button
-              onClick={() => onAction(attempt.id, attempt.status, attempt.practiceMode)}
-              variant={meta.primaryBtn}
-              size="sm"
-              endIcon={<ChevronRight size={13} />}
-            >
-              Tiếp tục làm
-            </Button>
+            <>
+              <Button
+                onClick={() => onAction(attempt.id, attempt.status, attempt.practiceMode)}
+                variant={meta.primaryBtn}
+                size="sm"
+                endIcon={<ChevronRight size={13} />}
+              >
+                Tiếp tục làm
+              </Button>
+              <Button
+                onClick={() => onAction(attempt.id, "ABANDON", attempt.practiceMode)}
+                variant="destructive"
+                mode="subtle"
+                size="sm"
+              >
+                Hủy bài
+              </Button>
+            </>
           ) : attempt.status === "ABANDONED" ? (
             <Button
               onClick={() => onAction(attempt.id, "VIEW_CONTENT", attempt.practiceMode)}

@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
-import { useActiveWritingAttempt, useAttemptsByTask } from "@/hooks/features/use-writing-attempts";
+import { useAbandonWritingAttempt, useActiveWritingAttempt, useAttemptsByTask } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { cn } from "@/lib/utils";
 import { BookX, Plus } from "lucide-react";
@@ -31,8 +31,10 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
   const [showPracticeMode, setShowPracticeMode] = useState(false);
   const [showResumeAlert, setShowResumeAlert] = useState(false);
 
+  const { mutate: abandonAttempt } = useAbandonWritingAttempt();
+
   const { data: activeTaskAttempt } = useActiveWritingAttempt(taskId);
-  const activeAttemptId = attempts?.find(a => a.status === "IN_PROGRESS")?.id;
+  const activeAttemptId = attempts?.find(a => a.status === "IN_PROGRESS" || a.status === "NOT_STARTED")?.id;
 
   const handleStartPractice = () => {
     if (activeAttemptId || activeTaskAttempt) {
@@ -43,7 +45,12 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
   };
 
   const handleAction = (attemptId: string, status: string, practiceMode?: string) => {
-    if (status === "IN_PROGRESS") {
+    if (status === "ABANDON") {
+      abandonAttempt(attemptId);
+      return;
+    }
+    
+    if (status === "IN_PROGRESS" || status === "NOT_STARTED") {
       const mode = practiceMode === "MOCK_TEST" ? "MOCK" : "PRACTICE";
       window.open(`/learning/writing/practice/${taskId}?attemptId=${attemptId}&mode=${mode}`, "_blank");
     } else {
