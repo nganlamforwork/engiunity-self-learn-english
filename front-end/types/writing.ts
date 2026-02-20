@@ -27,7 +27,6 @@ export interface WritingTaskResponse {
   createdAt: number;
   updatedAt: number;
   createdBy: number | null;
-  ownerId: number | null;
   difficulty: WritingTaskDifficulty | null;
   sourceLabel: string | null;
   notes: string | null;

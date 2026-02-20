@@ -1,10 +1,11 @@
-package com.engiunity.modules.writing;
+package com.engiunity.modules.writing.controller;
 
 import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.common.annotations.RequireRole;
 import com.engiunity.common.dto.ApiResponse;
 import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.entities.User;
+import com.engiunity.modules.writing.services.AdminWritingTaskService;
 import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.AdminUpdateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.WritingTaskResponse;
@@ -34,26 +35,23 @@ import org.springframework.web.util.UriComponentsBuilder;
 @RequireRole({ Role.ADMIN, Role.SUPERADMIN })
 public class AdminWritingTaskController {
 
-    private final WritingTaskService writingTaskService;
+    private final AdminWritingTaskService adminWritingTaskService;
 
     /**
      * Create a new SYSTEM task (Task 1 or Task 2) with JSON body.
-     * Body: body, taskType, topic required; name, illustrationImageUrl, subtopic, difficulty, sourceLabel, notes optional.
      */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<WritingTaskResponse>> create(
             @Valid @RequestBody AdminCreateWritingTaskRequest request,
             @CurrentUser User currentUser,
             UriComponentsBuilder uriBuilder) {
-        WritingTaskResponse created = writingTaskService.createSystemTask(request, currentUser);
+        WritingTaskResponse created = adminWritingTaskService.createSystemTask(request, currentUser);
         var uri = uriBuilder.path("/admin/writing/tasks/{id}").buildAndExpand(created.getId()).toUri();
         return ResponseEntity.created(uri).body(ApiResponse.success("Writing task created successfully", created));
     }
 
     /**
      * Create a new SYSTEM task with multipart (e.g. Task 1 with illustration file).
-     * Illustration file is stored as {@code writing/illustrations/{taskId}_task1_1.{ext}} for easy find/query/delete.
-     * Form parts: body, taskType, topic (required); name, subtopic, difficulty, sourceLabel, notes (optional); illustration (file, required for Task 1 when not using URL).
      */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<WritingTaskResponse>> createWithMultipart(
@@ -84,9 +82,9 @@ public class AdminWritingTaskController {
                 .build();
         WritingTaskResponse created;
         if (illustrationFile != null && !illustrationFile.isEmpty()) {
-            created = writingTaskService.createSystemTaskWithIllustrationFile(request, illustrationFile, currentUser);
+            created = adminWritingTaskService.createSystemTaskWithIllustrationFile(request, illustrationFile, currentUser);
         } else {
-            created = writingTaskService.createSystemTask(request, currentUser);
+            created = adminWritingTaskService.createSystemTask(request, currentUser);
         }
         var uri = uriBuilder.path("/admin/writing/tasks/{id}").buildAndExpand(created.getId()).toUri();
         return ResponseEntity.created(uri).body(ApiResponse.success("Writing task created successfully", created));
@@ -97,8 +95,7 @@ public class AdminWritingTaskController {
     }
 
     /**
-     * List tasks with pagination. Filter: source, taskType. Search: searchBody (body only), search (name/topic/subtopic).
-     * Query: page, size, sort, source, taskType, searchBody, search.
+     * List tasks with pagination.
      */
     @GetMapping
     public ResponseEntity<ApiResponse<Page<WritingTaskResponse>>> list(
@@ -109,9 +106,8 @@ public class AdminWritingTaskController {
             @RequestParam(required = false) WritingTaskDifficulty difficulty,
             @RequestParam(required = false) String searchBody,
             @RequestParam(required = false) String search,
-            @RequestParam(defaultValue = "false") boolean includeDeleted,
-            @CurrentUser User currentUser) {
-        Page<WritingTaskResponse> page = writingTaskService.listTasks(pageable, source, taskType, taskSubtype, difficulty, searchBody, search, includeDeleted, currentUser);
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
+        Page<WritingTaskResponse> page = adminWritingTaskService.listTasks(pageable, source, taskType, taskSubtype, difficulty, searchBody, search, includeDeleted);
         return ResponseEntity.ok(ApiResponse.success("Tasks retrieved successfully", page));
     }
 
@@ -119,23 +115,19 @@ public class AdminWritingTaskController {
      * Get one task by id (any source).
      */
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<WritingTaskResponse>> getById(
-            @PathVariable String id,
-            @CurrentUser User currentUser) {
-        WritingTaskResponse response = writingTaskService.getById(id, currentUser);
+    public ResponseEntity<ApiResponse<WritingTaskResponse>> getById(@PathVariable String id) {
+        WritingTaskResponse response = adminWritingTaskService.getById(id);
         return ResponseEntity.ok(ApiResponse.success("Task retrieved successfully", response));
     }
 
     /**
-     * PATCH: update only name and metadata (difficulty, sourceLabel, notes).
-     * Cannot change body, taskType, topic, illustrationImageUrl, etc.
+     * PATCH: update only name and metadata.
      */
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<WritingTaskResponse>> update(
             @PathVariable String id,
-            @Valid @RequestBody AdminUpdateWritingTaskRequest request,
-            @CurrentUser User currentUser) {
-        WritingTaskResponse updated = writingTaskService.updateTask(id, request, currentUser);
+            @Valid @RequestBody AdminUpdateWritingTaskRequest request) {
+        WritingTaskResponse updated = adminWritingTaskService.updateTask(id, request);
         return ResponseEntity.ok(ApiResponse.success("Task updated successfully", updated));
     }
 
@@ -146,7 +138,7 @@ public class AdminWritingTaskController {
     public ResponseEntity<ApiResponse<Void>> delete(
             @PathVariable String id,
             @CurrentUser User currentUser) {
-        writingTaskService.deleteTask(id, currentUser);
+        adminWritingTaskService.deleteTask(id, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Task deleted successfully"));
     }
 
@@ -157,7 +149,7 @@ public class AdminWritingTaskController {
     public ResponseEntity<ApiResponse<Void>> batchDelete(
             @RequestBody java.util.List<String> ids,
             @CurrentUser User currentUser) {
-        writingTaskService.batchDeleteTasks(ids, currentUser);
+        adminWritingTaskService.batchDeleteTasks(ids, currentUser);
         return ResponseEntity.ok(ApiResponse.success("Tasks deleted successfully"));
     }
 }

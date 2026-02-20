@@ -46,10 +46,6 @@ public class WritingTask {
     @Indexed
     private Long createdBy;
 
-    /** Owner: null for SYSTEM; required for USER/AI. */
-    @Indexed
-    private Long ownerId;
-
     private WritingTaskDifficulty difficulty;
     private String sourceLabel;
     private String notes;

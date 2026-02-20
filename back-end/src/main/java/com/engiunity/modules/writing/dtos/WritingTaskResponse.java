@@ -29,7 +29,6 @@ public class WritingTaskResponse {
     private Long createdAt;
     private Long updatedAt;
     private Long createdBy;
-    private Long ownerId;
     private WritingTaskDifficulty difficulty;
     private String sourceLabel;
     private String notes;
@@ -50,7 +49,6 @@ public class WritingTaskResponse {
                 .createdAt(task.getCreatedAt())
                 .updatedAt(task.getUpdatedAt())
                 .createdBy(task.getCreatedBy())
-                .ownerId(task.getOwnerId())
                 .difficulty(task.getDifficulty())
                 .sourceLabel(task.getSourceLabel())
                 .notes(task.getNotes())

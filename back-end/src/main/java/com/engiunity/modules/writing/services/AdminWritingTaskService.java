@@ -1,12 +1,10 @@
-package com.engiunity.modules.writing;
+package com.engiunity.modules.writing.services;
 
 import com.engiunity.exceptions.BusinessException;
 import com.engiunity.exceptions.ErrorCode;
-import com.engiunity.exceptions.ForbiddenException;
 import com.engiunity.exceptions.ResourceNotFoundException;
 import com.engiunity.modules.storage.ImageStorageService;
 import com.engiunity.modules.storage.config.StorageProperties;
-import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.AdminUpdateWritingTaskRequest;
@@ -35,12 +33,12 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Service for writing exam tasks (đề thi). Admin operations (SYSTEM tasks) and future user/AI operations.
+ * Service for administrative operations on writing tasks (đề thi).
  */
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class WritingTaskService {
+public class AdminWritingTaskService {
 
     private final WritingTaskRepository writingTaskRepository;
     private final MongoTemplate mongoTemplate;
@@ -51,13 +49,7 @@ public class WritingTaskService {
     @Autowired(required = false)
     private StorageProperties storageProperties;
 
-    // ---------- Admin: SYSTEM tasks ----------
-
-    /**
-     * Create a SYSTEM task (admin/superadmin only). ownerId is null.
-     */
     public WritingTaskResponse createSystemTask(AdminCreateWritingTaskRequest request, User admin) {
-        
         if (request.getTaskType() == TaskType.TASK_1) {
             String illustration = request.getIllustrationImageUrl();
             if (illustration == null || illustration.isBlank()) {
@@ -74,7 +66,6 @@ public class WritingTaskService {
                 .topic(request.getTopic().trim())
                 .subtopic(trimOrNull(request.getSubtopic()))
                 .createdBy(admin.getId())
-                .ownerId(null)
                 .difficulty(request.getDifficulty())
                 .taskSubtype(request.getTaskSubtype() != null ? request.getTaskSubtype() : WritingTaskSubtype.UNKNOWN)
                 .sourceLabel(trimOrNull(request.getSourceLabel()))
@@ -85,10 +76,6 @@ public class WritingTaskService {
         return WritingTaskResponse.fromEntity(task);
     }
 
-    /**
-     * Create a SYSTEM task with illustration file. Task is saved first to get ID, then file is uploaded
-     * with key {@code writing/illustrations/{taskId}_task1_1.{ext}} for easy find/query/delete.
-     */
     public WritingTaskResponse createSystemTaskWithIllustrationFile(
             AdminCreateWritingTaskRequest request,
             MultipartFile illustrationFile,
@@ -110,7 +97,6 @@ public class WritingTaskService {
                 .topic(request.getTopic().trim())
                 .subtopic(trimOrNull(request.getSubtopic()))
                 .createdBy(admin.getId())
-                .ownerId(null)
                 .difficulty(request.getDifficulty())
                 .taskSubtype(request.getTaskSubtype() != null ? request.getTaskSubtype() : WritingTaskSubtype.UNKNOWN)
                 .sourceLabel(trimOrNull(request.getSourceLabel()))
@@ -137,47 +123,10 @@ public class WritingTaskService {
         return WritingTaskResponse.fromEntity(task);
     }
 
-    private void validateIllustrationFile(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Illustration file is required.");
-        }
-        long maxSize = storageProperties.getMaxImageSizeBytes();
-        if (file.getSize() > maxSize) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST,
-                    "File size exceeds maximum allowed " + (maxSize / 1024 / 1024) + "MB");
-        }
-        String contentType = file.getContentType();
-        if (contentType == null || contentType.isBlank()) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST, "File content type is required.");
-        }
-        String[] allowed = storageProperties.getAllowedImageTypes();
-        if (allowed != null && allowed.length > 0) {
-            boolean allowedType = Arrays.stream(allowed).anyMatch(t -> t.equalsIgnoreCase(contentType));
-            if (!allowedType) {
-                throw new BusinessException(ErrorCode.INVALID_REQUEST,
-                        "File type not allowed. Allowed: " + String.join(", ", allowed));
-            }
-        }
-    }
-
-    private static String extensionFromContentType(String contentType) {
-        String base = contentType.toLowerCase().split(";")[0].trim();
-        return switch (base) {
-            case "image/jpeg" -> ".jpg";
-            case "image/png" -> ".png";
-            case "image/webp" -> ".webp";
-            case "image/gif" -> ".gif";
-            default -> ".jpg";
-        };
-    }
-
-    /**
-     * List tasks (admin). Paginated. Optional filter by source, taskType. Optional search by body and/or name/topic/subtopic.
-     */
     @Transactional(readOnly = true)
     public Page<WritingTaskResponse> listTasks(Pageable pageable, TaskSource source, TaskType taskType,
             WritingTaskSubtype taskSubtype, WritingTaskDifficulty difficulty,
-            String searchBody, String search, boolean includeDeleted, User admin) {
+            String searchBody, String search, boolean includeDeleted) {
         
         List<Criteria> andList = new ArrayList<>();
         if (source != null) andList.add(Criteria.where("source").is(source));
@@ -208,20 +157,14 @@ public class WritingTaskService {
         return new PageImpl<>(list.stream().map(WritingTaskResponse::fromEntity).toList(), pageable, total);
     }
 
-    /**
-     * Get one task by id. Admin can get any task (SYSTEM, USER, AI).
-     */
     @Transactional(readOnly = true)
-    public WritingTaskResponse getById(String id, User admin) {
+    public WritingTaskResponse getById(String id) {
         WritingTask task = writingTaskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
         return WritingTaskResponse.fromEntity(task);
     }
 
-    /**
-     * Update a task (admin full edit). taskType, name, body, illustrationImageUrl, topic, subtopic, difficulty, sourceLabel, notes.
-     */
-    public WritingTaskResponse updateTask(String id, AdminUpdateWritingTaskRequest request, User admin) {
+    public WritingTaskResponse updateTask(String id, AdminUpdateWritingTaskRequest request) {
         WritingTask task = writingTaskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
 
@@ -289,10 +232,6 @@ public class WritingTaskService {
         return WritingTaskResponse.fromEntity(task);
     }
 
-    /**
-     * Delete a task. Admin can delete any task (SYSTEM, USER, AI).
-     */
-    @Transactional
     public void deleteTask(String id, User admin) {
         WritingTask task = writingTaskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
@@ -307,7 +246,6 @@ public class WritingTaskService {
         writingTaskRepository.save(task);
     }
 
-    @Transactional
     public void batchDeleteTasks(List<String> ids, User admin) {
         if (ids == null || ids.isEmpty()) return;
 
@@ -325,6 +263,40 @@ public class WritingTaskService {
         });
 
         writingTaskRepository.saveAll(tasks);
+    }
+
+    private void validateIllustrationFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Illustration file is required.");
+        }
+        long maxSize = storageProperties.getMaxImageSizeBytes();
+        if (file.getSize() > maxSize) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                    "File size exceeds maximum allowed " + (maxSize / 1024 / 1024) + "MB");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || contentType.isBlank()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "File content type is required.");
+        }
+        String[] allowed = storageProperties.getAllowedImageTypes();
+        if (allowed != null && allowed.length > 0) {
+            boolean allowedType = Arrays.stream(allowed).anyMatch(t -> t.equalsIgnoreCase(contentType));
+            if (!allowedType) {
+                throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                        "File type not allowed. Allowed: " + String.join(", ", allowed));
+            }
+        }
+    }
+
+    private static String extensionFromContentType(String contentType) {
+        String base = contentType.toLowerCase().split(";")[0].trim();
+        return switch (base) {
+            case "image/jpeg" -> ".jpg";
+            case "image/png" -> ".png";
+            case "image/webp" -> ".webp";
+            case "image/gif" -> ".gif";
+            default -> ".jpg";
+        };
     }
 
     private void cleanupOldImage(String imageUrl) {
@@ -345,8 +317,7 @@ public class WritingTaskService {
             try {
                 imageStorageService.delete(objectKey);
             } catch (Exception e) {
-                // Just log warning, don't fail the whole update
-                org.slf4j.LoggerFactory.getLogger(WritingTaskService.class)
+                org.slf4j.LoggerFactory.getLogger(AdminWritingTaskService.class)
                     .warn("Failed to cleanup old image from storage: {}", objectKey, e);
             }
         }

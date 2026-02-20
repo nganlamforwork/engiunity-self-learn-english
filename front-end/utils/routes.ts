@@ -49,11 +49,14 @@ export const routes = {
         overview: { value: "/learning/speaking" },
         simulation: { value: "/learning/speaking/simulation/sessions" },
       },
+      writing: {
+        value: "/learning/writing",
+        overview: { value: "/learning/writing" },
+        test: { value: "/learning/writing/test" },
+      },
       practice: {
         listening: { value: "/learning/practice/listening" },
         reading: { value: "/learning/practice/reading" },
-        writing: { value: "/learning/practice/writing" },
-        exercises: { value: "/learning/practice/writing/exercises" },
       },
     },
     exercises: {
@@ -100,7 +103,10 @@ export const learningSidebarSkills = [
   {
     name: "Writing",
     icon: Pencil,
-    items: [{ name: "Exercises", url: "/learning/practice/writing" }],
+    items: [
+      { name: "Overview", url: "/learning/writing" },
+      { name: "Làm bài writing", url: "/learning/writing/test" },
+    ],
   },
   {
     name: "Listening",

@@ -1,0 +1,25 @@
+package com.engiunity.modules.writing.dtos;
+
+import com.engiunity.modules.writing.entities.TaskSource;
+import com.engiunity.modules.writing.entities.TaskType;
+import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
+import com.engiunity.modules.writing.entities.WritingTaskSubtype;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * Filter for searching writing tasks by user.
+ */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class WritingTaskFilter {
+    private TaskSource source;
+    private TaskType taskType;
+    private WritingTaskSubtype taskSubtype;
+    private WritingTaskDifficulty difficulty;
+    private String search;
+}
