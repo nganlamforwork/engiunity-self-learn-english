@@ -1,6 +1,6 @@
 "use client";
 
-import { WritingTaskList } from "@/components/pages/learning/writing/WritingTaskList";
+import { WritingTaskList } from "@/components/pages/learning/writing/mock-test/WritingTaskList";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pencil } from "lucide-react";
 
