@@ -9,9 +9,10 @@ import { BookX, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
+
 // Components
 import { TaskAttemptHistorySidebar } from "@/components/pages/learning/writing/history/TaskAttemptHistorySidebar";
-import { TaskHistoryPreview } from "@/components/pages/learning/writing/history/TaskHistoryPreview";
+import { TaskPreview } from "@/components/pages/learning/writing/history/TaskPreview";
 import { PracticeModeDialog } from "@/components/pages/learning/writing/mock-test/PracticeModeDialog";
 import { ResumeAttemptAlertDialog } from "@/components/pages/learning/writing/mock-test/ResumeAttemptAlertDialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -84,17 +85,17 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
       </PageHeader>
       
       <div className={cn(
-        "grid grid-cols-1 gap-6 w-full items-start transition-all duration-300",
-        isPreviewOpen ? "lg:grid-cols-[5fr_7fr] xl:grid-cols-[5.5fr_7fr]" : "lg:grid-cols-1"
-      )}>
-        {/* Left Column: Task Preview */}
-        <TaskHistoryPreview 
-          task={task} 
-          isOpen={isPreviewOpen} 
-          onClose={() => setIsPreviewOpen(false)} 
-        />
+          "grid grid-cols-1 gap-10 w-full items-start transition-[grid-template-columns] duration-300 ease-in-out",
+          isPreviewOpen ? "lg:grid-cols-[5fr_7fr] xl:grid-cols-[5.5fr_7fr]" : "lg:grid-cols-1"
+        )}
+      >
+        {isPreviewOpen && (
+          <TaskPreview 
+            task={task} 
+            onClose={() => setIsPreviewOpen(false)} 
+          />
+        )}
 
-        {/* Right Column: Attempt History (Sticky Sidebar) */}
         <TaskAttemptHistorySidebar 
           attempts={attempts}
           isLoading={isAttemptsLoading}
