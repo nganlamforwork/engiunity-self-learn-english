@@ -79,7 +79,7 @@ export function AdminWritingTaskTable({
     taskType: true,
     taskSubtype: true,
     topic: true,
-    subtopic: true,
+    subtopic: false,
     difficulty: true,
     sourceLabel: false,
     createdAt: true,
@@ -155,18 +155,20 @@ export function AdminWritingTaskTable({
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary/50 hover:bg-secondary/50">
-            <TableHead className="w-12 px-4 sticky left-0 bg-secondary/50 z-20">
-              <Checkbox
-                checked={isAllSelected}
-                onCheckedChange={onToggleAll}
-                aria-label="Chọn tất cả"
-              />
+            <TableHead className="w-20 px-4 sticky z-20 text-center">
+              <div className="flex justify-center items-center">
+                <Checkbox
+                  checked={isAllSelected}
+                  onCheckedChange={onToggleAll}
+                  aria-label="Chọn tất cả"
+                />
+              </div>
             </TableHead>
             <TableHead className="font-bold whitespace-nowrap min-w-[120px]">ID</TableHead>
             <TableHead className="font-bold py-4 min-w-[200px]">Tên</TableHead>
             <TableHead className="font-bold whitespace-nowrap">Loại nguồn</TableHead>
             <TableHead className="font-bold whitespace-nowrap">Loại</TableHead>
-            {visibleColumns.taskSubtype && <TableHead className="font-bold whitespace-nowrap">Kiểu bài</TableHead>}
+            {visibleColumns.taskSubtype && <TableHead className="font-bold w-48 leading-tight">Kiểu bài</TableHead>}
             {visibleColumns.topic && <TableHead className="font-bold whitespace-nowrap">Chủ đề</TableHead>}
             {visibleColumns.subtopic && <TableHead className="font-bold whitespace-nowrap">Chủ đề phụ</TableHead>}
             {visibleColumns.difficulty && <TableHead className="font-bold whitespace-nowrap">Độ khó</TableHead>}
@@ -212,12 +214,14 @@ export function AdminWritingTaskTable({
                   selectedIds.has(task.id) && "bg-primary/5 hover:bg-primary-subtle"
                 )}
               >
-                <TableCell className="sticky left-0 bg-background/95 backdrop-blur-sm z-10 px-4 group-hover:bg-accent/50 transition-colors">
-                  <Checkbox
-                    checked={selectedIds.has(task.id)}
-                    onCheckedChange={() => onSelectionChange?.(task.id)}
-                    aria-label={`Chọn ${displayName(task)}`}
-                  />
+                <TableCell className="sticky left-0 z-10 px-4 text-center">
+                  <div className="flex justify-center items-center">
+                    <Checkbox
+                      checked={selectedIds.has(task.id)}
+                      onCheckedChange={() => onSelectionChange?.(task.id)}
+                      aria-label={`Chọn ${displayName(task)}`}
+                    />
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1 group/id">
@@ -251,7 +255,7 @@ export function AdminWritingTaskTable({
                   </Badge>
                 </TableCell>
                 {visibleColumns.taskSubtype && (
-                  <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                  <TableCell className="text-sm text-muted-foreground w-48 leading-relaxed">
                     {getSubtypeLabel(task.taskSubtype)}
                   </TableCell>
                 )}

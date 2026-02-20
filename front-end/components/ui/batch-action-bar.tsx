@@ -1,6 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
@@ -83,26 +89,31 @@ export function BatchActionBar({
         )}
       </AnimatePresence>
 
-      {isProcessing && (
-        <div className="absolute inset-0 z-40 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-4">
-          <div className="w-full max-w-xs space-y-4">
-            <div className="flex flex-col items-center gap-2">
-              <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin mb-2" />
-              <p className="font-bold text-lg text-primary">{processingMessage}</p>
-              <p className="text-sm text-muted-foreground italic">Vui lòng không đóng trang web</p>
+      <Dialog open={isProcessing}>
+        <DialogContent className="max-w-sm pointer-events-none" variant="default" separator={false}>
+          <div className="flex flex-col items-center justify-center py-6 text-center space-y-6">
+            <div className="flex flex-col items-center gap-3">
+              <div className="h-12 w-12 rounded-full border-[5px] border-primary border-t-transparent animate-spin mb-2" />
+              <DialogTitle className="text-xl font-bold text-primary justify-center">
+                {processingMessage}
+              </DialogTitle>
+              <DialogDescription className="text-sm italic">
+                Đang thực hiện tác vụ hàng loạt. Vui lòng không đóng trang web.
+              </DialogDescription>
             </div>
+            
             {progress !== undefined && (
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-mono">
-                  <span>Tiến độ</span>
-                  <span>{progress}%</span>
+              <div className="w-full space-y-2 px-4">
+                <div className="flex justify-between text-xs font-bold tabular-nums">
+                  <span className="text-muted-foreground text-xs">Tiến độ</span>
+                  <span className="text-primary">{progress}%</span>
                 </div>
-                <Progress value={progress} className="h-2" />
+                <Progress value={progress} className="h-2.5 shadow-sm" />
               </div>
             )}
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

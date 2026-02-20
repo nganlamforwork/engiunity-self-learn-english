@@ -4,6 +4,7 @@ import { AdminWritingTaskDialog } from "@/components/pages/admin/writing/AdminWr
 import { AdminWritingTaskFilters } from "@/components/pages/admin/writing/AdminWritingTaskFilters";
 import { AdminWritingTaskPreviewSheet } from "@/components/pages/admin/writing/AdminWritingTaskPreviewSheet";
 import { AdminWritingTaskTable } from "@/components/pages/admin/writing/AdminWritingTaskTable";
+import { ImportAdminWritingCSVDialog } from "@/components/pages/admin/writing/ImportAdminWritingCSVDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,13 +30,14 @@ import {
 import { cn } from "@/lib/utils";
 import type { AdminWritingTaskFilter } from "@/types/admin-writing";
 import type { WritingTaskResponse } from "@/types/writing";
-import { Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function AdminWritingPage() {
   const [page, setPage] = useState(0);
   const [filters, setFilters] = useState<AdminWritingTaskFilter>({});
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isCSVDialogOpen, setIsCSVDialogOpen] = useState(false);
   const [previewTask, setPreviewTask] = useState<WritingTaskResponse | null>(null);
   const [editTask, setEditTask] = useState<WritingTaskResponse | null>(null);
   
@@ -152,8 +154,14 @@ export default function AdminWritingPage() {
             Làm mới
           </Button>
           <Button
+            variant="secondary"
+            startIcon={<Upload size={16} />}
+            onClick={() => setIsCSVDialogOpen(true)}
+          >
+            Import CSV
+          </Button>
+          <Button
             startIcon={<Plus size={16} />}
-            className="h-10 bg-primary hover:bg-primary/90 shadow-sm shadow-primary/20"
             onClick={() => {
               setEditTask(null);
               setIsDialogOpen(true);
@@ -164,7 +172,10 @@ export default function AdminWritingPage() {
         </div>
       </div>
 
-      <AdminWritingTaskFilters filters={filters} onFilterChange={handleFilterChange} />
+      <AdminWritingTaskFilters 
+        filters={filters} 
+        onFilterChange={handleFilterChange} 
+      />
 
       <TableContainer>
         <BatchActionBar
@@ -215,7 +226,7 @@ export default function AdminWritingPage() {
       )}
 
       <AlertDialog open={isBatchDeleteDialogOpen} onOpenChange={setIsBatchDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent variant="error">
           <AlertDialogHeader>
             <AlertDialogTitle>Xác nhận xóa hàng loạt?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -237,6 +248,12 @@ export default function AdminWritingPage() {
         task={editTask}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
+      />
+
+      <ImportAdminWritingCSVDialog
+        open={isCSVDialogOpen}
+        onOpenChange={setIsCSVDialogOpen}
+        onSuccess={() => refetch()}
       />
 
       <AdminWritingTaskPreviewSheet

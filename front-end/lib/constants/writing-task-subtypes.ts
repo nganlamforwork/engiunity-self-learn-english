@@ -16,52 +16,52 @@ export const WRITING_TASK_SUBTYPES: Record<WritingTaskSubtype, SubtypeOption> = 
   // Task 1
   BAR_CHART: {
     value: "BAR_CHART",
-    label: { vi: "Biểu đồ cột (Bar chart)", en: "Bar chart" },
+    label: { vi: "Biểu đồ cột", en: "Bar chart" },
   },
   LINE_GRAPH: {
     value: "LINE_GRAPH",
-    label: { vi: "Biểu đồ đường (Line graph)", en: "Line graph" },
+    label: { vi: "Biểu đồ đường", en: "Line graph" },
   },
   PIE_CHART: {
     value: "PIE_CHART",
-    label: { vi: "Biểu đồ tròn (Pie chart)", en: "Pie chart" },
+    label: { vi: "Biểu đồ tròn", en: "Pie chart" },
   },
   TABLE: {
     value: "TABLE",
-    label: { vi: "Bảng số liệu (Table)", en: "Table" },
+    label: { vi: "Bảng số liệu", en: "Table" },
   },
   MAP: {
     value: "MAP",
-    label: { vi: "Bản đồ (Map)", en: "Map" },
+    label: { vi: "Bản đồ", en: "Map" },
   },
   PROCESS: {
     value: "PROCESS",
-    label: { vi: "Quy trình (Process/Diagram)", en: "Process" },
+    label: { vi: "Quy trình", en: "Process" },
   },
   MIXED: {
     value: "MIXED",
-    label: { vi: "Biểu đồ kết hợp (Mixed)", en: "Mixed" },
+    label: { vi: "Biểu đồ kết hợp", en: "Mixed" },
   },
   // Task 2
   OPINION: {
     value: "OPINION",
-    label: { vi: "Nêu ý kiến (Opinion/Agree or Disagree)", en: "Opinion" },
+    label: { vi: "Nêu ý kiến", en: "Opinion" },
   },
   DISCUSSION: {
     value: "DISCUSSION",
-    label: { vi: "Thảo luận (Discussion)", en: "Discussion" },
+    label: { vi: "Thảo luận", en: "Discussion" },
   },
   PROBLEM_SOLUTION: {
     value: "PROBLEM_SOLUTION",
-    label: { vi: "Vấn đề & Giải pháp (Problem and Solution)", en: "Problem and Solution" },
+    label: { vi: "Vấn đề & Giải pháp", en: "Problem and Solution" },
   },
   ADVANTAGE_DISADVANTAGE: {
     value: "ADVANTAGE_DISADVANTAGE",
-    label: { vi: "Lợi ích & Tác hại (Advantages and Disadvantages)", en: "Advantages and Disadvantages" },
+    label: { vi: "Lợi ích & Tác hại", en: "Advantages and Disadvantages" },
   },
   TWO_PART_QUESTION: {
     value: "TWO_PART_QUESTION",
-    label: { vi: "Câu hỏi 2 phần (Two-part question)", en: "Two-part question" },
+    label: { vi: "Câu hỏi 2 phần", en: "Two-part question" },
   },
 };
 
