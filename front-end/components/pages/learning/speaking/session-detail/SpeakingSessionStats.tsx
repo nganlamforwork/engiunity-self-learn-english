@@ -2,11 +2,11 @@
 
 import { Badge } from '@/components/ui/badge';
 import { SourceBadge } from '@/components/ui/source-badge';
-import { SPEAKING_SOURCE_BADGE } from '@/lib/constants/speaking-source-badges';
 import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP } from '@/lib/constants/speaking-simulation';
+import { SPEAKING_SOURCE_BADGE } from '@/lib/constants/speaking-source-badges';
+import { formatFullDateTime } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import { QuestionsSource, SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
-import { format } from 'date-fns';
 import { Layers } from 'lucide-react';
 import React from 'react';
 
@@ -62,13 +62,13 @@ export const SpeakingSessionStats: React.FC<SpeakingSessionStatsProps> = ({ sess
 
       {/* Date */}
       <div className="flex items-center gap-2 text-muted-foreground">
-        <span>Khởi tạo lúc: <span className="text-foreground font-bold">{format(new Date(createdAt), 'HH:mm • dd/MM/yyyy')}</span></span>
+        <span>Khởi tạo lúc: <span className="text-foreground font-bold">{formatFullDateTime(new Date(createdAt))}</span></span>
       </div>
 
       <div className="hidden md:block h-4 w-[1px] bg-border" />
       
       <div className="flex items-center gap-2 text-muted-foreground">
-        <span>Cập nhật lúc: <span className="text-foreground font-bold">{format(new Date(updatedAt), 'HH:mm • dd/MM/yyyy')}</span></span>
+        <span>Cập nhật lúc: <span className="text-foreground font-bold">{formatFullDateTime(new Date(updatedAt))}</span></span>
       </div>
     </div>
   );

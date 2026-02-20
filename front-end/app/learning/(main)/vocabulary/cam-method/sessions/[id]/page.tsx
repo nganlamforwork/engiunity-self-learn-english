@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/button';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { PageHeader } from '@/components/ui/page-header';
 import { useSessionDetail, useSyncToWordbook } from '@/hooks/features/use-vocab-sessions';
+import { formatFullDateTime, formatFullTime } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import { SessionStatus } from '@/types/vocab';
-import { format } from 'date-fns';
 import { ArrowLeft, ArrowRight, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -65,7 +65,7 @@ export default function SessionDetailPage() {
                 </span>
                 {session.syncStatus?.syncedToWordbook && session.syncStatus.syncedAt && (
                   <span className="text-xs font-normal opacity-70">
-                    Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm • dd/MM/yyyy')}
+                    Đã sync: {formatFullDateTime(new Date(session.syncStatus.syncedAt))}
                   </span>
                 )}
               </div>

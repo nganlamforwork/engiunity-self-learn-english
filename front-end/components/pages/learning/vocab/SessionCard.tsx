@@ -3,16 +3,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { useArchiveSession, useDeleteSession, useSyncToWordbook, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
 import { getCEFRCode } from '@/lib/constants/vocab';
+import { formatDateTime, formatFullDateTime } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import { SESSION_PHASE_METADATA, SessionPhase, SessionStatus, VocabSessionResponse } from '@/types/vocab';
-import { format } from 'date-fns';
 import { Archive, ArrowRight, Clock, LayoutDashboard, MoreVertical, RefreshCw, RotateCw, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
@@ -169,12 +169,12 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session }) => {
         <div className="flex flex-col gap-1.5 text-xs text-muted-foreground font-medium pt-1">
           <div className="flex items-center gap-1.5">
             <Clock size={12} className="text-primary" />
-            <span>Cập nhật lúc: <span className="text-foreground">{format(new Date(updatedAt || session.createdAt), 'HH:mm • dd/MM/yyyy')}</span></span>
+            <span>Cập nhật lúc: <span className="text-foreground">{formatFullDateTime(updatedAt || session.createdAt)}</span></span>
           </div>
           {session.syncStatus?.syncedToWordbook ? (
           <div className="flex items-center gap-1.5">
               <RefreshCw size={12} className="text-success" />
-              <span>Đồng bộ wordbook: <span className="text-foreground">{format(new Date(session.syncStatus.syncedAt!), 'HH:mm • dd/MM/yyyy')}</span></span>
+              <span>Đồng bộ wordbook: <span className="text-foreground">{formatFullDateTime(session.syncStatus.syncedAt!)}</span></span>
             </div>
           ):
           <div className="flex items-center gap-1.5 text-destructive">

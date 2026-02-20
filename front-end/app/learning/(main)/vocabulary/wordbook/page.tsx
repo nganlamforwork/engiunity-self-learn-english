@@ -28,6 +28,7 @@ import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
 import { useWordbook, useWordbookStats } from '@/hooks/features/use-wordbook';
+import { formatFullDateTime, formatFullTime } from '@/lib/date-utils';
 import { wordbookService } from '@/lib/services/wordbook-service';
 import { cn, formatCSVCell } from '@/lib/utils';
 import { VocabWordbook, VocabWordbookFilters, WordEntry } from '@/types/vocab';
@@ -481,7 +482,7 @@ export default function WordbookPage() {
                             <TableCell className="text-sm w-[150px]">
                               {word.masteryStats.lastReviewedAt ? (
                                 <span className="text-sm font-medium whitespace-nowrap">
-                                  {format(word.masteryStats.lastReviewedAt, 'dd/MM/yyyy • HH:mm')}
+                                  {formatFullDateTime(word.masteryStats.lastReviewedAt)}
                                 </span>
                               ) : (
                                 <span className="text-muted-foreground italic text-xs">Chưa từng</span>

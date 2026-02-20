@@ -3,21 +3,21 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { SourceBadge } from "@/components/ui/source-badge";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import { SourceBadge } from "@/components/ui/source-badge";
 import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from "@/hooks/features/use-speaking-sessions";
 import { getIELTSBandInfo } from "@/lib/constants/ielts-mapping";
-import { SPEAKING_SOURCE_BADGE } from "@/lib/constants/speaking-source-badges";
 import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP } from "@/lib/constants/speaking-simulation";
+import { SPEAKING_SOURCE_BADGE } from "@/lib/constants/speaking-source-badges";
+import { formatDateTime, formatFullDateTime } from "@/lib/date-utils";
 import { getNextInProgressPart } from "@/lib/speaking-utils";
 import { cn } from "@/lib/utils";
 import { SessionStatus, SpeakingSimulationSession } from "@/types/speaking-simulation";
-import { format } from "date-fns";
 import { Archive, ArrowRight, Award, Clock, Copy, FileDown, LayoutDashboard, MoreVertical, Pencil, RotateCw, Target, Trash2 } from "lucide-react";
 import Link from "next/link";
 
@@ -199,7 +199,7 @@ export const SimulationSessionCard = ({ session, onClone, onEdit }: SimulationSe
             </div>
             <div className="flex items-center gap-1.5">
               <Clock size={12} className="text-primary" />
-              <span>Cập nhật: <span className="text-foreground">{format(new Date(updatedAt || createdAt), 'HH:mm • dd/MM/yyyy')}</span></span>
+              <span>Cập nhật: <span className="text-foreground">{formatFullDateTime(updatedAt || createdAt)}</span></span>
             </div>
           </div>
 

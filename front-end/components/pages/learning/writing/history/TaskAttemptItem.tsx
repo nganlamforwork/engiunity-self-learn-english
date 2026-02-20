@@ -1,10 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { formatFullDateTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import { WritingAttempt } from "@/types/writing";
-import { format } from "date-fns";
 import { BookOpen, Calendar, CheckCircle2, ChevronRight, Clock, PenLine, RefreshCw } from "lucide-react";
 
 interface TaskAttemptItemProps {
@@ -132,7 +131,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemp
             <Calendar size={12} className="text-info shrink-0" />
             <span>Bắt đầu:</span>
             <span className="font-semibold text-foreground whitespace-nowrap">
-              {format(new Date(attempt.startedAt), "HH:mm · dd/MM /yyyy")}
+              {formatFullDateTime(attempt.startedAt)}
             </span>
           </span>
           {attempt.submittedAt && (
@@ -140,7 +139,7 @@ export function TaskAttemptItem({ attempt, index, isLast, onAction }: TaskAttemp
               <CheckCircle2 size={12} className="text-success shrink-0" />
               <span>Nộp bài:</span>
               <span className="font-semibold text-foreground whitespace-nowrap">
-                {format(new Date(attempt.submittedAt), "HH:mm · dd/MM /yyyy")}
+                {formatFullDateTime(attempt.submittedAt)}
               </span>
             </span>
           )}

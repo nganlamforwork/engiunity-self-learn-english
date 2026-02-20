@@ -38,10 +38,10 @@ import {
 import { displayName } from "@/lib/admin-writing-utils";
 import { WRITING_TASK_SOURCE_BADGE } from "@/lib/constants/writing-source-badges";
 import { getSubtypeLabel } from "@/lib/constants/writing-task-subtypes";
+import { formatDateTime, formatFullDateTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import type { AdminWritingTaskFilter } from "@/types/admin-writing";
 import type { WritingTaskResponse } from "@/types/writing";
-import { format } from "date-fns";
 import { Eye, FileText, MoreHorizontal, Pencil, Settings2, Trash2 } from "lucide-react";
 import { useState } from "react";
 
@@ -299,14 +299,14 @@ export function AdminWritingTaskTable({
                 {visibleColumns.createdAt && (
                   <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                     {task.createdAt
-                      ? format(new Date(task.createdAt), "HH:mm • dd/MM/yyyy")
+                      ? formatFullDateTime(task.createdAt)
                       : "—"}
                   </TableCell>
                 )}
                 {visibleColumns.deletedAt && (
                   <TableCell className="text-muted-foreground text-xs whitespace-nowrap">
                     {task.deletedAt
-                      ? format(new Date(task.deletedAt), "HH:mm • dd/MM/yyyy")
+                      ? formatFullDateTime(task.deletedAt)
                       : "—"}
                   </TableCell>
                 )}

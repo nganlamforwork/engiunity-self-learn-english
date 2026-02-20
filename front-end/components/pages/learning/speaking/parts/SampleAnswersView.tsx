@@ -8,11 +8,10 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { TTSButton } from "@/components/ui/tts-button";
 import { CEFRBadge } from "@/components/ui/cefr-badge";
+import { TTSButton } from "@/components/ui/tts-button";
+import { formatDateTime, formatFullDateTime } from "@/lib/date-utils";
 import { SuggestedVersion } from "@/types/speaking-simulation";
-import { format } from "date-fns";
-import { vi } from "date-fns/locale";
 import { HelpCircle, History, Plus, Sparkles } from 'lucide-react';
 import { Part2ResponseView } from "./Part2ResponseView";
 import { SimpleQuestionsAndAnswersView } from "./SimpleQuestionsAndAnswersView";
@@ -60,7 +59,7 @@ export function SampleAnswersView({
       >
         {reversedSets.map((set, rIdx) => {
           const idx = suggestionHistory.length - 1 - rIdx;
-          const dateStr = format(new Date(set.generatedAt), "HH:mm • dd/MM/yyyy", { locale: vi });
+          const dateStr = formatFullDateTime(set.generatedAt);
           
           return (
             <AccordionItem 

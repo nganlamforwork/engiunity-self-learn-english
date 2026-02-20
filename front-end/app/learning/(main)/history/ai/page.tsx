@@ -45,7 +45,7 @@ import {
   useAIConfig,
   useAIUsageHistory
 } from "@/hooks/features/use-ai-config";
-import { format } from "date-fns";
+import { formatDate, formatFullDateTime, formatFullTime } from "@/lib/date-utils";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -375,10 +375,10 @@ export default function AIUsageHistoryPage() {
                           <TableCell className="py-4 font-medium pl-6">
                             <div className="flex flex-col">
                               <span className="font-bold text-sm">
-                                {format(new Date(record.timestamp), "HH:mm:ss")}
+                                {formatFullTime(record.timestamp)}
                               </span>
                               <span className="text-xs text-muted-foreground font-normal">
-                                {format(new Date(record.timestamp), "dd/MM/yyyy")}
+                                {formatDate(record.timestamp)}
                               </span>
                             </div>
                           </TableCell>
@@ -508,7 +508,7 @@ export default function AIUsageHistoryPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-4">
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">Thời gian</p>
-                  <p className="text-sm font-semibold">{format(new Date(selectedRecord.timestamp), "HH:mm:ss - dd/MM/yyyy")}</p>
+                  <p className="text-sm font-semibold">{formatFullDateTime(selectedRecord.timestamp)}</p>
                 </div>
                 
                 <div className="space-y-1">

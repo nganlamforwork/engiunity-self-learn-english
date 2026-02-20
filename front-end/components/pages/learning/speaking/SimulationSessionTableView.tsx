@@ -22,10 +22,10 @@ import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimul
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
 import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP } from '@/lib/constants/speaking-simulation';
 import { SPEAKING_SOURCE_BADGE } from '@/lib/constants/speaking-source-badges';
+import { formatDateTime, formatFullDateTime } from '@/lib/date-utils';
 import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
 import { SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
-import { format } from 'date-fns';
 import { Archive, ArrowRight, Copy, FileDown, LayoutDashboard, MoreVertical, Pencil, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
@@ -149,7 +149,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                   )}
                 </TableCell>
                 <TableCell className="text-muted-foreground font-medium text-xs whitespace-nowrap">
-                   {format(new Date(updatedAt || createdAt), 'HH:mm • dd/MM/yyyy')}
+                   {formatFullDateTime(updatedAt || createdAt)}
                 </TableCell>
                 <TableCell className="text-right pr-6">
                   <div className="flex items-center justify-end gap-1">
