@@ -69,9 +69,9 @@ export const PageHeader = ({
           </h2>
           
           {description && (
-            <p className="text-sm md:text-base text-muted-foreground font-medium max-w-3xl leading-relaxed">
+            <div className="text-sm md:text-base text-muted-foreground font-medium max-w-3xl leading-relaxed">
               {description}
-            </p>
+            </div>
           )}
         </div>
       </div>
