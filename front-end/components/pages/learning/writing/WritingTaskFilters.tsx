@@ -59,7 +59,7 @@ export const WritingTaskFilters: React.FC<WritingTaskFiltersProps> = ({
 
   const hasSearchActive = JSON.stringify(localFilters) !== JSON.stringify(filters);
   const hasClearActive = Object.keys(filters).length > 0;
-  const activeAdvancedCount = Object.keys(localFilters).filter(k => k === 'taskSubtype' || k === 'difficulty').length;
+  const activeAdvancedCount = Object.keys(localFilters).filter(k => k === 'difficulty').length;
 
   return (
     <div className="flex flex-col gap-4">
@@ -90,6 +90,30 @@ export const WritingTaskFilters: React.FC<WritingTaskFiltersProps> = ({
             </SelectContent>
           </Select>
 
+          {/* Subtype Filter */}
+          <Select 
+            value={localFilters.taskSubtype || 'all'} 
+            onValueChange={(val) => handleInputChange('taskSubtype', val)}
+            disabled={!localFilters.taskType || (localFilters.taskType as string) === 'all'}
+          >
+            <SelectTrigger className="w-full sm:w-[180px] h-10">
+              <SelectValue placeholder="Dạng bài cụ thể" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tất cả dạng bài</SelectItem>
+              {localFilters.taskType === 'TASK_1' ? (
+                TASK_1_SUBTYPES.map(s => (
+                  <SelectItem key={s} value={s}>{WRITING_TASK_SUBTYPES[s].label.vi}</SelectItem>
+                ))
+              ) : localFilters.taskType === 'TASK_2' ? (
+                TASK_2_SUBTYPES.map(s => (
+                  <SelectItem key={s} value={s}>{WRITING_TASK_SUBTYPES[s].label.vi}</SelectItem>
+                ))
+              ) : null}
+            </SelectContent>
+          </Select>
+
+
           {/* Source Filter */}
           <Select 
             value={localFilters.source || 'all'} 
@@ -105,7 +129,6 @@ export const WritingTaskFilters: React.FC<WritingTaskFiltersProps> = ({
               ))}
             </SelectContent>
           </Select>
-
           {/* Advanced Filter Toggle */}
           <Button 
             variant={showAdvanced ? "secondary" : "outline"}
@@ -180,38 +203,7 @@ export const WritingTaskFilters: React.FC<WritingTaskFiltersProps> = ({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-secondary/20 border border-border/50">
-               {/* Subtype Filter */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground ml-1">Dạng bài cụ thể</label>
-                <Select 
-                  value={localFilters.taskSubtype || 'all'} 
-                  onValueChange={(val) => handleInputChange('taskSubtype', val)}
-                >
-                  <SelectTrigger className="h-10 bg-background">
-                    <SelectValue placeholder="Chọn dạng bài" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tất cả dạng bài</SelectItem>
-                    {localFilters.taskType === 'TASK_1' ? (
-                      TASK_1_SUBTYPES.map(s => (
-                        <SelectItem key={s} value={s}>{WRITING_TASK_SUBTYPES[s].label.vi}</SelectItem>
-                      ))
-                    ) : localFilters.taskType === 'TASK_2' ? (
-                      TASK_2_SUBTYPES.map(s => (
-                        <SelectItem key={s} value={s}>{WRITING_TASK_SUBTYPES[s].label.vi}</SelectItem>
-                      ))
-                    ) : (
-                      Object.values(WRITING_TASK_SUBTYPES)
-                        .filter(s => s.value !== 'UNKNOWN')
-                        .map(s => (
-                          <SelectItem key={s.value} value={s.value}>{s.label.vi}</SelectItem>
-                        ))
-                    )}
-                  </SelectContent>
-                </Select>
-              </div>
-
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-secondary border border-border">
               {/* Difficulty Filter */}
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground ml-1">Độ khó</label>

@@ -165,7 +165,7 @@ export function WordbookFilters({
 
       {/* Advanced Filters Panel - Simplified */}
       {showFilters && (
-        <Card className="border border-muted/30 bg-secondary/10 overflow-hidden animate-in slide-in-from-top-4 duration-300">
+        <Card className="border border-border bg-secondary overflow-hidden animate-in slide-in-from-top-4 duration-300">
           <CardContent className="p-4 grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* POS Filter */}
             <div className="space-y-2">

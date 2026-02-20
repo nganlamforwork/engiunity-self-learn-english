@@ -212,7 +212,7 @@ export function AdminWritingTaskFilters({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-secondary/20 border border-border/50">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-secondary border border-border">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground ml-1">
                   Nguồn

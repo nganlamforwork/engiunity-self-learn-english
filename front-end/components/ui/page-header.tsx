@@ -50,7 +50,7 @@ export const PageHeader = ({
             variant="ghost"
             size="icon"
             onClick={handleBack}
-            className="mt-0.5 h-10 w-10 rounded-xl bg-secondary/30 hover:bg-secondary/50 text-muted-foreground hover:text-primary transition-all duration-300 border border-border/50"
+            className="mt-0.5 h-10 w-10 rounded-xl transition-all duration-300"
           >
             <BackIcon size={20} />
           </Button>

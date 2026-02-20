@@ -303,7 +303,6 @@ export default function AIUsageHistoryPage() {
         <Button 
           variant="outline" 
           size="icon" 
-          className="h-10 w-10 rounded-xl bg-background hover:bg-secondary/50" 
           onClick={() => refetch()} 
           title="Làm mới"
         >

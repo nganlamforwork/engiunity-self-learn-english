@@ -4,6 +4,7 @@ import { JourneyPath } from '@/components/pages/learning/vocabulary/cam-method/s
 import { SessionStats } from '@/components/pages/learning/vocabulary/cam-method/session-detail/SessionStats';
 import { VocabPreview } from '@/components/pages/learning/vocabulary/cam-method/session-detail/VocabPreview';
 import { Button } from '@/components/ui/button';
+import { LoadingBlock } from '@/components/ui/loading-block';
 import { PageHeader } from '@/components/ui/page-header';
 import { useSessionDetail, useSyncToWordbook } from '@/hooks/features/use-vocab-sessions';
 import { cn } from '@/lib/utils';
@@ -22,16 +23,7 @@ export default function SessionDetailPage() {
   const { mutate: syncToWordbook, isPending: isSyncing } = useSyncToWordbook();
 
   if (isLoading) {
-    return (
-      <div className="space-y-8 animate-pulse max-w-4xl mx-auto">
-        <div className="h-40 bg-secondary/20 rounded-3xl w-full" />
-        <div className="space-y-6">
-            <div className="h-24 bg-secondary/10 rounded-2xl w-full" />
-            <div className="h-24 bg-secondary/10 rounded-2xl w-full" />
-            <div className="h-24 bg-secondary/10 rounded-2xl w-full" />
-        </div>
-      </div>
-    );
+    return <LoadingBlock title="Đang tải chi tiết phiên học..." description="Vui lòng chờ trong giây lát" size="lg" />;
   }
 
   if (error || !session) {
