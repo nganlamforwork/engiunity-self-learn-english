@@ -38,6 +38,7 @@ public class WritingAIService {
         private Integer inputTokens;
         private Integer outputTokens;
         private Integer totalTokens;
+        private String usageId;
     }
 
     /**
@@ -79,6 +80,7 @@ public class WritingAIService {
                     .inputTokens(aiResponse.getInputTokens())
                     .outputTokens(aiResponse.getOutputTokens())
                     .totalTokens(aiResponse.getInputTokens() + aiResponse.getOutputTokens())
+                    .usageId(aiResponse.getUsageId())
                     .build();
         } catch (Exception e) {
             log.error("Failed to parse AI response for writing task generation: {}", cleanedContent, e);

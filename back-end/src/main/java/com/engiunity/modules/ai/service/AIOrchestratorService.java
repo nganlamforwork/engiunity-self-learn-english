@@ -49,6 +49,7 @@ public class AIOrchestratorService {
         private int inputTokens;
         private int outputTokens;
         private long latencyMs;
+        private String usageId;
     }
 
     /**
@@ -73,6 +74,7 @@ public class AIOrchestratorService {
                 .inputTokens(result.getInputTokens())
                 .outputTokens(result.getOutputTokens())
                 .latencyMs(result.getLatencyMs())
+                .usageId(result.getUsageId())
                 .build();
     }
 
@@ -126,13 +128,14 @@ public class AIOrchestratorService {
                     
                     // Special case: if parser return value is the same string, it means identity
                     // IF we reach here, both execution and parsing succeeded
-                    trackSuccess(userId, key.getId(), modelToUse, request, response);
+                    String usageId = trackSuccess(userId, key.getId(), modelToUse, request, response);
                     
                     return ParsedAIResponse.<T>builder()
                             .data(parsedResult)
                             .inputTokens(response.getInputTokens())
                             .outputTokens(response.getOutputTokens())
                             .latencyMs(response.getLatencyMs())
+                            .usageId(usageId)
                             .build();
                 } catch (Exception e) {
                     log.error("AI Response parsing failed for key: {}. Error: {}", key.getLabel(), e.getMessage());
@@ -158,8 +161,8 @@ public class AIOrchestratorService {
         );
     }
 
-    private void trackSuccess(String userId, String keyId, String model, AIRequest request, AIResponse response) {
-        aiUsageService.trackUsage(
+    private String trackSuccess(String userId, String keyId, String model, AIRequest request, AIResponse response) {
+        return aiUsageService.trackUsage(
                 userId,
                 keyId,
                 model,
@@ -169,7 +172,7 @@ public class AIOrchestratorService {
                 response.getLatencyMs(),
                 AICallStatus.SUCCESS,
                 null,
-                request.getMetadata());
+                request.getMetadata()).getId();
     }
 
     private void trackFailure(String userId, String keyId, String model, AIRequest request, AIErrorCode errorCode, long latencyMs, AIResponse partialResponse) {

@@ -65,7 +65,7 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
 
         <CardContent className="flex-1 space-y-2">
             <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
-               <Tag size={12} className="text-primary/70" />
+               <Tag size={12} className="text-primary" />
                <span className="truncate">{getSubtypeLabel(taskSubtype)}</span>
             </div>
           <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">

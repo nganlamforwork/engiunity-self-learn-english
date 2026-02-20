@@ -3,6 +3,7 @@ package com.engiunity.modules.writing.services;
 import com.engiunity.exceptions.BusinessException;
 import com.engiunity.exceptions.ErrorCode;
 import com.engiunity.exceptions.ResourceNotFoundException;
+import com.engiunity.modules.ai.service.AIUsageService;
 import com.engiunity.modules.storage.ImageStorageService;
 import com.engiunity.modules.storage.config.StorageProperties;
 import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
@@ -42,6 +43,7 @@ public class WritingTaskService {
     private final WritingTaskRepository writingTaskRepository;
     private final MongoTemplate mongoTemplate;
     private final WritingAIService writingAIService;
+    private final AIUsageService aiUsageService;
 
     @Autowired(required = false)
     private ImageStorageService imageStorageService;
@@ -159,6 +161,12 @@ public class WritingTaskService {
         
         task.onBeforeCreate();
         task = writingTaskRepository.save(task);
+
+        // Link this task to the AI history record if usageId is present
+        if (generated.getUsageId() != null) {
+            aiUsageService.updateMetadata(generated.getUsageId(), java.util.Map.of("taskId", task.getId()));
+        }
+
         return WritingTaskResponse.fromEntity(task);
     }
 

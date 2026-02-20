@@ -267,8 +267,8 @@ const WritingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) =>
         <div className="space-y-1 col-span-2">
           <p className="text-xs font-semibold text-muted-foreground">Mã đề bài</p>
           <Link 
-            href={`/learning/writing/test/${taskId}`}
-            title="Đi tới chi tiết đề bài"
+            href={`/learning/writing/test?previewTaskId=${taskId}`}
+            title="Xem chi tiết đề bài trong danh sách"
             className="text-sm font-semibold text-primary hover:underline font-mono"
           >
             {taskId}

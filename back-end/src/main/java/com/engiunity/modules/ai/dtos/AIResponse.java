@@ -10,4 +10,5 @@ public class AIResponse {
     private int inputTokens;
     private int outputTokens;
     private long latencyMs;
+    private String usageId;
 }

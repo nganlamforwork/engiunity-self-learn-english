@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { FileText, Sparkles, Upload, type LucideIcon } from "lucide-react";
+import { FileText, Sparkles, User, type LucideIcon } from "lucide-react";
 
 export type SourceVariant = "system" | "ai" | "user";
 
@@ -22,7 +22,7 @@ const SOURCE_STYLES: Record<
   },
   user: {
     className: "text-success bg-success-subtle",
-    icon: Upload,
+    icon: User,
     defaultLabel: "User",
   },
 };

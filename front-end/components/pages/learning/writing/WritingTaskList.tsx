@@ -9,9 +9,11 @@ import React, { useState } from 'react';
 
 import { SessionPagination } from '@/components/shared/SessionPagination';
 import { EmptyState } from '@/components/ui/empty-state';
-import { useWritingTasks } from '@/hooks/features/use-writing-tasks';
+import { useWritingTask, useWritingTasks } from '@/hooks/features/use-writing-tasks';
 import { WritingTaskFilter } from '@/types/writing';
+import { useSearchParams } from 'next/navigation';
 import { CreateWritingTaskDialog } from './CreateWritingTaskDialog';
+import { TaskPreviewDialog } from './TaskPreviewDialog';
 import { WritingTaskCard } from './WritingTaskCard';
 import { WritingTaskFilters } from './WritingTaskFilters';
 import { WritingTaskTableView } from './WritingTaskTableView';
@@ -19,10 +21,15 @@ import { WritingTaskTableView } from './WritingTaskTableView';
 type ViewMode = 'grid' | 'list';
 
 export const WritingTaskList: React.FC = () => {
+  const searchParams = useSearchParams();
+  const previewTaskId = searchParams.get('previewTaskId');
+  
   const [filters, setFilters] = useState<WritingTaskFilter>({});
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [currentTab, setCurrentTab] = useState('all');
   const [page, setPage] = useState(0);
+  const [showPreview, setShowPreview] = useState(false);
+  
   const pageSize = 12;
 
   const { 
@@ -32,8 +39,17 @@ export const WritingTaskList: React.FC = () => {
     refetch 
   } = useWritingTasks({ ...filters, page, size: pageSize });
 
+  const { data: autoPreviewTask } = useWritingTask(previewTaskId);
+
   const tasks = data?.content || [];
   const totalPages = data?.totalPages || 0;
+
+  // Handle automatic preview discovery
+  React.useEffect(() => {
+    if (autoPreviewTask && previewTaskId) {
+      setShowPreview(true);
+    }
+  }, [autoPreviewTask, previewTaskId]);
 
   const handleFilterChange = (newFilters: WritingTaskFilter) => {
     setFilters(prev => ({
@@ -153,6 +169,13 @@ export const WritingTaskList: React.FC = () => {
         />
       )}
 
+      {autoPreviewTask && (
+        <TaskPreviewDialog 
+          task={autoPreviewTask}
+          open={showPreview}
+          onOpenChange={setShowPreview}
+        />
+      )}
     </div>
   );
 };
