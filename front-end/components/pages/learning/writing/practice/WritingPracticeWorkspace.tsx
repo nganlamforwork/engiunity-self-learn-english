@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getSubtypeLabel } from "@/lib/constants/writing-task-subtypes";
 import { cn } from "@/lib/utils";
 import { WritingTaskResponse } from "@/types/writing";
-import { BookOpen, FileText, Tag } from "lucide-react";
+import { BookOpen, Tag } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
@@ -23,6 +23,8 @@ interface WritingPracticeWorkspaceProps {
   };
   disabled?: boolean;
   onDisabledClick?: () => void;
+  hasStarted?: boolean;
+  isPaused?: boolean;
 }
 
 export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> = ({
@@ -32,7 +34,9 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
   wordCount,
   wordCountStatus,
   disabled,
-  onDisabledClick
+  onDisabledClick,
+  hasStarted,
+  isPaused
 }) => {
   const targetWords = task.taskType === "TASK_1" ? 150 : 250;
 
@@ -41,8 +45,8 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
       <ResizablePanelGroup direction="horizontal">
         {/* Left Panel: Task Info */}
         <ResizablePanel defaultSize={40} minSize={30} maxSize={60} className="bg-background">
-          <div className="h-full flex flex-col pt-6 px-6 pb-6 overflow-y-auto custom-scrollbar">
-            <div className="space-y-6">
+          <div className="h-full flex flex-col p-6 overflow-y-auto custom-scrollbar">
+            <div className="space-y-4">
               {/* Metadata */}
               <div className="flex flex-wrap gap-2 items-center">
                 <Badge variant="secondary" rounded="full" className="px-3">
@@ -61,23 +65,19 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5 text-primary">
                   <BookOpen size={16} />
-                  <span className="text-xs font-bold uppercase tracking-wider">{task.topic}</span>
+                  <span className="text-xs font-bold uppercase">{task.topic}</span>
                 </div>
-                <h2 className="text-2xl font-bold leading-tight">
+                <h2 className="text-2xl font-bold">
                   {task.name || task.topic}
                 </h2>
               </div>
 
               {/* Task Content */}
               <div className="space-y-4">
-                <div className="flex items-center gap-2 border-b pb-2">
-                  <FileText size={18} className="text-primary" />
-                  <h3 className="font-bold">Đề bài</h3>
-                </div>
                 
                 <div className="space-y-4">
                   {task.illustrationImageUrl && (
-                    <div className="relative aspect-video w-full rounded-2xl overflow-hidden border bg-muted/30">
+                    <div className="relative aspect-video w-full rounded-2xl overflow-hidden">
                       <Image
                         src={task.illustrationImageUrl}
                         alt={task.topic}
@@ -89,7 +89,7 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
                   )}
                   
                   <div className="prose prose-sm dark:prose-invert max-w-none">
-                    <p className="text-base leading-relaxed whitespace-pre-wrap font-medium text-foreground/90">
+                    <p className="text-base leading-relaxed whitespace-pre-wrap font-medium text-foreground">
                       {task.body}
                     </p>
                   </div>
@@ -109,7 +109,7 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
         <ResizableHandle withHandle />
 
         {/* Right Panel: Editor */}
-        <ResizablePanel defaultSize={60} className="bg-secondary/20">
+        <ResizablePanel defaultSize={60}>
           <div className="h-full flex flex-col relative group">
             {disabled && onDisabledClick && (
               <div 
@@ -119,17 +119,20 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
             )}
             <Textarea
               className="flex-1 resize-none border-none focus-visible:ring-0 p-8 pt-10 text-lg leading-relaxed bg-transparent font-medium"
-              placeholder={disabled ? "Bấm Bắt đầu để làm bài..." : "Bắt đầu viết bài của bạn ở đây..."}
+              placeholder={
+                isPaused ? "Bài làm đang tạm dừng. Bấm tiếp tục để viết tiếp..." :
+                (!hasStarted ? "Bấm Bắt đầu để làm bài..." : "Bắt đầu viết bài của bạn ở đây...")
+              }
               value={content}
               onChange={(e) => onContentChange(e.target.value)}
               spellCheck={false}
               disabled={disabled}
             />
 
-            {/* Float Word Count Indicator */}
-            <div className="absolute bottom-6 right-6 flex items-center gap-4">
+            {/* Word Count Indicator */}
+            <div className="flex items-center justify-end px-6 py-4 border-t bg-background backdrop-blur-sm">
                <div className={cn(
-                 "flex items-center gap-2 px-4 py-2 rounded-2xl border shadow-sm backdrop-blur-md bg-background/80 transition-all font-bold",
+                 "flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold transition-all",
                  wordCountStatus.color
                )}>
                  {wordCountStatus.icon}

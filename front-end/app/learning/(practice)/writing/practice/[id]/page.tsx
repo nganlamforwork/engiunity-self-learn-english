@@ -5,20 +5,21 @@ import { WritingPracticeWorkspace } from "@/components/pages/learning/writing/pr
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
-import { useBeginWritingAttempt, useSubmitWritingAttempt, useWritingAttempt } from "@/hooks/features/use-writing-attempts";
+import { useAbandonWritingAttempt, useBeginWritingAttempt, useSubmitWritingAttempt, useWritingAttempt } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { useTimer } from "@/hooks/use-timer";
 import { countWords, getWordCountStatus } from "@/lib/writing-utils";
 import { WritingAttemptSubmitRequest } from "@/types/writing";
 import { AlertTriangle, CheckCircle, Loader2 } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export default function WritingPracticePage() {
   const params = useParams();
@@ -33,27 +34,23 @@ export default function WritingPracticePage() {
   const { data: attempt, isLoading: attemptLoading } = useWritingAttempt(attemptId);
   const { mutate: beginAttempt, isPending: isStarting } = useBeginWritingAttempt();
   const { mutate: submitAttempt, isPending: isSubmitting } = useSubmitWritingAttempt();
+  const { mutate: abandonAttempt, isPending: isAbandoning } = useAbandonWritingAttempt();
 
   const [content, setContent] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSubmitDialog, setShowSubmitDialog] = useState(false);
+  const [showAbandonDialog, setShowAbandonDialog] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [highlightStart, setHighlightStart] = useState(false);
-
-  // Initialize content from attempt if available
-  useEffect(() => {
-    if (attempt?.content) {
-      setContent(attempt.content);
-    }
-  }, [attempt]);
+  const isInitialized = useRef(false);
 
   // Timer logic
   const initialTime = mode === "MOCK_TEST" 
-    ? (task?.taskType === "TASK_1" ? 20 * 60 : 40 * 60)
+    ? (task?.taskType === "TASK_1" ? 20 * 60 : 40 * 60) // 20 minutes for task 1, 40 minutes for task 2
     : 0;
 
-  const { seconds, isRunning, start, pause, formatTime } = useTimer({
+  const { seconds, isRunning, start, pause, reset, formatTime } = useTimer({
     initialSeconds: initialTime,
     mode: mode === "MOCK_TEST" ? "countdown" : "countup",
     onFinish: () => {
@@ -63,6 +60,50 @@ export default function WritingPracticePage() {
     },
     autoStart: false
   });
+
+  // Initialize content and start state from attempt if available
+  useEffect(() => {
+    if (attempt && task && !isInitialized.current) {
+      isInitialized.current = true;
+      if (attempt.content) {
+        setContent(attempt.content);
+      }
+      
+      if (attempt.status === "IN_PROGRESS") {
+        setHasStarted(true);
+        // Calculate elapsed time based on startedAt
+        const elapsedSeconds = attempt.startedAt 
+          ? Math.floor((Date.now() - attempt.startedAt) / 1000) 
+          : 0;
+        
+        let newSeconds = initialTime;
+        if (mode === "MOCK_TEST") {
+            newSeconds = Math.max(0, initialTime - elapsedSeconds);
+        } else {
+            newSeconds = elapsedSeconds;
+        }
+        
+        reset(newSeconds);
+        start();
+      }
+    }
+  }, [attempt, task, initialTime, mode, reset, start]);
+
+  // Tab close prevention
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      // Only warn if the attempt has started and hasn't been submitted successfully
+      if (hasStarted && !submitSuccess) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [hasStarted, submitSuccess]);
 
   const handleStart = useCallback(() => {
     if (!attemptId) return;
@@ -99,6 +140,15 @@ export default function WritingPracticePage() {
     };
     submitAttempt({ id: attemptId!, body }, {
       onSuccess: () => setSubmitSuccess(true),
+    });
+  };
+
+  const handleAbandon = () => {
+    if (!attemptId) return;
+    abandonAttempt(attemptId, {
+      onSuccess: () => {
+        router.push("/learning/writing");
+      }
     });
   };
 
@@ -153,6 +203,7 @@ export default function WritingPracticePage() {
         onStart={handleStart}
         onPauseResume={isRunning ? pause : start}
         onSubmit={handleSubmit}
+        onAbandon={() => setShowAbandonDialog(true)}
         onFullscreen={toggleFullscreen}
         isFullscreen={isFullscreen}
         isSubmitting={isSubmitting}
@@ -166,8 +217,10 @@ export default function WritingPracticePage() {
         onContentChange={setContent}
         wordCount={wordCount}
         wordCountStatus={wordCountStatus}
-        disabled={!hasStarted}
+        disabled={!hasStarted || !isRunning || isSubmitting}
         onDisabledClick={handleDisabledClick}
+        hasStarted={hasStarted}
+        isPaused={hasStarted && !isRunning}
       />
 
       {/* Submission Dialog */}
@@ -208,6 +261,39 @@ export default function WritingPracticePage() {
                 Thử nộp lại
               </Button>
             )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Abandon Profile Dialog */}
+      <Dialog open={showAbandonDialog} onOpenChange={isAbandoning ? undefined : setShowAbandonDialog}>
+        <DialogContent variant="error">
+          <DialogHeader className="flex flex-row items-center gap-2 border-0">
+            <DialogTitle className="text-xl text-destructive">
+              Xác nhận bỏ cuộc
+            </DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            Bạn có chắc chắn muốn bỏ cuộc không? Nếu bỏ cuộc, bài làm hiện tại của bạn sẽ bị hủy bỏ và trạng thái được tính là <b>Thất bại</b>. Bạn không thể quay lại làm tiếp bài này một cách liền mạch!
+          </DialogBody>
+
+          <DialogFooter className="sm:justify-stretch border-0 flex flex-col gap-2 sm:flex-row">
+            <Button 
+               variant="ghost" 
+               className="flex-1 text-destructive"
+               onClick={handleAbandon}
+               isLoading={isAbandoning}
+             >
+               Bỏ cuộc
+            </Button>
+            <Button 
+               variant="outline" 
+               className="flex-1"
+               onClick={() => setShowAbandonDialog(false)}
+               disabled={isAbandoning}
+             >
+               Tiếp tục làm bài
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -34,20 +34,20 @@ public class WritingAttemptService {
         }
 
         // 1. Check if there is an existing IN_PROGRESS attempt for this task
-        attemptRepository.findFirstByUserIdAndStatusOrderByStartedAtDesc(userId, WritingAttemptStatus.IN_PROGRESS)
-                .ifPresent(existing -> {
-                    // Option: Throw error or return existing. 
-                    // To follow "don't start again" if one is active:
-                    if (existing.getTaskId().equals(request.getTaskId())) {
-                        throw new BusinessException(ErrorCode.INVALID_REQUEST, "You already have an active session for this task. Please finish or abandon it first.");
-                    }
-                });
+        var existingInProgress = attemptRepository.findFirstByUserIdAndStatusOrderByStartedAtDesc(userId, WritingAttemptStatus.IN_PROGRESS);
+        if (existingInProgress.isPresent()) {
+            WritingAttempt existing = existingInProgress.get();
+            if (existing.getTaskId().equals(request.getTaskId())) {
+                return existing;
+            } else {
+                throw new BusinessException(ErrorCode.INVALID_REQUEST, "You already have an active session for another task. Please finish or abandon it first.");
+            }
+        }
 
         WritingAttempt attempt = WritingAttempt.builder()
                 .userId(userId)
                 .taskId(request.getTaskId())
                 .practiceMode(request.getPracticeMode())
-                .status(WritingAttemptStatus.IN_PROGRESS)
                 .exampleResponses(new ArrayList<>())
                 .build();
         
@@ -60,6 +60,10 @@ public class WritingAttemptService {
      */
     public WritingAttempt startAttempt(Long userId, String attemptId) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
+
+        if (attempt.getStatus() == WritingAttemptStatus.IN_PROGRESS) {
+            return attempt; // Idempotent start
+        }
 
         if (attempt.getStatus() != WritingAttemptStatus.NOT_STARTED) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Attempt has already been started or processed.");

@@ -13,6 +13,7 @@ interface WritingPracticeHeaderProps {
   onStart: () => void;
   onPauseResume: () => void;
   onSubmit: () => void;
+  onAbandon: () => void;
   onFullscreen: () => void;
   isFullscreen: boolean;
   isSubmitting: boolean;
@@ -28,6 +29,7 @@ export const WritingPracticeHeader: React.FC<WritingPracticeHeaderProps> = ({
   onStart,
   onPauseResume,
   onSubmit,
+  onAbandon,
   onFullscreen,
   isFullscreen,
   isSubmitting,
@@ -49,7 +51,7 @@ export const WritingPracticeHeader: React.FC<WritingPracticeHeaderProps> = ({
             isLoading={isStarting}
             className={cn(
               "transition-all duration-300",
-              highlightStart && "ring-4 ring-destructive/80 ring-offset-2 ring-offset-background shadow-[0_0_15px_rgba(239,68,68,0.5)] animate-pulse"
+              highlightStart && "ring-4 ring-destructive ring-offset-2 ring-offset-background shadow-destructive animate-pulse"
             )}
             startIcon={<Play className="h-5 w-5" />}
           >
@@ -58,20 +60,21 @@ export const WritingPracticeHeader: React.FC<WritingPracticeHeaderProps> = ({
         ) : (
           <>
             <div className={cn(
-              "px-4 py-1.5 rounded-full font-mono text-xl font-bold border-2 transition-colors",
-              mode === "MOCK_TEST" 
-                ? "border-primary text-primary bg-primary/10" 
-                : "border-secondary text-secondary bg-secondary/10"
+              "px-4 py-1.5 rounded-full text-xl font-bold border-2 transition-all",
+              highlightStart && !isRunning
+                ? "border-destructive text-destructive bg-destructive-subtle shadow-sm shadow-destructive-subtle animate-pulse"
+                : "border-primary text-primary bg-primary-subtle"
             )}>
               {timerText}
             </div>
             
             {mode === "PRACTICE" && (
               <Button
-                variant="ghost"
+                variant={highlightStart && !isRunning ? "destructive" : "secondary"}
+                mode={highlightStart && !isRunning ? "subtle" : "solid"}
                 size="icon"
                 onClick={onPauseResume}
-                className="rounded-full"
+                className={cn(highlightStart && !isRunning && "animate-pulse ring-2 ring-destructive ring-offset-2 ring-offset-background")}
               >
                 {isRunning ? <Pause size={20} /> : <Play size={20} />}
               </Button>
@@ -90,11 +93,20 @@ export const WritingPracticeHeader: React.FC<WritingPracticeHeaderProps> = ({
           {isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
         </Button>
         
+        {hasStarted && (
+           <Button
+             variant="destructive"
+             mode="subtle"
+             onClick={onAbandon}
+           >
+             Bỏ cuộc
+           </Button>
+        )}
+
         <Button
           onClick={onSubmit}
           disabled={isSubmitting || !hasStarted}
           isLoading={isSubmitting}
-          className="font-bold px-6"
           startIcon={<Send className="h-4 w-4" />}
         >
           Nộp bài
