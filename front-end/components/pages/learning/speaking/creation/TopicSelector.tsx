@@ -28,7 +28,9 @@ interface TopicSelectorProps {
   error?: string;
   /** When "form", uses compact styling to match form dialogs (h-10, FormLabel-style, no card border, no info note). Default keeps original card style. */
   variant?: "default" | "form";
+  required?: boolean;
 }
+
 
 export const TopicSelector: React.FC<TopicSelectorProps> = ({
   label,
@@ -38,6 +40,7 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
   onSubtopicChange,
   error,
   variant = "default",
+  required,
 }) => {
   const isForm = variant === "form";
   const [openTopic, setOpenTopic] = useState(false);
@@ -65,7 +68,12 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
       isForm ? "space-y-4" : "p-2 rounded-lg border bg-card transition-colors space-y-2",
       !isForm && error && "border-destructive/50"
     )}>
-      {!isForm && <h4 className="text-sm font-bold text-primary">{label}</h4>}
+      {!isForm && (
+        <h4 className="text-sm font-bold text-primary">
+          {label}
+          {required && <span className="ml-1 text-destructive">*</span>}
+        </h4>
+      )}
       <div className={cn("grid grid-cols-1 sm:grid-cols-2 gap-4 items-start", isForm ? "" : "mt-0")}>
         {/* Main Topic Selection */}
         <div className="space-y-1 relative">
@@ -74,6 +82,7 @@ export const TopicSelector: React.FC<TopicSelectorProps> = ({
             isForm ? "text-sm font-medium text-foreground" : "text-xs font-semibold text-foreground"
           )}>
             Chủ đề chính
+            {required && isForm && <span className="ml-0.5 text-destructive">*</span>}
           </label>
           <Popover open={openTopic} onOpenChange={setOpenTopic}>
             <PopoverTrigger asChild>

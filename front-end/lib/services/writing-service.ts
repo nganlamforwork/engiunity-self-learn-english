@@ -27,8 +27,10 @@ class WritingService {
   /**
    * Create a personal task.
    */
-  async createTask(body: AdminCreateWritingTaskRequest): Promise<WritingTaskResponse> {
-    const response = await apiClient.post(this.baseUrl, body);
+  async createTask(body: AdminCreateWritingTaskRequest | FormData): Promise<WritingTaskResponse> {
+    const isMultipart = body instanceof FormData;
+    const config = isMultipart ? { headers: { 'Content-Type': 'multipart/form-data' } } : {};
+    const response = await apiClient.post(this.baseUrl, body, config);
     return response.data.data;
   }
 }

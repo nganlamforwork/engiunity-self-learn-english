@@ -39,7 +39,7 @@ export function useWritingTask(id: string | null) {
 export function useCreateUserWritingTask() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: AdminCreateWritingTaskRequest) => writingService.createTask(body),
+    mutationFn: (body: AdminCreateWritingTaskRequest | FormData) => writingService.createTask(body),
     onSuccess: () => {
       toast.success("Tạo đề thi cá nhân thành công");
       queryClient.invalidateQueries({ queryKey: writingKeys.lists() });

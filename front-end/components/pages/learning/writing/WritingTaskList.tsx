@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { BookOpen, LayoutGrid, List, Plus, RefreshCw } from 'lucide-react';
+import { BookOpen, LayoutGrid, List, RefreshCw } from 'lucide-react';
 import React, { useState } from 'react';
 
 import { SessionPagination } from '@/components/shared/SessionPagination';
@@ -21,7 +21,6 @@ export const WritingTaskList: React.FC = () => {
   const [filters, setFilters] = useState<WritingTaskFilter>({});
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [page, setPage] = useState(0);
-  const [openCreateDialog, setOpenCreateDialog] = useState(false);
   const pageSize = 12;
 
   const { 
@@ -48,43 +47,42 @@ export const WritingTaskList: React.FC = () => {
     <div className="space-y-6">
       {/* Top Header Row: View Mode & Actions */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-1 bg-secondary/30 dark:bg-black/20 p-1 rounded-xl border border-border/40 shadow-sm">
-          <Button
-            variant={viewMode === 'grid' ? "secondary" : "ghost"}
-            size="icon"
-            className={cn("h-8 w-8 rounded-lg transition-all", viewMode === 'grid' && "shadow-xs border border-border/50 bg-white dark:bg-zinc-800")}
-            onClick={() => setViewMode('grid')}
-          >
-            <LayoutGrid size={18} />
-          </Button>
-          <Button
-            variant={viewMode === 'list' ? "secondary" : "ghost"}
-            size="icon"
-            className={cn("h-8 w-8 rounded-lg transition-all", viewMode === 'list' && "shadow-xs border border-border/50 bg-white dark:bg-zinc-800")}
-            onClick={() => setViewMode('list')}
-          >
-            <List size={18} />
-          </Button>
-        </div>
+        {/* Left side: Empty for now (can add Tabs here later) */}
+        <div className="hidden sm:block" />
 
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-          <Button 
-            variant="outline" 
-            size="icon" 
-            className="h-10 w-10 rounded-xl bg-background hover:bg-secondary/50" 
-            onClick={() => refetch()} 
-            title="Làm mới"
-          >
-            <RefreshCw size={18} className={isFetching ? 'animate-spin' : ''} />
-          </Button>
-          
-          <Button 
-            className="rounded-xl px-4 gap-2 font-bold shadow-lg shadow-primary/20"
-            onClick={() => setOpenCreateDialog(true)}
-          >
-            <Plus size={18} />
-            Tạo đề riêng
-          </Button>
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+          <div className="flex items-center gap-1 bg-secondary/30 dark:bg-black/20 p-1 rounded-xl border border-border/40 shadow-sm">
+            <Button
+              variant={viewMode === 'grid' ? "secondary" : "ghost"}
+              size="icon"
+              className={cn("h-8 w-8 rounded-lg transition-all", viewMode === 'grid' && "shadow-xs border border-border/50 bg-white dark:bg-zinc-800")}
+              onClick={() => setViewMode('grid')}
+            >
+              <LayoutGrid size={18} />
+            </Button>
+            <Button
+              variant={viewMode === 'list' ? "secondary" : "ghost"}
+              size="icon"
+              className={cn("h-8 w-8 rounded-lg transition-all", viewMode === 'list' && "shadow-xs border border-border/50 bg-white dark:bg-zinc-800")}
+              onClick={() => setViewMode('list')}
+            >
+              <List size={18} />
+            </Button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="h-10 w-10 rounded-xl bg-background hover:bg-secondary/50" 
+              onClick={() => refetch()} 
+              title="Làm mới"
+            >
+              <RefreshCw size={18} className={isFetching ? 'animate-spin' : ''} />
+            </Button>
+            
+            <CreateWritingTaskDialog />
+          </div>
         </div>
       </div>
 
@@ -127,10 +125,6 @@ export const WritingTaskList: React.FC = () => {
         />
       )}
 
-      <CreateWritingTaskDialog 
-        open={openCreateDialog}
-        onOpenChange={setOpenCreateDialog}
-      />
     </div>
   );
 };

@@ -1,13 +1,20 @@
 package com.engiunity.modules.writing.services;
 
+import com.engiunity.exceptions.BusinessException;
 import com.engiunity.exceptions.ErrorCode;
 import com.engiunity.exceptions.ResourceNotFoundException;
+import com.engiunity.modules.storage.ImageStorageService;
+import com.engiunity.modules.storage.config.StorageProperties;
+import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.WritingTaskFilter;
 import com.engiunity.modules.writing.dtos.WritingTaskResponse;
 import com.engiunity.modules.writing.entities.TaskSource;
+import com.engiunity.modules.writing.entities.TaskType;
 import com.engiunity.modules.writing.entities.WritingTask;
+import com.engiunity.modules.writing.entities.WritingTaskSubtype;
 import com.engiunity.modules.writing.repositories.WritingTaskRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -16,8 +23,10 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -31,6 +40,12 @@ public class WritingTaskService {
 
     private final WritingTaskRepository writingTaskRepository;
     private final MongoTemplate mongoTemplate;
+
+    @Autowired(required = false)
+    private ImageStorageService imageStorageService;
+
+    @Autowired(required = false)
+    private StorageProperties storageProperties;
 
     /**
      * List tasks for current user.
@@ -98,19 +113,109 @@ public class WritingTaskService {
         WritingTask task = WritingTask.builder()
                 .source(TaskSource.USER)
                 .taskType(request.getTaskType())
-                .name(request.getName() != null ? request.getName().trim() : null)
+                .name(trimOrNull(request.getName()))
                 .body(request.getBody().trim())
-                .illustrationImageUrl(request.getIllustrationImageUrl() != null ? request.getIllustrationImageUrl().trim() : null)
+                .illustrationImageUrl(trimOrNull(request.getIllustrationImageUrl()))
                 .topic(request.getTopic().trim())
-                .subtopic(request.getSubtopic() != null ? request.getSubtopic().trim() : null)
+                .subtopic(trimOrNull(request.getSubtopic()))
                 .createdBy(userId)
                 .difficulty(request.getDifficulty())
                 .taskSubtype(request.getTaskSubtype() != null ? request.getTaskSubtype() : WritingTaskSubtype.UNKNOWN)
                 .sourceLabel("User created")
-                .notes(request.getNotes() != null ? request.getNotes().trim() : null)
+                .notes(trimOrNull(request.getNotes()))
                 .build();
         task.onBeforeCreate();
         task = writingTaskRepository.save(task);
         return WritingTaskResponse.fromEntity(task);
+    }
+
+    /**
+     * Create a task for the current user with illustration file.
+     */
+    public WritingTaskResponse createTaskWithIllustrationFile(
+            Long userId,
+            AdminCreateWritingTaskRequest request,
+            MultipartFile illustrationFile) {
+        if (request.getTaskType() != TaskType.TASK_1) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Illustration file is only for Task 1.");
+        }
+        if (imageStorageService == null || storageProperties == null) {
+            throw new BusinessException(ErrorCode.SERVER_ERROR, "Image storage is not configured.");
+        }
+        validateIllustrationFile(illustrationFile);
+
+        WritingTask task = WritingTask.builder()
+                .source(TaskSource.USER)
+                .taskType(request.getTaskType())
+                .name(trimOrNull(request.getName()))
+                .body(request.getBody().trim())
+                .illustrationImageUrl(null)
+                .topic(request.getTopic().trim())
+                .subtopic(trimOrNull(request.getSubtopic()))
+                .createdBy(userId)
+                .difficulty(request.getDifficulty())
+                .taskSubtype(request.getTaskSubtype() != null ? request.getTaskSubtype() : WritingTaskSubtype.UNKNOWN)
+                .sourceLabel("User created")
+                .notes(trimOrNull(request.getNotes()))
+                .build();
+        task.onBeforeCreate();
+        task = writingTaskRepository.save(task);
+
+        String contentType = illustrationFile.getContentType();
+        if (contentType == null || contentType.isBlank()) {
+            contentType = "image/jpeg";
+        }
+        String ext = extensionFromContentType(contentType);
+        String objectKey = "writing/illustrations/users/" + userId + "/" + task.getId() + "_task1" + ext;
+        try {
+            byte[] bytes = illustrationFile.getBytes();
+            String url = imageStorageService.upload(bytes, contentType, objectKey);
+            task.setIllustrationImageUrl(url);
+            task.onBeforeUpdate();
+            task = writingTaskRepository.save(task);
+        } catch (Exception e) {
+            throw new BusinessException(ErrorCode.SERVER_ERROR, "Failed to upload illustration: " + e.getMessage());
+        }
+        return WritingTaskResponse.fromEntity(task);
+    }
+
+    private void validateIllustrationFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Illustration file is required.");
+        }
+        long maxSize = storageProperties.getMaxImageSizeBytes();
+        if (file.getSize() > maxSize) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                    "File size exceeds maximum allowed " + (maxSize / 1024 / 1024) + "MB");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || contentType.isBlank()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "File content type is required.");
+        }
+        String[] allowed = storageProperties.getAllowedImageTypes();
+        if (allowed != null && allowed.length > 0) {
+            boolean allowedType = Arrays.stream(allowed).anyMatch(t -> t.equalsIgnoreCase(contentType));
+            if (!allowedType) {
+                throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                        "File type not allowed. Allowed: " + String.join(", ", allowed));
+            }
+        }
+    }
+
+    private static String extensionFromContentType(String contentType) {
+        String base = contentType.toLowerCase().split(";")[0].trim();
+        return switch (base) {
+            case "image/jpeg" -> ".jpg";
+            case "image/png" -> ".png";
+            case "image/webp" -> ".webp";
+            case "image/gif" -> ".gif";
+            default -> ".jpg";
+        };
+    }
+
+    private static String trimOrNull(String s) {
+        if (s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
     }
 }

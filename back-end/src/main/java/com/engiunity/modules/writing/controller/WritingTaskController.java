@@ -8,13 +8,23 @@ import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.writing.services.WritingTaskService;
 import com.engiunity.modules.writing.dtos.WritingTaskFilter;
 import com.engiunity.modules.writing.dtos.WritingTaskResponse;
+import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
+import com.engiunity.modules.writing.entities.TaskType;
+import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
+import com.engiunity.modules.writing.entities.WritingTaskSubtype;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.Valid;
+import com.engiunity.exceptions.BusinessException;
+import com.engiunity.exceptions.ErrorCode;
 
 /**
  * User-facing API for searching and retrieving writing exam tasks.
@@ -61,10 +71,67 @@ public class WritingTaskController {
      */
     @PostMapping
     public ResponseEntity<ApiResponse<WritingTaskResponse>> create(
-            @RequestBody com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest request,
+            @Valid @RequestBody com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest request,
             @CurrentUser User currentUser) {
         log.info("User {} creating personal writing task: {}", currentUser.getId(), request.getTopic());
+        if (request.getTaskSubtype() == null || request.getTaskSubtype() == WritingTaskSubtype.UNKNOWN) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Task subtype is required");
+        }
         WritingTaskResponse response = writingTaskService.createTask(currentUser.getId(), request);
         return ResponseEntity.ok(ApiResponse.success("Task created successfully", response));
+    }
+
+    /**
+     * Create a personal writing task with multipart (illustration file).
+     */
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<WritingTaskResponse>> createWithMultipart(
+            @RequestPart("body") String body,
+            @RequestParam("taskType") TaskType taskType,
+            @RequestPart(value = "topic", required = false) String topic,
+            @RequestPart(value = "name", required = false) String name,
+            @RequestPart(value = "subtopic", required = false) String subtopic,
+            @RequestParam(value = "difficulty", required = false) WritingTaskDifficulty difficulty,
+            @RequestParam(value = "taskSubtype", required = false) WritingTaskSubtype taskSubtype,
+            @RequestPart(value = "notes", required = false) String notes,
+            @RequestPart(value = "illustration", required = false) MultipartFile illustrationFile,
+            @CurrentUser User currentUser) {
+        log.info("User {} creating personal writing task with multipart: {}", currentUser.getId(), topic);
+        
+        if (topic == null || topic.isBlank()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Topic is required");
+        }
+        if (taskSubtype == null || taskSubtype == WritingTaskSubtype.UNKNOWN) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Task subtype is required");
+        }
+        if (taskType == null) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Task type is required");
+        }
+        if (body == null || body.isBlank()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Body is required");
+        }
+        
+        AdminCreateWritingTaskRequest request = AdminCreateWritingTaskRequest.builder()
+                .body(body != null ? body : "")
+                .taskType(taskType)
+                .topic(topic != null ? topic : "")
+                .name(trimOrNull(name))
+                .subtopic(trimOrNull(subtopic))
+                .difficulty(difficulty)
+                .taskSubtype(taskSubtype)
+                .notes(trimOrNull(notes))
+                .build();
+                
+        WritingTaskResponse response;
+        if (illustrationFile != null && !illustrationFile.isEmpty()) {
+            response = writingTaskService.createTaskWithIllustrationFile(currentUser.getId(), request, illustrationFile);
+        } else {
+            response = writingTaskService.createTask(currentUser.getId(), request);
+        }
+        return ResponseEntity.ok(ApiResponse.success("Task created successfully", response));
+    }
+
+    private static String trimOrNull(String s) {
+        return s != null && !s.isBlank() ? s.trim() : null;
     }
 }

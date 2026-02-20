@@ -1,0 +1,347 @@
+"use client";
+
+import { TopicSelector } from "@/components/pages/learning/speaking/creation/TopicSelector";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { ImageUploadField } from "@/components/ui/image-upload-field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useCreateUserWritingTask } from "@/hooks/features/use-writing-tasks";
+import { TASK_1_SUBTYPES, TASK_2_SUBTYPES, WRITING_TASK_SUBTYPES } from "@/lib/constants/writing-task-subtypes";
+import type { TaskType, WritingTaskDifficulty, WritingTaskSubtype } from "@/types/writing";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useFormContext } from "react-hook-form";
+import { z } from "zod";
+
+/** Value from ImageUploadField: file (upload on submit) or url. */
+const illustrationValueSchema = z
+  .union([
+    z.object({ file: z.instanceof(File), url: z.undefined().optional() }),
+    z.object({ file: z.undefined().optional(), url: z.string().min(1) }),
+  ])
+  .nullable()
+  .optional();
+
+const manualWritingTaskSchema = z
+  .object({
+    body: z.string().min(1, "Nội dung đề thi là bắt buộc").max(10000),
+    taskType: z.enum(["TASK_1", "TASK_2"]),
+    taskSubtype: z.string().refine((val) => val !== "UNKNOWN", {
+      message: "Vui lòng chọn kiểu bài viết",
+    }),
+    topic: z.string().min(1, "Chủ đề là bắt buộc").max(100),
+    name: z.string().max(200).optional(),
+    subtopic: z.string().max(100).optional(),
+    illustration: illustrationValueSchema,
+    difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
+    notes: z.string().max(500).optional(),
+  })
+  .refine(
+    (data) => {
+      if (data.taskType !== "TASK_1") return true;
+      if (!data.illustration) return false;
+      return !!data.illustration.file || !!(data.illustration.url && data.illustration.url.trim());
+    },
+    { message: "Task 1 bắt buộc có ảnh minh họa.", path: ["illustration"] }
+  );
+
+type ManualWritingTaskFormValues = z.infer<typeof manualWritingTaskSchema>;
+
+interface CreateManualDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function CreateManualDialog({
+  open,
+  onOpenChange,
+}: CreateManualDialogProps) {
+  const createMutation = useCreateUserWritingTask();
+
+  const form = useForm<ManualWritingTaskFormValues>({
+    resolver: zodResolver(manualWritingTaskSchema),
+    defaultValues: {
+      body: "",
+      taskType: "TASK_2",
+      taskSubtype: "UNKNOWN",
+      topic: "",
+      name: "",
+      subtopic: "",
+      illustration: null,
+      difficulty: "MEDIUM",
+      notes: "",
+    },
+  });
+
+  const handleSubmit = async (values: ManualWritingTaskFormValues) => {
+    if (values.illustration?.file) {
+      // Multipart submission
+      const formData = new FormData();
+      formData.append("body", values.body.trim());
+      formData.append("taskType", values.taskType);
+      formData.append("topic", values.topic.trim());
+      
+      if (values.name?.trim()) formData.append("name", values.name.trim());
+      if (values.subtopic?.trim()) formData.append("subtopic", values.subtopic.trim());
+      if (values.difficulty) formData.append("difficulty", values.difficulty);
+      if (values.taskSubtype) formData.append("taskSubtype", values.taskSubtype);
+      if (values.notes?.trim()) formData.append("notes", values.notes.trim());
+      formData.append("illustration", values.illustration.file);
+
+      await createMutation.mutateAsync(formData);
+    } else {
+      // JSON submission
+      await createMutation.mutateAsync({
+        body: values.body.trim(),
+        taskType: values.taskType as TaskType,
+        taskSubtype: values.taskSubtype as WritingTaskSubtype,
+        topic: values.topic.trim(),
+        name: values.name?.trim() || undefined,
+        subtopic: values.subtopic?.trim() || undefined,
+        illustrationImageUrl: values.illustration?.url?.trim() || undefined,
+        difficulty: values.difficulty as WritingTaskDifficulty || undefined,
+        notes: values.notes?.trim() || undefined,
+      });
+    }
+    onOpenChange(false);
+    form.reset();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[720px] max-h-[90vh] flex flex-col overflow-hidden">
+        <DialogHeader>
+          <DialogTitle>Tạo đề Writing thủ công</DialogTitle>
+          <DialogDescription>
+            Tự thêm đề bài của bạn để luyện tập và nhận đánh giá từ AI.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(handleSubmit)}
+            className="flex flex-col flex-1 min-h-0"
+          >
+            <DialogBody className="flex-1 min-h-0 overflow-y-auto space-y-4 pb-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  required
+                  name="taskType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Loại đề</FormLabel>
+                      <Select 
+                        onValueChange={(v) => {
+                          field.onChange(v);
+                          form.setValue("taskSubtype", "UNKNOWN");
+                        }} 
+                        value={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="h-10">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="TASK_1">Task 1</SelectItem>
+                          <SelectItem value="TASK_2">Task 2</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="taskSubtype"
+                  required
+                  render={({ field }) => {
+                    const currentTaskType = form.watch("taskType");
+                    const currentSubtypes = currentTaskType === "TASK_1" ? TASK_1_SUBTYPES : TASK_2_SUBTYPES;
+
+                    return (
+                      <FormItem>
+                        <FormLabel>Kiểu bài viết</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger className="h-10">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="UNKNOWN">Chưa chọn</SelectItem>
+                            {currentSubtypes.map(key => (
+                               <SelectItem key={key} value={key}>
+                                 {WRITING_TASK_SUBTYPES[key].label.vi}
+                               </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="topic"
+                render={({ field }) => {
+                  const ctx = useFormContext<ManualWritingTaskFormValues>();
+                  return (
+                    <FormItem>
+                      <TopicSelector
+                        label="Chủ đề"
+                        required
+                        variant="form"
+                        topicValue={field.value}
+                        subtopicValue={ctx.watch("subtopic") ?? ""}
+                        onTopicChange={(v) => {
+                          field.onChange(v);
+                          ctx.setValue("subtopic", "");
+                        }}
+                        onSubtopicChange={(v) => ctx.setValue("subtopic", v)}
+                        error={ctx.formState.errors.topic?.message as string | undefined}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
+              />
+
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tên đề bài (tùy chọn)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Vd: Cambridge 18 - Test 1" className="h-10" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {form.watch("taskType") === "TASK_1" && (
+                <FormField
+                  control={form.control}
+                  name="illustration"
+                  required={form.watch("taskType") === "TASK_1"}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Ảnh minh họa (bắt buộc)</FormLabel>
+                      <FormControl>
+                        <ImageUploadField
+                          value={field.value ?? null}
+                          onChange={(value) => field.onChange(value)}
+                          size="md"
+                          mode="full"
+                          placeholder="Kéo thả ảnh vào đây hoặc nhấn để chọn. Bạn cũng có thể dán URL ảnh trực tiếp."
+                          error={form.formState.errors.illustration?.message as string | undefined}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              <FormField
+                control={form.control}
+                name="body"
+                required
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nội dung đề bài</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Nhập yêu cầu của đề bài..."
+                        className="min-h-[120px] resize-y"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="difficulty"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Độ khó mong muốn</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="h-10">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="EASY">Dễ</SelectItem>
+                          <SelectItem value="MEDIUM">Trung bình</SelectItem>
+                          <SelectItem value="HARD">Khó</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Ghi chú (tùy chọn)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Ghi chú cá nhân..." className="h-10" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </DialogBody>
+            <DialogFooter className="pt-2">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Hủy
+              </Button>
+              <Button type="submit" isLoading={createMutation.isPending}>
+                Tạo đề thi
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

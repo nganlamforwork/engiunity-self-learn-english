@@ -24,6 +24,7 @@ public class AdminCreateWritingTaskRequest {
     @NotNull(message = "Task type is required (TASK_1 or TASK_2)")
     private TaskType taskType;
 
+    @NotNull(message = "Task subtype is required")
     private WritingTaskSubtype taskSubtype;
 
     @Size(max = 200)
@@ -32,6 +33,7 @@ public class AdminCreateWritingTaskRequest {
     @Size(max = 2048)
     private String illustrationImageUrl;
 
+    @NotBlank(message = "Topic is required")
     @Size(max = 100)
     private String topic;
 
