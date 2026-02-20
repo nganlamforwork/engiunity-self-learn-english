@@ -1,0 +1,51 @@
+"use client";
+
+import { writingService, type WritingListParams } from "@/lib/services/writing-service";
+import { AdminCreateWritingTaskRequest } from "@/types/writing";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+export const writingKeys = {
+  all: ["writing-tasks"] as const,
+  lists: () => [...writingKeys.all, "list"] as const,
+  list: (params: WritingListParams) => [...writingKeys.lists(), params] as const,
+  detail: (id: string) => [...writingKeys.all, "detail", id] as const,
+};
+
+/**
+ * Hook to fetch paginated writing tasks for users.
+ */
+export function useWritingTasks(params: WritingListParams = {}) {
+  return useQuery({
+    queryKey: writingKeys.list(params),
+    queryFn: () => writingService.listTasks(params),
+  });
+}
+
+/**
+ * Hook to fetch a single writing task by ID for users.
+ */
+export function useWritingTask(id: string | null) {
+  return useQuery({
+    queryKey: writingKeys.detail(id ?? ""),
+    queryFn: () => writingService.getTask(id!),
+    enabled: !!id,
+  });
+}
+
+/**
+ * Hook for users to create their own writing tasks.
+ */
+export function useCreateUserWritingTask() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AdminCreateWritingTaskRequest) => writingService.createTask(body),
+    onSuccess: () => {
+      toast.success("Tạo đề thi cá nhân thành công");
+      queryClient.invalidateQueries({ queryKey: writingKeys.lists() });
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Tạo đề thất bại");
+    }
+  });
+}

@@ -55,4 +55,16 @@ public class WritingTaskController {
         WritingTaskResponse response = writingTaskService.getById(id, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.success("Task retrieved successfully", response));
     }
+
+    /**
+     * Create a personal writing task.
+     */
+    @PostMapping
+    public ResponseEntity<ApiResponse<WritingTaskResponse>> create(
+            @RequestBody com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest request,
+            @CurrentUser User currentUser) {
+        log.info("User {} creating personal writing task: {}", currentUser.getId(), request.getTopic());
+        WritingTaskResponse response = writingTaskService.createTask(currentUser.getId(), request);
+        return ResponseEntity.ok(ApiResponse.success("Task created successfully", response));
+    }
 }

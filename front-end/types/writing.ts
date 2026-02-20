@@ -13,6 +13,15 @@ export type TaskSource = "SYSTEM" | "USER" | "AI";
 /** Difficulty metadata for exam task */
 export type WritingTaskDifficulty = "EASY" | "MEDIUM" | "HARD";
 
+/** Filter for searching writing tasks */
+export interface WritingTaskFilter {
+  source?: TaskSource;
+  taskType?: TaskType;
+  taskSubtype?: WritingTaskSubtype;
+  difficulty?: WritingTaskDifficulty;
+  search?: string;
+}
+
 /** Writing task (exam task) as returned by API */
 export interface WritingTaskResponse {
   id: string;
@@ -69,7 +78,7 @@ export interface WritingTaskPageResponse {
   totalPages: number;
   size: number;
   number: number;
+  numberOfElements: number;
   first: boolean;
   last: boolean;
-  numberOfElements: number;
 }

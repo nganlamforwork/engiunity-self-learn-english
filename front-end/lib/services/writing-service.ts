@@ -1,0 +1,37 @@
+import { apiClient } from "@/lib/api-client";
+import { AdminCreateWritingTaskRequest, WritingTaskFilter, WritingTaskPageResponse, WritingTaskResponse } from "@/types/writing";
+
+/**
+ * Service for user-facing writing task operations.
+ */
+class WritingService {
+  private readonly baseUrl = `/api/v1/writing/tasks`;
+
+  /**
+   * Search tasks for the current user.
+   */
+  async listTasks(params: WritingListParams & { page?: number; size?: number }): Promise<WritingTaskPageResponse> {
+    const { page = 0, size = 12, ...filter } = params;
+    const response = await apiClient.post(`${this.baseUrl}/search?page=${page}&size=${size}`, filter);
+    return response.data.data;
+  }
+
+  /**
+   * Get a specific task by ID.
+   */
+  async getTask(id: string): Promise<WritingTaskResponse> {
+    const response = await apiClient.get(`${this.baseUrl}/${id}`);
+    return response.data.data;
+  }
+
+  /**
+   * Create a personal task.
+   */
+  async createTask(body: AdminCreateWritingTaskRequest): Promise<WritingTaskResponse> {
+    const response = await apiClient.post(this.baseUrl, body);
+    return response.data.data;
+  }
+}
+
+export const writingService = new WritingService();
+export type WritingListParams = WritingTaskFilter & { page?: number; size?: number };

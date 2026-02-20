@@ -1,19 +1,20 @@
 "use client";
 
+import { WritingTaskList } from "@/components/pages/learning/writing/WritingTaskList";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pencil } from "lucide-react";
 
 export default function WritingPracticeTestPage() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader
-        title="Làm bài tập"
-        description="Danh sách các bài tập writing dành cho bạn."
+        title="Làm bài tập Writing"
+        description="Danh sách các bài tập writing dành cho bạn luyện tập."
         icon={Pencil}
-        showBack={false}
+        backHref="/learning/writing"
       />
       
-      {/* Page content will be added later */}
+      <WritingTaskList />
     </div>
   );
 }

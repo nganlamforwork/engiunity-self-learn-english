@@ -90,4 +90,27 @@ public class WritingTaskService {
 
         return WritingTaskResponse.fromEntity(task);
     }
+
+    /**
+     * Create a task for the current user.
+     */
+    public WritingTaskResponse createTask(Long userId, AdminCreateWritingTaskRequest request) {
+        WritingTask task = WritingTask.builder()
+                .source(TaskSource.USER)
+                .taskType(request.getTaskType())
+                .name(request.getName() != null ? request.getName().trim() : null)
+                .body(request.getBody().trim())
+                .illustrationImageUrl(request.getIllustrationImageUrl() != null ? request.getIllustrationImageUrl().trim() : null)
+                .topic(request.getTopic().trim())
+                .subtopic(request.getSubtopic() != null ? request.getSubtopic().trim() : null)
+                .createdBy(userId)
+                .difficulty(request.getDifficulty())
+                .taskSubtype(request.getTaskSubtype() != null ? request.getTaskSubtype() : WritingTaskSubtype.UNKNOWN)
+                .sourceLabel("User created")
+                .notes(request.getNotes() != null ? request.getNotes().trim() : null)
+                .build();
+        task.onBeforeCreate();
+        task = writingTaskRepository.save(task);
+        return WritingTaskResponse.fromEntity(task);
+    }
 }
