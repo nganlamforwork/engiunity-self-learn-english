@@ -12,6 +12,7 @@ import { PanelLeftOpen, PenLine } from "lucide-react";
 import { getStatusMeta, TaskAttemptItem } from "./TaskAttemptItem";
 
 interface TaskAttemptHistorySidebarProps {
+  taskId: string;
   attempts: WritingAttempt[] | undefined;
   isLoading: boolean;
   isPreviewOpen: boolean;
@@ -21,6 +22,7 @@ interface TaskAttemptHistorySidebarProps {
 }
 
 export function TaskAttemptHistorySidebar({
+  taskId,
   attempts,
   isLoading,
   isPreviewOpen,
@@ -76,6 +78,7 @@ export function TaskAttemptHistorySidebar({
                 <TaskAttemptItem
                   key={attempt.id}
                   attempt={attempt}
+                  taskId={taskId}
                   index={sortedAttempts.length - index - 1}
                   isLast={index === sortedAttempts.length - 1}
                   lineColor={nextAttempt ? getStatusMeta(nextAttempt.status).line : undefined}

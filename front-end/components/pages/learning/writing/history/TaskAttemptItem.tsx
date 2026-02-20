@@ -10,6 +10,7 @@ interface TaskAttemptItemProps {
   attempt: WritingAttempt;
   index: number;
   isLast: boolean;
+  taskId: string;
   onAction: (attemptId: string, status: string, practiceMode?: string) => void;
   lineColor?: string;
 }
@@ -69,7 +70,7 @@ export function getStatusMeta(status: string) {
   }
 }
 
-export function TaskAttemptItem({ attempt, index, isLast, onAction, lineColor }: TaskAttemptItemProps) {
+export function TaskAttemptItem({ attempt, index, isLast, taskId, onAction, lineColor }: TaskAttemptItemProps) {
   const meta = getStatusMeta(attempt.status);
   const isActive = attempt.status === "IN_PROGRESS" || attempt.status === "NOT_STARTED";
 

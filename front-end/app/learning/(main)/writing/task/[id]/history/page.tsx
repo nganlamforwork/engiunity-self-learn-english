@@ -60,12 +60,12 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
       setShowAbandonDialog(true);
       return;
     }
-    
+
     if (status === "IN_PROGRESS" || status === "NOT_STARTED") {
       const mode = practiceMode === "MOCK_TEST" ? "MOCK" : "PRACTICE";
       window.open(`/learning/writing/practice/${taskId}?attemptId=${attemptId}&mode=${mode}`, "_blank");
-    } else {
-      window.open(`/learning/writing/result/${attemptId}`, "_blank");
+    } else if (status === "VIEW_CONTENT" || status === "SUBMITTED" || status === "GRADED" || status === "ABANDONED") {
+      router.push(`/learning/writing/task/${taskId}/history/${attemptId}`);
     }
   };
 
@@ -129,6 +129,7 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
         )}
 
         <TaskAttemptHistorySidebar 
+          taskId={taskId}
           attempts={attempts}
           isLoading={isAttemptsLoading}
           isPreviewOpen={isPreviewOpen}
