@@ -161,8 +161,8 @@ export default function AttemptDetailPage() {
         </div>
       </PageHeader>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_350px] gap-8 items-start">
-        <div className="space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_350px] gap-4 items-start">
+        <div className="space-y-4">
           <AttemptTaskAccordion task={task} />
           <AttemptContentCard attempt={attempt} wordCount={wordCount} />
         </div>

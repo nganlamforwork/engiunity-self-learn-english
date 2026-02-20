@@ -13,11 +13,11 @@ interface AttemptSidebarInfoProps {
 
 export function AttemptSidebarInfo({ attempt }: AttemptSidebarInfoProps) {
   return (
-    <Card className="border-border/40 shadow-sm">
-      <CardHeader className="py-4 px-6 border-b border-border/40">
+    <Card className="border-border shadow-sm">
+      <CardHeader className="p-4 border-b border-border">
         <CardTitle className="text-base font-bold">Thông tin lượt làm</CardTitle>
       </CardHeader>
-      <CardContent className="p-6 space-y-4">
+      <CardContent className="p-4 space-y-4">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground flex items-center gap-2">
             <Calendar size={14} /> Khởi tạo
@@ -64,19 +64,16 @@ export function AttemptSidebarInfo({ attempt }: AttemptSidebarInfoProps) {
           <span className="text-muted-foreground">Thời gian làm bài</span>
           <span className="font-bold text-lg text-primary">
             {attempt.timeSpentSeconds
-              ? `${Math.floor(attempt.timeSpentSeconds / 60)}p ${
+              ? `${Math.floor(attempt.timeSpentSeconds / 60)} phút ${
                   attempt.timeSpentSeconds % 60
-                }s`
+                } giây`
               : "—"}
           </span>
         </div>
 
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Chế độ</span>
-          <Badge
-            variant="outline"
-            className="font-bold border-primary/20 text-primary"
-          >
+          <Badge variant="info" mode="subtle" size="md">
             {attempt.practiceMode === "MOCK_TEST" ? "Thi thử" : "Luyện tập"}
           </Badge>
         </div>

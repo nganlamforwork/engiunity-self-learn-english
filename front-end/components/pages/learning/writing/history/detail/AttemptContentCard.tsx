@@ -23,7 +23,7 @@ export function AttemptContentCard({
               <FileText size={20} className="text-primary" />
               Nội dung bài làm
             </CardTitle>
-            <Badge variant="secondary" className="font-mono text-xs">
+            <Badge variant="secondary" className="text-xs">
               {wordCount} từ
             </Badge>
           </div>
