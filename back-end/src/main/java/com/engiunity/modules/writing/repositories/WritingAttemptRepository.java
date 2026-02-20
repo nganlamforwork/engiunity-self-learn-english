@@ -1,0 +1,19 @@
+package com.engiunity.modules.writing.repositories;
+
+import com.engiunity.modules.writing.entities.WritingAttempt;
+import com.engiunity.modules.writing.entities.WritingAttemptStatus;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface WritingAttemptRepository extends MongoRepository<WritingAttempt, String> {
+    
+    List<WritingAttempt> findByUserId(Long userId);
+    
+    List<WritingAttempt> findByUserIdAndTaskId(Long userId, String taskId);
+    
+    Optional<WritingAttempt> findFirstByUserIdAndStatusOrderByStartedAtDesc(Long userId, WritingAttemptStatus status);
+}
