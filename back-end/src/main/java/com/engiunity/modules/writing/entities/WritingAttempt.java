@@ -40,6 +40,7 @@ public class WritingAttempt {
     private String content;
 
     // Timeline
+    private Long createdAt;
     private Long startedAt;
     private Long submittedAt;
     private Long abandonedAt;
@@ -74,16 +75,16 @@ public class WritingAttempt {
         private Long generatedAt;
     }
 
-    /** Call before first persist: set id, status, startedAt. */
-    public void onBeforeStart() {
+    /** Call before first persist: set id, status, createdAt. */
+    public void onBeforeCreate() {
         if (id == null) {
             id = UUID.randomUUID().toString();
         }
         if (status == null) {
-            status = WritingAttemptStatus.IN_PROGRESS;
+            status = WritingAttemptStatus.NOT_STARTED;
         }
-        if (startedAt == null) {
-            startedAt = System.currentTimeMillis();
+        if (createdAt == null) {
+            createdAt = System.currentTimeMillis();
         }
     }
 }

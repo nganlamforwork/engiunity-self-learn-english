@@ -25,9 +25,9 @@ public class WritingAttemptService {
     private final WritingTaskRepository taskRepository;
 
     /**
-     * Start a new writing attempt.
+     * Create a new writing attempt in NOT_STARTED state.
      */
-    public WritingAttempt startAttempt(Long userId, WritingAttemptStartRequest request) {
+    public WritingAttempt createAttempt(Long userId, WritingAttemptStartRequest request) {
         // Verify task exists and is accessible
         if (!taskRepository.existsById(request.getTaskId())) {
             throw new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND);
@@ -51,7 +51,23 @@ public class WritingAttemptService {
                 .exampleResponses(new ArrayList<>())
                 .build();
         
-        attempt.onBeforeStart();
+        attempt.onBeforeCreate();
+        return attemptRepository.save(attempt);
+    }
+
+    /**
+     * Start the timer and transition from NOT_STARTED to IN_PROGRESS.
+     */
+    public WritingAttempt startAttempt(Long userId, String attemptId) {
+        WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
+
+        if (attempt.getStatus() != WritingAttemptStatus.NOT_STARTED) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Attempt has already been started or processed.");
+        }
+
+        attempt.setStatus(WritingAttemptStatus.IN_PROGRESS);
+        attempt.setStartedAt(System.currentTimeMillis());
+
         return attemptRepository.save(attempt);
     }
 
@@ -79,8 +95,8 @@ public class WritingAttemptService {
     public WritingAttempt abandonAttempt(Long userId, String attemptId) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
 
-        if (attempt.getStatus() != WritingAttemptStatus.IN_PROGRESS) {
-            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Only in-progress attempts can be abandoned.");
+        if (attempt.getStatus() != WritingAttemptStatus.IN_PROGRESS && attempt.getStatus() != WritingAttemptStatus.NOT_STARTED) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Only in-progress or unstarted attempts can be abandoned.");
         }
 
         attempt.setStatus(WritingAttemptStatus.ABANDONED);

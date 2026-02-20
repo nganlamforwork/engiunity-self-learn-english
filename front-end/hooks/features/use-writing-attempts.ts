@@ -11,17 +11,33 @@ export const attemptKeys = {
 };
 
 /**
- * Hook to start a writing attempt.
+ * Hook to create a new writing attempt.
  */
-export function useStartWritingAttempt() {
+export function useCreateWritingAttempt() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: WritingAttemptStartRequest) => writingAttemptService.startAttempt(body),
+    mutationFn: (body: WritingAttemptStartRequest) => writingAttemptService.createAttempt(body),
     onSuccess: (data) => {
       queryClient.setQueryData(attemptKeys.detail(data.id), data);
     },
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Không thể bắt đầu lượt làm bài");
+      toast.error(err.response?.data?.message || "Không thể khởi tạo lượt làm bài");
+    }
+  });
+}
+
+/**
+ * Hook to start the timer for an existing writing attempt.
+ */
+export function useBeginWritingAttempt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => writingAttemptService.startAttempt(id),
+    onSuccess: (data) => {
+      queryClient.setQueryData(attemptKeys.detail(data.id), data);
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Không thể bắt đầu giờ làm bài");
     }
   });
 }

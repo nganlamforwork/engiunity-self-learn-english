@@ -21,6 +21,8 @@ interface WritingPracticeWorkspaceProps {
     label: string;
     icon: React.ReactNode;
   };
+  disabled?: boolean;
+  onDisabledClick?: () => void;
 }
 
 export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> = ({
@@ -29,6 +31,8 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
   onContentChange,
   wordCount,
   wordCountStatus,
+  disabled,
+  onDisabledClick
 }) => {
   const targetWords = task.taskType === "TASK_1" ? 150 : 250;
 
@@ -78,6 +82,7 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
                         src={task.illustrationImageUrl}
                         alt={task.topic}
                         fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         className="object-contain p-2"
                       />
                     </div>
@@ -105,13 +110,20 @@ export const WritingPracticeWorkspace: React.FC<WritingPracticeWorkspaceProps> =
 
         {/* Right Panel: Editor */}
         <ResizablePanel defaultSize={60} className="bg-secondary/20">
-          <div className="h-full flex flex-col relative">
+          <div className="h-full flex flex-col relative group">
+            {disabled && onDisabledClick && (
+              <div 
+                className="absolute inset-0 z-10 cursor-not-allowed" 
+                onClick={onDisabledClick}
+              />
+            )}
             <Textarea
               className="flex-1 resize-none border-none focus-visible:ring-0 p-8 pt-10 text-lg leading-relaxed bg-transparent font-medium"
-              placeholder="Bắt đầu viết bài của bạn ở đây..."
+              placeholder={disabled ? "Bấm Bắt đầu để làm bài..." : "Bắt đầu viết bài của bạn ở đây..."}
               value={content}
               onChange={(e) => onContentChange(e.target.value)}
               spellCheck={false}
+              disabled={disabled}
             />
 
             {/* Float Word Count Indicator */}

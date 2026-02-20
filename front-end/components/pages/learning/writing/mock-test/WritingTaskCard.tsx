@@ -78,21 +78,21 @@ export const WritingTaskCard = ({ task }: WritingTaskCardProps) => {
           </div>
         </CardContent>
 
-        <CardFooter className="flex gap-2">
+        <CardFooter className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <Button 
             variant="ghost" 
-            className="flex-1 font-bold group"
+            className="w-full font-bold group"
             onClick={() => setShowPreview(true)}
             startIcon={<Eye />}
           >
             Xem trước
           </Button>
           <Button 
-            className="flex-[2] font-bold group"
+            className="w-full font-bold group"
             onClick={() => setShowPracticeMode(true)}
             endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />}
           >
-            Luyện tập ngay
+            Luyện tập
           </Button>
         </CardFooter>
       </Card>

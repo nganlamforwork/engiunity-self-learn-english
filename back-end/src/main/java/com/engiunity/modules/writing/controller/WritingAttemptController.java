@@ -25,14 +25,26 @@ public class WritingAttemptController {
     private final WritingAttemptService writingAttemptService;
 
     /**
-     * Start a new writing effort.
+     * Initialize a new writing effort.
      */
-    @PostMapping("/start")
-    public ResponseEntity<ApiResponse<WritingAttempt>> startAttempt(
+    @PostMapping
+    public ResponseEntity<ApiResponse<WritingAttempt>> createAttempt(
             @Valid @RequestBody WritingAttemptStartRequest request,
             @CurrentUser User currentUser) {
-        log.info("User {} starting writing attempt for task {}", currentUser.getId(), request.getTaskId());
-        WritingAttempt attempt = writingAttemptService.startAttempt(currentUser.getId(), request);
+        log.info("User {} initializing writing attempt for task {}", currentUser.getId(), request.getTaskId());
+        WritingAttempt attempt = writingAttemptService.createAttempt(currentUser.getId(), request);
+        return ResponseEntity.ok(ApiResponse.success("Attempt initialized successfully", attempt));
+    }
+
+    /**
+     * Start the timer for an initialized writing effort.
+     */
+    @PostMapping("/{id}/start")
+    public ResponseEntity<ApiResponse<WritingAttempt>> startAttempt(
+            @PathVariable String id,
+            @CurrentUser User currentUser) {
+        log.info("User {} starting writing attempt {}", currentUser.getId(), id);
+        WritingAttempt attempt = writingAttemptService.startAttempt(currentUser.getId(), id);
         return ResponseEntity.ok(ApiResponse.success("Attempt started successfully", attempt));
     }
 

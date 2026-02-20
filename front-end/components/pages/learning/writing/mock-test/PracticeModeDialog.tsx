@@ -2,15 +2,15 @@
 
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogBody,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog";
-import { useStartWritingAttempt } from "@/hooks/features/use-writing-attempts";
+import { useCreateWritingAttempt } from "@/hooks/features/use-writing-attempts";
 import { cn } from "@/lib/utils";
 import { ArrowRight, PencilLine, Timer, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -28,12 +28,12 @@ interface PracticeModeDialogProps {
 export function PracticeModeDialog({ taskId, open, onOpenChange, onShowPreview }: PracticeModeDialogProps) {
   const router = useRouter();
   const [selectedMode, setSelectedMode] = useState<PracticeMode>("PRACTICE");
-  const { mutate: startAttempt, isPending: isStarting } = useStartWritingAttempt();
+  const { mutate: createAttempt, isPending: isCreating } = useCreateWritingAttempt();
 
   const handleStart = () => {
     if (!taskId) return;
     
-    startAttempt({
+    createAttempt({
       taskId,
       practiceMode: selectedMode === "MOCK" ? "MOCK_TEST" : "PRACTICE"
     }, {
@@ -133,8 +133,8 @@ export function PracticeModeDialog({ taskId, open, onOpenChange, onShowPreview }
           <Button 
             className="group font-bold" 
             onClick={handleStart}
-            disabled={isStarting}
-            isLoading={isStarting}
+            disabled={isCreating}
+            isLoading={isCreating}
             endIcon={<ArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />}
           >
             Bắt đầu ngay

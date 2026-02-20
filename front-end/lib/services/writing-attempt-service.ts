@@ -8,10 +8,18 @@ class WritingAttemptService {
   private readonly baseUrl = `/api/v1/writing/attempts`;
 
   /**
-   * Start a new writing attempt.
+   * Create a new writing attempt (Not Started).
    */
-  async startAttempt(body: WritingAttemptStartRequest): Promise<WritingAttempt> {
-    const response = await apiClient.post(`${this.baseUrl}/start`, body);
+  async createAttempt(body: WritingAttemptStartRequest): Promise<WritingAttempt> {
+    const response = await apiClient.post(`${this.baseUrl}`, body);
+    return response.data.data;
+  }
+
+  /**
+   * Start the timer for an existing writing attempt.
+   */
+  async startAttempt(id: string): Promise<WritingAttempt> {
+    const response = await apiClient.post(`${this.baseUrl}/${id}/start`);
     return response.data.data;
   }
 

@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
-import { useSubmitWritingAttempt, useWritingAttempt } from "@/hooks/features/use-writing-attempts";
+import { useBeginWritingAttempt, useSubmitWritingAttempt, useWritingAttempt } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { useTimer } from "@/hooks/use-timer";
 import { countWords, getWordCountStatus } from "@/lib/writing-utils";
@@ -31,12 +31,15 @@ export default function WritingPracticePage() {
 
   const { data: task, isLoading: taskLoading } = useWritingTask(taskId);
   const { data: attempt, isLoading: attemptLoading } = useWritingAttempt(attemptId);
+  const { mutate: beginAttempt, isPending: isStarting } = useBeginWritingAttempt();
   const { mutate: submitAttempt, isPending: isSubmitting } = useSubmitWritingAttempt();
 
   const [content, setContent] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSubmitDialog, setShowSubmitDialog] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [highlightStart, setHighlightStart] = useState(false);
 
   // Initialize content from attempt if available
   useEffect(() => {
@@ -58,8 +61,24 @@ export default function WritingPracticePage() {
         handleAutoSubmit();
       }
     },
-    autoStart: true
+    autoStart: false
   });
+
+  const handleStart = useCallback(() => {
+    if (!attemptId) return;
+    
+    beginAttempt(attemptId, {
+      onSuccess: () => {
+        setHasStarted(true);
+        start();
+      }
+    });
+  }, [attemptId, beginAttempt, start]);
+
+  const handleDisabledClick = useCallback(() => {
+    setHighlightStart(true);
+    setTimeout(() => setHighlightStart(false), 1500);
+  }, []);
 
   const handleAutoSubmit = useCallback(() => {
     setShowSubmitDialog(true);
@@ -95,10 +114,27 @@ export default function WritingPracticePage() {
     }
   };
 
-  if (taskLoading || attemptLoading || !task) {
+  if (taskLoading || attemptLoading) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background">
         <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!task || !attempt) {
+    return (
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-background gap-4">
+        <AlertTriangle className="w-16 h-16 text-muted-foreground" />
+        <div className="text-center space-y-2">
+          <h2 className="text-2xl font-bold">Không tìm thấy bài làm</h2>
+          <p className="text-muted-foreground max-w-sm">
+            Bài viết này không tồn tại hoặc bạn không có quyền truy cập. Vui lòng kiểm tra lại.
+          </p>
+        </div>
+        <Button onClick={() => router.push("/learning/writing")} variant="default" className="mt-4">
+          Quay lại danh sách bài tập
+        </Button>
       </div>
     );
   }
@@ -113,11 +149,15 @@ export default function WritingPracticePage() {
         timerText={formatTime()}
         isRunning={isRunning}
         mode={mode as any}
+        hasStarted={hasStarted}
+        onStart={handleStart}
         onPauseResume={isRunning ? pause : start}
         onSubmit={handleSubmit}
         onFullscreen={toggleFullscreen}
         isFullscreen={isFullscreen}
         isSubmitting={isSubmitting}
+        isStarting={isStarting}
+        highlightStart={highlightStart}
       />
 
       <WritingPracticeWorkspace
@@ -126,6 +166,8 @@ export default function WritingPracticePage() {
         onContentChange={setContent}
         wordCount={wordCount}
         wordCountStatus={wordCountStatus}
+        disabled={!hasStarted}
+        onDisabledClick={handleDisabledClick}
       />
 
       {/* Submission Dialog */}
