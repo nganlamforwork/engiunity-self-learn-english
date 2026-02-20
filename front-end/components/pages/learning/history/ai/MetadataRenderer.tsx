@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { AI_FEATURE_GROUPS, getFeatureInfo } from "@/constants/ai-usage";
+import { getSubtypeLabel } from "@/lib/constants/writing-task-subtypes";
 import { History, Info } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
@@ -14,6 +15,7 @@ interface MetadataRendererProps {
 const RENDERERS: Record<string, React.FC<{ metadata: any }>> = {
   CAM_METHOD: ({ metadata }) => <CamMethodMetadata metadata={metadata} />,
   SPEAKING_SIMULATION: ({ metadata }) => <SpeakingSimulationMetadata metadata={metadata} />,
+  WRITING_SIMULATION: ({ metadata }) => <WritingSimulationMetadata metadata={metadata} />,
   GENERAL: ({ metadata }) => <GeneralMetadata metadata={metadata} />,
 };
 
@@ -247,6 +249,64 @@ const SpeakingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) =
               </Badge>
             ))}
           </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Specialized renderer for WRITING_SIMULATION group
+ */
+const WritingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) => {
+  const taskId = metadata.id || metadata.taskId;
+  
+  return (
+    <div className="bg-muted rounded-xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-4">
+      {taskId && (
+        <div className="space-y-1 col-span-2">
+          <p className="text-xs font-semibold text-muted-foreground">Mã đề bài</p>
+          <Link 
+            href={`/learning/writing/test/${taskId}`}
+            title="Đi tới chi tiết đề bài"
+            className="text-sm font-semibold text-primary hover:underline font-mono"
+          >
+            {taskId}
+          </Link>
+        </div>
+      )}
+      {metadata.topic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề</p>
+          <p className="text-sm font-semibold truncate" title={metadata.topic}>{metadata.topic}</p>
+        </div>
+      )}
+      {metadata.subTopic && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chủ đề phụ</p>
+          <p className="text-sm font-semibold truncate" title={metadata.subTopic}>{metadata.subTopic}</p>
+        </div>
+      )}
+      {metadata.taskType && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Loại</p>
+          <Badge variant="cyan" mode="subtle" size="sm" rounded="full">
+            {metadata.taskType === 'TASK_1' ? "Task 1" : "Task 2"}
+          </Badge>
+        </div>
+      )}
+      {metadata.taskSubtype && (
+        <div className="space-y-1 col-span-2 sm:col-span-1">
+          <p className="text-xs text-muted-foreground">Dạng bài</p>
+          <p className="text-sm font-semibold truncate" title={metadata.taskSubtype}>
+            {getSubtypeLabel(metadata.taskSubtype)}
+          </p>
+        </div>
+      )}
+      {metadata.difficulty != null && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Độ khó</p>
+          <p className="text-sm font-semibold text-primary">{metadata.difficulty}/10</p>
         </div>
       )}
     </div>
