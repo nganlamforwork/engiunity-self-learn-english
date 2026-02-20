@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @Transactional
@@ -119,7 +120,7 @@ public class WritingAttemptService {
     /**
      * Get all attempts for a specific task and user.
      */
-    public java.util.List<WritingAttempt> getAttemptsByTaskId(Long userId, String taskId) {
+    public List<WritingAttempt> getAttemptsByTaskId(Long userId, String taskId) {
         return attemptRepository.findByUserIdAndTaskId(userId, taskId);
     }
 
