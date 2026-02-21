@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, FileText, MessageSquare } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,10 +19,26 @@ export function WritingContent({
   attempt,
   wordCount,
 }: WritingContentProps) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const feedbackRefs = useRef<(HTMLDivElement | null)[]>([]);
+
   const grading = attempt.gradingContent;
   const segments = segmentText(attempt.content || "", grading?.segmentFeedback || []);
   const segmentFeedback = grading?.segmentFeedback || [];
   const isGraded = attempt.status === "GRADED";
+
+  useEffect(() => {
+    if (hoveredIndex !== null) {
+      // Find the actual array index of the feedback item that matches hoveredIndex
+      const feedbackArrayIndex = segmentFeedback.findIndex((f, idx) => (idx + 1) === hoveredIndex);
+      if (feedbackArrayIndex !== -1 && feedbackRefs.current[feedbackArrayIndex]) {
+        feedbackRefs.current[feedbackArrayIndex]?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }
+    }
+  }, [hoveredIndex, segmentFeedback]);
 
   return (
     <Card className="shadow-none rounded-2xl border-0 bg-background overflow-hidden">
@@ -53,7 +70,9 @@ export function WritingContent({
                   return (
                     <span 
                       key={i} 
-                      className={`relative inline-block px-1 rounded-md ${theme.bgSubtle} border-b-2 border-${colorKey} group/segment cursor-help transition-all duration-200 hover:brightness-95`}
+                      className={`relative inline-block px-1 rounded-md ${theme.bgSubtle} border-b-2 border-${colorKey} group/segment cursor-help transition-all duration-200 ${hoveredIndex === seg.index ? 'brightness-95 bg-opacity-80' : 'hover:brightness-95'}`}
+                      onMouseEnter={() => setHoveredIndex(seg.index || null)}
+                      onMouseLeave={() => setHoveredIndex(null)}
                     >
                       {seg.text}
                       <sup className={`ml-0.5 inline-flex items-center justify-center w-[18px] h-[18px] rounded-full text-[10px] font-bold ${theme.bg} ${theme.textForeground} select-none`}>
@@ -93,10 +112,15 @@ export function WritingContent({
                       const colorKey = CATEGORY_COLORS[category] || "primary";
                       const theme = COLOR_MAP[colorKey] || COLOR_MAP.primary;
 
+                      const isHovered = hoveredIndex === (idx + 1);
+
                       return (
                         <div 
                           key={idx} 
-                          className={`p-4 rounded-xl border border-border`}
+                          ref={(el) => {
+                            feedbackRefs.current[idx] = el;
+                          }}
+                          className={`p-4 rounded-xl border transition-all duration-300 ${isHovered ? `border-${colorKey} ring-1 ring-${colorKey} shadow-sm` : 'border-border'}`}
                         >
                           <div className="flex items-start gap-3">
                             <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${theme.bg} ${theme.textForeground}`}>
