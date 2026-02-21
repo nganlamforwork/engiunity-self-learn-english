@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
-import { useAbandonWritingAttempt, useBeginWritingAttempt, useSubmitWritingAttempt, useWritingAttempt } from "@/hooks/features/use-writing-attempts";
+import { useAbandonWritingAttempt, useBeginWritingAttempt, useGradeWritingAttempt, useSubmitWritingAttempt, useWritingAttempt } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { useTimer } from "@/hooks/use-timer";
 import { countWords, getWordCountStatus } from "@/lib/writing-utils";
@@ -34,6 +34,7 @@ export default function WritingPracticePage() {
   const { mutate: beginAttempt, isPending: isStarting } = useBeginWritingAttempt();
   const { mutate: submitAttempt, isPending: isSubmitting } = useSubmitWritingAttempt();
   const { mutate: abandonAttempt, isPending: isAbandoning } = useAbandonWritingAttempt();
+  const { mutate: gradeAttempt, isPending: isGrading } = useGradeWritingAttempt();
 
   const [content, setContent] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -139,6 +140,15 @@ export default function WritingPracticePage() {
     };
     submitAttempt({ id: attemptId!, body }, {
       onSuccess: () => setSubmitSuccess(true),
+    });
+  };
+
+  const handleGradeAndRedirect = () => {
+    if (!attemptId) return;
+    gradeAttempt(attemptId, {
+      onSuccess: () => {
+        router.push(`/learning/writing/task/${taskId}/history/${attemptId}`);
+      }
     });
   };
 
@@ -250,9 +260,10 @@ export default function WritingPracticePage() {
             </Button>
             {submitSuccess ? (
               <Button 
-                onClick={() => router.push(`/learning/writing/result/${attemptId}`)}
+                onClick={handleGradeAndRedirect}
                 className="font-bold px-8"
                 variant="success"
+                isLoading={isGrading}
               >
                 Chấm và xem kết quả
               </Button>

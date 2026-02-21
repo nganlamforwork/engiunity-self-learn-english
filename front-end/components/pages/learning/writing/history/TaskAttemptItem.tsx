@@ -13,6 +13,7 @@ interface TaskAttemptItemProps {
   taskId: string;
   onAction: (attemptId: string, status: string, practiceMode?: string) => void;
   lineColor?: string;
+  isLoading?: boolean;
 }
 
 export function getStatusMeta(status: string) {
@@ -70,7 +71,7 @@ export function getStatusMeta(status: string) {
   }
 }
 
-export function TaskAttemptItem({ attempt, index, isLast, taskId, onAction, lineColor }: TaskAttemptItemProps) {
+export function TaskAttemptItem({ attempt, index, isLast, taskId, onAction, lineColor, isLoading }: TaskAttemptItemProps) {
   const meta = getStatusMeta(attempt.status);
   const isActive = attempt.status === "IN_PROGRESS" || attempt.status === "NOT_STARTED";
 
@@ -203,6 +204,7 @@ export function TaskAttemptItem({ attempt, index, isLast, taskId, onAction, line
                   onClick={() => onAction(attempt.id, attempt.status, attempt.practiceMode)}
                   variant={meta.primaryBtn}
                   size="sm"
+                  isLoading={isLoading}
                 >
                   Chấm ngay
                 </Button>

@@ -84,6 +84,26 @@ export function useAbandonWritingAttempt() {
 }
 
 /**
+ * Hook to request AI grading for a submitted attempt.
+ */
+export function useGradeWritingAttempt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => writingAttemptService.gradeAttempt(id),
+    onSuccess: (data) => {
+      if (data) {
+        toast.success("Chấm điểm thành công!");
+        queryClient.setQueryData(attemptKeys.detail(data.id), data);
+        queryClient.invalidateQueries({ queryKey: attemptKeys.all });
+      }
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Chấm điểm thất bại");
+    }
+  });
+}
+
+/**
  * Hook to fetch a single writing attempt.
  */
 export function useWritingAttempt(id: string | null) {

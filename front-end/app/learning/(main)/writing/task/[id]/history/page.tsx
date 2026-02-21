@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
-import { useAbandonWritingAttempt, useActiveWritingAttempt, useAttemptsByTask } from "@/hooks/features/use-writing-attempts";
+import { useAbandonWritingAttempt, useActiveWritingAttempt, useAttemptsByTask, useGradeWritingAttempt } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { cn } from "@/lib/utils";
 import { BookX, Plus } from "lucide-react";
@@ -42,6 +42,7 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
   const [attemptToAbandon, setAttemptToAbandon] = useState<string | null>(null);
 
   const { mutateAsync: abandonAttempt, isPending: isAbandoning } = useAbandonWritingAttempt();
+  const { mutate: gradeAttempt, variables: gradingId, isPending: isGrading } = useGradeWritingAttempt();
 
   const { data: activeTaskAttempt } = useActiveWritingAttempt(taskId);
   const activeAttemptId = attempts?.find(a => a.status === "IN_PROGRESS" || a.status === "NOT_STARTED")?.id;
@@ -64,7 +65,9 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
     if (status === "IN_PROGRESS" || status === "NOT_STARTED") {
       const mode = practiceMode === "MOCK_TEST" ? "MOCK" : "PRACTICE";
       window.open(`/learning/writing/practice/${taskId}?attemptId=${attemptId}&mode=${mode}`, "_blank");
-    } else if (status === "VIEW_CONTENT" || status === "SUBMITTED" || status === "GRADED" || status === "ABANDONED") {
+    } else if (status === "SUBMITTED") {
+      gradeAttempt(attemptId);
+    } else if (status === "VIEW_CONTENT" || status === "GRADED" || status === "ABANDONED") {
       router.push(`/learning/writing/task/${taskId}/history/${attemptId}`);
     }
   };
@@ -136,6 +139,7 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
           onTogglePreview={() => setIsPreviewOpen(true)}
           onStartPractice={handleStartPractice}
           onViewDetail={handleAction}
+          gradingId={gradingId}
         />
       </div>
 

@@ -19,6 +19,7 @@ interface TaskAttemptHistorySidebarProps {
   onTogglePreview: () => void;
   onStartPractice: () => void;
   onViewDetail: (attemptId: string, status: string, practiceMode?: string) => void;
+  gradingId?: string | null;
 }
 
 export function TaskAttemptHistorySidebar({
@@ -28,7 +29,8 @@ export function TaskAttemptHistorySidebar({
   isPreviewOpen,
   onTogglePreview,
   onStartPractice,
-  onViewDetail
+  onViewDetail,
+  gradingId
 }: TaskAttemptHistorySidebarProps) {
   const sortedAttempts = attempts
     ? [...attempts].sort((a, b) => b.createdAt - a.createdAt)
@@ -83,6 +85,7 @@ export function TaskAttemptHistorySidebar({
                   isLast={index === sortedAttempts.length - 1}
                   lineColor={nextAttempt ? getStatusMeta(nextAttempt.status).line : undefined}
                   onAction={onViewDetail}
+                  isLoading={gradingId === attempt.id}
                 />
               );
             })}

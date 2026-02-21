@@ -17,6 +17,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Separator } from "@/components/ui/separator";
 import {
     useAbandonWritingAttempt,
+    useGradeWritingAttempt,
     useWritingAttempt,
 } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
@@ -41,6 +42,8 @@ export default function AttemptDetailPage() {
     useWritingAttempt(attemptId);
   const { mutateAsync: abandonAttempt, isPending: isAbandoning } =
     useAbandonWritingAttempt();
+  const { mutate: gradeAttempt, isPending: isGrading } =
+    useGradeWritingAttempt();
 
   const [showAbandonDialog, setShowAbandonDialog] = useState(false);
 
@@ -57,8 +60,7 @@ export default function AttemptDetailPage() {
         "_blank"
       );
     } else if (status === "SUBMITTED") {
-      // Placeholder for grading logic
-      console.log("Grading attempt:", id);
+      gradeAttempt(id);
     }
   };
 
@@ -155,6 +157,7 @@ export default function AttemptDetailPage() {
               variant="success"
               size="sm"
               startIcon={<Sparkles size={16} />}
+              isLoading={isGrading}
             >
               Chấm ngay
             </Button>
@@ -165,7 +168,11 @@ export default function AttemptDetailPage() {
       <div className="flex flex-col gap-4 w-full">
         <AttemptSummaryInfo attempt={attempt} />
         <AttemptTaskAccordion task={task} />
-        <AttemptContentCard attempt={attempt} wordCount={wordCount} />
+        <AttemptContentCard 
+           attempt={attempt} 
+           wordCount={wordCount} 
+           isGrading={isGrading}
+        />
       </div>
 
       {/* Abandon Confirmation Dialog */}

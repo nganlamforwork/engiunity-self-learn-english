@@ -65,6 +65,22 @@ class WritingAttemptService {
     });
     return response.data?.data ?? null;
   }
+
+  /**
+   * Request AI grading for a submitted attempt.
+   */
+  async gradeAttempt(id: string): Promise<WritingAttempt | null> {
+    const response = await apiClient.post(`${this.baseUrl}/${id}/grade`);
+    return response.data?.data ?? null;
+  }
+
+  /**
+   * Request AI example responses for an attempt.
+   */
+  async generateExamples(id: string): Promise<WritingAttempt | null> {
+    const response = await apiClient.post(`${this.baseUrl}/${id}/examples`);
+    return response.data?.data ?? null;
+  }
 }
 
 export const writingAttemptService = new WritingAttemptService();

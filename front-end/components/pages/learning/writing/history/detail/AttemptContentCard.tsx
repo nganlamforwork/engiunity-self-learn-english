@@ -3,59 +3,94 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { LoadingBlock } from "@/components/ui/loading-block";
 import { WritingAttempt } from "@/types/writing";
 import { AlertCircle, CheckCircle2, FileText } from "lucide-react";
 
 interface AttemptContentCardProps {
   attempt: WritingAttempt;
   wordCount: number;
+  isGrading?: boolean;
 }
+
+const CRITERIA_LABELS: Record<string, string> = {
+  taskAchievement: "Task Achievement",
+  taskResponse: "Task Response",
+  coherenceCohesion: "Coherence and Cohesion",
+  lexicalResource: "Lexical Resource",
+  grammaticalRange: "Grammatical Range and Accuracy",
+};
 
 /**
  * Component for displaying the band score summary or submission status.
  */
-function ScoreSummary({ attempt }: { attempt: WritingAttempt }) {
+function ScoreSummary({
+  attempt,
+  isGrading,
+}: {
+  attempt: WritingAttempt;
+  isGrading?: boolean;
+}) {
+  const grading = attempt.gradingContent;
+  const criteria = grading?.criteria || {};
+
   return (
     <Card className="shadow-none rounded-2xl border-0 bg-background">
       <CardContent className="p-4 sm:p-6">
         {attempt.status === "GRADED" ? (
-          <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+          <div className="flex flex-col md:flex-row items-center justify-around gap-8 md:gap-12">
             {/* Main Band Score */}
             <div className="flex flex-col items-center justify-center text-center space-y-2 min-w-[140px]">
-              <span className="text-6xl font-black text-primary leading-none">
-                7.5
+              <span className="text-8xl font-black text-primary">
+                {grading?.overallBand?.toFixed(1) || "0.0"}
               </span>
-              <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest">
-                Writing Task 1
+              <span className="text-lg font-bold text-muted-foreground">
+                Overall Band
               </span>
             </div>
 
             {/* Criteria Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-4 flex-1">
-              {[
-                { label: "Task Achievement", score: "8.0" },
-                { label: "Coherence and Cohesion", score: "7.0" },
-                { label: "Lexical Resource", score: "7.0" },
-                { label: "Grammatical Range and Accuracy", score: "7.0" },
-              ].map((item, idx) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {Object.entries(criteria).map(([key, item]) => (
                 <div
-                  key={idx}
-                  className="flex items-center justify-between gap-4 border-b border-border/50 pb-2"
+                  key={key}
+                  className="group flex items-center gap-4 cursor-default"
                 >
-                  <span className="text-sm font-medium text-muted-foreground">
-                    {item.label}
-                  </span>
-                  <span className="text-lg font-black text-primary/80">
-                    {item.score}
-                  </span>
+                  {/* Score Square */}
+                  <div className="w-16 h-16 shrink-0 flex items-center justify-center bg-primary-subtle group-hover:bg-primary transition-all duration-300 rounded-xl shadow-sm group-hover:shadow-md group-hover:-translate-y-0.5">
+                    <span className="text-2xl font-bold text-primary group-hover:text-primary-foreground transition-colors duration-300">
+                      {item.score?.toFixed(1) || "0.0"}
+                    </span>
+                  </div>
+                  
+                  {/* Criterion Label */}
+                  <div className="relative pb-1">
+                    <span className="text-lg font-semibold text-foreground">
+                        {CRITERIA_LABELS[key] || key}
+                    </span>
+                    {/* Animated Underline */}
+                    <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
+                  </div>
                 </div>
               ))}
             </div>
           </div>
+        ) : isGrading ? (
+          <LoadingBlock
+            title="Đang chấm điểm bài viết..."
+            description="AI đang phân tích bài làm của bạn dựa trên 4 tiêu chí IELTS. Vui lòng đợi trong giây lát."
+            variant="block"
+            size="md"
+            className="py-12 min-h-0"
+          />
         ) : (
           <EmptyState
             icon={CheckCircle2}
-            title={attempt.status === "SUBMITTED" ? "Bài làm đang chờ chấm" : "Chưa có kết quả chấm"}
+            title={
+              attempt.status === "SUBMITTED"
+                ? "Bài làm đang chờ chấm"
+                : "Chưa có kết quả chấm"
+            }
             description={
               attempt.status === "SUBMITTED"
                 ? "Vui lòng nhấn nút 'Chấm ngay' phía trên để nhận đánh giá chi tiết từ AI."
@@ -121,12 +156,13 @@ function WritingContent({
 export function AttemptContentCard({
   attempt,
   wordCount,
+  isGrading,
 }: AttemptContentCardProps) {
   return (
     <div className="space-y-6">
       <Card className="overflow-hidden bg-gradient-to-b from-primary/30 to-primary/10 rounded-3xl shadow-none border-0">
         <CardContent className="p-4 sm:p-6 space-y-6">
-          <ScoreSummary attempt={attempt} />
+          <ScoreSummary attempt={attempt} isGrading={isGrading} />
           <WritingContent attempt={attempt} wordCount={wordCount} />
         </CardContent>
       </Card>

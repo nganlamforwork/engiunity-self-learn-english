@@ -106,12 +106,27 @@ export interface ExampleResponse {
   generatedAt: number;
 }
 
+/** Criterion specific grade */
+export interface CriterionGrade {
+  score: number;
+  feedback: string[];
+}
+
+/** Segment feedback structure */
+export interface SegmentFeedback {
+  span: string;
+  type: string;
+  message: string;
+  suggestion: string;
+  sampleSentence: string;
+}
+
 /** Grading content structure */
 export interface GradingContent {
   overallBand: number | null;
-  feedback: string | null;
-  detailedCriteria: any | null;
-  analysis: any | null;
+  generalAssessment: string | null;
+  criteria: Record<string, CriterionGrade> | null;
+  segmentFeedback: SegmentFeedback[] | null;
 }
 
 /** Writing Attempt record */
