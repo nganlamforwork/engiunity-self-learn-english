@@ -260,9 +260,10 @@ const SpeakingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) =
  */
 const WritingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) => {
   const taskId = metadata.id || metadata.taskId;
+  const attemptId = metadata.attemptId;
   
   return (
-    <div className="bg-muted rounded-xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-4">
+    <div className="bg-muted rounded-xl p-4 grid grid-cols-2 sm:grid-cols-6 gap-4">
       {taskId && (
         <div className="space-y-1 col-span-2">
           <p className="text-xs font-semibold text-muted-foreground">Mã đề bài</p>
@@ -275,16 +276,22 @@ const WritingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) =>
           </Link>
         </div>
       )}
+      {attemptId && (
+        <div className="space-y-1 col-span-2">
+          <p className="text-xs font-semibold text-muted-foreground">Mã lượt làm</p>
+          <Link 
+            href={`/learning/writing/task/${taskId}/history/${attemptId}`}
+            title="Xem chi tiết lượt chấm chữa"
+            className="text-sm font-semibold text-brand-primary hover:underline font-mono"
+          >
+            {attemptId}
+          </Link>
+        </div>
+      )}
       {metadata.topic && (
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Chủ đề</p>
           <p className="text-sm font-semibold truncate" title={metadata.topic}>{metadata.topic}</p>
-        </div>
-      )}
-      {metadata.subTopic && (
-        <div className="space-y-1">
-          <p className="text-xs text-muted-foreground">Chủ đề phụ</p>
-          <p className="text-sm font-semibold truncate" title={metadata.subTopic}>{metadata.subTopic}</p>
         </div>
       )}
       {metadata.taskType && (
