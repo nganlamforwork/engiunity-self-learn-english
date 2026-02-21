@@ -80,6 +80,19 @@ public class WritingTaskService {
             if (filter.getTaskSubtype() != null) andList.add(Criteria.where("taskSubtype").is(filter.getTaskSubtype()));
             if (filter.getDifficulty() != null) andList.add(Criteria.where("difficulty").is(filter.getDifficulty()));
             
+            if (filter.getAttemptStatus() != null && filter.getAttemptStatus() != WritingTaskAttemptStatusFilter.ALL) {
+                List<String> attemptedTaskIds = attemptRepository.findByUserId(userId).stream()
+                        .map(WritingAttempt::getTaskId)
+                        .distinct()
+                        .toList();
+                
+                if (filter.getAttemptStatus() == WritingTaskAttemptStatusFilter.ATTEMPTED) {
+                    andList.add(Criteria.where("_id").in(attemptedTaskIds));
+                } else if (filter.getAttemptStatus() == WritingTaskAttemptStatusFilter.NOT_ATTEMPTED) {
+                    andList.add(Criteria.where("_id").nin(attemptedTaskIds));
+                }
+            }
+
             if (filter.getSearch() != null && !filter.getSearch().isBlank()) {
                 Pattern searchPattern = Pattern.compile(Pattern.quote(filter.getSearch().trim()), Pattern.CASE_INSENSITIVE);
                 andList.add(new Criteria().orOperator(

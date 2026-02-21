@@ -23,5 +23,6 @@ public class WritingTaskFilter {
     private TaskType taskType;
     private WritingTaskSubtype taskSubtype;
     private WritingTaskDifficulty difficulty;
+    private WritingTaskAttemptStatusFilter attemptStatus;
     private String search;
 }

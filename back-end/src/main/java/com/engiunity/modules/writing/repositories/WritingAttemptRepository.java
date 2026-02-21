@@ -13,6 +13,8 @@ public interface WritingAttemptRepository extends MongoRepository<WritingAttempt
     
     List<WritingAttempt> findByUserIdAndTaskIdOrderByCreatedAtDesc(Long userId, String taskId);
 
+    List<WritingAttempt> findByUserId(Long userId);
+
     Optional<WritingAttempt> findFirstByUserIdAndStatusInOrderByCreatedAtDesc(Long userId, List<WritingAttemptStatus> statuses);
 
     Optional<WritingAttempt> findFirstByUserIdAndTaskIdAndStatusInOrderByCreatedAtDesc(Long userId, String taskId, List<WritingAttemptStatus> statuses);
