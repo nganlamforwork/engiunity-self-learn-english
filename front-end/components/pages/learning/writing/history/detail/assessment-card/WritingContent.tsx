@@ -56,7 +56,7 @@ export function WritingContent({
                       className={`relative inline-block px-1 rounded-md ${theme.bgSubtle} border-b-2 border-${colorKey} group/segment cursor-help transition-all duration-200 hover:brightness-95`}
                     >
                       {seg.text}
-                      <sup className={`ml-0.5 px-1 rounded-full text-[10px] font-bold ${theme.bg} ${theme.textForeground} select-none`}>
+                      <sup className={`ml-0.5 inline-flex items-center justify-center w-[18px] h-[18px] rounded-full text-[10px] font-bold ${theme.bg} ${theme.textForeground} select-none`}>
                         {seg.index}
                       </sup>
                     </span>
