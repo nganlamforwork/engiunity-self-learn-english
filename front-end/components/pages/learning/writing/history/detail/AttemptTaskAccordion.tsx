@@ -19,12 +19,12 @@ interface AttemptTaskAccordionProps {
 
 export function AttemptTaskAccordion({ task }: AttemptTaskAccordionProps) {
   return (
-    <Accordion type="single" collapsible className="w-full">
-      <AccordionItem value="task-details">
+    <Accordion type="single" collapsible className="w-full ">
+      <AccordionItem value="task-details" className="rounded-2xl">
         <AccordionTrigger>
           <div className="flex items-center gap-3 text-primary">
             <BookOpen size={20} />
-            <span className="text-lg font-bold">Xem đề bài chi tiết</span>
+            <span className="text-xl font-bold">Xem lại đề bài</span>
           </div>
         </AccordionTrigger>
         <AccordionContent className="px-6 pb-6 pt-2">

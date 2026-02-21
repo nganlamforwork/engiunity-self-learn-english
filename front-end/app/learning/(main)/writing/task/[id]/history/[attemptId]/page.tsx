@@ -21,13 +21,13 @@ import {
 } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { formatFullDateTime } from "@/lib/date-utils";
-import { BookX, ChevronRight } from "lucide-react";
+import { BookX, ChevronRight, Sparkles } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
 // Sub-components
 import { AttemptContentCard } from "@/components/pages/learning/writing/history/detail/AttemptContentCard";
-import { AttemptSidebarInfo } from "@/components/pages/learning/writing/history/detail/AttemptSidebarInfo";
+import { AttemptSummaryInfo } from "@/components/pages/learning/writing/history/detail/AttemptSummaryInfo";
 import { AttemptTaskAccordion } from "@/components/pages/learning/writing/history/detail/AttemptTaskAccordion";
 
 export default function AttemptDetailPage() {
@@ -130,7 +130,7 @@ export default function AttemptDetailPage() {
                 onClick={() =>
                   handleAction(attempt.id, attempt.status, attempt.practiceMode)
                 }
-                variant={meta.primaryBtn}
+                variant="info"
                 size="sm"
                 endIcon={<ChevronRight size={13} />}
               >
@@ -152,8 +152,9 @@ export default function AttemptDetailPage() {
               onClick={() =>
                 handleAction(attempt.id, attempt.status, attempt.practiceMode)
               }
-              variant={meta.primaryBtn}
+              variant="success"
               size="sm"
+              startIcon={<Sparkles size={16} />}
             >
               Chấm ngay
             </Button>
@@ -161,13 +162,10 @@ export default function AttemptDetailPage() {
         </div>
       </PageHeader>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_350px] gap-4 items-start">
-        <div className="space-y-4">
-          <AttemptTaskAccordion task={task} />
-          <AttemptContentCard attempt={attempt} wordCount={wordCount} />
-        </div>
-
-        <AttemptSidebarInfo attempt={attempt} />
+      <div className="flex flex-col gap-4 w-full">
+        <AttemptSummaryInfo attempt={attempt} />
+        <AttemptTaskAccordion task={task} />
+        <AttemptContentCard attempt={attempt} wordCount={wordCount} />
       </div>
 
       {/* Abandon Confirmation Dialog */}
