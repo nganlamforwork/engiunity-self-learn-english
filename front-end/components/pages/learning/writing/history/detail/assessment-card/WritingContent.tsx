@@ -57,10 +57,10 @@ export function WritingContent({
               </Badge>
             </div>
 
-            <div className="text-foreground leading-relaxed whitespace-pre-wrap font-normal text-lg">
+            <div className="text-foreground leading-10 whitespace-pre-wrap font-normal text-lg">
               {segments.length > 0 ? (
                 segments.map((seg, i) => {
-                  if (!seg.feedback) return <span key={i}>{seg.text}</span>;
+                  if (!seg.feedback) return <span key={i} className="leading-10">{seg.text}</span>;
 
                   // Backward compatibility for old records with only 'type'
                   const category = seg.feedback.category || (seg.feedback as any).type || "UNKNOWN";
