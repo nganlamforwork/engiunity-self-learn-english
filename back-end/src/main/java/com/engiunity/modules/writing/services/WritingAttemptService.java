@@ -198,7 +198,6 @@ public class WritingAttemptService {
                         .collect(Collectors.toList()))
                 .build();
         
-        attempt.setOverallBand(overallBand);
         attempt.setGradingContent(gradingContent);
         attempt.setStatus(WritingAttemptStatus.GRADED);
         attempt.setGradingAt(System.currentTimeMillis());

@@ -51,8 +51,6 @@ public class WritingAttempt {
     private Integer timeSpentSeconds;
 
     /** Results from AI grading. */
-    private Double overallBand;
-
     private GradingContent gradingContent;
 
     /** List of AI generated example responses for this attempt. */
