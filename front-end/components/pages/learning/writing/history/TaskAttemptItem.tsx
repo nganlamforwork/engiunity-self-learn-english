@@ -105,7 +105,7 @@ export function TaskAttemptItem({ attempt, index, isLast, taskId, onAction, line
               Lần #{index + 1}
             </h4>
             {attempt.status === "GRADED" && attempt.gradingContent?.overallBand != null && (
-              <CEFRBadge ieltsBand={attempt.gradingContent.overallBand} size="sm" />
+              <CEFRBadge ieltsBand={attempt.gradingContent.overallBand} size="md" />
             )}
           </div>
           <div className={cn(

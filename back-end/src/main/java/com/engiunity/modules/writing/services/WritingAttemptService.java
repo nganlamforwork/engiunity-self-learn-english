@@ -4,6 +4,7 @@ import com.engiunity.exceptions.BusinessException;
 import com.engiunity.exceptions.ErrorCode;
 import com.engiunity.exceptions.ResourceNotFoundException;
 import com.engiunity.modules.writing.dtos.WritingAttemptStartRequest;
+import com.engiunity.modules.writing.dtos.WritingAttemptSubmitRequest;
 import com.engiunity.modules.writing.dtos.WritingAttemptSummary;
 import com.engiunity.modules.writing.dtos.WritingGradingResponse;
 import com.engiunity.modules.writing.entities.WritingAttempt;
@@ -86,7 +87,7 @@ public class WritingAttemptService {
     /**
      * Submit a writing attempt.
      */
-    public WritingAttempt submitAttempt(Long userId, String attemptId, com.engiunity.modules.writing.dtos.WritingAttemptSubmitRequest request) {
+    public WritingAttempt submitAttempt(Long userId, String attemptId, WritingAttemptSubmitRequest request) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
 
         if (attempt.getStatus() != WritingAttemptStatus.IN_PROGRESS) {
