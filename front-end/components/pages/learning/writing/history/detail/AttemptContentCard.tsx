@@ -88,7 +88,7 @@ export function AttemptContentCard({
               variant="secondary"
               size="sm"
               onClick={() => setIsFullscreen(true)}
-              className="absolute top-4 right-4 z-10 opacity-0 group-hover/card:opacity-100 transition-opacity bg-background/80 backdrop-blur-sm"
+              className="absolute top-4 right-4 z-10 opacity-0 group-hover/card:opacity-100 transition-all bg-background group-hover/card:shadow-lg backdrop-blur-sm"
             >
               <Maximize2 size={14} className="mr-2" />
               Toàn màn hình
@@ -121,7 +121,7 @@ export function AttemptContentCard({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-md overflow-hidden bg-gradient-to-b from-primary/20 to-primary/10"
+            className="fixed inset-0 z-[100] bg-background backdrop-blur-md overflow-hidden bg-gradient-to-b from-primary/20 to-primary/10"
           >
             {content}
           </motion.div>
@@ -140,10 +140,10 @@ export function AttemptContentCard({
             <Button
               size="lg"
               onClick={() => setIsFullscreen(true)}
-              className="rounded-full shadow-2xl bg-primary text-primary-foreground hover:scale-105 active:scale-95 transition-transform px-6 py-6 h-auto"
+              className="rounded-full hover:scale-105 active:scale-95 transition-transform"
+              startIcon={<Maximize2 size={20}/>}
             >
-              <Maximize2 size={20} className="mr-3" />
-              <span className="font-bold">Toàn màn hình</span>
+              Toàn màn hình
             </Button>
           </motion.div>
         )}
