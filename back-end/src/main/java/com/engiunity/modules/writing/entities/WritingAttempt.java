@@ -6,6 +6,7 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -61,9 +62,30 @@ public class WritingAttempt {
     @Builder
     public static class GradingContent {
         private Double overallBand;
-        private String feedback;
-        private Object detailedCriteria; // Placeholder for criteria scores
-        private Object analysis;         // Placeholder for detailed analysis
+        private String generalAssessment;
+        private Map<String, CriterionGrade> criteria;
+        private List<SegmentFeedback> segmentFeedback;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class CriterionGrade {
+        private Double score;
+        private List<String> feedback; // Bullet points
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class SegmentFeedback {
+        private String span;
+        private String type; // e.g., GRAMMAR, VOCABULARY, POSITIVE
+        private String message;
+        private String suggestion;
+        private String sampleSentence;
     }
 
     @Data

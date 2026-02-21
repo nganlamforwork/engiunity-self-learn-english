@@ -14,6 +14,8 @@ public class WritingPrompts {
     private final AIPromptLoader promptLoader;
 
     private static final String PATH_TASK_2_GEN = "prompts/writing/create_writing_task_2.txt";
+    private static final String PATH_GRADING_TASK1 = "prompts/writing/ielts_writing_task1_grading.txt";
+    private static final String PATH_GRADING_TASK2 = "prompts/writing/ielts_writing_task2_grading.txt";
 
     public record PromptBundle(String system, String user) {}
 
@@ -46,6 +48,24 @@ public class WritingPrompts {
                         .replace("{topic}", topic != null ? topic : "")
                         .replace("{subtopic}", subtopic != null && !subtopic.isBlank() ? subtopic : "N/A")
                         .replace("{subtype}", subtype != null ? subtype : "")
+        );
+    }
+
+    /**
+     * Prompt for grading an IELTS Writing attempt.
+     */
+    public PromptBundle getGradingPrompt(String taskType, String taskSubtype, String taskTopic, String taskBody, String userResponse) {
+        String path = "TASK_1".equals(taskType) ? PATH_GRADING_TASK1 : PATH_GRADING_TASK2;
+        PromptBundle bundle = loadAndSplit(path);
+
+        return new PromptBundle(
+                bundle.system(),
+                bundle.user()
+                        .replace("{taskType}", taskType)
+                        .replace("{taskSubtype}", taskSubtype)
+                        .replace("{taskTopic}", taskTopic)
+                        .replace("{taskBody}", taskBody)
+                        .replace("{userResponse}", userResponse)
         );
     }
 }

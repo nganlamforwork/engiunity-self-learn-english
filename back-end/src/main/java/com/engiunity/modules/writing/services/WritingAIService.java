@@ -7,6 +7,9 @@ import com.engiunity.modules.ai.dtos.AIResponse;
 import com.engiunity.modules.ai.service.AIOrchestratorService;
 import com.engiunity.modules.ai.service.AIResponseValidator;
 import com.engiunity.modules.writing.dtos.CreateAIWritingTaskRequest;
+import com.engiunity.modules.writing.dtos.WritingGradingResponse;
+import com.engiunity.modules.writing.entities.WritingAttempt;
+import com.engiunity.modules.writing.entities.WritingTask;
 import com.engiunity.modules.writing.prompt.WritingPrompts;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -85,6 +88,43 @@ public class WritingAIService {
         } catch (Exception e) {
             log.error("Failed to parse AI response for writing task generation: {}", cleanedContent, e);
             throw new RuntimeException("AI generation failed for writing task", e);
+        }
+    }
+
+    /**
+     * Grades a user's writing attempt using AI.
+     */
+    public WritingGradingResponse gradeAttempt(String userId, WritingTask task, WritingAttempt attempt) {
+        log.info("Grading IELTS Writing attempt: {} by user: {}", attempt.getId(), userId);
+
+        WritingPrompts.PromptBundle bundle = writingPrompts.getGradingPrompt(
+                task.getTaskType().name(),
+                task.getTaskSubtype() != null ? task.getTaskSubtype().name() : "N/A",
+                task.getTopic(),
+                task.getBody(),
+                attempt.getContent()
+        );
+
+        AIRequest aiRequest = AIRequest.builder()
+                .feature(AIFeature.WRITING_GRADING)
+                .systemInstruction(bundle.system())
+                .prompt(bundle.user())
+                .responseFormat(AIResponseFormat.JSON)
+                .metadata(Map.of(
+                        "taskId", task.getId(),
+                        "attemptId", attempt.getId(),
+                        "taskType", task.getTaskType().name()
+                ))
+                .build();
+
+        AIResponse aiResponse = aiOrchestrator.generateContent(userId, aiRequest);
+        String cleanedContent = aiResponseValidator.cleanJsonResponse(aiResponse.getContent());
+
+        try {
+            return objectMapper.readValue(cleanedContent, WritingGradingResponse.class);
+        } catch (Exception e) {
+            log.error("Failed to parse AI response for writing grading: {}", cleanedContent, e);
+            throw new RuntimeException("AI grading analysis failed", e);
         }
     }
 }

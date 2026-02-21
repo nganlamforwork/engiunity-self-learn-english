@@ -4,8 +4,10 @@ import com.engiunity.exceptions.BusinessException;
 import com.engiunity.exceptions.ErrorCode;
 import com.engiunity.exceptions.ResourceNotFoundException;
 import com.engiunity.modules.writing.dtos.WritingAttemptStartRequest;
+import com.engiunity.modules.writing.dtos.WritingGradingResponse;
 import com.engiunity.modules.writing.entities.WritingAttempt;
 import com.engiunity.modules.writing.entities.WritingAttemptStatus;
+import com.engiunity.modules.writing.entities.WritingTask;
 import com.engiunity.modules.writing.repositories.WritingAttemptRepository;
 import com.engiunity.modules.writing.repositories.WritingTaskRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -25,6 +29,7 @@ public class WritingAttemptService {
 
     private final WritingAttemptRepository attemptRepository;
     private final WritingTaskRepository taskRepository;
+    private final WritingAIService writingAiService;
 
     private static final List<WritingAttemptStatus> ACTIVE_STATUSES = List.of(
             WritingAttemptStatus.NOT_STARTED, 
@@ -131,18 +136,63 @@ public class WritingAttemptService {
     }
 
     /**
-     * AI Grading functionality (placeholder).
+     * AI Grading functionality.
      */
     public WritingAttempt gradeAttempt(Long userId, String attemptId) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
-        
+
         if (attempt.getStatus() != WritingAttemptStatus.SUBMITTED && attempt.getStatus() != WritingAttemptStatus.GRADED) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Only submitted or already graded attempts can be graded.");
         }
 
+        // Idempotency check: if already graded, return existing result
+        if (attempt.getStatus() == WritingAttemptStatus.GRADED && attempt.getGradingContent() != null) {
+            log.info("Attempt {} already graded. Returning existing result.", attemptId);
+            return attempt;
+        }
+
+        WritingTask task = taskRepository.findById(attempt.getTaskId())
+                .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
+
         log.info("Grading requested for attempt: {} by user: {}", attemptId, userId);
-        // Implementation will call AI service and update status to GRADED
-        return attempt;
+
+        WritingGradingResponse aiResponse = writingAiService.gradeAttempt(userId.toString(), task, attempt);
+
+        // Calculate overall band score as average of criteria scores (rounded to nearest 0.5)
+        Double overallBand = aiResponse.getCriteria().values().stream()
+                .mapToDouble(WritingGradingResponse.CriterionGrade::getScore)
+                .average()
+                .orElse(0.0);
+        overallBand = Math.round(overallBand * 2) / 2.0;
+
+        // Map AI Response to Entity
+        WritingAttempt.GradingContent gradingContent = WritingAttempt.GradingContent.builder()
+                .overallBand(overallBand)
+                .generalAssessment(aiResponse.getGeneralAssessment())
+                .criteria(aiResponse.getCriteria().entrySet().stream()
+                        .collect(Collectors.toMap(
+                                Map.Entry::getKey,
+                                e -> WritingAttempt.CriterionGrade.builder()
+                                        .score(e.getValue().getScore())
+                                        .feedback(e.getValue().getFeedback())
+                                        .build()
+                        )))
+                .segmentFeedback(aiResponse.getSegmentFeedback().stream()
+                        .map(f -> WritingAttempt.SegmentFeedback.builder()
+                                .span(f.getSpan())
+                                .type(f.getType())
+                                .message(f.getMessage())
+                                .suggestion(f.getSuggestion())
+                                .sampleSentence(f.getSampleSentence())
+                                .build())
+                        .collect(Collectors.toList()))
+                .build();
+
+        attempt.setGradingContent(gradingContent);
+        attempt.setStatus(WritingAttemptStatus.GRADED);
+        attempt.setGradingAt(System.currentTimeMillis());
+
+        return attemptRepository.save(attempt);
     }
 
     /**
