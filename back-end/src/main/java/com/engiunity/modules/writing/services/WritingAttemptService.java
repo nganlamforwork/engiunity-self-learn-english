@@ -132,7 +132,16 @@ public class WritingAttemptService {
      * Get all attempts for a specific task and user.
      */
     public List<WritingAttempt> getAttemptsByTaskId(Long userId, String taskId) {
-        return attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, taskId);
+        List<WritingAttempt> attempts = attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, taskId);
+        // Optimize: remove heavy grading details for list view, keep overallBand
+        attempts.forEach(a -> {
+            if (a.getGradingContent() != null) {
+                a.setGradingContent(WritingAttempt.GradingContent.builder()
+                        .overallBand(a.getGradingContent().getOverallBand())
+                        .build());
+            }
+        });
+        return attempts;
     }
 
     /**
@@ -188,7 +197,8 @@ public class WritingAttemptService {
                                 .build())
                         .collect(Collectors.toList()))
                 .build();
-
+        
+        attempt.setOverallBand(overallBand);
         attempt.setGradingContent(gradingContent);
         attempt.setStatus(WritingAttemptStatus.GRADED);
         attempt.setGradingAt(System.currentTimeMillis());
