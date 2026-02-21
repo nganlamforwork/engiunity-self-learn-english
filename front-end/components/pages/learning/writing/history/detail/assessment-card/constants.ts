@@ -104,5 +104,16 @@ export const COLOR_MAP: Record<string, {
     groupHoverText: "group-hover:text-destructive",
     groupHoverTextForeground: "group-hover:text-destructive-foreground",
     marker: "marker:text-destructive",
+  },
+  warning: {
+    bg: "bg-warning",
+    bgSubtle: "bg-warning-subtle",
+    text: "text-warning",
+    textForeground: "text-warning-foreground",
+    hoverBgSubtle: "hover:bg-warning-subtle",
+    groupHoverBg: "group-hover:bg-warning",
+    groupHoverText: "group-hover:text-warning",
+    groupHoverTextForeground: "group-hover:text-warning-foreground",
+    marker: "marker:text-warning",
   }
 };

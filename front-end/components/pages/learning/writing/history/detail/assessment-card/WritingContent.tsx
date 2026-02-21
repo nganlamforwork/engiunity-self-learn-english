@@ -45,8 +45,10 @@ export function WritingContent({
                 segments.map((seg, i) => {
                   if (!seg.feedback) return <span key={i}>{seg.text}</span>;
 
-                  const colorKey = CATEGORY_COLORS[seg.feedback.category] || "primary";
-                  const theme = COLOR_MAP[colorKey];
+                  // Backward compatibility for old records with only 'type'
+                  const category = seg.feedback.category || (seg.feedback as any).type || "UNKNOWN";
+                  const colorKey = CATEGORY_COLORS[category] || "primary";
+                  const theme = COLOR_MAP[colorKey] || COLOR_MAP.primary;
 
                   return (
                     <span 
@@ -84,8 +86,12 @@ export function WritingContent({
                 <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
                   {segmentFeedback.length > 0 ? (
                     segmentFeedback.map((f, idx) => {
-                      const colorKey = CATEGORY_COLORS[f.category] || "primary";
-                      const theme = COLOR_MAP[colorKey];
+                      // Backward compatibility for old records with only 'type'
+                      const category = f.category || (f as any).type || "UNKNOWN";
+                      const criterion = f.criterion || (f as any).type || "UNKNOWN";
+                      
+                      const colorKey = CATEGORY_COLORS[category] || "primary";
+                      const theme = COLOR_MAP[colorKey] || COLOR_MAP.primary;
 
                       return (
                         <div 
@@ -103,10 +109,10 @@ export function WritingContent({
                                   mode="subtle" 
                                   size="sm"
                                 >
-                                  {f.category}
+                                  {category}
                                 </Badge>
                                 <Badge variant="outline" size="sm" className="text-muted-foreground border-muted-foreground/30">
-                                  {f.criterion.replace('_', ' ')}
+                                  {criterion.replace('_', ' ')}
                                 </Badge>
                               </div>
                               <div className="space-y-1">
