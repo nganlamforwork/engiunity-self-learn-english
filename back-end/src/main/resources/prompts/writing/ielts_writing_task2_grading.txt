@@ -19,10 +19,13 @@ FEEDBACK RULES:
 SEGMENT FEEDBACK REQUIREMENTS:
 - `span`: The exact, verbatim substring from the user's content.
 - `criterion`: One of: `TASK_RESPONSE`, `COHERENCE`, `LEXICAL_RESOURCE`, `GRAMMAR`.
-- `category`: One of: `ERROR`, `SUGGESTION`, `POSITIVE`.
-- `message`: A short, professional explanation (English). Focus on how this segment can be further improved or refined.
-- `suggestion`: How to improve this specific segment for a higher band (English).
-- `sampleSentence`: A corrected/improved version of the sentence containing the segment (English).
+- `category`: Must strictly be one of the following based on the definition:
+  - `ERROR`: Use for complete failures in grammar, logic, or incorrect vocabulary usage. Requires `suggestion` and `sampleSentence`.
+  - `SUGGESTION`: Use when the text is grammatically correct but can be improved (e.g., for a higher band score, more natural phrasing, advanced vocabulary). Requires `suggestion` and `sampleSentence`.
+  - `POSITIVE`: Use to praise excellent usage where no changes are needed. MUST return empty strings `""` for both `suggestion` and `sampleSentence`.
+- `message`: A short, professional explanation (English). Focus on how this segment can be further improved or refined, or why it is good if POSITIVE.
+- `suggestion`: How to improve this specific segment for a higher band (English). Empty string if POSITIVE.
+- `sampleSentence`: A corrected/improved version of the sentence containing the segment (English). Empty string if POSITIVE.
 
 Return ONLY VALID JSON. No markdown, no code blocks, no explanations.
 
