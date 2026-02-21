@@ -70,7 +70,7 @@ export function WritingContent({
                   return (
                     <span 
                       key={i} 
-                      className={`relative inline-block px-1 rounded-md ${theme.bgSubtle} border-b-2 border-${colorKey} group/segment cursor-help transition-all duration-200 ${hoveredIndex === seg.index ? 'brightness-95 bg-opacity-80' : 'hover:brightness-95'}`}
+                      className={`relative inline box-decoration-clone px-1 py-[2px] rounded-md ${theme.bgSubtle} border-b-2 border-${colorKey} group/segment cursor-help transition-all duration-200 ${hoveredIndex === seg.index ? 'brightness-95 bg-opacity-80' : 'hover:brightness-95'}`}
                       onMouseEnter={() => setHoveredIndex(seg.index || null)}
                       onMouseLeave={() => setHoveredIndex(null)}
                     >
