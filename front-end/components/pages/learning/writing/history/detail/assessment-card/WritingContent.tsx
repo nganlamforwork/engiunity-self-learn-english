@@ -76,14 +76,14 @@ export function WritingContent({
 
           {/* Right Column (5/12): Detailed Segment Feedback (Only visible when graded) */}
           {isGraded && (
-            <div className="lg:col-span-5">
-              <div className="flex flex-col gap-4">
-                <div className="flex items-center gap-2 font-bold text-lg text-primary">
+            <div className="lg:col-span-5 relative">
+              <div className="flex flex-col gap-4 lg:absolute lg:inset-0">
+                <div className="flex items-center gap-2 font-bold text-lg text-primary flex-shrink-0">
                   <MessageSquare size={16} />
                   Phân tích chi tiết
                 </div>
 
-                <div className="space-y-4 pr-2">
+                <div className="space-y-4 pr-2 overflow-y-auto flex-1 min-h-0 custom-scrollbar pb-2">
                   {segmentFeedback.length > 0 ? (
                     segmentFeedback.map((f, idx) => {
                       // Backward compatibility for old records with only 'type'
