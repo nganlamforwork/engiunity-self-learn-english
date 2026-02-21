@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { CEFRBadge } from "@/components/ui/cefr-badge";
 import { formatFullDateTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import { WritingAttempt } from "@/types/writing";
@@ -99,9 +100,14 @@ export function TaskAttemptItem({ attempt, index, isLast, taskId, onAction, line
       )}>
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
-          <h4 className={cn("text-lg font-bold", meta.titleClass)}>
-            Lần #{index + 1}
-          </h4>
+          <div className="flex items-center gap-3">
+            <h4 className={cn("text-lg font-bold", meta.titleClass)}>
+              Lần #{index + 1}
+            </h4>
+            {attempt.status === "GRADED" && (attempt.overallBand ?? attempt.gradingContent?.overallBand) != null && (
+              <CEFRBadge ieltsBand={attempt.overallBand ?? attempt.gradingContent?.overallBand ?? 0} size="sm" />
+            )}
+          </div>
           <div className={cn(
             "whitespace-nowrap inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full border",
             meta.labelClass

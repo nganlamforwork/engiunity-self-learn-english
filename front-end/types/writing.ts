@@ -139,6 +139,7 @@ export interface WritingAttempt {
   status: WritingAttemptStatus;
   practiceMode: WritingPracticeMode;
   content: string;
+  overallBand: number | null;
   createdAt: number;
   startedAt: number;
   submittedAt: number | null;
