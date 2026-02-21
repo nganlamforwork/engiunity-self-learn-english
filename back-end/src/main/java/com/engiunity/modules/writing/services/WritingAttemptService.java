@@ -3,6 +3,7 @@ package com.engiunity.modules.writing.services;
 import com.engiunity.exceptions.BusinessException;
 import com.engiunity.exceptions.ErrorCode;
 import com.engiunity.exceptions.ResourceNotFoundException;
+import com.engiunity.modules.writing.dtos.WritingAttemptResponse;
 import com.engiunity.modules.writing.dtos.WritingAttemptStartRequest;
 import com.engiunity.modules.writing.dtos.WritingGradingResponse;
 import com.engiunity.modules.writing.entities.WritingAttempt;
@@ -39,7 +40,7 @@ public class WritingAttemptService {
     /**
      * Create a new writing attempt in NOT_STARTED state.
      */
-    public WritingAttempt createAttempt(Long userId, WritingAttemptStartRequest request) {
+    public WritingAttemptResponse createAttempt(Long userId, WritingAttemptStartRequest request) {
         // Verify task exists and is accessible
         if (!taskRepository.existsById(request.getTaskId())) {
             throw new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND);
@@ -48,7 +49,7 @@ public class WritingAttemptService {
         // 1. Check if there is an existing ACTIVE attempt (NOT_STARTED or IN_PROGRESS) for THIS specific task
         var existingActive = attemptRepository.findFirstByUserIdAndTaskIdAndStatusInOrderByCreatedAtDesc(userId, request.getTaskId(), ACTIVE_STATUSES);
         if (existingActive.isPresent()) {
-            return existingActive.get();
+            return WritingAttemptResponse.fromEntity(existingActive.get(), true);
         }
 
         WritingAttempt attempt = WritingAttempt.builder()
@@ -59,17 +60,18 @@ public class WritingAttemptService {
                 .build();
         
         attempt.onBeforeCreate();
-        return attemptRepository.save(attempt);
+        attempt = attemptRepository.save(attempt);
+        return WritingAttemptResponse.fromEntity(attempt, true);
     }
 
     /**
      * Start the timer and transition from NOT_STARTED to IN_PROGRESS.
      */
-    public WritingAttempt startAttempt(Long userId, String attemptId) {
+    public WritingAttemptResponse startAttempt(Long userId, String attemptId) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
 
         if (attempt.getStatus() == WritingAttemptStatus.IN_PROGRESS) {
-            return attempt; // Idempotent start
+            return WritingAttemptResponse.fromEntity(attempt, true); // Idempotent start
         }
 
         if (attempt.getStatus() != WritingAttemptStatus.NOT_STARTED) {
@@ -79,13 +81,14 @@ public class WritingAttemptService {
         attempt.setStatus(WritingAttemptStatus.IN_PROGRESS);
         attempt.setStartedAt(System.currentTimeMillis());
 
-        return attemptRepository.save(attempt);
+        attempt = attemptRepository.save(attempt);
+        return WritingAttemptResponse.fromEntity(attempt, true);
     }
 
     /**
      * Submit a writing attempt.
      */
-    public WritingAttempt submitAttempt(Long userId, String attemptId, com.engiunity.modules.writing.dtos.WritingAttemptSubmitRequest request) {
+    public WritingAttemptResponse submitAttempt(Long userId, String attemptId, com.engiunity.modules.writing.dtos.WritingAttemptSubmitRequest request) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
 
         if (attempt.getStatus() != WritingAttemptStatus.IN_PROGRESS) {
@@ -97,13 +100,14 @@ public class WritingAttemptService {
         attempt.setStatus(WritingAttemptStatus.SUBMITTED);
         attempt.setSubmittedAt(System.currentTimeMillis());
 
-        return attemptRepository.save(attempt);
+        attempt = attemptRepository.save(attempt);
+        return WritingAttemptResponse.fromEntity(attempt, true);
     }
 
     /**
      * Abandon a writing attempt.
      */
-    public WritingAttempt abandonAttempt(Long userId, String attemptId) {
+    public WritingAttemptResponse abandonAttempt(Long userId, String attemptId) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
         long now = System.currentTimeMillis();
 
@@ -118,36 +122,32 @@ public class WritingAttemptService {
         attempt.setStatus(WritingAttemptStatus.ABANDONED);
         attempt.setAbandonedAt(now);
 
-        return attemptRepository.save(attempt);
+        attempt = attemptRepository.save(attempt);
+        return WritingAttemptResponse.fromEntity(attempt, true);
     }
 
     /**
      * Get attempt details.
      */
-    public WritingAttempt getAttempt(Long userId, String attemptId) {
-        return getAttemptAndVerifyOwnership(attemptId, userId);
+    public WritingAttemptResponse getAttempt(Long userId, String attemptId) {
+        return WritingAttemptResponse.fromEntity(getAttemptAndVerifyOwnership(attemptId, userId), true);
     }
 
     /**
      * Get all attempts for a specific task and user.
      */
-    public List<WritingAttempt> getAttemptsByTaskId(Long userId, String taskId) {
+    public List<WritingAttemptResponse> getAttemptsByTaskId(Long userId, String taskId) {
         List<WritingAttempt> attempts = attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, taskId);
-        // Optimize: remove heavy grading details for list view, keep overallBand
-        attempts.forEach(a -> {
-            if (a.getGradingContent() != null) {
-                a.setGradingContent(WritingAttempt.GradingContent.builder()
-                        .overallBand(a.getGradingContent().getOverallBand())
-                        .build());
-            }
-        });
-        return attempts;
+        // Optimize list: exclude heavy grading details (handled by DTO mapper)
+        return attempts.stream()
+                .map(a -> WritingAttemptResponse.fromEntity(a, false))
+                .collect(Collectors.toList());
     }
 
     /**
      * AI Grading functionality.
      */
-    public WritingAttempt gradeAttempt(Long userId, String attemptId) {
+    public WritingAttemptResponse gradeAttempt(Long userId, String attemptId) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
 
         if (attempt.getStatus() != WritingAttemptStatus.SUBMITTED && attempt.getStatus() != WritingAttemptStatus.GRADED) {
@@ -157,7 +157,7 @@ public class WritingAttemptService {
         // Idempotency check: if already graded, return existing result
         if (attempt.getStatus() == WritingAttemptStatus.GRADED && attempt.getGradingContent() != null) {
             log.info("Attempt {} already graded. Returning existing result.", attemptId);
-            return attempt;
+            return WritingAttemptResponse.fromEntity(attempt, true);
         }
 
         WritingTask task = taskRepository.findById(attempt.getTaskId())
@@ -197,29 +197,32 @@ public class WritingAttemptService {
                                 .build())
                         .collect(Collectors.toList()))
                 .build();
-        
+
         attempt.setGradingContent(gradingContent);
         attempt.setStatus(WritingAttemptStatus.GRADED);
         attempt.setGradingAt(System.currentTimeMillis());
 
-        return attemptRepository.save(attempt);
+        attempt = attemptRepository.save(attempt);
+        return WritingAttemptResponse.fromEntity(attempt, true);
     }
 
     /**
      * Get the current active (NOT_STARTED or IN_PROGRESS) attempt for the user.
      * Optionally filtered by task ID.
      */
-    public Optional<WritingAttempt> getActiveAttempt(Long userId, String taskId) {
+    public Optional<WritingAttemptResponse> getActiveAttempt(Long userId, String taskId) {
         if (taskId != null) {
-            return attemptRepository.findFirstByUserIdAndTaskIdAndStatusInOrderByCreatedAtDesc(userId, taskId, ACTIVE_STATUSES);
+            return attemptRepository.findFirstByUserIdAndTaskIdAndStatusInOrderByCreatedAtDesc(userId, taskId, ACTIVE_STATUSES)
+                    .map(a -> WritingAttemptResponse.fromEntity(a, true));
         }
-        return attemptRepository.findFirstByUserIdAndStatusInOrderByCreatedAtDesc(userId, ACTIVE_STATUSES);
+        return attemptRepository.findFirstByUserIdAndStatusInOrderByCreatedAtDesc(userId, ACTIVE_STATUSES)
+                .map(a -> WritingAttemptResponse.fromEntity(a, true));
     }
 
     /**
      * AI Generate example response (placeholder).
      */
-    public WritingAttempt generateExamples(Long userId, String attemptId) {
+    public WritingAttemptResponse generateExamples(Long userId, String attemptId) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
 
         if (attempt.getStatus() != WritingAttemptStatus.GRADED) {
@@ -228,7 +231,7 @@ public class WritingAttemptService {
 
         log.info("Example generation requested for attempt: {} by user: {}", attemptId, userId);
         // Implementation will call AI service and append to the list
-        return attempt;
+        return WritingAttemptResponse.fromEntity(attempt, true);
     }
 
     private WritingAttempt getAttemptAndVerifyOwnership(String attemptId, Long userId) {
