@@ -16,6 +16,8 @@ public class WritingPrompts {
     private static final String PATH_TASK_2_GEN = "prompts/writing/create_writing_task_2.txt";
     private static final String PATH_GRADING_TASK1 = "prompts/writing/ielts_writing_task1_grading.txt";
     private static final String PATH_GRADING_TASK2 = "prompts/writing/ielts_writing_task2_grading.txt";
+    private static final String PATH_SAMPLE_REFINE = "prompts/writing/sample_answer_refine.txt";
+    private static final String PATH_SAMPLE_CREATE = "prompts/writing/sample_answer_create.txt";
 
     public record PromptBundle(String system, String user) {}
 
@@ -66,6 +68,42 @@ public class WritingPrompts {
                         .replace("{taskTopic}", taskTopic)
                         .replace("{taskBody}", taskBody)
                         .replace("{userResponse}", userResponse)
+        );
+    }
+    /**
+     * Prompt for refining a user's writing attempt.
+     */
+    public PromptBundle getSampleAnswerRefinePrompt(String taskType, String taskTopic, String taskBody, 
+                                                   String userResponse, Double currentBand, Double increment) {
+        PromptBundle bundle = loadAndSplit(PATH_SAMPLE_REFINE);
+        double targetBand = Math.min(9.0, currentBand + increment);
+        
+        return new PromptBundle(
+                bundle.system().replace("{targetBand}", String.valueOf(targetBand)),
+                bundle.user()
+                        .replace("{taskType}", taskType)
+                        .replace("{taskTopic}", taskTopic)
+                        .replace("{taskBody}", taskBody)
+                        .replace("{userResponse}", userResponse)
+                        .replace("{currentBand}", String.valueOf(currentBand))
+                        .replace("{targetBandIncrement}", String.valueOf(increment))
+                        .replace("{targetBand}", String.valueOf(targetBand))
+        );
+    }
+
+    /**
+     * Prompt for creating a new sample answer for a task.
+     */
+    public PromptBundle getSampleAnswerCreatePrompt(String taskType, String taskTopic, String taskBody, Double targetBand) {
+        PromptBundle bundle = loadAndSplit(PATH_SAMPLE_CREATE);
+        
+        return new PromptBundle(
+                bundle.system().replace("{targetBand}", String.valueOf(targetBand)),
+                bundle.user()
+                        .replace("{taskType}", taskType)
+                        .replace("{taskTopic}", taskTopic)
+                        .replace("{taskBody}", taskBody)
+                        .replace("{targetBand}", String.valueOf(targetBand))
         );
     }
 }

@@ -5,17 +5,18 @@ import com.engiunity.common.annotations.RequireRole;
 import com.engiunity.common.dto.ApiResponse;
 import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.entities.User;
+import com.engiunity.modules.writing.entities.WritingTask;
 import com.engiunity.modules.writing.services.WritingTaskService;
 import com.engiunity.modules.writing.dtos.WritingTaskFilter;
 import com.engiunity.modules.writing.dtos.WritingTaskResponse;
 import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
+import com.engiunity.modules.writing.dtos.CreateWritingExampleRequest;
 import com.engiunity.modules.writing.entities.TaskType;
 import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
 import com.engiunity.modules.writing.entities.WritingTaskSubtype;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
@@ -23,8 +24,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
-import com.engiunity.exceptions.BusinessException;
-import com.engiunity.exceptions.ErrorCode;
 
 /**
  * User-facing API for searching and retrieving writing exam tasks.
@@ -138,6 +137,19 @@ public class WritingTaskController {
         log.info("User {} updating personal writing task: {}", currentUser.getId(), id);
         WritingTaskResponse response = writingTaskService.updateTask(currentUser.getId(), id, request);
         return ResponseEntity.ok(ApiResponse.success("Task updated successfully", response));
+    }
+
+    /**
+     * Request AI to create a new sample answer for a task.
+     */
+    @PostMapping("/{id}/sample-answer/create")
+    public ResponseEntity<ApiResponse<WritingTask>> createSampleAnswer(
+            @PathVariable String id,
+            @Valid @RequestBody CreateWritingExampleRequest request,
+            @CurrentUser User currentUser) {
+        log.info("User {} requesting AI sample for task {} at band {}", currentUser.getId(), id, request.getTargetBand());
+        WritingTask task = writingTaskService.generateCreateSample(currentUser.getId(), id, request.getTargetBand());
+        return ResponseEntity.ok(ApiResponse.success("AI Sample answer created successfully", task));
     }
 
     private static String trimOrNull(String s) {

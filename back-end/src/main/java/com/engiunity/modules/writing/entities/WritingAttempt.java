@@ -54,7 +54,7 @@ public class WritingAttempt {
     private GradingContent gradingContent;
 
     /** List of AI generated example responses for this attempt. */
-    private List<ExampleResponse> exampleResponses;
+    private List<WritingExampleResponse> exampleResponses;
 
     @Data
     @NoArgsConstructor
@@ -87,15 +87,6 @@ public class WritingAttempt {
         private String message;
         private String suggestion;
         private String sampleSentence;
-    }
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class ExampleResponse {
-        private String content;
-        private Long generatedAt;
     }
 
     /** Call before first persist: set id, status, createdAt. */

@@ -7,9 +7,7 @@ import com.engiunity.modules.writing.dtos.WritingAttemptStartRequest;
 import com.engiunity.modules.writing.dtos.WritingAttemptSubmitRequest;
 import com.engiunity.modules.writing.dtos.WritingAttemptSummary;
 import com.engiunity.modules.writing.dtos.WritingGradingResponse;
-import com.engiunity.modules.writing.entities.WritingAttempt;
-import com.engiunity.modules.writing.entities.WritingAttemptStatus;
-import com.engiunity.modules.writing.entities.WritingTask;
+import com.engiunity.modules.writing.entities.*;
 import com.engiunity.modules.writing.repositories.WritingAttemptRepository;
 import com.engiunity.modules.writing.repositories.WritingTaskRepository;
 import lombok.RequiredArgsConstructor;
@@ -213,18 +211,43 @@ public class WritingAttemptService {
     }
 
     /**
-     * AI Generate example response (placeholder).
+     * AI Generate refined example response based on user attempt.
      */
-    public WritingAttempt generateExamples(Long userId, String attemptId) {
+    public WritingAttempt generateRefineSample(Long userId, String attemptId, Double increment) {
         WritingAttempt attempt = getAttemptAndVerifyOwnership(attemptId, userId);
 
-        if (attempt.getStatus() != WritingAttemptStatus.GRADED) {
+        if (attempt.getStatus() != WritingAttemptStatus.GRADED || attempt.getGradingContent() == null) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Examples can only be generated for graded attempts.");
         }
 
-        log.info("Example generation requested for attempt: {} by user: {}", attemptId, userId);
-        // Implementation will call AI service and append to the list
-        return attempt;
+        double currentBand = attempt.getGradingContent().getOverallBand();
+        double targetBand = Math.max(5.0, currentBand + increment);
+
+        if (currentBand >= 9.0) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Current band is already 9.0. No refinement needed.");
+        }
+
+        // Idempotency check: don't generate the same target band twice for the same attempt
+        boolean alreadyExists = attempt.getExampleResponses().stream()
+                .anyMatch(ex -> CreateWritingExampleMode.REFINE.equals(ex.getMode()) && targetBand == ex.getTargetBand());
+        
+        if (alreadyExists) {
+            log.info("Refined example with target band {} already exists for attempt {}. Returning existing.", targetBand, attemptId);
+            return attempt;
+        }
+
+        WritingTask task = taskRepository.findById(attempt.getTaskId())
+                .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
+
+        WritingExampleResponse refinedResponse = writingAiService.generateRefineExampleResponse(
+                userId.toString(), task, attempt, currentBand, targetBand - currentBand);
+        
+        if (attempt.getExampleResponses() == null) {
+            attempt.setExampleResponses(new ArrayList<>());
+        }
+        attempt.getExampleResponses().add(refinedResponse);
+
+        return attemptRepository.save(attempt);
     }
 
     private WritingAttempt getAttemptAndVerifyOwnership(String attemptId, Long userId) {

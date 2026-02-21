@@ -5,6 +5,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -54,6 +55,9 @@ public class WritingTask {
     private Long deletedAt;
     @Indexed
     private Long deletedBy;
+
+    /** List of AI generated example responses for this task (CREATE mode). */
+    private List<WritingExampleResponse> exampleResponses;
 
     /** Call before first persist: set id, createdAt, updatedAt. */
     public void onBeforeCreate() {

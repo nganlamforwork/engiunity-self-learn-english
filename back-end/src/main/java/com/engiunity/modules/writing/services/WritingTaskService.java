@@ -7,15 +7,11 @@ import com.engiunity.modules.ai.service.AIUsageService;
 import com.engiunity.modules.storage.ImageStorageService;
 import com.engiunity.modules.storage.config.StorageProperties;
 import com.engiunity.modules.writing.dtos.*;
-import com.engiunity.modules.writing.entities.TaskSource;
-import com.engiunity.modules.writing.entities.TaskType;
-import com.engiunity.modules.writing.entities.WritingTask;
-import com.engiunity.modules.writing.entities.WritingTaskSubtype;
+import com.engiunity.modules.writing.entities.*;
 import com.engiunity.modules.writing.repositories.WritingAttemptRepository;
 import com.engiunity.modules.writing.repositories.WritingTaskRepository;
-import com.engiunity.modules.writing.entities.WritingAttempt;
-import com.engiunity.modules.writing.entities.WritingAttemptStatus;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -38,6 +34,7 @@ import java.util.regex.Pattern;
 @Service
 @Transactional
 @RequiredArgsConstructor
+@Slf4j
 public class WritingTaskService {
 
     private final WritingTaskRepository writingTaskRepository;
@@ -330,5 +327,39 @@ public class WritingTaskService {
         if (s == null) return null;
         String t = s.trim();
         return t.isEmpty() ? null : t;
+    }
+
+    /**
+     * AI Generate a completely new example response at a specific target band.
+     */
+    public WritingTask generateCreateSample(Long userId, String taskId, Double targetBand) {
+        WritingTask task = writingTaskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
+
+        if (task.getTaskType() == TaskType.TASK_1) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "CREATE mode is not supported for Task 1 tasks as they require visual context.");
+        }
+
+        // Note: targetBand is validated at DTO level (5.0-9.0). 
+        // We assume 0.5 increments are standard for IELTS.
+
+        // Idempotency check: don't generate the same band twice for the same task
+        if (task.getExampleResponses() != null) {
+            boolean alreadyExists = task.getExampleResponses().stream()
+                    .anyMatch(ex -> CreateWritingExampleMode.CREATE.equals(ex.getMode()) && targetBand.equals(ex.getTargetBand()));
+            
+            if (alreadyExists) {
+                log.info("Create example with band {} already exists for task {}. Returning existing.", targetBand, taskId);
+                return task;
+            }
+        } else {
+            task.setExampleResponses(new ArrayList<>());
+        }
+
+        WritingExampleResponse sampleResponse = writingAIService.generateCreateExampleResponse(
+                userId.toString(), task, targetBand);
+
+        task.getExampleResponses().add(sampleResponse);
+        return writingTaskRepository.save(task);
     }
 }

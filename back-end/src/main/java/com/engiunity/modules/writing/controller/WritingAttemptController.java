@@ -8,6 +8,7 @@ import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.writing.dtos.WritingAttemptStartRequest;
 import com.engiunity.modules.writing.dtos.WritingAttemptSubmitRequest;
 import com.engiunity.modules.writing.dtos.WritingAttemptSummary;
+import com.engiunity.modules.writing.dtos.CreateWritingExampleRequest;
 import com.engiunity.modules.writing.entities.WritingAttempt;
 import com.engiunity.modules.writing.services.WritingAttemptService;
 import jakarta.validation.Valid;
@@ -125,14 +126,15 @@ public class WritingAttemptController {
     }
 
     /**
-     * Request AI example responses for an attempt.
+     * Request AI refined example responses for an attempt.
      */
-    @PostMapping("/{id}/examples")
-    public ResponseEntity<ApiResponse<WritingAttempt>> generateExamples(
+    @PostMapping("/{id}/sample-answer/refine")
+    public ResponseEntity<ApiResponse<WritingAttempt>> refineAttempt(
             @PathVariable String id,
+            @Valid @RequestBody CreateWritingExampleRequest request,
             @CurrentUser User currentUser) {
-        log.info("User {} requesting examples for attempt {}", currentUser.getId(), id);
-        WritingAttempt attempt = writingAttemptService.generateExamples(currentUser.getId(), id);
-        return ResponseEntity.ok(ApiResponse.success("Example generation request received", attempt));
+        log.info("User {} requesting refine for attempt {} with increment +{}", currentUser.getId(), id, request.getIncrement());
+        WritingAttempt attempt = writingAttemptService.generateRefineSample(currentUser.getId(), id, request.getIncrement());
+        return ResponseEntity.ok(ApiResponse.success("Refined example generated successfully", attempt));
     }
 }
