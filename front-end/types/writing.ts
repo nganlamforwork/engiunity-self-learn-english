@@ -149,6 +149,23 @@ export interface WritingAttempt {
   exampleResponses: ExampleResponse[] | null;
 }
 
+/** Lightweight summary for history list */
+export interface WritingAttemptSummary {
+  id: string;
+  taskId: string;
+  status: WritingAttemptStatus;
+  practiceMode: WritingPracticeMode;
+  createdAt: number;
+  startedAt: number;
+  submittedAt: number | null;
+  abandonedAt: number | null;
+  gradingAt: number | null;
+  timeSpentSeconds: number | null;
+  gradingContent: {
+    overallBand: number | null;
+  } | null;
+}
+
 /** Request to start an attempt */
 export interface WritingAttemptStartRequest {
   taskId: string;

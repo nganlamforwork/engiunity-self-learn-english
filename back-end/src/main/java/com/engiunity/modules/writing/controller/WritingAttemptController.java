@@ -5,9 +5,9 @@ import com.engiunity.common.annotations.RequireRole;
 import com.engiunity.common.dto.ApiResponse;
 import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.entities.User;
-import com.engiunity.modules.writing.dtos.WritingAttemptResponse;
 import com.engiunity.modules.writing.dtos.WritingAttemptStartRequest;
 import com.engiunity.modules.writing.dtos.WritingAttemptSubmitRequest;
+import com.engiunity.modules.writing.dtos.WritingAttemptSummary;
 import com.engiunity.modules.writing.entities.WritingAttempt;
 import com.engiunity.modules.writing.services.WritingAttemptService;
 import jakarta.validation.Valid;
@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/writing/attempts")
@@ -29,11 +31,11 @@ public class WritingAttemptController {
      * Initialize a new writing effort.
      */
     @PostMapping
-    public ResponseEntity<ApiResponse<WritingAttemptResponse>> createAttempt(
+    public ResponseEntity<ApiResponse<WritingAttempt>> createAttempt(
             @Valid @RequestBody WritingAttemptStartRequest request,
             @CurrentUser User currentUser) {
         log.info("User {} initializing writing attempt for task {}", currentUser.getId(), request.getTaskId());
-        WritingAttemptResponse attempt = writingAttemptService.createAttempt(currentUser.getId(), request);
+        WritingAttempt attempt = writingAttemptService.createAttempt(currentUser.getId(), request);
         return ResponseEntity.ok(ApiResponse.success("Attempt initialized successfully", attempt));
     }
 
@@ -41,11 +43,11 @@ public class WritingAttemptController {
      * Start the timer for an initialized writing effort.
      */
     @PostMapping("/{id}/start")
-    public ResponseEntity<ApiResponse<WritingAttemptResponse>> startAttempt(
+    public ResponseEntity<ApiResponse<WritingAttempt>> startAttempt(
             @PathVariable String id,
             @CurrentUser User currentUser) {
         log.info("User {} starting writing attempt {}", currentUser.getId(), id);
-        WritingAttemptResponse attempt = writingAttemptService.startAttempt(currentUser.getId(), id);
+        WritingAttempt attempt = writingAttemptService.startAttempt(currentUser.getId(), id);
         return ResponseEntity.ok(ApiResponse.success("Attempt started successfully", attempt));
     }
 
@@ -53,12 +55,12 @@ public class WritingAttemptController {
      * Submit completed content for an attempt.
      */
     @PostMapping("/{id}/submit")
-    public ResponseEntity<ApiResponse<WritingAttemptResponse>> submitAttempt(
+    public ResponseEntity<ApiResponse<WritingAttempt>> submitAttempt(
             @PathVariable String id,
             @Valid @RequestBody WritingAttemptSubmitRequest request,
             @CurrentUser User currentUser) {
         log.info("User {} submitting attempt {}", currentUser.getId(), id);
-        WritingAttemptResponse attempt = writingAttemptService.submitAttempt(currentUser.getId(), id, request);
+        WritingAttempt attempt = writingAttemptService.submitAttempt(currentUser.getId(), id, request);
         return ResponseEntity.ok(ApiResponse.success("Attempt submitted successfully", attempt));
     }
 
@@ -66,11 +68,11 @@ public class WritingAttemptController {
      * Mark an attempt as abandoned.
      */
     @PostMapping("/{id}/abandon")
-    public ResponseEntity<ApiResponse<WritingAttemptResponse>> abandonAttempt(
+    public ResponseEntity<ApiResponse<WritingAttempt>> abandonAttempt(
             @PathVariable String id,
             @CurrentUser User currentUser) {
         log.info("User {} abandoning attempt {}", currentUser.getId(), id);
-        WritingAttemptResponse attempt = writingAttemptService.abandonAttempt(currentUser.getId(), id);
+        WritingAttempt attempt = writingAttemptService.abandonAttempt(currentUser.getId(), id);
         return ResponseEntity.ok(ApiResponse.success("Attempt abandoned successfully", attempt));
     }
 
@@ -78,22 +80,22 @@ public class WritingAttemptController {
      * Get specific attempt details.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<WritingAttemptResponse>> getAttempt(
+    public ResponseEntity<ApiResponse<WritingAttempt>> getAttempt(
             @PathVariable String id,
             @CurrentUser User currentUser) {
-        WritingAttemptResponse attempt = writingAttemptService.getAttempt(currentUser.getId(), id);
+        WritingAttempt attempt = writingAttemptService.getAttempt(currentUser.getId(), id);
         return ResponseEntity.ok(ApiResponse.success("Attempt retrieved successfully", attempt));
     }
 
     /**
-     * Get all attempts for a specific task.
+     * Get all attempts for a specific task as summary DTOs.
      */
     @GetMapping("/task/{taskId}")
-    public ResponseEntity<ApiResponse<java.util.List<WritingAttemptResponse>>> getAttemptsByTaskId(
+    public ResponseEntity<ApiResponse<List<WritingAttemptSummary>>> getAttemptsByTaskId(
             @PathVariable String taskId,
             @CurrentUser User currentUser) {
         log.info("User {} requesting attempts for task {}", currentUser.getId(), taskId);
-        java.util.List<WritingAttemptResponse> attempts = writingAttemptService.getAttemptsByTaskId(currentUser.getId(), taskId);
+        List<WritingAttemptSummary> attempts = writingAttemptService.getAttemptsByTaskId(currentUser.getId(), taskId);
         return ResponseEntity.ok(ApiResponse.success("Attempts retrieved successfully", attempts));
     }
 
@@ -101,7 +103,7 @@ public class WritingAttemptController {
      * Get the current active writing session for the current user.
      */
     @GetMapping("/active")
-    public ResponseEntity<ApiResponse<WritingAttemptResponse>> getActiveAttempt(
+    public ResponseEntity<ApiResponse<WritingAttempt>> getActiveAttempt(
             @RequestParam(required = false) String taskId,
             @CurrentUser User currentUser) {
         log.info("User {} requesting active writing session for task {}", currentUser.getId(), taskId);
@@ -111,26 +113,26 @@ public class WritingAttemptController {
     }
 
     /**
-     * Request AI grading for a submitted attempt (Placeholder).
+     * Request AI grading for a submitted attempt.
      */
     @PostMapping("/{id}/grade")
-    public ResponseEntity<ApiResponse<WritingAttemptResponse>> gradeAttempt(
+    public ResponseEntity<ApiResponse<WritingAttempt>> gradeAttempt(
             @PathVariable String id,
             @CurrentUser User currentUser) {
         log.info("User {} requesting grade for attempt {}", currentUser.getId(), id);
-        WritingAttemptResponse attempt = writingAttemptService.gradeAttempt(currentUser.getId(), id);
+        WritingAttempt attempt = writingAttemptService.gradeAttempt(currentUser.getId(), id);
         return ResponseEntity.ok(ApiResponse.success("Grading request received", attempt));
     }
 
     /**
-     * Request AI example responses for an attempt (Placeholder).
+     * Request AI example responses for an attempt.
      */
     @PostMapping("/{id}/examples")
-    public ResponseEntity<ApiResponse<WritingAttemptResponse>> generateExamples(
+    public ResponseEntity<ApiResponse<WritingAttempt>> generateExamples(
             @PathVariable String id,
             @CurrentUser User currentUser) {
         log.info("User {} requesting examples for attempt {}", currentUser.getId(), id);
-        WritingAttemptResponse attempt = writingAttemptService.generateExamples(currentUser.getId(), id);
+        WritingAttempt attempt = writingAttemptService.generateExamples(currentUser.getId(), id);
         return ResponseEntity.ok(ApiResponse.success("Example generation request received", attempt));
     }
 }

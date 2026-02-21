@@ -7,13 +7,13 @@ import { LoadingBlock } from "@/components/ui/loading-block";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import { WritingAttempt } from "@/types/writing";
+import { WritingAttempt, WritingAttemptSummary } from "@/types/writing";
 import { PanelLeftOpen, PenLine } from "lucide-react";
 import { getStatusMeta, TaskAttemptItem } from "./TaskAttemptItem";
 
 interface TaskAttemptHistorySidebarProps {
   taskId: string;
-  attempts: WritingAttempt[] | undefined;
+  attempts: (WritingAttempt | WritingAttemptSummary)[] | undefined;
   isLoading: boolean;
   isPreviewOpen: boolean;
   onTogglePreview: () => void;

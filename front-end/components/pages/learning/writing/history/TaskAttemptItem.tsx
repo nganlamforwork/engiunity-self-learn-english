@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { CEFRBadge } from "@/components/ui/cefr-badge";
 import { formatFullDateTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
-import { WritingAttempt } from "@/types/writing";
+import { WritingAttempt, WritingAttemptSummary } from "@/types/writing";
 import { BookOpen, Calendar, CheckCircle2, ChevronRight, Clock, PenLine, RefreshCw, XCircle } from "lucide-react";
 
 interface TaskAttemptItemProps {
-  attempt: WritingAttempt;
+  attempt: WritingAttempt | WritingAttemptSummary;
   index: number;
   isLast: boolean;
   taskId: string;
