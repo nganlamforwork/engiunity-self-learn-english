@@ -64,22 +64,22 @@ const buttonVariants = cva(
       {
         variant: "success",
         mode: "subtle",
-        className: "bg-success-subtle text-success border border-success/20 hover:bg-success/20 hover:text-success-foreground",
+        className: "bg-success-subtle text-success border border-success/20 hover:bg-success/20",
       },
       {
         variant: "warning",
         mode: "subtle",
-        className: "bg-warning-subtle text-warning border border-warning/20 hover:bg-warning/20 hover:text-warning-foreground",
+        className: "bg-warning-subtle text-warning border border-warning/20 hover:bg-warning/20",
       },
       {
         variant: "info",
         mode: "subtle",
-        className: "bg-info-subtle text-info border border-info/20 hover:bg-info/20 hover:text-info-foreground",
+        className: "bg-info-subtle text-info border border-info/20 hover:bg-info/20",
       },
       {
         variant: "destructive",
         mode: "subtle",
-        className: "bg-destructive-subtle text-destructive border border-destructive/20 hover:bg-destructive/20 hover:text-destructive-foreground",
+        className: "bg-destructive-subtle text-destructive border border-destructive/20 hover:bg-destructive/20",
       },
       {
         variant: "secondary",
