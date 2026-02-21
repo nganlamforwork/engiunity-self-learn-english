@@ -37,7 +37,8 @@ public class WritingGradingResponse {
     @Builder
     public static class SegmentFeedback {
         private String span;
-        private String type;
+        private String criterion;
+        private String category;
         private String message;
         private String suggestion;
         private String sampleSentence;

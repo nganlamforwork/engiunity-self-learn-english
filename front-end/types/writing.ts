@@ -115,7 +115,8 @@ export interface CriterionGrade {
 /** Segment feedback structure */
 export interface SegmentFeedback {
   span: string;
-  type: string;
+  criterion: string;
+  category: string;
   message: string;
   suggestion: string;
   sampleSentence: string;

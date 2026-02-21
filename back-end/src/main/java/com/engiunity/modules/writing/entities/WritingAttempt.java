@@ -82,7 +82,8 @@ public class WritingAttempt {
     @Builder
     public static class SegmentFeedback {
         private String span;
-        private String type; // e.g., GRAMMAR, VOCABULARY, POSITIVE
+        private String criterion; // e.g., GRAMMAR, LEXICAL_RESOURCE, COHERENCE, TASK_ACHIEVEMENT
+        private String category; // e.g., ERROR, SUGGESTION, POSITIVE
         private String message;
         private String suggestion;
         private String sampleSentence;

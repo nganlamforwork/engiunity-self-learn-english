@@ -14,12 +14,10 @@ export const CRITERIA_LABELS_VN: Record<string, string> = {
   grammaticalRange: "Độ chính xác và đa dạng ngữ pháp",
 };
 
-export const SEGMENT_COLORS: Record<string, string> = {
+export const CATEGORY_COLORS: Record<string, string> = {
   POSITIVE: "success",
-  GRAMMAR: "destructive",
-  VOCABULARY: "orange",
-  COHERENCE: "purple",
-  TASK_ACHIEVEMENT: "info",
+  ERROR: "destructive",
+  SUGGESTION: "warning",
 };
 
 export const CRITERIA_COLORS: Record<string, string> = {

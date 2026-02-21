@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { WritingAttempt } from "@/types/writing";
-import { COLOR_MAP, SEGMENT_COLORS } from "./constants";
+import { CATEGORY_COLORS, COLOR_MAP } from "./constants";
 import { segmentText } from "./utils";
 
 interface WritingContentProps {
@@ -21,14 +21,15 @@ export function WritingContent({
   const grading = attempt.gradingContent;
   const segments = segmentText(attempt.content || "", grading?.segmentFeedback || []);
   const segmentFeedback = grading?.segmentFeedback || [];
+  const isGraded = attempt.status === "GRADED";
 
   return (
     <Card className="shadow-none rounded-2xl border-0 bg-background overflow-hidden">
       <CardContent className="p-4 sm:p-6 min-h-[400px]">
         {/* Simple split layout using grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 h-full gap-4 sm:gap-6">
-          {/* Left Column (7/12): Writing with Highlights */}
-          <div className="lg:col-span-7 flex flex-col gap-4">
+          {/* Left Column (7/12 or 12/12): Writing with Highlights */}
+          <div className={`flex flex-col gap-4 ${isGraded ? "lg:col-span-7" : "lg:col-span-12"}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-primary font-bold text-lg">
                 <FileText size={16} />
@@ -44,7 +45,7 @@ export function WritingContent({
                 segments.map((seg, i) => {
                   if (!seg.feedback) return <span key={i}>{seg.text}</span>;
 
-                  const colorKey = SEGMENT_COLORS[seg.feedback.type] || "primary";
+                  const colorKey = CATEGORY_COLORS[seg.feedback.category] || "primary";
                   const theme = COLOR_MAP[colorKey];
 
                   return (
@@ -71,74 +72,79 @@ export function WritingContent({
             </div>
           </div>
 
-          {/* Right Column (5/12): Detailed Segment Feedback */}
-          <div className="lg:col-span-5">
-            <div className="sticky top-6 flex flex-col gap-4">
-              <div className="flex items-center gap-2 font-bold text-lg text-primary">
-                <MessageSquare size={16} />
-                Phân tích chi tiết
-              </div>
+          {/* Right Column (5/12): Detailed Segment Feedback (Only visible when graded) */}
+          {isGraded && (
+            <div className="lg:col-span-5">
+              <div className="sticky top-6 flex flex-col gap-4">
+                <div className="flex items-center gap-2 font-bold text-lg text-primary">
+                  <MessageSquare size={16} />
+                  Phân tích chi tiết
+                </div>
 
-              <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-                {segmentFeedback.length > 0 ? (
-                  segmentFeedback.map((f, idx) => {
-                    const colorKey = SEGMENT_COLORS[f.type] || "primary";
-                    const theme = COLOR_MAP[colorKey];
+                <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+                  {segmentFeedback.length > 0 ? (
+                    segmentFeedback.map((f, idx) => {
+                      const colorKey = CATEGORY_COLORS[f.category] || "primary";
+                      const theme = COLOR_MAP[colorKey];
 
-                    return (
-                      <div 
-                        key={idx} 
-                        className={`p-4 rounded-xl border border-border`}
-                      >
-                        <div className="flex items-start gap-3">
-                          <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${theme.bg} ${theme.textForeground}`}>
-                            {idx + 1}
-                          </span>
-                          <div className="flex-1 space-y-2">
-                            <div className="flex items-center justify-between">
-                              <Badge 
-                                variant={colorKey === "destructive" ? "destructive" : colorKey as any} 
-                                mode="subtle" 
-                                size="sm"
-                              >
-                                {f.type}
-                              </Badge>
+                      return (
+                        <div 
+                          key={idx} 
+                          className={`p-4 rounded-xl border border-border`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${theme.bg} ${theme.textForeground}`}>
+                              {idx + 1}
+                            </span>
+                            <div className="flex-1 space-y-2">
+                              <div className="flex items-center gap-2">
+                                <Badge 
+                                  variant={colorKey === "destructive" ? "destructive" : colorKey as any} 
+                                  mode="subtle" 
+                                  size="sm"
+                                >
+                                  {f.category}
+                                </Badge>
+                                <Badge variant="outline" size="sm" className="text-muted-foreground border-muted-foreground/30">
+                                  {f.criterion.replace('_', ' ')}
+                                </Badge>
+                              </div>
+                              <div className="space-y-1">
+                                  <p className={`text-sm font-semibold italic ${theme.text}`}>Nhận xét</p>
+                                  <p className="text-sm text-secondary-foreground">
+                                {f.message}
+                                  </p>
+                                </div>
+                              {f.suggestion && (
+                                <div className="space-y-1">
+                                  <p className={`text-sm font-semibold italic ${theme.text}`}>Gợi ý chỉnh sửa</p>
+                                  <p className="text-sm text-secondary-foreground">
+                                    {f.suggestion}
+                                  </p>
+                                </div>
+                              )}
+                              {f.sampleSentence && (
+                                <div className="space-y-1">
+                                  <p className={`text-sm font-semibold italic ${theme.text}`}>Sample</p>
+                                  <p className="text-sm text-secondary-foreground">
+                                    "{f.sampleSentence}"
+                                  </p>
+                                </div>
+                              )}
                             </div>
-                            <div className="space-y-1">
-                                <p className={`text-sm font-semibold italic ${theme.text}`}>Nhận xét</p>
-                                <p className="text-sm text-secondary-foreground">
-                              {f.message}
-                                </p>
-                              </div>
-                            {f.suggestion && (
-                              <div className="space-y-1">
-                                <p className={`text-sm font-semibold italic ${theme.text}`}>Gợi ý chỉnh sửa</p>
-                                <p className="text-sm text-secondary-foreground">
-                                  {f.suggestion}
-                                </p>
-                              </div>
-                            )}
-                            {f.sampleSentence && (
-                              <div className="space-y-1">
-                                <p className={`text-sm font-semibold italic ${theme.text}`}>Sample</p>
-                                <p className="text-sm text-secondary-foreground">
-                                  "{f.sampleSentence}"
-                                </p>
-                              </div>
-                            )}
                           </div>
                         </div>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div className="text-sm text-muted-foreground text-center py-12 italic">
-                    Không có phân tích chi tiết cho các đoạn văn cụ thể.
-                  </div>
-                )}
+                      );
+                    })
+                  ) : (
+                    <div className="text-sm text-muted-foreground text-center py-12 italic">
+                      Không có phân tích chi tiết cho các đoạn văn cụ thể.
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </CardContent>
     </Card>

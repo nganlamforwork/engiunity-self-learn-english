@@ -20,7 +20,8 @@ FEEDBACK RULES:
 
 SEGMENT FEEDBACK REQUIREMENTS:
 - `span`: The EXACT, VERBATIM SUBSTRING from the user's content.
-- `type`: One of: `GRAMMAR`, `VOCABULARY`, `COHERENCE`, `TASK_ACHIEVEMENT`, `POSITIVE`.
+- `criterion`: One of: `TASK_ACHIEVEMENT`, `COHERENCE`, `LEXICAL_RESOURCE`, `GRAMMAR`.
+- `category`: One of: `ERROR`, `SUGGESTION`, `POSITIVE`.
 - `message`: A short, professional explanation (English). Focus on how this segment can be further improved or refined.
 - `suggestion`: How to improve this specific segment for a higher band (English).
 - `sampleSentence`: A corrected/improved version of the sentence containing the segment (English).
@@ -77,14 +78,16 @@ Provide grading in this exact JSON format:
   "segmentFeedback": [
     {
       "span": "The graph show the changes",
-      "type": "GRAMMAR",
+      "criterion": "GRAMMAR",
+      "category": "ERROR",
       "message": "Subject-verb agreement error. 'The graph' is singular.",
       "suggestion": "Use 'shows' or 'depicts'.",
       "sampleSentence": "The graph shows the changes in population over the decade."
     },
     {
        "span": "fluctuated significantly throughout the period",
-       "type": "POSITIVE",
+       "criterion": "LEXICAL_RESOURCE",
+       "category": "POSITIVE",
        "message": "Excellent use of precise academic vocabulary for data reporting.",
        "suggestion": "Keep using such descriptive combinations.",
        "sampleSentence": "The data fluctuated significantly throughout the period shown."
