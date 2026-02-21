@@ -120,7 +120,7 @@ export function WritingContent({
                           ref={(el) => {
                             feedbackRefs.current[idx] = el;
                           }}
-                          className={`p-4 rounded-xl border transition-all duration-300 ${isHovered ? `border-${colorKey} ring-1 ring-${colorKey} shadow-sm` : 'border-border'}`}
+                          className={`p-4 rounded-xl border-2 transition-all duration-300 ${isHovered ? `border-${colorKey} shadow-sm bg-${colorKey}/5` : 'border-border'}`}
                         >
                           <div className="flex items-start gap-3">
                             <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${theme.bg} ${theme.textForeground}`}>
