@@ -24,11 +24,11 @@ export function WritingContent({
 
   return (
     <Card className="shadow-none rounded-2xl border-0 bg-background overflow-hidden">
-      <CardContent className="p-0 min-h-[400px]">
+      <CardContent className="p-4 sm:p-6 min-h-[400px]">
         {/* Simple split layout using grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 h-full gap-4 sm:gap-6">
           {/* Left Column (7/12): Writing with Highlights */}
-          <div className="lg:col-span-7 p-4 sm:p-6 flex flex-col gap-4">
+          <div className="lg:col-span-7 flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-primary font-bold text-lg">
                 <FileText size={16} />
@@ -72,10 +72,10 @@ export function WritingContent({
           </div>
 
           {/* Right Column (5/12): Detailed Segment Feedback */}
-          <div className="lg:col-span-5 bg-muted/30 p-4 sm:p-6">
+          <div className="lg:col-span-5">
             <div className="sticky top-6 flex flex-col gap-4">
-              <div className="flex items-center gap-2 text-foreground font-bold text-lg">
-                <MessageSquare size={16} className="text-muted-foreground" />
+              <div className="flex items-center gap-2 font-bold text-lg text-primary">
+                <MessageSquare size={16} />
                 Phân tích chi tiết
               </div>
 
@@ -88,7 +88,7 @@ export function WritingContent({
                     return (
                       <div 
                         key={idx} 
-                        className={`p-4 rounded-xl border border-border shadow-sm transition-all duration-300 hover:shadow-md ${theme.bgSubtle}/50`}
+                        className={`p-4 rounded-xl border border-border`}
                       >
                         <div className="flex items-start gap-3">
                           <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${theme.bg} ${theme.textForeground}`}>
@@ -99,26 +99,29 @@ export function WritingContent({
                               <Badge 
                                 variant={colorKey === "destructive" ? "destructive" : colorKey as any} 
                                 mode="subtle" 
-                                className="text-[10px] uppercase font-bold tracking-wider"
+                                size="sm"
                               >
                                 {f.type}
                               </Badge>
                             </div>
-                            <p className="text-sm font-medium text-foreground leading-snug">
+                            <div className="space-y-1">
+                                <p className={`text-sm font-semibold italic ${theme.text}`}>Nhận xét</p>
+                                <p className="text-sm text-secondary-foreground">
                               {f.message}
-                            </p>
+                                </p>
+                              </div>
                             {f.suggestion && (
-                              <div className="bg-background/80 p-3 rounded-lg border border-border/50 space-y-1">
-                                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-tight">Gợi ý chỉnh sửa</p>
-                                <p className="text-sm border-l-2 border-primary/30 pl-2">
+                              <div className="space-y-1">
+                                <p className={`text-sm font-semibold italic ${theme.text}`}>Gợi ý chỉnh sửa</p>
+                                <p className="text-sm text-secondary-foreground">
                                   {f.suggestion}
                                 </p>
                               </div>
                             )}
                             {f.sampleSentence && (
-                              <div className="pt-1">
-                                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-tight mb-1 italic">Vạch đích (Sample)</p>
-                                <p className="text-sm text-secondary-foreground font-medium italic">
+                              <div className="space-y-1">
+                                <p className={`text-sm font-semibold italic ${theme.text}`}>Sample</p>
+                                <p className="text-sm text-secondary-foreground">
                                   "{f.sampleSentence}"
                                 </p>
                               </div>

@@ -186,6 +186,11 @@ const badgeVariants = cva(
         mode: "subtle",
         className: "bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-transparent hover:bg-zinc-200 dark:hover:bg-zinc-800",
       },
+      {
+        variant: "default",
+        mode: "subtle",
+        className: "bg-primary-subtle text-primary border-transparent hover:brightness-95 hover:bg-primary-subtle",
+      },
     ],
     defaultVariants: {
       variant: "default",

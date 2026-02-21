@@ -19,6 +19,7 @@ export const SEGMENT_COLORS: Record<string, string> = {
   GRAMMAR: "destructive",
   VOCABULARY: "orange",
   COHERENCE: "purple",
+  TASK_ACHIEVEMENT: "info",
 };
 
 export const CRITERIA_COLORS: Record<string, string> = {
