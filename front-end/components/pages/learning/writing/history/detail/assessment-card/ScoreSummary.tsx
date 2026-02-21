@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, ChevronDown } from "lucide-react";
+import { CheckCircle2, ChevronDown, XCircle } from "lucide-react";
 import { useState } from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingBlock } from "@/components/ui/loading-block";
+import { cn } from "@/lib/utils";
 import { WritingAttempt } from "@/types/writing";
 import {
   COLOR_MAP,
@@ -34,7 +35,7 @@ export function ScoreSummary({
         {attempt.status === "GRADED" ? (
           <div className="flex flex-col md:flex-row items-center">
             {/* Main Band Score - Styled as a stable 1:1 Square Box */}
-            <div className="w-[200px] aspect-square shrink-0 flex flex-col items-center justify-center text-center">
+            <div className="w-48 aspect-square shrink-0 flex flex-col items-center justify-center text-center">
               <span className="text-8xl font-black text-primary leading-none">
                 {grading?.overallBand?.toFixed(1) || "0.0"}
               </span>
@@ -80,9 +81,11 @@ export function ScoreSummary({
                                 {CRITERIA_LABELS[key] || key}
                             </span>
                             {/* Animated Underline - Applied specifically to the text width only */}
-                            <div className={`absolute bottom-0 left-0 h-[2px] ${theme.bg} transition-all duration-300 ${
-                              isExpanded ? "w-full" : `w-0 group-hover:w-full`
-                            }`} />
+                            <div className={cn(
+                              "absolute bottom-0 left-0 h-0.5 transition-all duration-300",
+                              theme.bg,
+                              isExpanded ? "w-full" : "w-0 group-hover:w-full"
+                            )} />
                           </div>
                           
                           {/* Vietnamese Label - Only shown when expanded */}
@@ -149,19 +152,24 @@ export function ScoreSummary({
           />
         ) : (
           <EmptyState
-            icon={CheckCircle2}
+            icon={attempt.status === "ABANDONED" ? XCircle : CheckCircle2}
             title={
               attempt.status === "SUBMITTED"
                 ? "Bài làm đang chờ chấm"
+                : attempt.status === "ABANDONED"
+                ? "Lượt làm bài đã bị hủy"
                 : "Chưa có kết quả chấm"
             }
             description={
               attempt.status === "SUBMITTED"
                 ? "Vui lòng nhấn nút 'Chấm ngay' phía trên để nhận đánh giá chi tiết từ AI."
+                : attempt.status === "ABANDONED"
+                ? "Vì bạn đã xác nhận bỏ cuộc, AI sẽ không thực hiện phân tích hay chấm điểm cho lượt này."
                 : "Bạn chưa hoàn thành và nộp bài để có thể nhận được kết quả chấm."
             }
             variant="ghost"
             className="py-6"
+            iconClassName={attempt.status === "ABANDONED" ? "bg-destructive-subtle text-destructive" : undefined}
           />
         )}
       </CardContent>

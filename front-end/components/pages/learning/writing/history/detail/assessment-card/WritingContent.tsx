@@ -1,11 +1,12 @@
 "use client";
 
-import { AlertCircle, FileText, MessageSquare } from "lucide-react";
+import { FileText, MessageSquare, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { cn } from "@/lib/utils";
 import { WritingAttempt } from "@/types/writing";
 import { CATEGORY_COLORS, COLOR_MAP } from "./constants";
 import { segmentText } from "./utils";
@@ -13,11 +14,13 @@ import { segmentText } from "./utils";
 interface WritingContentProps {
   attempt: WritingAttempt;
   wordCount: number;
+  isGrading?: boolean;
 }
 
 export function WritingContent({
   attempt,
   wordCount,
+  isGrading,
 }: WritingContentProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const feedbackRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -26,6 +29,8 @@ export function WritingContent({
   const segments = segmentText(attempt.content || "", grading?.segmentFeedback || []);
   const segmentFeedback = grading?.segmentFeedback || [];
   const isGraded = attempt.status === "GRADED";
+  const hasContent = !!attempt.content?.trim();
+  const showAnalysis = isGraded;
 
   useEffect(() => {
     if (hoveredIndex !== null) {
@@ -46,7 +51,10 @@ export function WritingContent({
         {/* Simple split layout using grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 h-full gap-4 sm:gap-6">
           {/* Left Column (7/12 or 12/12): Writing with Highlights */}
-          <div className={`flex flex-col gap-4 ${isGraded ? "lg:col-span-7" : "lg:col-span-12"}`}>
+          <div className={cn(
+            "flex flex-col gap-4 transition-all duration-500",
+            showAnalysis ? "lg:col-span-7" : "lg:col-span-12"
+          )}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-primary font-bold text-lg">
                 <FileText size={16} />
@@ -57,8 +65,16 @@ export function WritingContent({
               </Badge>
             </div>
 
-            <div className="text-foreground leading-10 whitespace-pre-wrap font-normal text-lg text-justify">
-              {segments.length > 0 ? (
+            <div className="text-foreground leading-10 whitespace-pre-wrap font-normal text-lg text-justify flex-1">
+              {isGrading ? (
+                <div className="flex flex-col gap-4 py-8">
+                  <div className="h-6 bg-muted animate-pulse rounded-md w-full" />
+                  <div className="h-6 bg-muted animate-pulse rounded-md w-11/12" />
+                  <div className="h-6 bg-muted animate-pulse rounded-md w-full" />
+                  <div className="h-6 bg-muted animate-pulse rounded-md w-10/12" />
+                  <div className="h-6 bg-muted animate-pulse rounded-md w-full" />
+                </div>
+              ) : hasContent ? (
                 segments.map((seg, i) => {
                   if (!seg.feedback) return <span key={i}>{seg.text}</span>;
 
@@ -70,12 +86,21 @@ export function WritingContent({
                   return (
                     <span 
                       key={i} 
-                      className={`relative inline box-decoration-clone px-1 py-[2px] rounded-md ${theme.bgSubtle} border-b-2 border-${colorKey} group/segment cursor-help transition-all duration-200 ${hoveredIndex === seg.index ? 'brightness-95 bg-opacity-80' : 'hover:brightness-95'}`}
+                      className={cn(
+                        "relative inline box-decoration-clone px-1 py-0.5 rounded-md border-b-2 group/segment cursor-help transition-all duration-200",
+                        theme.bgSubtle,
+                        `border-${colorKey}`,
+                        hoveredIndex === seg.index ? 'brightness-95 bg-opacity-80' : 'hover:brightness-95'
+                      )}
                       onMouseEnter={() => setHoveredIndex(seg.index || null)}
                       onMouseLeave={() => setHoveredIndex(null)}
                     >
                       {seg.text}
-                      <sup className={`ml-0.5 inline-flex items-center justify-center w-[18px] h-[18px] rounded-full text-[10px] font-bold ${theme.bg} ${theme.textForeground} select-none`}>
+                      <sup className={cn(
+                        "ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold select-none",
+                        theme.bg,
+                        theme.textForeground
+                      )}>
                         {seg.index}
                       </sup>
                     </span>
@@ -83,19 +108,32 @@ export function WritingContent({
                 })
               ) : (
                 <EmptyState
-                  icon={AlertCircle}
-                  title="Chưa có nội dung"
-                  description="Nội dung bài viết hiện đang trống."
+                  icon={attempt.status === "ABANDONED" ? XCircle : FileText}
+                  title={
+                    attempt.status === "SUBMITTED"
+                      ? "Bài làm đang chờ chấm"
+                      : attempt.status === "ABANDONED"
+                      ? "Lượt làm bài đã bị hủy"
+                      : "Chưa có nội dung bài làm"
+                  }
+                  description={
+                    attempt.status === "SUBMITTED"
+                      ? "Vui lòng nhấn nút 'Chấm ngay' phía trên để nhận đánh giá chi tiết từ AI."
+                      : attempt.status === "ABANDONED"
+                      ? "Vì bạn đã xác nhận bỏ cuộc, AI sẽ không thực hiện phân tích hay chấm điểm cho lượt này."
+                      : "Nội dung bài viết hiện đang trống. Có thể bạn chưa bắt đầu làm bài hoặc bài làm chưa được lưu."
+                  }
                   variant="ghost"
                   className="py-12"
+                  iconClassName={attempt.status === "ABANDONED" ? "bg-destructive-subtle text-destructive" : undefined}
                 />
               )}
             </div>
           </div>
 
-          {/* Right Column (5/12): Detailed Segment Feedback (Only visible when graded) */}
-          {isGraded && (
-            <div className="lg:col-span-5 relative">
+          {/* Right Column (5/12): Detailed Segment Feedback */}
+          {showAnalysis && (
+            <div className="lg:col-span-5 relative animate-in fade-in slide-in-from-right-4 duration-500">
               <div className="flex flex-col gap-4 lg:absolute lg:inset-0">
                 <div className="flex items-center gap-2 font-bold text-lg text-primary flex-shrink-0">
                   <MessageSquare size={16} />
@@ -120,9 +158,12 @@ export function WritingContent({
                           ref={(el) => {
                             feedbackRefs.current[idx] = el;
                           }}
-                          className={`p-4 rounded-xl border-2 transition-all duration-300 ${isHovered ? `border-${colorKey} shadow-sm bg-${colorKey}/5` : 'border-border'}`}
+                          className={cn(
+                            "p-4 rounded-xl border-2 transition-all duration-300",
+                            isHovered ? [`border-${colorKey}`, "shadow-sm", theme.bgSubtle] : "border-border"
+                          )}
                         >
-                          <div className="flex items-start gap-3">
+                          <div className="flex items-start gap-2">
                             <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${theme.bg} ${theme.textForeground}`}>
                               {idx + 1}
                             </span>
@@ -135,7 +176,7 @@ export function WritingContent({
                                 >
                                   {category}
                                 </Badge>
-                                <Badge variant="outline" size="sm" className="text-muted-foreground border-muted-foreground/30">
+                                <Badge variant="secondary" size="sm">
                                   {criterion.replace('_', ' ')}
                                 </Badge>
                               </div>

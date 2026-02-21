@@ -58,7 +58,7 @@ export function AttemptSummaryInfo({ attempt }: AttemptSummaryInfoProps) {
           )}
         </div>
 
-        <Separator orientation="vertical" className="hidden lg:block h-10 w-[1px] bg-border" />
+        <Separator orientation="vertical" className="hidden lg:block h-10 w-px bg-border" />
 
         {/* Analytics Group */}
         <div className="flex items-center gap-8">

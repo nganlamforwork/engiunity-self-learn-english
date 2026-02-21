@@ -96,7 +96,7 @@ export function AttemptContentCard({
           )}
           <ScoreSummary attempt={attempt} isGrading={isGrading} />
         </div>
-        <WritingContent attempt={attempt} wordCount={wordCount} />
+        <WritingContent attempt={attempt} wordCount={wordCount} isGrading={isGrading} />
       </div>
 
       {/* Footer padding for fullscreen */}
