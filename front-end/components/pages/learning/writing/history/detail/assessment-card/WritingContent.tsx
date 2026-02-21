@@ -121,7 +121,7 @@ export function WritingContent({
                                 {f.message}
                                   </p>
                                 </div>
-                              {f.suggestion && (
+                              {f.suggestion && f.suggestion.trim() !== "" && (
                                 <div className="space-y-1">
                                   <p className={`text-sm font-semibold italic ${theme.text}`}>Gợi ý chỉnh sửa</p>
                                   <p className="text-sm text-secondary-foreground">
@@ -129,7 +129,7 @@ export function WritingContent({
                                   </p>
                                 </div>
                               )}
-                              {f.sampleSentence && (
+                              {f.sampleSentence && f.sampleSentence.trim() !== "" && (
                                 <div className="space-y-1">
                                   <p className={`text-sm font-semibold italic ${theme.text}`}>Sample</p>
                                   <p className="text-sm text-secondary-foreground">
