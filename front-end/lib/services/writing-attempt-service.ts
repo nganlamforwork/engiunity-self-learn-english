@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api-client";
-import { WritingAttempt, WritingAttemptStartRequest, WritingAttemptSubmitRequest } from "@/types/writing";
+import { CreateWritingExampleRequest, WritingAttempt, WritingAttemptStartRequest, WritingAttemptSubmitRequest } from "@/types/writing";
 
 /**
  * Service for managing writing attempts (practice sessions).
@@ -75,10 +75,10 @@ class WritingAttemptService {
   }
 
   /**
-   * Request AI example responses for an attempt.
+   * Request AI refined example responses for an attempt.
    */
-  async generateExamples(id: string): Promise<WritingAttempt | null> {
-    const response = await apiClient.post(`${this.baseUrl}/${id}/examples`);
+  async refineSample(id: string, body: CreateWritingExampleRequest): Promise<WritingAttempt | null> {
+    const response = await apiClient.post(`${this.baseUrl}/${id}/sample-answer/refine`, body);
     return response.data?.data ?? null;
   }
 }

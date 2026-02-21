@@ -1,7 +1,7 @@
 "use client";
 
 import { writingService, type WritingListParams } from "@/lib/services/writing-service";
-import { AdminCreateWritingTaskRequest, AdminUpdateWritingTaskRequest } from "@/types/writing";
+import { AdminCreateWritingTaskRequest, AdminUpdateWritingTaskRequest, CreateWritingExampleRequest } from "@/types/writing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -85,5 +85,24 @@ export function useCreateAIWritingTask() {
     }
   });
 }
+
+/**
+ * Hook to request AI to create a new sample answer for a task.
+ */
+export function useCreateSampleAnswer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: CreateWritingExampleRequest }) => 
+      writingService.createSampleAnswer(id, body),
+    onSuccess: (data) => {
+      toast.success("Đã tạo bài mẫu AI mới");
+      queryClient.setQueryData(writingKeys.detail(data.id), data);
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Tạo bài mẫu thất bại");
+    }
+  });
+}
+
 
 import { CreateAIWritingTaskRequest } from "@/types/writing";

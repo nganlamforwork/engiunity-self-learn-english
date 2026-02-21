@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api-client";
-import { AdminCreateWritingTaskRequest, AdminUpdateWritingTaskRequest, WritingTaskFilter, WritingTaskPageResponse, WritingTaskResponse } from "@/types/writing";
+import { AdminCreateWritingTaskRequest, AdminUpdateWritingTaskRequest, CreateWritingExampleRequest, WritingTaskFilter, WritingTaskPageResponse, WritingTaskResponse } from "@/types/writing";
 
 /**
  * Service for user-facing writing task operations.
@@ -47,6 +47,13 @@ class WritingService {
    */
   async createAITask(body: CreateAIWritingTaskRequest): Promise<WritingTaskResponse> {
     const response = await apiClient.post(`${this.baseUrl}/ai`, body);
+    return response.data.data;
+  }
+  /**
+   * Request AI to create a new sample answer for a task.
+   */
+  async createSampleAnswer(id: string, body: CreateWritingExampleRequest): Promise<WritingTaskResponse> {
+    const response = await apiClient.post(`${this.baseUrl}/${id}/sample-answer/create`, body);
     return response.data.data;
   }
 }

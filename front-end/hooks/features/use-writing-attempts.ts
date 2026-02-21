@@ -1,7 +1,7 @@
 "use client";
 
 import { writingAttemptService } from "@/lib/services/writing-attempt-service";
-import { WritingAttemptStartRequest, WritingAttemptSubmitRequest } from "@/types/writing";
+import { CreateWritingExampleRequest, WritingAttemptStartRequest, WritingAttemptSubmitRequest } from "@/types/writing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { writingKeys } from "./use-writing-tasks";
@@ -102,6 +102,27 @@ export function useGradeWritingAttempt() {
     }
   });
 }
+
+/**
+ * Hook to request AI refined example responses for an attempt.
+ */
+export function useRefineSample() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: CreateWritingExampleRequest }) => 
+      writingAttemptService.refineSample(id, body),
+    onSuccess: (data) => {
+      if (data) {
+        toast.success("Đã làm mới bài mẫu AI");
+        queryClient.setQueryData(attemptKeys.detail(data.id), data);
+      }
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Làm mới bài mẫu thất bại");
+    }
+  });
+}
+
 
 /**
  * Hook to fetch a single writing attempt.

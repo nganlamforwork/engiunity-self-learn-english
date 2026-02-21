@@ -45,6 +45,7 @@ export interface WritingTaskResponse {
   deletedBy: number | null;
   attemptCount?: number;
   inProgressAttemptId?: string;
+  exampleResponses?: WritingExampleResponse[] | null;
 }
 
 /** Admin create SYSTEM task request */
@@ -101,10 +102,24 @@ export type WritingAttemptStatus = "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" |
 /** Writing Practice Mode */
 export type WritingPracticeMode = "MOCK_TEST" | "PRACTICE";
 
-/** Example response structure */
-export interface ExampleResponse {
+/** Generation mode for writing examples */
+export type CreateWritingExampleMode = "REFINE" | "CREATE";
+
+/** Standalone example response structure */
+export interface WritingExampleResponse {
   content: string;
+  explanations: string[];
+  targetBand: number;
+  targetBandIncrement: number | null;
+  mode: CreateWritingExampleMode;
   generatedAt: number;
+}
+
+/** Request DTO for generating writing examples */
+export interface CreateWritingExampleRequest {
+  increment?: number;
+  targetBand?: number;
+  mode: CreateWritingExampleMode;
 }
 
 /** Criterion specific grade */
@@ -146,7 +161,7 @@ export interface WritingAttempt {
   gradingAt: number | null;
   timeSpentSeconds: number | null;
   gradingContent: GradingContent | null;
-  exampleResponses: ExampleResponse[] | null;
+  exampleResponses: WritingExampleResponse[] | null;
 }
 
 /** Lightweight summary for history list */
