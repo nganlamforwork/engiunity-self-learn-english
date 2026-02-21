@@ -20,6 +20,7 @@ export interface WritingTaskFilter {
   taskType?: TaskType;
   taskSubtype?: WritingTaskSubtype;
   difficulty?: WritingTaskDifficulty;
+  attemptStatus?: 'ALL' | 'ATTEMPTED' | 'NOT_ATTEMPTED';
   search?: string;
 }
 

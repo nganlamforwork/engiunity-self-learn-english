@@ -73,6 +73,21 @@ export const WritingTaskFilters: React.FC<WritingTaskFiltersProps> = ({
           className="flex-1 w-full h-10"
         />
 
+        {/* Attempt Status Filter */}
+        <Select 
+          value={localFilters.attemptStatus || 'ALL'} 
+          onValueChange={(val) => handleInputChange('attemptStatus', val)}
+        >
+          <SelectTrigger className="w-full sm:w-[150px] h-10">
+            <SelectValue placeholder="Trạng thái" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">Tất cả</SelectItem>
+            <SelectItem value="ATTEMPTED">Đã làm</SelectItem>
+            <SelectItem value="NOT_ATTEMPTED">Chưa làm</SelectItem>
+          </SelectContent>
+        </Select>
+
         <div className="flex items-center gap-3 w-full sm:w-auto">
           {/* Task Type Filter */}
           <Select 
