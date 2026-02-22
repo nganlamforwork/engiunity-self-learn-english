@@ -16,6 +16,11 @@ import { LoadingBlock } from "@/components/ui/loading-block";
 import { PageHeader } from "@/components/ui/page-header";
 import { Separator } from "@/components/ui/separator";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   useAbandonWritingAttempt,
   useGradeWritingAttempt,
   useWritingAttempt,
@@ -27,6 +32,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { BookX, ChevronRight, ListTree, Sparkles } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+
 
 // Sub-components
 import { GenerateWritingExampleDialog } from "@/components/pages/learning/writing/history/GenerateWritingExampleDialog";
@@ -231,17 +237,22 @@ export default function AttemptDetailPage() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="fixed bottom-24 right-8 z-[90] hidden lg:block"
+            className="fixed bottom-24 right-8 z-[40] hidden lg:block"
           >
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={() => setIsTocCollapsed(false)}
-              className="rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-transform gap-2 bg-background border-primary/20 text-primary font-bold"
-              startIcon={<ListTree size={20} />}
-            >
-              Mục lục
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="icon"
+                  onClick={() => setIsTocCollapsed(false)}
+                  className="rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all bg-primary-subtle text-primary hover:bg-primary hover:text-primary-foreground border border-primary/20 h-12 w-12"
+                >
+                  <ListTree size={24} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="left" className="font-semibold">
+                Mở mục lục
+              </TooltipContent>
+            </Tooltip>
           </motion.div>
         )}
       </AnimatePresence>

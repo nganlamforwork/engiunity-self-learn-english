@@ -6,6 +6,11 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { WritingAttempt } from "@/types/writing";
 import { useRef } from "react";
 import { ScoreSummary } from "./assessment-card/ScoreSummary";
@@ -102,15 +107,21 @@ export function AttemptContentCard({
       <div className={`${isFullscreen ? "w-full space-y-8" : "space-y-6"}`}>
         <div className="relative group/card">
           {!isFullscreen && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsFullscreen(true)}
-              className="absolute top-4 right-4 z-10 opacity-0 group-hover/card:opacity-100 transition-all bg-background group-hover/card:shadow-lg backdrop-blur-sm"
-            >
-              <Maximize2 size={14} className="mr-2" />
-              Toàn màn hình
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  onClick={() => setIsFullscreen(true)}
+                  className="absolute top-4 right-4 z-10 opacity-0 group-hover/card:opacity-100 transition-all bg-background group-hover/card:shadow-lg backdrop-blur-sm h-9 w-9 border"
+                >
+                  <Maximize2 size={18} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="font-semibold">
+                Xem toàn màn hình
+              </TooltipContent>
+            </Tooltip>
           )}
           <ScoreSummary attempt={attempt} isGrading={isGrading} />
         </div>
@@ -160,16 +171,22 @@ export function AttemptContentCard({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-8 right-8 z-[90]"
+            className="fixed bottom-8 right-8 z-[40]"
           >
-            <Button
-              size="lg"
-              onClick={() => setIsFullscreen(true)}
-              className="rounded-full hover:scale-105 active:scale-95 transition-transform"
-              startIcon={<Maximize2 size={20}/>}
-            >
-              Toàn màn hình
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="icon"
+                  onClick={() => setIsFullscreen(true)}
+                  className="rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all bg-primary-subtle text-primary hover:bg-primary hover:text-primary-foreground border border-primary/20 h-12 w-12"
+                >
+                  <Maximize2 size={24}/>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="left" className="font-semibold">
+                Xem toàn màn hình
+              </TooltipContent>
+            </Tooltip>
           </motion.div>
         )}
       </AnimatePresence>
