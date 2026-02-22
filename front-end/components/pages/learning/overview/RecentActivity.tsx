@@ -76,18 +76,7 @@ const RecentActivity = () => {
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
-                    {record.totalTokens > 0 && (
-                      <Badge
-                        variant="secondary"
-                        mode="subtle"
-                        rounded="full"
-                        size="sm"
-                        className="whitespace-nowrap"
-                      >
-                        {record.totalTokens.toLocaleString()} tokens
-                      </Badge>
-                    )}
+                  <div className="shrink-0 whitespace-nowrap">
                     <Badge
                       variant={isError ? "destructive" : "success"}
                       mode="subtle"

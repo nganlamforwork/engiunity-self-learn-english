@@ -3,11 +3,11 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormMessage
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage
 } from "@/components/ui/form";
 import { Progress } from '@/components/ui/progress';
 import { Textarea } from '@/components/ui/textarea';
@@ -114,11 +114,10 @@ export const WritingArea: React.FC<WritingAreaProps> = ({
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-8 gap-2 font-bold text-xs"
                       onClick={onSave}
                       disabled={saveStatus === 'saving' || !isDirty}
+                      startIcon={<Save size={14} className={saveStatus === 'saving' ? "animate-spin" : ""} />}
                     >
-                      <Save size={14} className={saveStatus === 'saving' ? "animate-spin" : ""} />
                       Lưu nháp
                     </Button>
                   </div>
@@ -155,8 +154,7 @@ export const WritingArea: React.FC<WritingAreaProps> = ({
                 <Button 
                   type="submit"
                   size="lg" 
-                  variant="brandPrimary"
-                  className="w-full font-black text-base py-7 shadow-xl shadow-brand-primary/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
+                  className="w-full transition-all hover:scale-[1.01] active:scale-[0.99]"
                   isLoading={isPending}
                   startIcon={!isPending && <Sparkles size={18} />}
                 >

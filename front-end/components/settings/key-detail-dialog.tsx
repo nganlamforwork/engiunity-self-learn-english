@@ -76,7 +76,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
 
               {/* Read-only Encrypted Key */}
               <div className="space-y-2">
-                   <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Api Key (Encrypted)</Label>
+                   <Label className="text-xs font-semibold uppercase text-muted-foreground">Api Key (Encrypted)</Label>
                    <div className="relative flex items-center">
                       <div className="flex-1 p-2.5 bg-muted rounded-md border border-border/50 font-mono text-xs text-muted-foreground break-all">
                           {apiKey.encryptedKey}

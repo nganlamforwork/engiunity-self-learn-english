@@ -1,9 +1,9 @@
 "use client";
 
 import {
-    HoverCard,
-    HoverCardContent,
-    HoverCardTrigger,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
@@ -28,7 +28,8 @@ export const InteractiveNarrative: React.FC<InteractiveNarrativeProps> = ({
   if (!text) return null;
 
   // Match anything between double asterisks: **word**
-  const regex = /\*\*(.*?)\*\*/g;
+  // Use a more robust split to handle potential edge cases with the first parts
+  const regex = /(\*\*.*?\*\*)/g;
   const parts = text.split(regex);
 
   // Create a map for quick word lookup (case-insensitive)
@@ -44,8 +45,21 @@ export const InteractiveNarrative: React.FC<InteractiveNarrativeProps> = ({
         variant === 'interactive' ? "text-base leading-8" : "text-sm leading-8"
       )}>
         {parts.map((part, i) => {
-          if (i % 2 === 1) {
-            const wordData = variant === 'interactive' ? wordMap.get(part.toLowerCase()) : null;
+          if (part.startsWith('**') && part.endsWith('**')) {
+            const displayPart = part.replace(/\*\*/g, '').trim();
+            const cleanPart = displayPart.toLowerCase();
+            
+            // 1. Try exact match
+            let wordData = variant === 'interactive' ? wordMap.get(cleanPart) : null;
+            
+            // 2. Fallback: fuzzy match for plurals or variants (e.g., "algorithms" -> "algorithm")
+            if (!wordData && variant === 'interactive') {
+              wordData = words.find(w => {
+                const baseWord = w.word.toLowerCase();
+                // Check if current part starts with base word and is just slightly longer (e.g., +s, +es, +ed)
+                return cleanPart.startsWith(baseWord) && (cleanPart.length - baseWord.length) <= 3;
+              }) || null;
+            }
             
             const highlightClass = "inline-block px-1.5 py-0 mx-0.5 rounded-md bg-primary-subtle text-primary font-bold transition-colors leading-normal";
             
@@ -55,18 +69,18 @@ export const InteractiveNarrative: React.FC<InteractiveNarrativeProps> = ({
                   key={i} 
                   className={cn(highlightClass, "cursor-default")}
                 >
-                  {part}
+                  {displayPart}
                 </span>
               );
             }
-
+ 
             return (
               <HoverCard key={i} openDelay={200} closeDelay={100}>
                 <HoverCardTrigger asChild>
                   <span 
                     className={cn(highlightClass, "cursor-help hover:bg-primary/20")}
                   >
-                    {part}
+                    {displayPart}
                   </span>
                 </HoverCardTrigger>
                 <HoverCardContent className="w-80 p-4" side="top" align="start">
