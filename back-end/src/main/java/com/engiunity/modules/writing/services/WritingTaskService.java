@@ -145,10 +145,10 @@ public class WritingTaskService {
     }
 
     private void populateAttemptMetadata(Long userId, WritingTaskResponse response) {
-        List<WritingAttempt> attempts = attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, response.getId());
-        response.setAttemptCount(attempts.size());
+        Page<WritingAttempt> attemptsPage = attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, response.getId(), Pageable.unpaged());
+        response.setAttemptCount((int) attemptsPage.getTotalElements());
         
-        attempts.stream()
+        attemptsPage.getContent().stream()
                 .filter(a -> a.getStatus() == WritingAttemptStatus.NOT_STARTED || a.getStatus() == WritingAttemptStatus.IN_PROGRESS)
                 .findFirst()
                 .ifPresent(a -> response.setInProgressAttemptId(a.getId()));

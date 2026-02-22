@@ -17,6 +17,9 @@ import com.engiunity.modules.writing.services.WritingAttemptService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -95,11 +98,12 @@ public class WritingAttemptController {
      * Get all attempts for a specific task as summary DTOs.
      */
     @GetMapping("/task/{taskId}")
-    public ResponseEntity<ApiResponse<List<WritingAttemptSummary>>> getAttemptsByTaskId(
+    public ResponseEntity<ApiResponse<Page<WritingAttemptSummary>>> getAttemptsByTaskId(
             @PathVariable String taskId,
+            @PageableDefault(size = 3) Pageable pageable,
             @CurrentUser User currentUser) {
-        log.info("User {} requesting attempts for task {}", currentUser.getId(), taskId);
-        List<WritingAttemptSummary> attempts = writingAttemptService.getAttemptsByTaskId(currentUser.getId(), taskId);
+        log.info("User {} requesting attempts for task {} with pageable: {}", currentUser.getId(), taskId, pageable);
+        Page<WritingAttemptSummary> attempts = writingAttemptService.getAttemptsByTaskId(currentUser.getId(), taskId, pageable);
         return ResponseEntity.ok(ApiResponse.success("Attempts retrieved successfully", attempts));
     }
 

@@ -8,13 +8,17 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { WritingAttempt, WritingAttemptSummary } from "@/types/writing";
-import { PanelLeftOpen, PenLine } from "lucide-react";
+import { History, Loader2, PanelLeftOpen, PenLine } from "lucide-react";
 import { getStatusMeta, TaskAttemptItem } from "./TaskAttemptItem";
 
 interface TaskAttemptHistorySidebarProps {
   taskId: string;
   attempts: (WritingAttempt | WritingAttemptSummary)[] | undefined;
+  totalAttempts?: number;
   isLoading: boolean;
+  hasNextPage: boolean;
+  fetchNextPage: () => void;
+  isFetchingNextPage: boolean;
   isPreviewOpen: boolean;
   onTogglePreview: () => void;
   onStartPractice: () => void;
@@ -25,7 +29,11 @@ interface TaskAttemptHistorySidebarProps {
 export function TaskAttemptHistorySidebar({
   taskId,
   attempts,
+  totalAttempts = 0,
   isLoading,
+  hasNextPage,
+  fetchNextPage,
+  isFetchingNextPage,
   isPreviewOpen,
   onTogglePreview,
   onStartPractice,
@@ -55,11 +63,15 @@ export function TaskAttemptHistorySidebar({
               <PanelLeftOpen size={16} /> Xem lại đề bài
             </Button>
           )}
-          <h3 className="font-bold text-foreground truncate">Lịch sử làm bài</h3>
+
+        <div className="flex items-center gap-2 text-primary">
+          <History size={18} />
+          <h3 className="text-xl font-bold">Lịch sử làm bài</h3>
         </div>
-        {attempts && attempts.length > 0 && (
-          <Badge variant="secondary" rounded="full" className="font-bold px-2.5 h-6">
-            {attempts.length}
+        </div>
+        {totalAttempts > 0 && (
+          <Badge variant="secondary" rounded="full">
+            {totalAttempts}
           </Badge>
         )}
       </div>
@@ -81,14 +93,31 @@ export function TaskAttemptHistorySidebar({
                   key={attempt.id}
                   attempt={attempt}
                   taskId={taskId}
-                  index={sortedAttempts.length - index - 1}
-                  isLast={index === sortedAttempts.length - 1}
-                  lineColor={nextAttempt ? getStatusMeta(nextAttempt.status).line : undefined}
+                  index={totalAttempts - index - 1}
+                  isLast={index === sortedAttempts.length - 1 && !hasNextPage}
+                  lineColor={(nextAttempt || hasNextPage) ? 
+                    (nextAttempt ? getStatusMeta(nextAttempt.status).line : getStatusMeta(sortedAttempts[index].status).line) 
+                    : undefined}
                   onAction={onViewDetail}
                   isLoading={gradingId === attempt.id}
                 />
               );
             })}
+
+            {/* Load More Trigger */}
+            {hasNextPage && (
+              <div className="pt-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => fetchNextPage()}
+                  disabled={isFetchingNextPage}
+                  startIcon={isFetchingNextPage && <Loader2 size={14} className="animate-spin" /> }
+                >
+                  {isFetchingNextPage ? "Đang tải..." : "Xem thêm..."}
+                </Button>
+              </div>
+            )}
           </div>
         </ScrollArea>
       ) : (

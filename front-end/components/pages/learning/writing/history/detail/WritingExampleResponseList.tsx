@@ -25,7 +25,7 @@ export function WritingExampleResponseList({ responses }: WritingExampleResponse
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-primary px-1">
+      <div className="flex items-center gap-2 text-primary">
         <Sparkles size={18} className="fill-primary" />
         <h3 className="text-xl font-bold">Câu trả lời mẫu từ AI</h3>
       </div>

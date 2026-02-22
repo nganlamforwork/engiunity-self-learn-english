@@ -12,6 +12,9 @@ import com.engiunity.modules.writing.repositories.WritingAttemptRepository;
 import com.engiunity.modules.writing.repositories.WritingTaskRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -131,11 +134,12 @@ public class WritingAttemptService {
     /**
      * Get all attempts for a specific task and user as summary DTOs.
      */
-    public List<WritingAttemptSummary> getAttemptsByTaskId(Long userId, String taskId) {
-        List<WritingAttempt> attempts = attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, taskId);
-        return attempts.stream()
+    public Page<WritingAttemptSummary> getAttemptsByTaskId(Long userId, String taskId, Pageable pageable) {
+        Page<WritingAttempt> attempts = attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, taskId, pageable);
+        List<WritingAttemptSummary> summaries = attempts.stream()
                 .map(WritingAttemptSummary::fromEntity)
                 .collect(Collectors.toList());
+        return new PageImpl<>(summaries, pageable, attempts.getTotalElements());
     }
 
     /**

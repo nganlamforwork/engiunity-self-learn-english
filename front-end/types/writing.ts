@@ -96,6 +96,18 @@ export interface WritingTaskPageResponse {
   last: boolean;
 }
 
+/** Spring Page response for attempts (list) */
+export interface WritingAttemptPageResponse {
+  content: WritingAttemptSummary[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+  numberOfElements: number;
+  first: boolean;
+  last: boolean;
+}
+
 /** Writing Attempt Status */
 export type WritingAttemptStatus = "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "ABANDONED";
 

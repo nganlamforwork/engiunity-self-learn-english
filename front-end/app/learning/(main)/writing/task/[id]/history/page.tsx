@@ -37,8 +37,17 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
   const [showExampleDialog, setShowExampleDialog] = useState(false);
   
   const { data: task, isLoading: isTaskLoading } = useWritingTask(taskId);
-  const { data: attempts, isLoading: isAttemptsLoading } = useAttemptsByTask(taskId);
+  const { 
+    data: attemptsData, 
+    isLoading: isAttemptsLoading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage 
+  } = useAttemptsByTask(taskId);
   const { data: samples, isLoading: isSamplesLoading } = useWritingTaskSamples(taskId);
+
+  const attempts = attemptsData?.pages.flatMap(page => page.content) ?? [];
+  const totalAttempts = attemptsData?.pages[0]?.totalElements ?? 0;
 
   const [showPracticeMode, setShowPracticeMode] = useState(false);
   const [showResumeAlert, setShowResumeAlert] = useState(false);
@@ -49,7 +58,7 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
   const { mutate: gradeAttempt, variables: gradingId, isPending: isGrading } = useGradeWritingAttempt();
 
   const { data: activeTaskAttempt } = useActiveWritingAttempt(taskId);
-  const activeAttemptId = attempts?.find(a => a.status === "IN_PROGRESS" || a.status === "NOT_STARTED")?.id;
+  const activeAttemptId = attempts.find(a => a.status === "IN_PROGRESS" || a.status === "NOT_STARTED")?.id;
 
   const handleStartPractice = () => {
     if (activeAttemptId || activeTaskAttempt) {
@@ -147,7 +156,11 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
         <TaskAttemptHistorySidebar 
           taskId={taskId}
           attempts={attempts}
+          totalAttempts={totalAttempts}
           isLoading={isAttemptsLoading}
+          hasNextPage={hasNextPage}
+          fetchNextPage={fetchNextPage}
+          isFetchingNextPage={isFetchingNextPage}
           isPreviewOpen={isPreviewOpen}
           onTogglePreview={() => setIsPreviewOpen(true)}
           onStartPractice={handleStartPractice}

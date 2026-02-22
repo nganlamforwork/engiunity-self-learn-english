@@ -107,7 +107,7 @@ export function AttemptContentCard({
   return (
     <>
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-primary px-1">
+        <div className="flex items-center gap-2 text-primary">
           <Check size={20} />
           <h3 className="text-xl font-bold">Chi tiết chấm chữa bài viết</h3>
         </div>

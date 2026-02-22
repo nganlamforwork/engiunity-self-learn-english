@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api-client";
-import { CreateWritingExampleRequest, WritingAttempt, WritingAttemptStartRequest, WritingAttemptSubmitRequest } from "@/types/writing";
+import { CreateWritingExampleRequest, WritingAttempt, WritingAttemptPageResponse, WritingAttemptStartRequest, WritingAttemptSubmitRequest } from "@/types/writing";
 
 /**
  * Service for managing writing attempts (practice sessions).
@@ -48,11 +48,13 @@ class WritingAttemptService {
   }
 
   /**
-   * Get all attempts for a specific task.
+   * Get all attempts for a specific task with pagination.
    */
-  async getAttemptsByTaskId(taskId: string): Promise<WritingAttempt[]> {
-    const response = await apiClient.get(`${this.baseUrl}/task/${taskId}`);
-    return response.data?.data ?? [];
+  async getAttemptsByTaskId(taskId: string, page: number = 0, size: number = 3): Promise<WritingAttemptPageResponse> {
+    const response = await apiClient.get(`${this.baseUrl}/task/${taskId}`, {
+      params: { page, size }
+    });
+    return response.data?.data ?? { content: [], totalElements: 0, totalPages: 0, size, number: page };
   }
 
   /**

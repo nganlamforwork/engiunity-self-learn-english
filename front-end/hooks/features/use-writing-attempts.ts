@@ -2,7 +2,7 @@
 
 import { writingAttemptService } from "@/lib/services/writing-attempt-service";
 import { CreateWritingExampleRequest, WritingAttemptStartRequest, WritingAttemptSubmitRequest } from "@/types/writing";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { writingKeys } from "./use-writing-tasks";
 
@@ -136,12 +136,18 @@ export function useWritingAttempt(id: string | null) {
 }
 
 /**
- * Hook to fetch attempts history for a specific task.
+ * Hook to fetch attempts history for a specific task using infinite query.
+ * Page size defaults to 5.
  */
 export function useAttemptsByTask(taskId: string | null) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: attemptKeys.byTask(taskId ?? ""),
-    queryFn: () => writingAttemptService.getAttemptsByTaskId(taskId!),
+    queryFn: ({ pageParam = 0 }) => writingAttemptService.getAttemptsByTaskId(taskId!, pageParam as number, 3),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => {
+      if (lastPage.last) return undefined;
+      return lastPage.number + 1;
+    },
     enabled: !!taskId,
   });
 }

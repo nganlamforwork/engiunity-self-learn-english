@@ -20,7 +20,10 @@ export function TaskPreview({ task, onClose }: TaskPreviewProps) {
     <div className="flex flex-col h-full space-y-4">
       {/* Header */}
       <div className="flex justify-between items-center shrink-0">
-        <h3 className="font-bold text-foreground">Đề bài chi tiết</h3>
+        <div className="flex items-center gap-2 text-primary">
+          <BookOpen size={18} />
+          <h3 className="text-xl font-bold">Đề bài chi tiết</h3>
+        </div>
         <Button onClick={onClose} variant="ghost" size="sm">
           <PanelLeftClose size={16} /> Thu gọn
         </Button>
