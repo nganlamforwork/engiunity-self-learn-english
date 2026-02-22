@@ -70,7 +70,7 @@ export function WritingExampleResponseList({ responses }: WritingExampleResponse
               </div>
             </AccordionTrigger>
             <AccordionContent className="p-6 space-y-6 border-t">
-                <div className="text-base leading-relaxed whitespace-pre-wrap text-foreground italic">
+                <div className="text-base leading-relaxed whitespace-pre-wrap text-foreground italic text-justify">
                   {response.content}
                 </div>
 

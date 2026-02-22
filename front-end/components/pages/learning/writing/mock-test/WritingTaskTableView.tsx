@@ -25,6 +25,7 @@ import { getSubtypeLabel } from '@/lib/constants/writing-task-subtypes';
 import { WritingTaskResponse } from '@/types/writing';
 import { format } from 'date-fns';
 import { ArrowRight, Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { CreateManualDialog } from './creation/CreateManualDialog';
 import { PracticeModeDialog } from './PracticeModeDialog';
@@ -35,6 +36,7 @@ interface WritingTaskTableViewProps {
 }
 
 export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ tasks }) => {
+  const router = useRouter();
   const [editingTask, setEditingTask] = useState<WritingTaskResponse | null>(null);
   const [previewTask, setPreviewTask] = useState<WritingTaskResponse | null>(null);
   const [practiceTask, setPracticeTask] = useState<WritingTaskResponse | null>(null);
@@ -122,19 +124,34 @@ export const WritingTaskTableView: React.FC<WritingTaskTableViewProps> = ({ task
                       size="sm" 
                       onClick={() => handlePreview(task)}
                       startIcon={<Eye />}
-                      className="font-bold gap-2 hover:bg-muted rounded-xl"
+                      className="font-bold hover:bg-muted"
                     >
                       Xem trước
                     </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="font-bold gap-2 text-primary hover:bg-primary-subtle rounded-xl"
-                      onClick={() => handlePractice(task)}
-                      endIcon={<ArrowRight size={16} />}
-                    >
-                      Luyện tập
-                    </Button>
+                    
+                    {(task.attemptCount ?? 0) > 0 ? (
+                      <Button 
+                        variant="success" 
+                        mode="subtle"
+                        size="sm" 
+                        className="font-bold group/btn"
+                        onClick={() => router.push(`/learning/writing/task/${id}/history`)}
+                        endIcon={<ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform" />}
+                      >
+                        Lịch sử làm
+                      </Button>
+                    ) : (
+                      <Button 
+                        variant="brandPrimary"
+                        mode="subtle" 
+                        size="sm" 
+                        className="font-bold group/btn"
+                        onClick={() => handlePractice(task)}
+                        endIcon={<ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform" />}
+                      >
+                        Luyện tập
+                      </Button>
+                    )}
 
                     {source !== 'SYSTEM' && (
                       <DropdownMenu>
