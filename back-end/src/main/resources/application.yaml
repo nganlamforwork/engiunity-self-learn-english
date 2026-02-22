@@ -2,18 +2,18 @@ spring:
   application:
     name: enginuity
   datasource:
-    url: jdbc:mysql://localhost:3306/enginuity?createDatabaseIfNotExist=true
-    username: root
-    password: 21042003
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/enginuity?createDatabaseIfNotExist=true}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:21042003}
   data:
     mongodb:
       uri: ${MONGODB_URI}
       database: enginuity
   flyway:
     enabled: true
-    url: jdbc:mysql://localhost:3306/enginuity?createDatabaseIfNotExist=true
-    user: root
-    password: 21042003
+    url: ${SPRING_FLYWAY_URL:${spring.datasource.url}}
+    user: ${SPRING_FLYWAY_USER:${spring.datasource.username}}
+    password: ${SPRING_FLYWAY_PASSWORD:${spring.datasource.password}}
   mail:
     host: ${MAIL_HOST}
     port: ${MAIL_PORT}

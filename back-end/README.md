@@ -136,17 +136,20 @@ The application uses environment variables for configuration. You can set them i
 ### Example `.env` file:
 ```properties
 # Database
-MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/enginuity
+DB_NAME=enginuity
+DB_USER=root
+DB_PASSWORD=your_secure_password_here
+DB_EXTERNAL_PORT=3307
+DB_HOST=engiunity-mysql
+MONGODB_URI=mongodb://mongo:27017/enginuity
 
-# Auth
+# Auth & Security
 JWT_SECRET=your_very_long_random_jwt_secret
-GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+AI_ENCRYPTION_SECRET=12345678901234567890123456789012  # Must be 32 chars
+GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-# AI
-OPENAI_API_KEY=sk-your_openai_api_key
-
-# Frontend URL (for OAuth redirect)
+# Frontend URL
 FRONTEND_URL=http://localhost:3000
 
 # Email (Gmail)
@@ -154,18 +157,64 @@ MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
 MAIL_USERNAME=your-email@gmail.com
 MAIL_PASSWORD=your-app-password
+
+# Storage (Cloudflare R2)
+CLOUDFLARE_R2_ACCOUNT_ID=your_account_id
+CLOUDFLARE_R2_ACCESS_KEY_ID=your_access_key_id
+CLOUDFLARE_R2_SECRET_ACCESS_KEY=your_secret_access_key
+CLOUDFLARE_R2_BUCKET_NAME=your_bucket_name
+CLOUDFLARE_R2_PUBLIC_BASE_URL=https://pub-xxxx.r2.dev
 ```
 
 ---
 
 ## Running the App
 
+### Option A: Standard Maven Run (Manual)
 ```bash
-# Ensure Java 21+ is used
-export JAVA_HOME="/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home"
-
-# Run with Maven
+# Ensure Java 23+ is used
 mvn spring-boot:run
 ```
-
 The application will start on `localhost:8080`.
+
+### Option B: Docker Compose (Recommended)
+This is the fastest way to get the entire backend stack (App + MySQL + MongoDB) running without installing dependencies locally.
+
+#### 1. Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+
+#### 2. Environment Setup
+Create a `.env` file in the `back-end` root (copy from `.env.example`) and fill in your secrets:
+- `JWT_SECRET`
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`
+- `MAIL_USERNAME` / `MAIL_PASSWORD`
+- OpenAI / AI Model Keys
+
+#### 3. Start Services
+```bash
+# Build and start all containers in the background
+docker compose up -d
+```
+
+#### 4. Common Docker Commands
+- **View Logs**: `docker compose logs -f app`
+- **Rebuild after code changes**: `docker compose up -d --build`
+- **Stop services**: `docker compose down`
+- **Reset Everything (Warning: Deletes Database Data)**: `docker compose down -v`
+
+#### 5. Accessing Services
+- **Backend API**: [http://localhost:8080](http://localhost:8080)
+- **Swagger UI**: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+- **MySQL (External Port)**: `localhost:3307` (User: `root`, Pass: `21042003`)
+#### 7. Manual vs Docker: Port & Host Comparison
+
+| Context | Manual (Maven) | Docker Compose |
+| :--- | :--- | :--- |
+| **App Port** | `8080` | `8080` |
+| **MySQL Port** | `3306` | **`3307`** (Host machine) / `3306` (Internal) |
+| **DB Hostname** | `localhost` | **`engiunity-mysql`** (Service Name) |
+| **Mongo Hostname** | `localhost` | **`mongo`** (Service Name) |
+
+> **Crucial Rule**: 
+> - If you access MySQL from **TablePlus/Navigator**, use `localhost:3307`.
+> - If the **Spring Boot App (in Docker)** connects to MySQL, it uses `engiunity-mysql:3306`.
