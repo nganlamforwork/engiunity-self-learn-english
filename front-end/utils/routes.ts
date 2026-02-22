@@ -4,27 +4,23 @@ export const routes = {
   pages: {
     landingPage: {
       home: {
-        value: "/",
+        value: "/#",
         title: "Trang chủ",
       },
       about: {
         value: "/about",
         title: "Về chúng tôi",
       },
-      howToUse: {
-        value: "/how-to-use",
-        title: "Cách sử dụng",
+      features: {
+        value: "#features",
+        title: "Tính năng",
       },
-      demo: {
-        value: "/demo",
-        title: "Xem demo",
-      },
-      reviews: {
-        value: "/reviews",
-        title: "Đánh giá",
+      howItWorks: {
+        value: "#how-it-works",
+        title: "Cách hoạt động",
       },
       pricing: {
-        value: "/pricing",
+        value: "#pricing",
         title: "Chi phí",
       },
     },

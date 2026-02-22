@@ -47,22 +47,6 @@ const Header = () => {
       <div className="w-full">
         <div className="flex items-center justify-end">
           <div className="flex items-center gap-2">
-            <Select defaultValue="Vietnamese">
-              <SelectTrigger className="w-[80px] md:w-[100px] border-none shadow-none focus:ring-0">
-                <SelectValue placeholder="VIE" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Ngôn ngữ</SelectLabel>
-                  <SelectItem value="Vietnamese">
-                    <span className="mr-2">🇻🇳</span> VIE
-                  </SelectItem>
-                  <SelectItem value="English">
-                    <span className="mr-2">🇬🇧</span> ENG
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -2,28 +2,20 @@
 
 import { Button } from "@/components/ui/button";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectLabel,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { useLogout } from "@/hooks/features/use-auth-mutations";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth-store";
 import { routes } from "@/utils/routes";
 import { Bell, GraduationCap, LayoutDashboard, LogOut, Moon, Settings, Sun, User } from "lucide-react";
 import { useTheme } from "next-themes";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -67,9 +59,12 @@ const Header = () => {
           <div>
             <Link
               href="/"
-              className="font-black text-md text-primary hover:scale-105 transition-transform inline-block"
+              className="font-bold text-xl text-primary hover:scale-105 transition-transform flex items-center gap-2 group"
             >
-              Engiunity
+              <div className="relative h-8 w-8 transition-transform duration-300 group-hover:rotate-12">
+                 <Image src="/Engiunity.svg" alt="Engiunity Logo" fill className="object-contain" />
+              </div>
+              <span>Engiunity</span>
             </Link>
           </div>
           
@@ -82,22 +77,6 @@ const Header = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <Select defaultValue="Vietnamese">
-              <SelectTrigger className="w-[80px] md:w-[100px] border-none shadow-none focus:ring-0 bg-transparent">
-                <SelectValue placeholder="VIE" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Ngôn ngữ</SelectLabel>
-                  <SelectItem value="Vietnamese">
-                    <span className="mr-2">🇻🇳</span> VIE
-                  </SelectItem>
-                  <SelectItem value="English">
-                    <span className="mr-2">🇬🇧</span> ENG
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -129,7 +108,7 @@ const Header = () => {
               <>
                 <Button variant="ghost" size="icon" className="rounded-full relative hidden sm:inline-flex">
                   <Bell className="h-[1.2rem] w-[1.2rem]" />
-                  <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-500 border-2 border-background"></span>
+                  <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-destructive border-2 border-background"></span>
                 </Button>
                 
                 <DropdownMenu>
@@ -159,7 +138,7 @@ const Header = () => {
                     </DropdownMenuItem>
                     {(user?.role === "ADMIN" || user?.role === "SUPERADMIN") && (
                       <DropdownMenuItem asChild>
-                        <Link href="/admin" className="cursor-pointer text-blue-600 focus:text-blue-600">
+                        <Link href="/admin" className="cursor-pointer text-info focus:text-info">
                           <LayoutDashboard className="mr-2 h-4 w-4" />
                           <span>Admin Dashboard</span>
                         </Link>

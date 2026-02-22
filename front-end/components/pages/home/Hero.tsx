@@ -1,19 +1,18 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/auth-store";
 import {
   ArrowRight,
-  CheckCircle,
   BarChart,
   BookOpen,
+  CheckCircle,
   Headphones,
   PenTool,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/store/auth-store";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 export function Hero() {
   const { isAuthenticated } = useAuthStore();
@@ -28,25 +27,25 @@ export function Hero() {
     {
       name: "Đọc",
       icon: <BookOpen className="h-5 w-5" />,
-      color: "bg-blue-500",
+      color: "bg-info",
       score: 7.5,
     },
     {
       name: "Nghe",
       icon: <Headphones className="h-5 w-5" />,
-      color: "bg-green-500",
+      color: "bg-success",
       score: 8.0,
     },
     {
       name: "Viết",
       icon: <PenTool className="h-5 w-5" />,
-      color: "bg-purple-500",
+      color: "bg-purple",
       score: 7.0,
     },
     {
       name: "Nói",
       icon: <BarChart className="h-5 w-5" />,
-      color: "bg-amber-500",
+      color: "bg-orange",
       score: 7.5,
     },
   ];
@@ -96,16 +95,16 @@ export function Hero() {
     >
       {/* Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-primary-50/50 to-background"></div>
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-primary/5 to-background"></div>
         <div
-          className="absolute top-20 left-10 w-72 h-72 bg-primary-300/20 rounded-full blur-3xl"
+          className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-3xl"
           style={{ transform: calculateTransform(-15) }}
         ></div>
         <div
-          className="absolute bottom-20 right-10 w-96 h-96 bg-primary-400/10 rounded-full blur-3xl"
+          className="absolute bottom-20 right-10 w-96 h-96 bg-primary/10 rounded-full blur-3xl"
           style={{ transform: calculateTransform(-10) }}
         ></div>
-        <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-primary-200/30 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-primary/30 rounded-full blur-3xl"></div>
       </div>
 
       <div className="container px-4 md:px-6 relative z-10 mx-auto">
@@ -118,15 +117,15 @@ export function Hero() {
                 : "-translate-x-20 opacity-0",
             )}
           >
-            <div className="inline-flex items-center rounded-full px-3 py-1 text-sm text-primary-700 backdrop-blur-sm">
-              <span className="flex h-2 w-2 rounded-full bg-primary-500 mr-2"></span>
+            <div className="inline-flex w-fit items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm text-primary font-medium backdrop-blur-sm">
+              <span className="flex h-2 w-2 rounded-full bg-primary mr-2"></span>
               Tự học tiếng Anh với AI
             </div>
 
             <div className="space-y-4">
-              <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
+              <h1 className="text-4xl font-bold sm:text-5xl xl:text-6xl/none">
                 Học tiếng Anh theo cách của bạn với{" "}
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary-500 to-primary-700">
+                <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60">
                   Engiunity
                 </span>
               </h1>
@@ -140,46 +139,29 @@ export function Hero() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
-              <Button size="lg" className="group relative overflow-hidden" asChild>
-                <Link href={mounted && isAuthenticated ? "/learning/overview" : "/log-in"}>
-                  <span className="absolute inset-0 w-full h-full bg-gradient-shine bg-[length:200%_100%] animate-background-shine opacity-0 group-hover:opacity-100 transition-opacity"></span>
-                  <span className="relative z-10 flex items-center gap-1">
-                    {mounted && isAuthenticated ? "Vào trang học" : "Bắt đầu ngay"}
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </span>
-                </Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="transition-all duration-300 hover:bg-primary-50 border-primary-200"
-                asChild
+              <Link
+                href={mounted && isAuthenticated ? "/learning/overview" : "/log-in"}
+                className="w-full sm:w-auto"
               >
-                <Link href="/about">Tìm hiểu thêm</Link>
-              </Button>
-            </div>
-
-            <div className="flex items-center gap-4 pt-4">
-              <div className="flex -space-x-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <div
-                    key={i}
-                    className="h-8 w-8 rounded-full border-2 border-background overflow-hidden"
-                  >
-                    <Image
-                      src={`https://i.pravatar.cc/64?img=${i + 10}`}
-                      width={32}
-                      height={32}
-                      alt={`User ${i}`}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">Hơn 2.000</span>{" "}
-                người đang cải thiện tiếng Anh nhờ AI
-              </div>
+                <Button
+                  size="lg"
+                  className="w-full group"
+                  endIcon={
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 text-primary-foreground" />
+                  }
+                >
+                  {mounted && isAuthenticated ? "Vào trang học" : "Bắt đầu ngay"}
+                </Button>
+              </Link>
+              <Link href="/about" className="w-full sm:w-auto">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full"
+                >
+                  Tìm hiểu thêm
+                </Button>
+              </Link>
             </div>
           </div>
 
@@ -212,11 +194,26 @@ export function Hero() {
 
                     {/* Animated progress circles for each skill */}
                     {skills.map((skill, index) => {
-                      const normalizedScore = (skill.score / 9) * 100;
+                      const scoreFraction = skill.score / 9;
                       const circumference = 2 * Math.PI * 45;
-                      const offset =
-                        circumference - (normalizedScore / 100) * circumference;
-                      const rotation = index * 90;
+                      const segmentLength = circumference / 4;
+                      // Subtract a small amount (e.g., 4 units) for gap between segments
+                      const gap = 4;
+                      const maxViewableLength = segmentLength - gap;
+                      const progressLength = scoreFraction * maxViewableLength;
+                      
+                      // rotation: -90 starts at top (12 o'clock)
+                      const rotation = -90 + index * 90 + (gap / 2 / circumference) * 360;
+
+                      const getStrokeColor = (variant: string) => {
+                        const colors = {
+                          info: "hsl(var(--info))",
+                          success: "hsl(var(--success))",
+                          purple: "hsl(var(--purple))",
+                          orange: "hsl(var(--orange))",
+                        };
+                        return colors[variant as keyof typeof colors] || "hsl(var(--primary))";
+                      };
 
                       return (
                         <circle
@@ -225,16 +222,16 @@ export function Hero() {
                           cy="50"
                           r="45"
                           fill="none"
-                          stroke={skill.color.replace("bg-", "var(--")}
+                          stroke={getStrokeColor(skill.color.replace("bg-", ""))}
                           strokeWidth="8"
-                          strokeDasharray={circumference}
-                          strokeDashoffset={isVisible ? offset : circumference}
+                          strokeDasharray={`${progressLength} ${circumference}`}
+                          strokeDashoffset={0}
                           strokeLinecap="round"
                           style={{
-                            transition: "stroke-dashoffset 1.5s ease-in-out",
+                            transition: "stroke-dasharray 1.5s ease-in-out",
                             transformOrigin: "center",
                             transform: `rotate(${rotation}deg)`,
-                            opacity: activeSkill === index ? 1 : 0.3,
+                            opacity: activeSkill === index ? 1 : 0.4,
                           }}
                         />
                       );
@@ -243,7 +240,7 @@ export function Hero() {
                     {/* Center content */}
                     <foreignObject x="25" y="25" width="50" height="50">
                       <div className="h-full w-full flex flex-col items-center justify-center bg-card rounded-full shadow-inner border border-border">
-                        <span className="text-2xl font-bold text-primary-600">
+                        <span className="text-2xl font-bold text-primary">
                           7.5
                         </span>
                       </div>
@@ -273,7 +270,7 @@ export function Hero() {
                             skill.color
                           } text-white rounded-full w-10 h-10 flex items-center justify-center ${
                             activeSkill === index
-                              ? "ring-4 ring-primary-100"
+                              ? "ring-4 ring-primary/20"
                               : ""
                           }`}
                         >
@@ -314,7 +311,7 @@ export function Hero() {
 
                   <div className="mt-3 text-xs flex justify-between">
                     <span>Xuất phát: 5.5</span>
-                    <span className="font-medium text-primary-600">
+                    <span className="font-medium text-primary">
                       +{(skills[activeSkill].score - 5.5).toFixed(1)} cải thiện
                     </span>
                   </div>
@@ -323,76 +320,76 @@ export function Hero() {
 
               {/* Floating UI elements */}
               <div
-                className="absolute top-10 -left-10 bg-card rounded-lg shadow-lg border border-border p-3 animate-float z-10"
+                className="absolute top-4 -left-6 md:-left-12 bg-card rounded-lg shadow-lg border border-border p-2.5 animate-float z-20 hidden sm:block"
                 style={{
-                  animationDelay: "0s",
+                  animationDelay: "0.0s",
                   transform: calculateTransform(-25),
                 }}
               >
                 <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center">
-                    <span className="text-primary-700 text-sm font-bold">
+                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                    <span className="text-primary text-xs font-bold">
                       A+
                     </span>
                   </div>
-                  <div className="text-xs">
-                    <p className="font-medium">Điểm Viết</p>
-                    <p className="text-primary-600 font-bold">7.5/9.0</p>
+                  <div className="text-sm leading-tight">
+                    <p className="font-medium text-foreground">Điểm Viết</p>
+                    <p className="text-primary font-bold">7.5/9.0</p>
                   </div>
                 </div>
               </div>
 
               <div
-                className="absolute -bottom-10 -left-10 bg-card rounded-lg shadow-lg border border-border p-3 animate-float z-10"
+                className="absolute bottom-48 -right-2 md:-right-12 bg-card rounded-lg shadow-lg border border-border p-2.5 animate-float z-20 hidden sm:block"
                 style={{
                   animationDelay: "1.5s",
                   transform: calculateTransform(-15),
                 }}
               >
                 <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center">
-                    <span className="text-primary-700 text-sm font-bold">
+                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                    <span className="text-primary text-xs font-bold">
                       🎯
                     </span>
                   </div>
-                  <div className="text-xs">
-                    <p className="font-medium">Độ chính xác Nói</p>
-                    <p className="text-primary-600 font-bold">92%</p>
+                  <div className="text-sm leading-tight">
+                    <p className="font-medium text-foreground">Độ chính xác Nói</p>
+                    <p className="text-primary font-bold">92%</p>
                   </div>
                 </div>
               </div>
 
-              {/* New floating element */}
+              {/* Goal badge repositioned */}
               <div
-                className="absolute top-1/2 -right-12 bg-card rounded-lg shadow-lg border border-border p-3 animate-float z-10"
+                className="absolute top-16 -right-6 md:-right-12 bg-card rounded-lg shadow-lg border border-border p-2.5 animate-float z-20"
                 style={{
                   animationDelay: "2.5s",
                   transform: calculateTransform(-20),
                 }}
               >
                 <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-full bg-green-100 dark:bg-green-950 flex items-center justify-center">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
+                  <div className="h-7 w-7 rounded-full bg-success/10 flex items-center justify-center">
+                    <CheckCircle className="h-3.5 w-3.5 text-success" />
                   </div>
-                  <div className="text-xs">
-                    <p className="font-medium">Đạt mục tiêu</p>
-                    <p className="text-green-600 font-bold">Trong 8 tuần</p>
+                  <div className="text-sm">
+                    <p className="font-medium text-foreground">Đạt mục tiêu</p>
+                    <p className="text-success font-bold">Trong 8 tuần</p>
                   </div>
                 </div>
               </div>
 
-              {/* Decorative elements */}
+              {/* Decorative elements repositioned and hidden on small screens */}
               <div
-                className="absolute -top-6 -left-6 w-12 h-12 rounded-full border border-primary-200 animate-bounce-subtle"
+                className="absolute -top-10 right-10 w-12 h-12 rounded-full border border-primary/10 animate-bounce-subtle hidden lg:block"
                 style={{
                   animationDelay: "0.5s",
                   transform: calculateTransform(-5),
                 }}
               ></div>
               <div
-                className="absolute -bottom-4 -right-4 w-8 h-8 rounded-full bg-primary-100 animate-bounce-subtle"
+                className="absolute top-1/2 -left-20 w-8 h-8 rounded-full bg-primary/5 animate-bounce-subtle hidden lg:block"
                 style={{
-                  animationDelay: "1s",
+                  animationDelay: "1.2s",
                   transform: calculateTransform(-8),
                 }}
               ></div>

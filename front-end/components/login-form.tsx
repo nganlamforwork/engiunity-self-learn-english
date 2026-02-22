@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthThumbnail } from "@/components/auth-thumbnail";
 import { Button } from "@/components/ui/button";
 import {
   CardContent,
@@ -7,6 +8,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Form,
   FormControl,
@@ -20,7 +27,8 @@ import { SignInSchema } from "@/form-schemas/SignInSchema";
 import { useLogin } from "@/hooks/features/use-auth-mutations";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Image from "next/image";
+import { ArrowLeft, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -32,6 +40,7 @@ export function LoginForm({
   ...props
 }: React.ComponentPropsWithoutRef<"div">) {
   const router = useRouter();
+  const { setTheme } = useTheme();
   const { mutate: login, isPending: isLoading } = useLogin();
 
   useEffect(() => {
@@ -39,7 +48,6 @@ export function LoginForm({
       if (event.origin !== window.location.origin) return;
       
       if (event.data?.type === "OAUTH_SUCCESS") {
-        // The callback page already updated the store, so we just need to redirect
         router.push("/learning/overview");
       }
     };
@@ -66,50 +74,65 @@ export function LoginForm({
 
   return (
     <div
-      className={cn("grid grid-cols-1 md:grid-cols-2 gap-0 h-screen", className)}
+      className={cn("grid grid-cols-1 md:grid-cols-2 gap-0 h-screen overflow-hidden bg-background", className)}
       {...props}
     >
-      {/* Left column with background image and logo */}
-      <div className="relative hidden md:block w-full h-full overflow-hidden">
-        <Image
-          src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2071&auto=format&fit=crop"
-          alt="Learning English"
-          fill
-          className="object-cover transition-transform duration-1000 hover:scale-105"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-12 text-white">
-          <h1 className="text-4xl font-bold mb-4">Engiunity</h1>
-          <p className="text-lg opacity-90 max-w-md">
-            Học tiếng Anh thông minh với AI. Bắt đầu hành trình của bạn ngay hôm nay.
-          </p>
-        </div>
-      </div>
+      <AuthThumbnail 
+        subtitle="Hệ thống học tập AI"
+        description="Hệ sinh thái học tập thông minh, cá nhân hóa lộ trình qua từng đoạn hội thoại."
+        tags={["#SmartLearning", "#AIPowered", "#FreeForever"]}
+      />
 
       {/* Right column with login form */}
-      <div className="flex flex-col justify-center items-center bg-background p-6 md:p-12">
-        <div className="w-full max-w-md flex flex-col gap-6">
-          <CardHeader className="p-0">
-            <CardTitle className="text-3xl font-bold tracking-tight">Chào mừng trở lại</CardTitle>
+      <div className="relative flex flex-col items-center bg-background p-6 md:p-12 overflow-y-auto">
+        {/* Header with Back Button and Theme Toggle */}
+        <div className="absolute top-8 left-0 right-0 px-8 flex items-center justify-between w-full">
+          <Link 
+            href="/"
+            className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors group"
+          >
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+            <span>Quay lại trang chủ</span>
+          </Link>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="rounded-full">
+                <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                <span className="sr-only">Thay đổi giao diện</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setTheme("light")}>Sáng</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTheme("dark")}>Tối</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTheme("system")}>Hệ thống</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="w-full max-w-md my-auto flex flex-col gap-8">
+          <CardHeader className="p-0 space-y-2">
+            <CardTitle className="text-4xl font-bold tracking-tight">Chào mừng trở lại</CardTitle>
             <CardDescription className="text-base">
-              Nhập thông tin cá nhân của bạn để đăng nhập vào hệ thống.
+              Nhập thông tin cá nhân để bắt đầu buổi học cùng Engiunity.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
                   control={form.control} required
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium">Email</FormLabel>
+                      <FormLabel className="text-sm font-semibold mb-2 block">Email</FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="name@example.com" 
                           {...field} 
                           type="email" 
-                          className="h-11 px-4 border-input dark:border-border/40 focus:border-primary transition-all transition-colors"
+                          className="h-12 px-4 border-input dark:border-border/40 focus:ring-2 focus:ring-primary/20 transition-all"
                           disabled={isLoading}
                         />
                       </FormControl>
@@ -122,11 +145,11 @@ export function LoginForm({
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <div className="flex items-center justify-between">
-                        <FormLabel className="text-sm font-medium">Mật khẩu</FormLabel>
+                      <div className="flex items-center justify-between mb-2">
+                        <FormLabel className="text-sm font-semibold block">Mật khẩu</FormLabel>
                         <Link 
                           href="/forgot-password" 
-                          className="text-xs text-primary hover:underline"
+                          className="text-xs text-primary hover:underline font-medium"
                         >
                           Quên mật khẩu?
                         </Link>
@@ -136,7 +159,7 @@ export function LoginForm({
                           placeholder="••••••••" 
                           {...field} 
                           type="password" 
-                          className="h-11 px-4 border-input dark:border-border/40 focus:border-primary transition-all transition-colors"
+                          className="h-12 px-4 border-input dark:border-border/40 focus:ring-2 focus:ring-primary/20 transition-all"
                           disabled={isLoading}
                         />
                       </FormControl>
@@ -146,7 +169,7 @@ export function LoginForm({
                 />
                 <Button 
                   type="submit" 
-                  className="w-full h-11 text-base font-semibold transition-all hover:scale-[1.01]" 
+                  className="w-full h-12 text-base font-bold transition-all active:scale-[0.98] shadow-lg shadow-primary/20" 
                   isLoading={isLoading}
                   disabled={isLoading}
                 >
@@ -157,8 +180,8 @@ export function LoginForm({
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t border-border/60 dark:border-border/40" />
                   </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">
+                  <div className="relative flex justify-center text-sm uppercase font-semibold">
+                    <span className="bg-card px-4 text-muted-foreground leading-none">
                       Hoặc tiếp tục với
                     </span>
                   </div>
@@ -166,7 +189,7 @@ export function LoginForm({
 
                 <Button 
                   variant="outline" 
-                  className="w-full h-11 hover:bg-accent transition-all dark:border-border/40"
+                  className="w-full h-12 hover:bg-accent border-border/40 font-semibold transition-all"
                   type="button"
                   disabled={isLoading}
                   onClick={() => {
@@ -174,7 +197,7 @@ export function LoginForm({
                     window.open(`${backendUrl}/oauth2/authorization/google`, "_blank");
                   }}
                 >
-                  <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+                  <svg className="mr-3 h-5 w-5" viewBox="0 0 24 24">
                     <path
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                       fill="#4285F4"
@@ -192,16 +215,16 @@ export function LoginForm({
                       fill="#EA4335"
                     />
                   </svg>
-                  Google
+                  <span>Google</span>
                 </Button>
               </form>
             </Form>
           </CardContent>
-          <div className="text-center text-sm text-muted-foreground">
-            Chưa có tài khoản?{" "}
+          <div className="text-center text-sm">
+            <span className="text-muted-foreground mr-1">Chưa có tài khoản?</span>
             <Link
               href="/sign-up"
-              className="font-bold text-primary hover:underline underline-offset-4"
+              className="font-bold text-primary hover:text-primary/80 transition-colors"
             >
               Đăng ký ngay
             </Link>

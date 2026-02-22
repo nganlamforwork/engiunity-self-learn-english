@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInView } from "framer-motion";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 
 export function TestimonialsSlider() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -111,14 +111,14 @@ export function TestimonialsSlider() {
     <section
       id="testimonials"
       ref={sectionRef}
-      className="w-full py-20 md:py-28 lg:py-32 overflow-hidden relative flex justify-center"
+      className="w-full py-4 md:py-8 lg:py-10 overflow-hidden relative flex justify-center"
     >
       {/* Background with gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-primary-50/30 to-background"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-background via-primary/5 to-background"></div>
 
       {/* Decorative elements */}
-      <div className="absolute top-1/3 right-10 w-72 h-72 bg-primary-100/40 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-1/3 left-10 w-80 h-80 bg-primary-200/30 rounded-full blur-3xl"></div>
+      <div className="absolute top-1/3 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl"></div>
+      <div className="absolute bottom-1/3 left-10 w-80 h-80 bg-primary/20 rounded-full blur-3xl"></div>
 
       <div className="container px-4 md:px-6 relative z-10">
         <div
@@ -129,11 +129,11 @@ export function TestimonialsSlider() {
             transition: "all 0.7s ease-out",
           }}
         >
-          <div className="inline-flex items-center rounded-full border border-primary-200 bg-primary-50/50 px-3 py-1 text-sm text-primary-700 backdrop-blur-sm">
-            <span className="flex h-2 w-2 rounded-full bg-primary-500 mr-2"></span>
+          <div className="inline-flex w-fit items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm text-primary font-medium backdrop-blur-sm">
+            <span className="flex h-2 w-2 rounded-full bg-primary mr-2"></span>
             Câu chuyện thành công
           </div>
-          <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
+          <h2 className="text-3xl font-bold sm:text-5xl">
             Học viên nói gì về chúng tôi
           </h2>
           <p className="text-muted-foreground md:text-xl/relaxed">
@@ -159,7 +159,7 @@ export function TestimonialsSlider() {
               {getVisibleTestimonials().map((testimonial, index) => (
                 <div
                   key={index}
-                  className="group flex flex-col justify-between rounded-xl border border-border bg-card p-6 shadow-sm h-full transition-all duration-300 hover:shadow-lg hover:border-primary-300"
+                  className="group flex flex-col justify-between rounded-xl border border-border bg-card p-6 shadow-sm h-full transition-all duration-300 hover:shadow-lg hover:border-primary"
                 >
                   {/* Stars */}
                   <div className="flex mb-3">
@@ -181,8 +181,8 @@ export function TestimonialsSlider() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-4 pt-4 mt-4 border-t border-primary-50">
-                    <div className="rounded-full bg-primary-100 p-1 overflow-hidden">
+                  <div className="flex items-center gap-4 pt-4 mt-4 border-t border-primary/10">
+                    <div className="rounded-full bg-primary/10 p-1 overflow-hidden">
                       <Image
                         src="https://i.pravatar.cc/80?img=33"
                         width={40}
@@ -193,7 +193,7 @@ export function TestimonialsSlider() {
                     </div>
                     <div>
                       <p className="text-sm font-medium">{testimonial.name}</p>
-                      <p className="text-xs text-primary-600 font-medium">
+                      <p className="text-xs text-primary font-medium">
                         {testimonial.title}
                       </p>
                     </div>
@@ -202,7 +202,7 @@ export function TestimonialsSlider() {
                   {/* Decorative elements */}
                   <div className="absolute top-0 right-0 w-20 h-20 opacity-10 overflow-hidden">
                     <div className="rotate-45 transform origin-top-left">
-                      <div className="h-10 w-40 bg-primary-500 -translate-x-20"></div>
+                      <div className="h-10 w-40 bg-primary -translate-x-20"></div>
                     </div>
                   </div>
                 </div>
@@ -213,7 +213,7 @@ export function TestimonialsSlider() {
           <Button
             variant="outline"
             size="icon"
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full bg-card border border-border shadow-md md:-translate-x-0 z-10 hover:bg-primary-50 hover:text-primary-600"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full bg-card border border-border shadow-md md:-translate-x-0 z-10 hover:bg-primary/10 hover:text-primary"
             onClick={prevSlide}
             aria-label="Đánh giá trước"
           >
@@ -223,7 +223,7 @@ export function TestimonialsSlider() {
           <Button
             variant="outline"
             size="icon"
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 rounded-full bg-card border border-border shadow-md md:translate-x-0 z-10 hover:bg-primary-50 hover:text-primary-600"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 rounded-full bg-card border border-border shadow-md md:translate-x-0 z-10 hover:bg-primary/10 hover:text-primary"
             onClick={nextSlide}
             aria-label="Đánh giá sau"
           >
@@ -236,8 +236,8 @@ export function TestimonialsSlider() {
                 key={index}
                 className={`h-2 w-2 rounded-full transition-all duration-300 ${
                   index === currentIndex
-                    ? "w-8 bg-primary-500"
-                    : "bg-primary-200"
+                    ? "w-8 bg-primary"
+                    : "bg-primary/20"
                 }`}
                 onClick={() => {
                   setDirection(index > currentIndex ? "right" : "left");

@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef } from "react";
-import Link from "next/link";
-import { useInView } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useInView } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { useRef } from "react";
 
 export function Cta() {
   const ref = useRef(null);
@@ -14,7 +14,7 @@ export function Cta() {
   return (
     <section
       ref={ref}
-      className="w-full py-20 md:py-28 lg:py-32 overflow-hidden relative flex justify-center"
+      className="w-full py-4 md:py-8 lg:py-10 overflow-hidden relative flex justify-center"
       style={{
         transform: isInView ? "translateY(0)" : "translateY(50px)",
         opacity: isInView ? 1 : 0,
@@ -22,7 +22,7 @@ export function Cta() {
       }}
     >
       {/* Background with gradient */}
-      <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary-900"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/80 to-primary/60"></div>
 
       {/* Decorative elements */}
       <div className="absolute inset-0 overflow-hidden">
@@ -50,12 +50,12 @@ export function Cta() {
 
       <div className="container px-4 md:px-6 relative z-10">
         <div className="flex flex-col items-center justify-center space-y-6 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm text-white backdrop-blur-sm">
+          <div className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm text-white font-medium backdrop-blur-sm">
             <span className="flex h-2 w-2 rounded-full bg-white mr-2"></span>
             Sẵn sàng cải thiện?
           </div>
 
-          <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl text-white">
+          <h2 className="text-3xl font-bold sm:text-4xl md:text-5xl text-white">
             Sẵn sàng cải thiện tiếng Anh?
           </h2>
 
@@ -80,7 +80,7 @@ export function Cta() {
               />
               <Button
                 type="submit"
-                className="w-full h-12 bg-white text-primary-700 hover:bg-white/90 transition-all duration-300 group"
+                className="w-full h-12 bg-white text-primary hover:bg-white/90 transition-all duration-300 group font-bold"
               >
                 <span className="flex items-center gap-1">
                   Bắt đầu miễn phí

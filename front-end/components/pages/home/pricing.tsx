@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef } from "react";
-import Link from "next/link";
-import { useInView } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, KeyRound, ArrowRight } from "lucide-react";
+import { useInView } from "framer-motion";
+import { ArrowRight, CheckCircle, KeyRound } from "lucide-react";
+import Link from "next/link";
+import { useRef } from "react";
 
 export function Pricing() {
   const ref = useRef(null);
@@ -12,7 +12,7 @@ export function Pricing() {
 
   const features = [
     "Ứng dụng hoàn toàn miễn phí",
-    "Làm chủ từ vựng (CAM), chấm bài viết, luyện nói — đầy đủ tính năng",
+    "Làm chủ từ vựng (CAM), chấm bài viết, luyện nói (Text-Mode) — đầy đủ tính năng",
     "Bạn cung cấp Google AI API key của mình → tự kiểm soát chi phí AI",
     "API key được mã hóa, lưu trữ an toàn; không thu phí dịch vụ",
   ];
@@ -20,27 +20,27 @@ export function Pricing() {
   return (
     <section
       id="pricing"
-      className="w-full py-20 md:py-28 lg:py-32 bg-background overflow-hidden relative flex justify-center"
+      className="w-full py-4 md:py-8 lg:py-10 bg-background overflow-hidden relative flex justify-center"
     >
       {/* Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-20 left-0 w-96 h-96 bg-primary-50/30 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 right-0 w-80 h-80 bg-primary-100/20 rounded-full blur-3xl"></div>
+        <div className="absolute top-20 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 right-0 w-80 h-80 bg-primary/10 rounded-full blur-3xl"></div>
       </div>
 
       <div className="container px-4 md:px-6 relative z-10">
         <div className="flex flex-col items-center justify-center space-y-4 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center rounded-full border border-primary-200 bg-primary-50/50 px-3 py-1 text-sm text-primary-700 backdrop-blur-sm">
-            <span className="flex h-2 w-2 rounded-full bg-primary-500 mr-2"></span>
+          <div className="inline-flex w-fit items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-sm text-primary font-medium backdrop-blur-sm">
+            <span className="flex h-2 w-2 rounded-full bg-primary mr-2"></span>
             Miễn phí — Mang theo API key của bạn
           </div>
-          <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
+          <h2 className="text-3xl font-bold sm:text-5xl">
             Ứng dụng miễn phí, bạn chỉ cần API key
           </h2>
           <p className="text-muted-foreground md:text-xl/relaxed">
             Engiunity không thu phí. Để dùng các tính năng AI (từ vựng, chấm bài
-            viết, luyện nói), bạn cung cấp Google AI API key của mình — bạn tự
-            kiểm soát chi phí.
+            viết, luyện Speaking giả lập), bạn cung cấp Google AI API key của
+            mình — bạn tự kiểm soát chi phí.
           </p>
         </div>
 
@@ -55,8 +55,8 @@ export function Pricing() {
         >
           <div className="rounded-xl border border-border bg-card p-8 shadow-sm transition-all duration-500 hover:shadow-xl">
             <div className="flex items-center gap-3 mb-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
-                <KeyRound className="h-6 w-6 text-primary-600" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                <KeyRound className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <h3 className="text-2xl font-bold">Miễn phí</h3>
@@ -69,8 +69,8 @@ export function Pricing() {
             <ul className="space-y-4 mb-8">
               {features.map((feature, index) => (
                 <li key={index} className="flex items-start gap-3">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-100 mt-0.5">
-                    <CheckCircle className="h-3.5 w-3.5 text-primary-600" />
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 mt-0.5">
+                    <CheckCircle className="h-3.5 w-3.5 text-primary" />
                   </div>
                   <span>{feature}</span>
                 </li>
@@ -83,7 +83,7 @@ export function Pricing() {
                 href="https://aistudio.google.com/apikey"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary-600 hover:underline font-medium"
+                className="text-primary hover:underline font-semibold"
               >
                 Google AI Studio
               </a>
