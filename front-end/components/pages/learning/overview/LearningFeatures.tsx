@@ -63,7 +63,7 @@ const LearningFeatures = () => {
       description: "Xem lại tiến trình và bài làm cũ",
       icon: <History className="h-6 w-6" />,
       palette: "indigo",
-      href: "#",
+      href: "/learning/history",
       stats: "Toàn bộ"
     }
   ];
