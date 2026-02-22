@@ -133,6 +133,17 @@ public class WritingTaskService {
         return response;
     }
 
+    public List<WritingExampleResponse> getSamplesByTaskId(String taskId, Long userId) {
+        WritingTask task = writingTaskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException("Writing task not found", ErrorCode.WRITING_TASK_NOT_FOUND));
+
+        if (task.getSource() != TaskSource.SYSTEM && (task.getCreatedBy() == null || !task.getCreatedBy().equals(userId))) {
+            throw new ResourceNotFoundException("Writing task not found or access denied", ErrorCode.WRITING_TASK_NOT_FOUND);
+        }
+
+        return task.getExampleResponses() != null ? task.getExampleResponses() : new ArrayList<>();
+    }
+
     private void populateAttemptMetadata(Long userId, WritingTaskResponse response) {
         List<WritingAttempt> attempts = attemptRepository.findByUserIdAndTaskIdOrderByCreatedAtDesc(userId, response.getId());
         response.setAttemptCount(attempts.size());

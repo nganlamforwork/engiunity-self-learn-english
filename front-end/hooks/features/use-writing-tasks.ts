@@ -10,6 +10,7 @@ export const writingKeys = {
   lists: () => [...writingKeys.all, "list"] as const,
   list: (params: WritingListParams) => [...writingKeys.lists(), params] as const,
   detail: (id: string) => [...writingKeys.all, "detail", id] as const,
+  samples: (id: string) => [...writingKeys.detail(id), "samples"] as const,
 };
 
 /**
@@ -29,6 +30,17 @@ export function useWritingTask(id: string | null) {
   return useQuery({
     queryKey: writingKeys.detail(id ?? ""),
     queryFn: () => writingService.getTask(id!),
+    enabled: !!id,
+  });
+}
+
+/**
+ * Hook to fetch AI sample answers for a task.
+ */
+export function useWritingTaskSamples(id: string | null) {
+  return useQuery({
+    queryKey: writingKeys.samples(id ?? ""),
+    queryFn: () => writingService.getSamples(id!),
     enabled: !!id,
   });
 }
@@ -94,9 +106,9 @@ export function useCreateSampleAnswer() {
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: CreateWritingExampleRequest }) => 
       writingService.createSampleAnswer(id, body),
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
       toast.success("Đã tạo bài mẫu AI mới");
-      queryClient.setQueryData(writingKeys.detail(data.id), data);
+      queryClient.setQueryData(writingKeys.samples(variables.id), data);
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || "Tạo bài mẫu thất bại");

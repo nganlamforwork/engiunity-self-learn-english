@@ -3,19 +3,19 @@
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAbandonWritingAttempt, useActiveWritingAttempt, useAttemptsByTask, useGradeWritingAttempt } from "@/hooks/features/use-writing-attempts";
-import { useWritingTask } from "@/hooks/features/use-writing-tasks";
+import { useWritingTask, useWritingTaskSamples } from "@/hooks/features/use-writing-tasks";
 import { cn } from "@/lib/utils";
 import { BookX, Plus, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
 import {
-    Dialog,
-    DialogBody,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
 } from "@/components/ui/dialog";
 
 // Components
@@ -38,6 +38,7 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
   
   const { data: task, isLoading: isTaskLoading } = useWritingTask(taskId);
   const { data: attempts, isLoading: isAttemptsLoading } = useAttemptsByTask(taskId);
+  const { data: samples, isLoading: isSamplesLoading } = useWritingTaskSamples(taskId);
 
   const [showPracticeMode, setShowPracticeMode] = useState(false);
   const [showResumeAlert, setShowResumeAlert] = useState(false);
@@ -155,7 +156,7 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
         />
       </div>
 
-      <WritingExampleResponseList responses={task.exampleResponses} />
+      <WritingExampleResponseList responses={samples} />
 
       <PracticeModeDialog
         taskId={taskId}

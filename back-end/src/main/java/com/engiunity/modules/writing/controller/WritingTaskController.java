@@ -24,6 +24,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 /**
  * User-facing API for searching and retrieving writing exam tasks.
  * tasks can be SYSTEM (shared), USER (own), or AI (own).
@@ -136,6 +138,18 @@ public class WritingTaskController {
         log.info("User {} updating personal writing task: {}", currentUser.getId(), id);
         WritingTaskResponse response = writingTaskService.updateTask(currentUser.getId(), id, request);
         return ResponseEntity.ok(ApiResponse.success("Task updated successfully", response));
+    }
+
+    /**
+     * Get all AI sample answers for a specific task.
+     */
+    @GetMapping("/{id}/samples")
+    public ResponseEntity<ApiResponse<List<WritingExampleResponse>>> getSamples(
+            @PathVariable String id,
+            @CurrentUser User currentUser) {
+        log.info("User {} getting AI samples for task {}", currentUser.getId(), id);
+        List<WritingExampleResponse> samples = writingTaskService.getSamplesByTaskId(id, currentUser.getId());
+        return ResponseEntity.ok(ApiResponse.success("AI Samples retrieved successfully", samples));
     }
 
     /**
