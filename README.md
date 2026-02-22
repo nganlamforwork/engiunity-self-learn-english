@@ -3,8 +3,8 @@
 **Engiunity** is a modern, AI-powered platform designed for English self-learners. It focuses on vocabulary mastery using the **CAM (Contextualization, Activation, Mastery) Method**, IELTS preparation (Speaking & Writing), and transparent AI usage management.
 
 <p align="center">
-  <img src="front-end/public/screens/sign-in.png" width="45%" alt="Sign In" />
-  <img src="front-end/public/screens/overview-learning-page.png" width="45%" alt="Overview Dashboard" />
+  <img src="front-end/public/screens/sign-in.png" width="45%" alt="Sign In Interface" />
+  <img src="front-end/public/screens/overview-learning-page.png" width="45%" alt="Learning Overview Dashboard" />
 </p>
 
 ## Features
@@ -15,20 +15,26 @@ Master English vocabulary through our exclusive three-phase system designed for 
 - **Contextualization**: Understand how new words function in real-world scenarios through AI-generated examples and explanations.
 - **Production**: Reach peak mastery by writing your own sentences. Receive instant, granular AI feedback on your usage, grammar, and naturalness to bridge the gap between knowing a word and using it confidently.
 
+#### Phase 1 - Discovery
+The journey begins by identifying and capturing target vocabulary.
 <p align="center">
   <img src="front-end/public/screens/cam-method-phase-1-discovery.png" width="90%" alt="Vocabulary Discovery" />
 </p>
 
-<details>
-<summary>View More Vocabulary Screenshots</summary>
+#### Phase 2 & 3 - Activation and Production
+Move from understanding definitions to actively using words in context, supported by real-time synthesis.
 <p align="center">
-  <img src="front-end/public/screens/cam-method-phase-2-contextualization.png" width="45%" alt="Vocabulary Contextualization" />
-  <img src="front-end/public/screens/cam-method-phase-3-production.png" width="45%" alt="Vocabulary Production" />
+  <img src="front-end/public/screens/cam-method-phase-2-contextualization.png" width="45%" alt="Contextualization Page" />
+  <img src="front-end/public/screens/cam-method-phase-3-production.png" width="45%" alt="Production Phase" />
 </p>
+
+#### Intelligent Feedback
+Receive detailed AI grading on your sentences to refine your linguistic accuracy.
 <p align="center">
   <img src="front-end/public/screens/cam-method-phase-3-production-after-graded.png" width="90%" alt="Vocabulary Mastery Graded" />
 </p>
-</details>
+
+---
 
 ### Wordbook
 Manage your entire linguistic asset in one centralized location:
@@ -37,8 +43,10 @@ Manage your entire linguistic asset in one centralized location:
 - **Progress Tracking**: Gain insight into your learning history and word mastery status over time.
 
 <p align="center">
-  <img src="front-end/public/screens/wordbook-page.png" width="90%" alt="Wordbook" />
+  <img src="front-end/public/screens/wordbook-page.png" width="90%" alt="Wordbook Interface" />
 </p>
+
+---
 
 ### Speaking Simulation
 Practice for the IELTS Speaking exam with full-length simulations that mimic real test conditions:
@@ -46,28 +54,36 @@ Practice for the IELTS Speaking exam with full-length simulations that mimic rea
 - **Professional Feedback**: Receive a detailed breakdown of your performance based on official IELTS criteria: Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, and Pronunciation.
 - **Learn by Example**: Generate high-scoring example responses for every question to analyze better vocabulary and structural choices for your own answers.
 
+#### Full Interview Simulation
+Engage in a structured speaking session covering all three parts of the IELTS interview.
 <p align="center">
-  <img src="front-end/public/screens/speaking-simulation-part-1.png" width="90%" alt="IELTS Speaking Simulation Part 1" />
+  <img src="front-end/public/screens/speaking-simulation-part-1.png" width="90%" alt="IELTS Speaking Part 1" />
 </p>
 
-<details>
-<summary>View More Speaking Simulation Screenshots</summary>
 <p align="center">
-  <img src="front-end/public/screens/speaking-simulation-part-2.png" width="45%" alt="Simulation Part 2" />
-  <img src="front-end/public/screens/speaking-simulation-part-3.png" width="45%" alt="Simulation Part 3" />
+  <img src="front-end/public/screens/speaking-simulation-part-2.png" width="45%" alt="IELTS Speaking Part 2" />
+  <img src="front-end/public/screens/speaking-simulation-part-3.png" width="45%" alt="IELTS Speaking Part 3" />
 </p>
+
+#### Session Analysis and Performance Breakdown
+Review your performance with a comprehensive dashboard showing band scores and linguistic feedback.
 <p align="center">
-  <img src="front-end/public/screens/detail-speaking-simulation-session.png" width="45%" alt="Session Details" />
-  <img src="front-end/public/screens/speaking-ai-grading.png" width="45%" alt="AI Grading" />
+  <img src="front-end/public/screens/detail-speaking-simulation-session.png" width="45%" alt="Speaking Session Details" />
+  <img src="front-end/public/screens/speaking-ai-grading.png" width="45%" alt="Detailed AI Grading" />
 </p>
+
+#### Model Responses and AI Assistance
+Generate and study high-quality replies to improve your own fluency and lexical range.
 <p align="center">
-  <img src="front-end/public/screens/example-speaking-responses.png" width="90%" alt="Example Responses" />
+  <img src="front-end/public/screens/example-speaking-responses.png" width="90%" alt="Study Model Responses" />
 </p>
+
 <p align="center">
-  <img src="front-end/public/screens/create-speaking-simulation-ai-dialog.png" width="45%" alt="Create Simulation" />
-  <img src="front-end/public/screens/create-example-speaking-responses-dialog.png" width="45%" alt="Create Example Responses" />
+  <img src="front-end/public/screens/create-speaking-simulation-ai-dialog.png" width="45%" alt="Simulation Setup" />
+  <img src="front-end/public/screens/create-example-speaking-responses-dialog.png" width="45%" alt="Model Response Generation" />
 </p>
-</details>
+
+---
 
 ### IELTS Writing Assistant
 Elevate your writing for both Task 1 and Task 2 with our sophisticated practice environment:
@@ -75,24 +91,31 @@ Elevate your writing for both Task 1 and Task 2 with our sophisticated practice 
 - **Instant Grading**: Get immediate, actionable feedback and an estimated band score based on official IELTS grading standards, helping you identify exactly where to improve.
 - **Diverse Tasks**: Access a wide range of practice prompts covering various chart types and essay categories.
 
+#### Assignment Management and Workspace
+Select from a wide variety of tasks and work in a focused writing environment.
 <p align="center">
-  <img src="front-end/public/screens/writing-ielts-screen.png" width="90%" alt="IELTS Writing Editor" />
+  <img src="front-end/public/screens/all-writing-tasks.png" width="45%" alt="Writing Task Selection" />
+  <img src="front-end/public/screens/writing-task-page.png" width="45%" alt="Task Introduction" />
 </p>
 
-<details>
-<summary>View More Writing Assistant Screenshots</summary>
 <p align="center">
-  <img src="front-end/public/screens/all-writing-tasks.png" width="45%" alt="Writing Tasks" />
-  <img src="front-end/public/screens/writing-task-page.png" width="45%" alt="Task Page" />
+  <img src="front-end/public/screens/writing-ielts-screen.png" width="90%" alt="Focus Writing Workspace" />
 </p>
+
+#### Professional Evaluation
+Assess your work against official criteria with instant scoring and detailed improvement suggestions.
 <p align="center">
-  <img src="front-end/public/screens/grading-ielts-writing-with-ai.png" width="90%" alt="AI Grading" />
+  <img src="front-end/public/screens/grading-ielts-writing-with-ai.png" width="90%" alt="AI Writing Evaluation" />
 </p>
+
+#### Adaptive Learning Modes
+Utilize guided assistance to refine your drafting process or generate inspiration.
 <p align="center">
-  <img src="front-end/public/screens/2-modes-writing-ielts.png" width="45%" alt="Mode Comparison" />
-  <img src="front-end/public/screens/create-example-writing-dialog.png" width="45%" alt="Example Dialog" />
+  <img src="front-end/public/screens/2-modes-writing-ielts.png" width="45%" alt="Mode Selection" />
+  <img src="front-end/public/screens/create-example-writing-dialog.png" width="45%" alt="Example Drafting" />
 </p>
-</details>
+
+---
 
 ### AI Integration & Transparency
 Engiunity empowers you with complete control over your AI-driven learning experience:
@@ -100,17 +123,18 @@ Engiunity empowers you with complete control over your AI-driven learning experi
 - **Advanced Management**: Manage multiple API keys, set their usage priority, and reorder them with ease.
 - **Granular Tracking**: Monitor every token spent with a detailed history dashboard that logs usage per feature, costs, and performance statistics.
 
+#### Usage Analytics
+Monitor your AI investment with visualized data on token consumption and feature usage.
 <p align="center">
-  <img src="front-end/public/screens/ai-usage-tracking-screen.png" width="90%" alt="AI Usage Overview" />
+  <img src="front-end/public/screens/ai-usage-tracking-screen.png" width="90%" alt="AI Usage Analytics" />
 </p>
 
-<details>
-<summary>View More AI Management Screenshots</summary>
+#### Secure Configuration and Granular Logs
+Maintain full oversight of your API keys and investigate individual usage events.
 <p align="center">
-  <img src="front-end/public/screens/detail-ai-usage-dialog.png" width="45%" alt="Usage Details" />
-  <img src="front-end/public/screens/api-key-dialog-encrypted.png" width="45%" alt="Key Management" />
+  <img src="front-end/public/screens/api-key-dialog-encrypted.png" width="45%" alt="API Key Management" />
+  <img src="front-end/public/screens/detail-ai-usage-dialog.png" width="45%" alt="Detailed Consumption Logs" />
 </p>
-</details>
 
 ---
 
