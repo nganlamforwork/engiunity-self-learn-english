@@ -143,8 +143,8 @@ export const PracticeModeCard = ({
   const cardClasses = cn(
     "group relative flex flex-col gap-4 p-8 rounded-2xl border transition-all duration-300 overflow-hidden h-full",
     isActive 
-      ? "bg-card hover:bg-accent/50 hover:shadow-xl hover:border-primary/50" 
-      : "bg-muted/30 opacity-60 cursor-not-allowed",
+      ? "bg-card hover:bg-accent hover:shadow-xl hover:border-primary" 
+      : "bg-muted opacity-60 cursor-not-allowed",
     className
   );
 

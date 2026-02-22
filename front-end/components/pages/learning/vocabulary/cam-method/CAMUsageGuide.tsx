@@ -1,7 +1,6 @@
-import React from 'react';
+import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Brain, Sparkles, Target, Zap } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 export const CAMUsageGuide = () => {
   const features = [
@@ -69,7 +68,7 @@ export const CAMUsageGuide = () => {
             </div>
             
             <div className="mt-4 space-y-1.5">
-              <h3 className="font-bold text-lg font-raleway tracking-tight">{f.title}</h3>
+              <h3 className="font-bold text-lg tracking-tight">{f.title}</h3>
               <p className="text-muted-foreground text-sm font-medium leading-relaxed">
                 {f.description}
               </p>

@@ -249,7 +249,7 @@ export const PremiumFeatureCard = ({
               <div className="flex flex-col space-y-2 relative z-20">
                 <div className="space-y-1">
                   <h3 className={cn(
-                    "tracking-tight font-raleway transition-colors", 
+                    "tracking-tight transition-colors", 
                     config.titleSize,
                     config.titleWeight,
                     styles.title

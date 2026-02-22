@@ -46,7 +46,7 @@ export const EmptyState = ({
       )}>
         <Icon size={40} strokeWidth={1.5} />
       </div>
-      <h3 className="mb-2 text-xl font-bold font-raleway tracking-tight text-foreground">{title}</h3>
+      <h3 className="mb-2 text-xl font-bold tracking-tight text-foreground">{title}</h3>
       <p className="mb-8 max-w-sm text-muted-foreground font-medium leading-relaxed">
         {description}
       </p>

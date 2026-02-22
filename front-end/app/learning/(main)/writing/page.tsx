@@ -14,7 +14,7 @@ export default function WritingOverviewPage() {
         
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 col-span-2">
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold font-raleway tracking-tight">Các chế độ luyện tập</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Các chế độ luyện tập</h2>
           <p className="text-muted-foreground">Chọn phương pháp phù hợp nhất với mục tiêu hiện tại của bạn.</p>
         </div>
       </div>
