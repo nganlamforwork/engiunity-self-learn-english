@@ -2,7 +2,6 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AI_FEATURE_GROUPS, getFeatureInfo } from "@/constants/ai-usage";
@@ -13,18 +12,18 @@ import { History, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 const RecentActivity = () => {
-  const { data, isLoading } = useAIUsageHistory(0, 5);
+  const { data, isLoading } = useAIUsageHistory(0, 10);
   const activities = data?.content || [];
 
   return (
-    <Card className="border-none shadow-sm bg-card/50 backdrop-blur-sm">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-bold flex items-center gap-2">
+    <div className="flex flex-col">
+      <div className="py-4 px-1">
+        <h3 className="text-lg font-bold flex items-center gap-2">
           <History size={20} className="text-primary" />
           Hoạt động AI gần đây
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-0">
+        </h3>
+      </div>
+      <div className="flex flex-col">
         <div className="flex flex-col">
           {isLoading ? (
             Array.from({ length: 3 }).map((_, i) => (
@@ -57,7 +56,7 @@ const RecentActivity = () => {
               return (
                 <div
                   key={record.id}
-                  className="flex items-center justify-between gap-3 p-3 border-b border-muted last:border-0 hover:bg-muted transition-colors cursor-pointer group min-w-0"
+                  className="flex items-center justify-between gap-3 p-3 border-b border-muted last:border-0 hover:bg-muted/50 rounded-xl transition-colors cursor-pointer group min-w-0"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-col gap-1 min-w-0">
@@ -104,15 +103,15 @@ const RecentActivity = () => {
             })
           )}
         </div>
-        <div className="p-3">
+        <div className="py-4">
           <Link href="/learning/history/ai" className="w-full">
             <Button variant="ghost" className="w-full">
               Xem lịch sử đầy đủ
             </Button>
           </Link>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 

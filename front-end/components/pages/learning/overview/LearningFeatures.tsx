@@ -14,6 +14,7 @@ interface Feature {
   palette: string;
   href: string;
   stats: string;
+  isLocked?: boolean;
 }
 
 const LearningFeatures = () => {
@@ -23,7 +24,7 @@ const LearningFeatures = () => {
       description: "Mở rộng vốn từ với AI trợ giúp",
       icon: <Brain className="h-6 w-6" />,
       palette: "brandPrimary",
-      href: routes.pages.learning.vocab.camSession.value,
+      href: "/learning/vocabulary/cam-method",
       stats: "120 từ mới"
     },
     {
@@ -48,7 +49,8 @@ const LearningFeatures = () => {
       icon: <Headphones className="h-6 w-6" />,
       palette: "sky",
       href: routes.pages.learning.practice.listening.value,
-      stats: "5 bài nghe"
+      stats: "5 bài nghe",
+      isLocked: true
     },
     {
       title: "Luyện Đọc",
@@ -56,14 +58,15 @@ const LearningFeatures = () => {
       icon: <BookOpen className="h-6 w-6" />,
       palette: "success",
       href: routes.pages.learning.practice.reading.value,
-      stats: "2 bài đọc"
+      stats: "2 bài đọc",
+      isLocked: true
     },
     {
-      title: "Lịch sử học",
-      description: "Xem lại tiến trình và bài làm cũ",
+      title: "Lịch sử sử dụng AI",
+      description: "Xem lại các lần gọi chức năng AI",
       icon: <History className="h-6 w-6" />,
       palette: "indigo",
-      href: "/learning/history",
+      href: "/learning/history/ai",
       stats: "Toàn bộ"
     }
   ];
@@ -99,8 +102,9 @@ const LearningFeatures = () => {
             icon={feature.icon}
             href={feature.href}
             variant={feature.palette as any}
-            size="sm"
+            size="md"
             showArrowOnHover={false}
+            isLocked={feature.isLocked}
           />
         ))}
       </motion.div>

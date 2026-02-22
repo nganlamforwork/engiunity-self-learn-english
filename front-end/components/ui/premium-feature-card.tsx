@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 
@@ -111,6 +111,7 @@ export interface PremiumFeatureCardProps extends VariantProps<typeof premiumFeat
   showArrowOnHover?: boolean;
   className?: string;
   index?: number;
+  isLocked?: boolean;
   footer?: React.ReactNode;
 }
 
@@ -130,6 +131,7 @@ export const PremiumFeatureCard = ({
   className,
   index = 0,
   footer,
+  isLocked = false,
 }: PremiumFeatureCardProps) => {
   const styles = getInternalStyles(variant || 'default');
   
@@ -145,13 +147,13 @@ export const PremiumFeatureCard = ({
       iconRadius: "rounded-xl",
     },
     md: {
-      cardPadding: "p-5",
+      cardPadding: "p-6",
       iconPadding: "p-3",
       iconSize: "h-6 w-6",
-      titleSize: "text-lg",
+      titleSize: "text-xl",
       titleWeight: "font-extrabold",
       descSize: "text-sm",
-      gap: "gap-5",
+      gap: "gap-6",
       iconRadius: "rounded-2xl",
     },
     lg: {
@@ -169,14 +171,14 @@ export const PremiumFeatureCard = ({
   const config = sizeConfig[size];
 
   const CardWrapper = ({ children }: { children: React.ReactNode }) => {
-    if (href) {
+    if (href && !isLocked) {
       return (
         <Link href={href} className="block h-full">
           {children}
         </Link>
       );
     }
-    return <>{children}</>;
+    return <div className="h-full">{children}</div>;
   };
 
   return (
@@ -196,15 +198,24 @@ export const PremiumFeatureCard = ({
     >
       <CardWrapper>
         <Card className={cn(
-          "h-full transition-all duration-500 cursor-pointer group border-none shadow-sm hover:shadow-xl overflow-hidden relative active:shadow-inner bg-card",
+          "h-full transition-all duration-500 border-none shadow-sm overflow-hidden relative active:shadow-inner bg-card",
+          !isLocked ? "cursor-pointer group hover:shadow-xl" : "cursor-not-allowed opacity-60 grayscale-[0.4] grayscale",
           bgType === 'solid' && premiumFeatureCardVariants({ variant }),
           bgType === 'gradient' && styles.gradient && `bg-gradient-to-br ${styles.gradient}`,
           bgType === 'gradient' && 'border-none shadow-md'
         )}>
+          {isLocked && (
+            <div className="absolute top-3 right-3 z-40 bg-background/80 backdrop-blur-md p-1.5 rounded-full border shadow-sm">
+              <Lock className="w-3.5 h-3.5 text-muted-foreground" />
+            </div>
+          )}
+
           {/* Mirror Shine Effect on Card */}
-          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent w-full h-full -translate-x-full group-hover:translate-x-[200%] transition-transform duration-1000 ease-in-out skew-x-[-20deg]" />
-          </div>
+          {!isLocked && (
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent w-full h-full -translate-x-full group-hover:translate-x-[200%] transition-transform duration-1000 ease-in-out skew-x-[-20deg]" />
+            </div>
+          )}
 
           {/* Left Line Indicator (Hidden initially, appears on hover) */}
           <div className={cn(

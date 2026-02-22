@@ -12,7 +12,7 @@ interface PracticeModeCardProps {
   tags?: string[];
   icon?: LucideIcon;
   mode?: "active" | "coming_soon";
-  variant?: "primary" | "info" | "orange" | "secondary";
+  variant?: "primary" | "info" | "orange" | "secondary" | "success" | "purple";
   className?: string;
 }
 
@@ -28,26 +28,49 @@ export const PracticeModeCard = ({
 }: PracticeModeCardProps) => {
   const isActive = mode === "active";
   
-  // Color mapping based on variant
   const textClasses = {
     primary: "text-primary",
     info: "text-info",
     orange: "text-orange",
-    secondary: "text-secondary",
+    secondary: "text-indigo-600 dark:text-indigo-400",
+    success: "text-success",
+    purple: "text-purple",
+  };
+
+  const bgSubtleClasses = {
+    primary: "bg-primary-subtle",
+    info: "bg-info-subtle",
+    orange: "bg-orange-subtle",
+    secondary: "bg-indigo-500/10",
+    success: "bg-success-subtle",
+    purple: "bg-purple-subtle",
+  };
+
+  const bgClasses = {
+    primary: "bg-primary",
+    info: "bg-info",
+    orange: "bg-orange",
+    secondary: "bg-indigo-600",
+    success: "bg-success",
+    purple: "bg-purple",
   };
 
   const borderClasses = {
-    primary: "border-primary-subtle",
+    primary: "border-primary",
     info: "border-info",
     orange: "border-orange",
-    secondary: "border-secondary",
+    secondary: "border-indigo-500",
+    success: "border-success",
+    purple: "border-purple",
   };
 
   const shadowClasses = {
     primary: "shadow-primary/30",
     info: "shadow-info/30",
     orange: "shadow-orange/30",
-    secondary: "shadow-secondary/30",
+    secondary: "shadow-indigo-500/30",
+    success: "shadow-success/30",
+    purple: "shadow-purple/30",
   };
 
   const cardContent = (
@@ -57,7 +80,7 @@ export const PracticeModeCard = ({
         <div 
           className={cn(
              "absolute top-0 right-0 w-32 h-32 rounded-full -mr-16 -mt-16 group-hover:scale-[1.8] transition-transform duration-500 z-0",
-             variant === "primary" ? "bg-primary-subtle" : `bg-${variant}-subtle`
+             bgSubtleClasses[variant]
           )} 
         />
       )}
@@ -69,10 +92,7 @@ export const PracticeModeCard = ({
             <div className={cn(
               "p-2.5 rounded-xl transition-colors",
               isActive 
-                ? cn(
-                    variant === "primary" ? "bg-primary-subtle" : `bg-${variant}-subtle`,
-                    textClasses[variant]
-                  ) 
+                ? cn(bgSubtleClasses[variant], textClasses[variant]) 
                 : "bg-muted text-muted-foreground"
             )}>
               <Icon className="w-5 h-5" />
@@ -93,7 +113,7 @@ export const PracticeModeCard = ({
           {isActive ? (
              <div className={cn(
                "p-2.5 rounded-full text-white shadow-lg transition-all duration-300 group-hover:scale-110",
-               variant === "primary" ? "bg-primary" : `bg-${variant}`,
+               bgClasses[variant],
                shadowClasses[variant]
              )}>
                <MoveRight className="w-5 h-5" />
@@ -108,7 +128,7 @@ export const PracticeModeCard = ({
       
       {/* Description */}
       <p className={cn(
-        "relative z-10 text-muted-foreground leading-relaxed transition-opacity",
+        "relative z-10 text-muted-foreground leading-relaxed transition-opacity text-sm",
         isActive ? "max-w-[90%]" : "max-w-[80%]"
       )}>
         {description}
@@ -121,13 +141,14 @@ export const PracticeModeCard = ({
             <span 
               key={tag}
               className={cn(
-                "px-3 py-1 rounded-full text-xs font-semibold border transition-all duration-300",
+                "px-3 py-1 rounded-full text-xs border transition-all duration-300 font-medium",
                 isActive 
                   ? cn(
-                      `bg-${variant}-subtle border-opacity-20`,
+                      bgSubtleClasses[variant],
+                      "border-opacity-20",
                       textClasses[variant],
-                      borderClasses[variant],
-                      "group-hover:border-opacity-50"
+                      `border-${variant}-subtle`,
+                      "group-hover:border-opacity-100"
                     )
                   : "bg-muted text-muted-foreground border-transparent opacity-60"
               )}
@@ -143,7 +164,11 @@ export const PracticeModeCard = ({
   const cardClasses = cn(
     "group relative flex flex-col gap-4 p-8 rounded-2xl border transition-all duration-300 overflow-hidden h-full",
     isActive 
-      ? "bg-card hover:bg-accent hover:shadow-xl hover:border-primary" 
+      ? cn(
+          "bg-card hover:bg-accent/50 hover:shadow-xl",
+          `hover:border-${variant === 'primary' ? 'primary' : variant}/50`,
+          variant === 'secondary' && 'hover:border-indigo-500/50'
+        ) 
       : "bg-muted opacity-60 cursor-not-allowed",
     className
   );

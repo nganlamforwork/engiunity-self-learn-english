@@ -1,10 +1,11 @@
 "use client";
 
+import { PracticeModeCard } from "@/components/ui/practice-mode-card";
 import { motion } from "framer-motion";
+import { BookOpenText, Brain, Mic, Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import LearningFeatures from "./LearningFeatures";
 import RecentActivity from "./RecentActivity";
-import WeeklyProgress from "./WeeklyProgress";
 import WelcomeHeader from "./WelcomeHeader";
 
 const Overview = () => {
@@ -45,7 +46,7 @@ const Overview = () => {
           }}
           transition={{ repeat: Infinity, duration: 18, ease: "easeInOut" }}
           className="absolute bottom-[10%] left-1/4 w-72 h-72 bg-palette-blue/10 dark:bg-blue-400/15 rounded-full blur-[90px]"
-        />
+        />Kỹ năng rèn luyện
         <motion.div 
           animate={{ 
             opacity: [0.1, 0.3, 0.1],
@@ -60,14 +61,55 @@ const Overview = () => {
       <WelcomeHeader />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Features Grid */}
-        <div className="lg:col-span-2 relative z-10">
+        {/* Left Column: Features & Showcases */}
+        <div className="lg:col-span-2 flex flex-col gap-8 relative z-10">
           <LearningFeatures />
+
+          {/* Feature Showcases */}
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-xl font-bold">Tiện ích nổi bật</h2>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <PracticeModeCard
+                title="Phương pháp CAM"
+                description="Ghi nhớ từ vựng thông qua Cognitive Active Memory."
+                href="/learning/vocabulary/cam-method"
+                icon={Brain}
+                variant="primary"
+                tags={["Vocabulary", "Active Recall"]}
+              />
+              <PracticeModeCard
+                title="Wordbook"
+                description="Quản lý và trau dồi kho từ vựng cá nhân của bạn."
+                href="/learning/vocabulary/wordbook"
+                icon={BookOpenText}
+                variant="info"
+                tags={["Vocabulary", "Management"]}
+              />
+          <PracticeModeCard
+            title="Simulation Speaking"
+            description="Luyện tập IELTS Speaking theo format chuẩn qua TEXT-MODE. Hoàn hảo để phát triển ý tưởng và từ vựng mà không bị áp lực về phát âm."
+            href="/learning/speaking/simulation/sessions"
+            icon={Mic}
+            variant="orange"
+            tags={["IELTS Pattern", "Vocab Focus"]}
+          />
+          <PracticeModeCard
+            title="Simulation Writing"
+            description="Luyện viết và nhận phản hồi chi tiết từ chuyên gia AI."
+            href="/learning/writing/test"
+            icon={Pencil}
+            variant="success"
+            tags={["Writing", "Detailed Feedback"]}
+          />
+            </div>
+          </div>
         </div>
 
-        {/* Right Sidebar: Weekly Activity & Recent */}
+        {/* Right Column: Recent Activity */}
         <div className="flex flex-col gap-6 relative z-10">
-          <WeeklyProgress />
           <RecentActivity />
         </div>
       </div>
