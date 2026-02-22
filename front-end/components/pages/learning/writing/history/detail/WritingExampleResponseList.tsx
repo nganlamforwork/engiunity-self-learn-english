@@ -37,28 +37,28 @@ export function WritingExampleResponseList({ responses }: WritingExampleResponse
             value={`sample-${index}`}
             className="border rounded-2xl bg-card overflow-hidden"
           >
-            <AccordionTrigger>
-              <div className="flex flex-1 items-center justify-between text-left pr-4">
+            <AccordionTrigger className="px-6">
+              <div className="flex flex-1 items-center justify-between text-left">
                 <div className="flex items-center gap-2">
-                <Badge 
-                    variant={response.mode === "REFINE" ? "success" : "info"}
-                    mode="subtle"
-                    size="md"
-                >
-                    {response.mode === "REFINE" ? "Cải thiện" : "Tạo mới"}
-                </Badge>
-                <div className="flex flex-col gap-1">
-                    <div className="text-lg font-bold text-foreground leading-none">
-                    Bài mẫu Band {response.targetBand.toFixed(1)}
+                    <Badge 
+                        variant={response.mode === "REFINE" ? "success" : "info"}
+                        mode="subtle"
+                        size="md"
+                    >
+                        {response.mode === "REFINE" ? "Cải thiện" : "Tạo mới"}
+                    </Badge>
+                    <div className="flex flex-col gap-2">
+                        <div className="text-lg font-bold text-foreground leading-none">
+                        Bài mẫu Band {response.targetBand.toFixed(1)}
+                        </div>
+                        <div className="text-sm text-muted-foreground font-medium flex items-center gap-2">
+                        {formatFullDateTime(response.generatedAt)}
+                        <span className="text-muted-foreground">•</span>
+                        <span>
+                            {response.content.trim().split(/\s+/).length} từ
+                        </span>
+                        </div>
                     </div>
-                    <div className="text-sm text-muted-foreground font-medium flex items-center gap-2">
-                      {formatFullDateTime(response.generatedAt)}
-                      <span className="text-muted-foreground">•</span>
-                      <span>
-                        {response.content.trim().split(/\s+/).length} từ
-                      </span>
-                    </div>
-                </div>
                 </div>
                 
                 {response.targetBandIncrement && (
