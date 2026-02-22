@@ -261,9 +261,10 @@ const SpeakingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) =
 const WritingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) => {
   const taskId = metadata.id || metadata.taskId;
   const attemptId = metadata.attemptId;
+  const modeLabel = metadata.mode === "CREATE" ? "Tạo mới hoàn toàn" : metadata.mode === "REFINE" ? "Cải thiện câu trả lời" : metadata.mode;
   
   return (
-    <div className="bg-muted rounded-xl p-4 grid grid-cols-2 sm:grid-cols-6 gap-4">
+    <div className="bg-muted rounded-xl p-4 flex flex-wrap gap-x-8 gap-y-4">
       {taskId && (
         <div className="space-y-1 col-span-2">
           <p className="text-xs font-semibold text-muted-foreground">Mã đề bài</p>
@@ -276,6 +277,7 @@ const WritingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) =>
           </Link>
         </div>
       )}
+
       {attemptId && (
         <div className="space-y-1 col-span-2">
           <p className="text-xs font-semibold text-muted-foreground">Mã lượt làm</p>
@@ -288,12 +290,44 @@ const WritingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) =>
           </Link>
         </div>
       )}
+
+      {metadata.mode && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Chế độ</p>
+          <Badge variant="info" mode="subtle" size="sm">
+            {modeLabel}
+          </Badge>
+        </div>
+      )}
+
+      {metadata.targetBand != null && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Band mục tiêu</p>
+          <p className="text-sm font-semibold">Band {metadata.targetBand}</p>
+        </div>
+      )}
+
+      {metadata.currentBand != null && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Band hiện tại</p>
+          <p className="text-sm font-semibold">Band {metadata.currentBand}</p>
+        </div>
+      )}
+
+      {metadata.bandIncrement != null && (
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground">Mức tăng (+)</p>
+          <p className="text-sm font-semibold text-success">+{metadata.bandIncrement} band</p>
+        </div>
+      )}
+
       {metadata.topic && (
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Chủ đề</p>
-          <p className="text-sm font-semibold truncate" title={metadata.topic}>{metadata.topic}</p>
+          <p className="text-sm font-semibold truncate max-w-[200px]" title={metadata.topic}>{metadata.topic}</p>
         </div>
       )}
+
       {metadata.taskType && (
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Loại</p>
@@ -302,14 +336,16 @@ const WritingSimulationMetadata: React.FC<{ metadata: any }> = ({ metadata }) =>
           </Badge>
         </div>
       )}
+
       {metadata.taskSubtype && (
-        <div className="space-y-1 col-span-2 sm:col-span-1">
+        <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Dạng bài</p>
-          <p className="text-sm font-semibold truncate" title={metadata.taskSubtype}>
+          <p className="text-sm font-semibold truncate max-w-[150px]" title={metadata.taskSubtype}>
             {getSubtypeLabel(metadata.taskSubtype)}
           </p>
         </div>
       )}
+
       {metadata.difficulty != null && (
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Độ khó</p>
