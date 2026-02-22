@@ -38,7 +38,7 @@ export function WritingExampleResponseList({ responses }: WritingExampleResponse
             className="border rounded-2xl bg-card overflow-hidden"
           >
             <AccordionTrigger className="px-6">
-              <div className="flex flex-1 items-center justify-between text-left">
+              <div className="flex flex-1 items-center justify-between text-left pr-4">
                 <div className="flex items-center gap-2">
                     <Badge 
                         variant={response.mode === "REFINE" ? "success" : "info"}

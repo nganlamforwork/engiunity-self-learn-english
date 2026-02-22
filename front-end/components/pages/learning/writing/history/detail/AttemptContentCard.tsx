@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { WritingAttempt } from "@/types/writing";
+import { useRef } from "react";
 import { ScoreSummary } from "./assessment-card/ScoreSummary";
 import { WritingContent } from "./assessment-card/WritingContent";
 
@@ -23,6 +24,7 @@ export function AttemptContentCard({
 }: AttemptContentCardProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showFloatingButton, setShowFloatingButton] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   // ESC key handler for exit fullscreen
   useEffect(() => {
@@ -35,13 +37,29 @@ export function AttemptContentCard({
 
   // Scroll handler for floating button
   useEffect(() => {
-    const handleScroll = () => {
+    const updateVisibility = () => {
+      if (!sectionRef.current) return;
+      
+      const vh = window.innerHeight;
+      const rect = sectionRef.current.getBoundingClientRect();
+      
+      // Calculate how many pixels of the element are visible in the viewport
+      const visibleHeight = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
+      const totalHeight = rect.height;
+      
+      // Scrolled out 70% means visibleHeight / totalHeight >= 0.3
+      // OR if it's a very tall section, it should stay as long as it covers a good part of the screen
+      const isEnoughVisible = (visibleHeight / totalHeight >= 0.3) || (visibleHeight > vh * 0.3);
+
       // Show floating button when scroll is significant (e.g., > 300px) 
       // AND we are not already in fullscreen mode
-      setShowFloatingButton(window.scrollY > 300 && !isFullscreen);
+      // AND the card is still substantially in view
+      setShowFloatingButton(window.scrollY > 300 && !isFullscreen && isEnoughVisible);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    return () => window.removeEventListener("scroll", updateVisibility);
   }, [isFullscreen]);
 
   // Prevent background scroll when fullscreen
@@ -105,14 +123,16 @@ export function AttemptContentCard({
   );
 
   return (
-    <>
+    <div ref={sectionRef}>
       <div className="space-y-4">
         <div className="flex items-center gap-2 text-primary">
           <Check size={20} />
           <h3 className="text-xl font-bold">Chi tiết chấm chữa bài viết</h3>
         </div>
 
-        <Card className="overflow-hidden bg-gradient-to-b from-primary/20 to-primary/10 rounded-3xl shadow-none border-0">
+        <Card 
+          className="overflow-hidden bg-gradient-to-b from-primary/20 to-primary/10 rounded-3xl shadow-none border-0"
+        >
           <CardContent className="p-4 sm:p-6">
             {content}
           </CardContent>
@@ -153,6 +173,6 @@ export function AttemptContentCard({
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }

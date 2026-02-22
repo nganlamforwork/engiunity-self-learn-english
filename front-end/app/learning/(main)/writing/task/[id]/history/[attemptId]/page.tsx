@@ -22,13 +22,16 @@ import {
 } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { formatFullDateTime } from "@/lib/date-utils";
-import { BookX, ChevronRight, Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
+import { BookX, ChevronRight, ListTree, Sparkles } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
 // Sub-components
 import { GenerateWritingExampleDialog } from "@/components/pages/learning/writing/history/GenerateWritingExampleDialog";
 import { AttemptContentCard } from "@/components/pages/learning/writing/history/detail/AttemptContentCard";
+import { AttemptDetailTOC } from "@/components/pages/learning/writing/history/detail/AttemptDetailTOC";
 import { AttemptSummaryInfo } from "@/components/pages/learning/writing/history/detail/AttemptSummaryInfo";
 import { AttemptTaskAccordion } from "@/components/pages/learning/writing/history/detail/AttemptTaskAccordion";
 import { WritingExampleResponseList } from "@/components/pages/learning/writing/history/detail/WritingExampleResponseList";
@@ -49,6 +52,7 @@ export default function AttemptDetailPage() {
 
   const [showAbandonDialog, setShowAbandonDialog] = useState(false);
   const [showExampleDialog, setShowExampleDialog] = useState(false);
+  const [isTocCollapsed, setIsTocCollapsed] = useState(false);
 
   const handleAction = (id: string, status: string, practiceMode?: string) => {
     if (status === "ABANDON") {
@@ -178,16 +182,69 @@ export default function AttemptDetailPage() {
         </div>
       </PageHeader>
 
-      <div className="flex flex-col gap-4 w-full">
-        <AttemptSummaryInfo attempt={attempt} />
-        <AttemptTaskAccordion task={task} />
-        <AttemptContentCard 
-           attempt={attempt} 
-           wordCount={wordCount} 
-           isGrading={isGrading}
-        />
-        <WritingExampleResponseList responses={attempt.exampleResponses} />
+      <div className="flex flex-col lg:flex-row gap-4 w-full items-start relative">
+        {/* Main Content Column */}
+        <div 
+          className={cn(
+            "flex-1 space-y-6 w-full lg:max-w-[calc(100%-272px)] transition-all duration-300",
+            isTocCollapsed && "lg:max-w-full"
+          )}
+        >
+          <section id="general">
+            <AttemptSummaryInfo attempt={attempt} />
+          </section>
+          
+          <section id="prompt">
+            <AttemptTaskAccordion task={task} />
+          </section>
+
+          <section id="feedback">
+            <AttemptContentCard 
+               attempt={attempt} 
+               wordCount={wordCount} 
+               isGrading={isGrading}
+            />
+          </section>
+
+          {(attempt.exampleResponses?.length ?? 0) > 0 && (
+            <section id="samples">
+              <WritingExampleResponseList responses={attempt.exampleResponses} />
+            </section>
+          )}
+        </div>
+
+        {/* Sidebar TOC Column */}
+        {!isTocCollapsed && (
+          <aside className="hidden lg:block w-64 shrink-0 sticky top-24 self-start">
+            <AttemptDetailTOC 
+              hasSamples={(attempt.exampleResponses?.length ?? 0) > 0} 
+              isCollapsed={isTocCollapsed}
+              onToggleCollapse={() => setIsTocCollapsed(true)}
+            />
+          </aside>
+        )}
       </div>
+
+      <AnimatePresence>
+        {isTocCollapsed && (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            className="fixed bottom-24 right-8 z-[90] hidden lg:block"
+          >
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => setIsTocCollapsed(false)}
+              className="rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-transform gap-2 bg-background border-primary/20 text-primary font-bold"
+              startIcon={<ListTree size={20} />}
+            >
+              Mục lục
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <GenerateWritingExampleDialog
         open={showExampleDialog}
