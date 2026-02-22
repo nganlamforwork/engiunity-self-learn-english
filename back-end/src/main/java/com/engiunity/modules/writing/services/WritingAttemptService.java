@@ -232,8 +232,8 @@ public class WritingAttemptService {
                 .anyMatch(ex -> CreateWritingExampleMode.REFINE.equals(ex.getMode()) && targetBand == ex.getTargetBand());
         
         if (alreadyExists) {
-            log.info("Refined example with target band {} already exists for attempt {}. Returning existing.", targetBand, attemptId);
-            return attempt;
+            log.info("Refined example with target band {} already exists for attempt {}. Throwing exception.", targetBand, attemptId);
+            throw new BusinessException(ErrorCode.WRITING_SAMPLE_EXISTS);
         }
 
         WritingTask task = taskRepository.findById(attempt.getTaskId())

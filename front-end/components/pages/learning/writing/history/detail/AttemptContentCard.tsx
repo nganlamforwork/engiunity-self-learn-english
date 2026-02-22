@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Maximize2, Minimize2 } from "lucide-react";
+import { Check, Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -106,7 +106,12 @@ export function AttemptContentCard({
 
   return (
     <>
-      <div className="space-y-6">
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 text-primary px-1">
+          <Check size={20} />
+          <h3 className="text-xl font-bold">Chi tiết chấm chữa bài viết</h3>
+        </div>
+
         <Card className="overflow-hidden bg-gradient-to-b from-primary/20 to-primary/10 rounded-3xl shadow-none border-0">
           <CardContent className="p-4 sm:p-6">
             {content}

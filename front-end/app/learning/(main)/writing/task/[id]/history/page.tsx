@@ -5,20 +5,22 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useAbandonWritingAttempt, useActiveWritingAttempt, useAttemptsByTask, useGradeWritingAttempt } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { cn } from "@/lib/utils";
-import { BookX, Plus } from "lucide-react";
+import { BookX, Plus, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
 import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
+    Dialog,
+    DialogBody,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle
 } from "@/components/ui/dialog";
 
 // Components
+import { WritingExampleResponseList } from "@/components/pages/learning/writing/history/detail/WritingExampleResponseList";
+import { GenerateWritingExampleDialog } from "@/components/pages/learning/writing/history/GenerateWritingExampleDialog";
 import { TaskAttemptHistorySidebar } from "@/components/pages/learning/writing/history/TaskAttemptHistorySidebar";
 import { TaskPreview } from "@/components/pages/learning/writing/history/TaskPreview";
 import { PracticeModeDialog } from "@/components/pages/learning/writing/mock-test/PracticeModeDialog";
@@ -32,6 +34,7 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
   const taskId = resolvedParams.id;
   
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
+  const [showExampleDialog, setShowExampleDialog] = useState(false);
   
   const { data: task, isLoading: isTaskLoading } = useWritingTask(taskId);
   const { data: attempts, isLoading: isAttemptsLoading } = useAttemptsByTask(taskId);
@@ -114,9 +117,18 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
         description="Xem lại các lần làm bài trước đây hoặc bắt đầu một lượt luyện tập mới"
         backHref="/learning/writing/test"
       >
-        <Button onClick={handleStartPractice} startIcon={<Plus size={16} />}>
-          Làm bài viết mới
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="outline" 
+            onClick={() => setShowExampleDialog(true)}
+            startIcon={<Sparkles size={16} className="text-primary" />}
+          >
+            Tạo bài mẫu AI
+          </Button>
+          <Button onClick={handleStartPractice} startIcon={<Plus size={16} />}>
+            Làm bài viết mới
+          </Button>
+        </div>
       </PageHeader>
       
       <div className={cn(
@@ -143,6 +155,8 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
         />
       </div>
 
+      <WritingExampleResponseList responses={task.exampleResponses} />
+
       <PracticeModeDialog
         taskId={taskId}
         open={showPracticeMode}
@@ -159,6 +173,13 @@ export default function TaskAttemptHistoryPage({ params }: { params: Promise<{ i
         open={showResumeAlert}
         onOpenChange={setShowResumeAlert}
         onStartNew={() => setShowPracticeMode(true)}
+      />
+
+      <GenerateWritingExampleDialog
+        open={showExampleDialog}
+        onOpenChange={setShowExampleDialog}
+        task={task}
+        forceMode="CREATE"
       />
 
       {/* Abandon Confirmation Dialog */}

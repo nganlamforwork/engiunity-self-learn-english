@@ -31,7 +31,8 @@ public enum ErrorCode {
     SPEAKING_SAMPLE_EXISTS("Example response with the same mode and band increment already exists", "SPEAKING_SAMPLE_EXISTS"),
 
     // Writing module
-    WRITING_TASK_NOT_FOUND("Writing task not found", "WRITING_TASK_NOT_FOUND");
+    WRITING_TASK_NOT_FOUND("Writing task not found", "WRITING_TASK_NOT_FOUND"),
+    WRITING_SAMPLE_EXISTS("Example response with the same mode and target band already exists", "WRITING_SAMPLE_EXISTS");
 
     private final String message;
     private final String code;

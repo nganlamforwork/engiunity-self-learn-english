@@ -3,17 +3,16 @@ package com.engiunity.modules.writing.controller;
 import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.common.annotations.RequireRole;
 import com.engiunity.common.dto.ApiResponse;
+import com.engiunity.exceptions.BusinessException;
+import com.engiunity.exceptions.ErrorCode;
 import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.entities.User;
-import com.engiunity.modules.writing.entities.WritingTask;
+import com.engiunity.modules.writing.entities.*;
 import com.engiunity.modules.writing.services.WritingTaskService;
 import com.engiunity.modules.writing.dtos.WritingTaskFilter;
 import com.engiunity.modules.writing.dtos.WritingTaskResponse;
 import com.engiunity.modules.writing.dtos.AdminCreateWritingTaskRequest;
 import com.engiunity.modules.writing.dtos.CreateWritingExampleRequest;
-import com.engiunity.modules.writing.entities.TaskType;
-import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
-import com.engiunity.modules.writing.entities.WritingTaskSubtype;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -148,6 +147,9 @@ public class WritingTaskController {
             @Valid @RequestBody CreateWritingExampleRequest request,
             @CurrentUser User currentUser) {
         log.info("User {} requesting AI sample for task {} at band {}", currentUser.getId(), id, request.getTargetBand());
+        if (request.getMode() != CreateWritingExampleMode.CREATE) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Task-level samples only support CREATE mode.");
+        }
         WritingTask task = writingTaskService.generateCreateSample(currentUser.getId(), id, request.getTargetBand());
         return ResponseEntity.ok(ApiResponse.success("AI Sample answer created successfully", task));
     }

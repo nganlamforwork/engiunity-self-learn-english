@@ -19,17 +19,16 @@ interface AttemptTaskAccordionProps {
 
 export function AttemptTaskAccordion({ task }: AttemptTaskAccordionProps) {
   return (
-    <Accordion type="single" collapsible className="w-full ">
-      <AccordionItem value="task-details" className="rounded-2xl">
-        <AccordionTrigger>
-          <div className="flex items-center gap-3 text-primary">
-            <BookOpen size={20} />
-            <span className="text-xl font-bold">Xem lại đề bài</span>
-          </div>
-        </AccordionTrigger>
-        <AccordionContent className="px-6 pb-6 pt-2">
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-2 items-center">
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 text-primary px-1">
+        <BookOpen size={20} />
+        <h3 className="text-xl font-bold">Xem lại đề bài</h3>
+      </div>
+
+      <Accordion type="single" collapsible className="w-full border-none">
+        <AccordionItem value="task-details" className="border rounded-2xl bg-card overflow-hidden">
+          <AccordionTrigger className="px-6">
+            <div className="flex flex-wrap gap-2 items-center text-left">
               <Badge variant="secondary" rounded="full">
                 {task.taskType === "TASK_1" ? "Task 1" : "Task 2"}
               </Badge>
@@ -41,8 +40,12 @@ export function AttemptTaskAccordion({ task }: AttemptTaskAccordionProps) {
                   {getSubtypeLabel(task.taskSubtype || "")}
                 </span>
               </Badge>
+              <span className="text-lg font-bold text-foreground ml-2 leading-none">
+                {task.name || task.topic}
+              </span>
             </div>
-            <h2 className="text-xl font-bold">{task.name || task.topic}</h2>
+          </AccordionTrigger>
+          <AccordionContent className="p-6 space-y-4 border-t">
             {task.illustrationImageUrl && (
               <div className="relative aspect-video w-full rounded-2xl overflow-hidden max-w-2xl mx-auto">
                 <Image
@@ -59,9 +62,9 @@ export function AttemptTaskAccordion({ task }: AttemptTaskAccordionProps) {
                 className="text-base leading-relaxed whitespace-pre-wrap font-medium text-foreground"
               />
             </div>
-          </div>
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
   );
 }

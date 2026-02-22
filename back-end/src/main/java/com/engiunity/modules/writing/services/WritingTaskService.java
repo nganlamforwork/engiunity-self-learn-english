@@ -349,8 +349,8 @@ public class WritingTaskService {
                     .anyMatch(ex -> CreateWritingExampleMode.CREATE.equals(ex.getMode()) && targetBand.equals(ex.getTargetBand()));
             
             if (alreadyExists) {
-                log.info("Create example with band {} already exists for task {}. Returning existing.", targetBand, taskId);
-                return task;
+                log.info("Create example with band {} already exists for task {}. Throwing exception.", targetBand, taskId);
+                throw new BusinessException(ErrorCode.WRITING_SAMPLE_EXISTS);
             }
         } else {
             task.setExampleResponses(new ArrayList<>());

@@ -4,21 +4,21 @@ import { getStatusMeta } from "@/components/pages/learning/writing/history/TaskA
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-    Dialog,
-    DialogBody,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingBlock } from "@/components/ui/loading-block";
 import { PageHeader } from "@/components/ui/page-header";
 import { Separator } from "@/components/ui/separator";
 import {
-    useAbandonWritingAttempt,
-    useGradeWritingAttempt,
-    useWritingAttempt,
+  useAbandonWritingAttempt,
+  useGradeWritingAttempt,
+  useWritingAttempt,
 } from "@/hooks/features/use-writing-attempts";
 import { useWritingTask } from "@/hooks/features/use-writing-tasks";
 import { formatFullDateTime } from "@/lib/date-utils";
@@ -27,9 +27,11 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
 // Sub-components
+import { GenerateWritingExampleDialog } from "@/components/pages/learning/writing/history/GenerateWritingExampleDialog";
 import { AttemptContentCard } from "@/components/pages/learning/writing/history/detail/AttemptContentCard";
 import { AttemptSummaryInfo } from "@/components/pages/learning/writing/history/detail/AttemptSummaryInfo";
 import { AttemptTaskAccordion } from "@/components/pages/learning/writing/history/detail/AttemptTaskAccordion";
+import { WritingExampleResponseList } from "@/components/pages/learning/writing/history/detail/WritingExampleResponseList";
 
 export default function AttemptDetailPage() {
   const params = useParams();
@@ -46,6 +48,7 @@ export default function AttemptDetailPage() {
     useGradeWritingAttempt();
 
   const [showAbandonDialog, setShowAbandonDialog] = useState(false);
+  const [showExampleDialog, setShowExampleDialog] = useState(false);
 
   const handleAction = (id: string, status: string, practiceMode?: string) => {
     if (status === "ABANDON") {
@@ -104,7 +107,7 @@ export default function AttemptDetailPage() {
     : 0;
 
   return (
-    <div className="flex flex-col h-full bg-background space-y-6">
+    <div className="flex flex-col h-full bg-background space-y-6 pb-24">
       <PageHeader
         title={`Chi tiết lần nộp bài`}
         description={
@@ -162,6 +165,16 @@ export default function AttemptDetailPage() {
               Chấm ngay
             </Button>
           ) : null}
+          {attempt.status === "GRADED" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowExampleDialog(true)}
+              startIcon={<Sparkles size={16} className="text-primary fill-primary" />}
+            >
+              Tạo bài mẫu với AI
+            </Button>
+          )}
         </div>
       </PageHeader>
 
@@ -173,7 +186,16 @@ export default function AttemptDetailPage() {
            wordCount={wordCount} 
            isGrading={isGrading}
         />
+        <WritingExampleResponseList responses={attempt.exampleResponses} />
       </div>
+
+      <GenerateWritingExampleDialog
+        open={showExampleDialog}
+        onOpenChange={setShowExampleDialog}
+        task={task}
+        latestGradedAttempt={attempt}
+        forceMode="REFINE"
+      />
 
       {/* Abandon Confirmation Dialog */}
       <Dialog
