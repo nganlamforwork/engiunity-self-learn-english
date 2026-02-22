@@ -47,10 +47,10 @@ export const PageHeader = ({
       <div className="flex items-start gap-4">
         {showBack ? (
           <Button
-            variant="ghost"
+            variant="secondary"
             size="icon"
             onClick={handleBack}
-            className="mt-0.5 h-10 w-10 rounded-xl bg-secondary/30 hover:bg-secondary/50 text-muted-foreground hover:text-primary transition-all duration-300 border border-border/50"
+            className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-subtle text-primary border border-primary/20"
           >
             <BackIcon size={20} />
           </Button>
@@ -69,9 +69,9 @@ export const PageHeader = ({
           </h2>
           
           {description && (
-            <p className="text-sm md:text-base text-muted-foreground font-medium max-w-3xl leading-relaxed">
+            <div className="text-sm md:text-base text-muted-foreground font-medium max-w-3xl leading-relaxed">
               {description}
-            </p>
+            </div>
           )}
         </div>
       </div>

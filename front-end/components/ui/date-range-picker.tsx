@@ -1,6 +1,6 @@
 "use client"
 
-import { endOfDay, endOfMonth, format, startOfDay, startOfMonth, subDays } from "date-fns"
+import { endOfDay, endOfMonth, startOfDay, startOfMonth, subDays } from "date-fns"
 import { Calendar as CalendarIcon } from "lucide-react"
 import * as React from "react"
 import { DateRange } from "react-day-picker"
@@ -10,10 +10,11 @@ import { Calendar } from "@/components/ui/calendar"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
 } from "@/components/ui/popover"
+import { formatFullTime, formatTime } from "@/lib/date-utils"
 import { cn } from "@/lib/utils"
 
 interface DatePickerWithRangeProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -62,11 +63,11 @@ export function DatePickerWithRange({
             {date?.from ? (
               date.to ? (
                 <>
-                  {format(date.from, "dd/MM/yyyy HH:mm")} -{" "}
-                  {format(date.to, "dd/MM/yyyy HH:mm")}
+                  {formatFullTime(date.from)} -{" "}
+                  {formatFullTime(date.to)}
                 </>
               ) : (
-                format(date.from, "dd/MM/yyyy HH:mm")
+                formatFullTime(date.from)
               )
             ) : (
               <span>{placeholder}</span>
@@ -152,7 +153,7 @@ export function DatePickerWithRange({
                     <Label className="text-xs text-muted-foreground">Từ lúc</Label>
                     <Input 
                       type="time" 
-                      value={pendingDate?.from ? format(pendingDate.from, "HH:mm") : "00:00"}
+                      value={pendingDate?.from ? formatTime(pendingDate.from) : "00:00"}
                       onChange={(e) => {
                         if (!pendingDate?.from) return;
                         const [hours, minutes] = e.target.value.split(":").map(Number);
@@ -167,7 +168,7 @@ export function DatePickerWithRange({
                     <Label className="text-xs text-muted-foreground">Đến lúc</Label>
                     <Input 
                       type="time" 
-                      value={pendingDate?.to ? format(pendingDate.to, "HH:mm") : "23:59"}
+                      value={pendingDate?.to ? formatTime(pendingDate.to) : "23:59"}
                       onChange={(e) => {
                         const baseDate = pendingDate?.to || pendingDate?.from;
                         if (!baseDate) return;

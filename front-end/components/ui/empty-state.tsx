@@ -41,12 +41,12 @@ export const EmptyState = ({
       className
     )}>
       <div className={cn(
-        "mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-card text-muted-foreground shadow-inner shrink-0",
+        "mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-subtle text-primary shrink-0",
         iconClassName
       )}>
         <Icon size={40} strokeWidth={1.5} />
       </div>
-      <h3 className="mb-2 text-xl font-bold font-raleway tracking-tight text-foreground">{title}</h3>
+      <h3 className="mb-2 text-xl font-bold tracking-tight text-foreground">{title}</h3>
       <p className="mb-8 max-w-sm text-muted-foreground font-medium leading-relaxed">
         {description}
       </p>

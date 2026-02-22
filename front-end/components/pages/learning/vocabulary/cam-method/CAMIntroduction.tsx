@@ -47,7 +47,7 @@ export const CAMIntroduction = () => {
               viewport={{ once: true }}
               className="space-y-4"
             >
-              <h3 className="text-xl font-bold text-muted-foreground font-raleway tracking-tight">Bạn có đang gặp phải...</h3>
+              <h3 className="text-xl font-bold text-muted-foreground tracking-tight">Bạn có đang gặp phải...</h3>
               <div className="space-y-4">
                 {problems.map((prob, i) => (
                   <motion.div
@@ -73,7 +73,7 @@ export const CAMIntroduction = () => {
             className="relative p-10 overflow-hidden group"
           >
             <div className="relative space-y-4 text-primary">
-              <h3 className="text-xl md:text-2xl font-black font-raleway tracking-tight leading-short">
+              <h3 className="text-xl md:text-2xl font-black leading-short">
                 CAM Method sinh ra để thay đổi điều đó!
               </h3>
               <p className="text-sm md:text-base text-muted-foreground font-medium leading-relaxed max-w-md">
@@ -130,15 +130,15 @@ export const CAMIntroduction = () => {
             <div className="space-y-8 relative">
               <div className="flex items-end gap-2 overflow-visible h-24">
                 <span className={cn(
-                  "text-9xl font-black italic tracking-tighter opacity-10 leading-none select-none group-hover:opacity-20 transition-all group-hover:-translate-y-2 duration-500",
+                  "text-9xl font-black italic tracking-tighter opacity-20 leading-none select-none group-hover:opacity-20 transition-all group-hover:-translate-y-2 duration-500",
                   "bg-clip-text text-transparent bg-gradient-to-br",
                   pillar.color
                 )}>
                   {pillar.letter}
                 </span>
                 <div className="pb-4 space-y-1">
-                  <h3 className="text-3xl font-black font-raleway tracking-tight group-hover:text-primary transition-colors">{pillar.title}</h3>
-                  <p className="text-primary/60 font-bold text-xs uppercase tracking-[0.2em]">{pillar.label}</p>
+                  <h3 className="text-3xl font-black tracking-tight group-hover:text-primary transition-colors">{pillar.title}</h3>
+                  <p className="text-primary font-bold text-sm uppercase ">{pillar.label}</p>
                 </div>
               </div>
 

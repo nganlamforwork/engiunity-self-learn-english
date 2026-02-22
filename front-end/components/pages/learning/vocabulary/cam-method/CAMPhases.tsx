@@ -1,6 +1,5 @@
-import React from 'react';
-import { Search, BookOpen, PenTool } from 'lucide-react';
 import { PremiumFeatureCard } from "@/components/ui/premium-feature-card";
+import { BookOpen, PenTool, Search } from 'lucide-react';
 
 const phases = [
   {
@@ -44,7 +43,7 @@ export const CAMPhases = () => {
   return (
     <div className="space-y-6 px-4">
       <div className="space-y-2">
-        <h2 className="text-3xl font-black tracking-tight font-raleway">3 Giai đoạn nhận thức</h2>
+        <h2 className="text-3xl font-black font-raleway">3 Giai đoạn nhận thức</h2>
         <p className="text-muted-foreground font-medium">CAM Method - Lộ trình khoa học giúp từ vựng "sống" trong trí não bạn.</p>
       </div>
       <div className="grid gap-6">

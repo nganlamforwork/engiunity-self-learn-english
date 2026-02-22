@@ -49,11 +49,14 @@ export const routes = {
         overview: { value: "/learning/speaking" },
         simulation: { value: "/learning/speaking/simulation/sessions" },
       },
+      writing: {
+        value: "/learning/writing",
+        overview: { value: "/learning/writing" },
+        test: { value: "/learning/writing/test" },
+      },
       practice: {
         listening: { value: "/learning/practice/listening" },
         reading: { value: "/learning/practice/reading" },
-        writing: { value: "/learning/practice/writing" },
-        exercises: { value: "/learning/practice/writing/exercises" },
       },
     },
     exercises: {
@@ -74,11 +77,11 @@ export const learningSidebarSkills = [
     icon: BookOpenText,
     items: [
       { 
-        name: "CAM Method", 
+        name: "Phương pháp CAM", 
         url: "/learning/vocabulary/cam-method",
         items: [
-            { name: "Overview", url: "/learning/vocabulary/cam-method" },
-            { name: "My Sessions", url: "/learning/vocabulary/cam-method/sessions" },
+            { name: "Tổng quan", url: "/learning/vocabulary/cam-method" },
+            { name: "Các phiên học", url: "/learning/vocabulary/cam-method/sessions" },
         ]
       },
       { name: "Wordbook", url: "/learning/vocabulary/wordbook" },
@@ -88,23 +91,24 @@ export const learningSidebarSkills = [
     name: "Speaking",
     icon: Mic,
     items: [
-      { name: "Overview", url: "/learning/speaking" },
-      { name: "Simulation mode", url: "/learning/speaking/simulation/sessions" },
+      { name: "Tổng quan", url: "/learning/speaking" },
+      { name: "Chế độ giả lập", url: "/learning/speaking/simulation/sessions" },
+    ],
+  },
+  {
+    name: "Writing",
+    icon: Pencil,
+    items: [
+      { name: "Tổng quan", url: "/learning/writing" },
+      { name: "Làm bài writing", url: "/learning/writing/test" },
     ],
   },
   {
     name: "Reading",
     icon: BookOpenText,
-    items: [{ name: "Practice", url: "/learning/practice/reading" }],
-  },
-  {
-    name: "Writing",
-    icon: Pencil,
-    items: [{ name: "Exercises", url: "/learning/practice/writing" }],
   },
   {
     name: "Listening",
     icon: Headphones,
-    items: [{ name: "Practice", url: "/learning/practice/listening" }],
   },
 ];

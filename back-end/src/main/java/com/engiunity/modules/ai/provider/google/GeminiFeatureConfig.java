@@ -71,6 +71,9 @@ public class GeminiFeatureConfig {
                             GeminiModel.FLASH_LITE_2_5.getValue(),
                             GeminiModel.FLASH_LATEST.getValue()))
                     .build()),
+            /**
+             * Speaking
+             */
             entry(AIFeature.SPEAKING_QUESTION_GEN, FeatureModelConfig.builder()
                     .recommendedModel(GeminiModel.FLASH_2_5.getValue())
                     .allowedModels(COMMON_FLASH_PRO_MODELS)
@@ -87,6 +90,9 @@ public class GeminiFeatureConfig {
                     .recommendedModel(GeminiModel.FLASH_2_5.getValue())
                     .allowedModels(COMMON_FLASH_PRO_MODELS)
                     .build()),
+            /**
+             * Writing
+             */
             entry(AIFeature.WRITING_TASK_GEN, FeatureModelConfig.builder()
                     .recommendedModel(GeminiModel.FLASH_2_5.getValue())
                     .allowedModels(COMMON_FLASH_PRO_MODELS)

@@ -123,8 +123,9 @@ public class AIUsageService {
 
     /**
      * Records a completed AI interaction.
+     * Returns the saved history record.
      */
-    public void trackUsage(String userId, String keyId, String model, AIFeature feature,
+    public AIUsageHistory trackUsage(String userId, String keyId, String model, AIFeature feature,
             int inputTokens, int outputTokens, long latencyMs, AICallStatus status, AIErrorCode errorCode,
             java.util.Map<String, String> metadata) {
 
@@ -146,7 +147,26 @@ public class AIUsageService {
         // Calculate Cost based on Gemini pricing (Approximate)
         history.setCost(calculateCost(model, inputTokens, outputTokens));
 
-        aiUsageHistoryRepository.save(history);
+        return aiUsageHistoryRepository.save(history);
+    }
+
+    /**
+     * Updates metadata for an existing usage history record.
+     */
+    public void updateMetadata(String historyId, Map<String, String> extraMetadata) {
+        if (historyId == null || extraMetadata == null || extraMetadata.isEmpty()) return;
+        
+        aiUsageHistoryRepository.findById(historyId).ifPresent(history -> {
+            Map<String, String> metadata = history.getMetadata();
+            if (metadata == null) {
+                metadata = new HashMap<>();
+            } else {
+                metadata = new HashMap<>(metadata); // Make mutable
+            }
+            metadata.putAll(extraMetadata);
+            history.setMetadata(metadata);
+            aiUsageHistoryRepository.save(history);
+        });
     }
 
     private double calculateCost(String model, int inputTokens, int outputTokens) {

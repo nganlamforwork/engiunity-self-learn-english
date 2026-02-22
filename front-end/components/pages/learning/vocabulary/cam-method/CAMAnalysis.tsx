@@ -12,7 +12,7 @@ export const CAMAnalysis = () => {
   return (
     <Card className="h-full border-2 border-dashed border-border/50 bg-secondary/10 flex items-center justify-center p-8 rounded-3xl min-h-[160px]">
       <div className="text-center space-y-2">
-        <p className="font-black font-raleway text-muted-foreground/60 uppercase tracking-tight">
+        <p className="font-black text-muted-foreground/60 uppercase tracking-tight">
           Analytics Dashboard
         </p>
         <p className="text-xs text-muted-foreground/40 font-medium">

@@ -1,8 +1,7 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Layers, RefreshCcw, Eye, MessageSquare, Brain, Zap } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
+import { Brain, Eye, Layers, MessageSquare, RefreshCcw, Zap } from 'lucide-react';
 
 const principles = [
   {
@@ -46,7 +45,7 @@ export const CAMPrinciples = () => {
   return (
     <Card className="border-none bg-gradient-to-b from-secondary/30 to-background/30 backdrop-blur-xl shadow-xl shadow-primary/5">
       <CardHeader className="pb-4">
-        <CardTitle className="text-xl font-black font-raleway flex items-center gap-2">
+        <CardTitle className="text-xl font-black flex items-center gap-2">
           <Brain size={24} className="text-primary" />
           Nền tảng khoa học
         </CardTitle>

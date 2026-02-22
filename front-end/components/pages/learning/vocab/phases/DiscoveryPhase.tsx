@@ -30,9 +30,9 @@ import {
   useSyncToWordbook,
   useUpdateVocabulary
 } from '@/hooks/features/use-vocab-sessions';
+import { formatFullDateTime } from "@/lib/date-utils";
 import { cn, toSentenceCase } from '@/lib/utils';
 import { SessionPhase, VocabSessionResponse, WordEntry } from '@/types/vocab';
-import { format } from 'date-fns';
 import {
   AlertTriangle,
   CheckCircle,
@@ -295,7 +295,7 @@ export const DiscoveryPhase: React.FC<DiscoveryPhaseProps> = ({ session }) => {
                   <span className="font-bold">{session.syncStatus?.syncedToWordbook ? "Sync lại Wordbook" : "Sync vào Wordbook"}</span>
                   {session.syncStatus?.syncedToWordbook && session.syncStatus.syncedAt && (
                     <span className="text-xs">
-                      Đã sync: {format(new Date(session.syncStatus.syncedAt), 'HH:mm • dd/MM/yyyy')}
+                      Đã sync: {formatFullDateTime(session.syncStatus.syncedAt)}
                     </span>
                   )}
                 </div>

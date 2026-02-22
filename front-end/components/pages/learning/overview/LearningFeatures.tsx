@@ -39,7 +39,7 @@ const LearningFeatures = () => {
       description: "Chấm sửa bài writing chi tiết",
       icon: <PenTool className="h-6 w-6" />,
       palette: "orange",
-      href: routes.pages.learning.practice.writing.value,
+      href: routes.pages.learning.writing.value,
       stats: "3 bài viết"
     },
     {
@@ -63,7 +63,7 @@ const LearningFeatures = () => {
       description: "Xem lại tiến trình và bài làm cũ",
       icon: <History className="h-6 w-6" />,
       palette: "indigo",
-      href: "#",
+      href: "/learning/history",
       stats: "Toàn bộ"
     }
   ];

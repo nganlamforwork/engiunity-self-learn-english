@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api-client';
+import { formatFullDateTime } from '@/lib/date-utils';
 import { formatCSVCell } from '@/lib/utils';
 import { BatchImportResult, PageResponse, VocabWordbook, VocabWordbookFilters, VocabWordbookStats } from '@/types/vocab';
 
@@ -96,10 +97,7 @@ export const wordbookService = {
     // Map data to CSV rows
     const rows = words.map(word => {
       const reviewHistoryList = word.masteryStats.reviewHistory 
-        ? word.masteryStats.reviewHistory.map(ts => {
-            const d = new Date(ts);
-            return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}:${d.getSeconds().toString().padStart(2, '0')} ${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getFullYear()}`;
-          }).join(', ') 
+        ? word.masteryStats.reviewHistory.map(ts => formatFullDateTime(ts)).join(', ') 
         : '';
 
       return [

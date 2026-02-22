@@ -1,6 +1,7 @@
 "use client";
 
 import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/context/theme-provider";
 import { useEffect, useState } from "react";
 import QueryProvider from "./providers/query-provider";
@@ -20,8 +21,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
         enableSystem
         disableTransitionOnChange
       >
-        {mounted ? children : <div style={{ visibility: 'hidden' }}>{children}</div>}
-        <Toaster position="bottom-right" richColors />
+        <TooltipProvider delayDuration={0}>
+          {mounted ? children : <div style={{ visibility: 'hidden' }}>{children}</div>}
+          <Toaster position="bottom-right" richColors />
+        </TooltipProvider>
       </ThemeProvider>
     </QueryProvider>
   );

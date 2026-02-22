@@ -108,8 +108,23 @@ const TableCaption = React.forwardRef<
 ))
 TableCaption.displayName = "TableCaption"
 
+const TableContainer = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn(
+      "rounded-xl border border-border overflow-hidden relative shadow-sm bg-card",
+      className
+    )}
+    {...props}
+  />
+))
+TableContainer.displayName = "TableContainer"
+
 export {
-    Table, TableBody, TableCaption, TableCell, TableFooter,
-    TableHead, TableHeader, TableRow
+  Table, TableBody, TableCaption, TableCell, TableContainer, TableFooter,
+  TableHead, TableHeader, TableRow
 }
 

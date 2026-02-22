@@ -4,8 +4,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AIKey, useSyncAIKeyModels, useUpdateAIKey } from "@/hooks/features/use-ai-config";
+import { formatFullDateTime } from "@/lib/date-utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
 import { ArrowRight, Calendar, Clock, Copy, Layers, RefreshCw, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -58,7 +58,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
               <div className="grid grid-cols-2 gap-4 p-4 bg-muted rounded-lg border border-border/50">
                 <div className="space-y-1">
                   <span className="text-xs text-muted-foreground flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Ngày tạo</span>
-                  <p className="text-sm font-medium">{format(apiKey.createdAt, "dd/MM/yyyy HH:mm")}</p>
+                  <p className="text-sm font-medium">{formatFullDateTime(apiKey.createdAt)}</p>
                 </div>
                 <div className="space-y-1">
                   <span className="text-xs text-muted-foreground flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> Trạng thái</span>
@@ -69,7 +69,7 @@ export function KeyDetailDialog({ apiKey, open, onOpenChange }: KeyDetailDialogP
                 {apiKey.lastSynced && (
                   <div className="space-y-1 col-span-2 pt-2 border-t border-border/40">
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5"><Clock className="h-3 w-3" /> Cập nhật models cuối</span>
-                    <p className="text-sm font-medium">{format(apiKey.lastSynced, "dd/MM/yyyy HH:mm")}</p>
+                    <p className="text-sm font-medium">{formatFullDateTime(apiKey.lastSynced)}</p>
                   </div>
                 )}
               </div>

@@ -2,49 +2,49 @@
 
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from '@/components/ui/button';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InteractiveNarrative } from '@/components/ui/interactive-narrative';
 import { LoadingBlock } from '@/components/ui/loading-block';
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-    useRegenerateNarrative,
-    useStartContextualization,
-    useTransitionToProduction
+  useRegenerateNarrative,
+  useStartContextualization,
+  useTransitionToProduction
 } from '@/hooks/features/use-vocab-sessions';
+import { formatDateTime, formatFullDateTime } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import { SESSION_PHASE_METADATA, SessionPhase, VocabSessionResponse } from '@/types/vocab';
-import { format } from 'date-fns';
 import { formatDistanceToNow } from 'date-fns/formatDistanceToNow';
 import { vi } from 'date-fns/locale';
 import {
-    Brain,
-    Check,
-    ChevronDown,
-    Clock,
-    Columns2,
-    Languages,
-    LayoutTemplate,
-    Rows2,
-    Sparkles,
-    Volume2
+  Brain,
+  Check,
+  ChevronDown,
+  Clock,
+  Columns2,
+  Languages,
+  LayoutTemplate,
+  Rows2,
+  Sparkles,
+  Volume2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
@@ -288,7 +288,7 @@ export const ContextualizationPhase: React.FC<ContextualizationPhaseProps> = ({ 
                               {formatDistanceToNow(nar.createdAt, { addSuffix: true, locale: vi })}
                             </span>
                             <span className="text-xs text-muted-foreground">
-                              {format(nar.createdAt, 'HH:mm, dd/MM/yyyy')}
+                              {formatFullDateTime(nar.createdAt)}
                             </span>
                           </div>
                         </DropdownMenuItem>

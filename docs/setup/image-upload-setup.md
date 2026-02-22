@@ -6,9 +6,11 @@ Backend supports image uploads for **Writing Task 1 illustrations** (and other f
 
 ## Overview
 
-- **Endpoint:** `POST /api/v1/upload/image` (multipart `file`).
+- **Endpoints:**
+  - `POST /api/v1/upload/image` — generic image upload (multipart `file`); object key is a random UUID.
+  - `POST /admin/writing/tasks` (multipart) — create Task 1 with illustration file; object key is **`writing/illustrations/{taskId}_task1_1.{ext}`** for easy find/query/delete (e.g. `abc123_task1_1.jpg`).
 - **Config:** `app.storage.provider` = `CLOUDFLARE_R2` or `BUNNY_CDN` in `application.yaml`; credentials via environment variables.
-- **Response:** `{ "url": "https://..." }` — use this URL as `illustrationImageUrl` when creating/updating a Writing prompt.
+- **Response:** `{ "url": "https://..." }` — use this URL as `illustrationImageUrl` when creating/updating a Writing task.
 
 ---
 
@@ -86,6 +88,24 @@ app.storage.cloudflare.public-base-url: ${CLOUDFLARE_R2_PUBLIC_BASE_URL:}
 - [ ] Account ID, Access Key ID, Secret Access Key, Bucket name, Public base URL all set.
 - [ ] Bucket has public access enabled (r2.dev or custom domain).
 - [ ] Backend starts without storage-related errors; upload returns a URL that opens in the browser.
+
+#### 1.6 Troubleshooting: 403 Access Denied on upload
+
+If upload returns **403** (e.g. `R2 upload failed ... status=403` / `S3Exception: Access Denied`):
+
+1. **API token permissions**  
+   Token phải có quyền **Object Read & Write**. Vào [R2 → Manage R2 API Tokens](https://dash.cloudflare.com/?to=/:account/r2/api-tokens), mở token đang dùng (hoặc tạo mới):  
+   - **Permissions** = **Object Read & Write** (không chỉ "Object Read").  
+   - **Apply to** = chọn **Apply to specific buckets only** và chọn đúng bucket (tên bucket phải trùng với `CLOUDFLARE_R2_BUCKET_NAME`).
+
+2. **Bucket name**  
+   `CLOUDFLARE_R2_BUCKET_NAME` phải trùng chính xác tên bucket trên R2 (phân biệt hoa/thường).
+
+3. **Account ID**  
+   `CLOUDFLARE_R2_ACCOUNT_ID` là 32 ký tự hex trong URL R2 (ví dụ `https://dash.cloudflare.com/<ACCOUNT_ID>/r2/overview`). Sai Account ID có thể dẫn đến 403.
+
+4. **Credentials**  
+   Access Key ID và Secret Access Key phải là của token vừa tạo (copy lại, không dùng token cũ đã đổi quyền). Restart backend sau khi sửa env.
 
 ---
 

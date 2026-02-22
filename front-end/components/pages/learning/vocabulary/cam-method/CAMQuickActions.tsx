@@ -1,7 +1,6 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Play, Plus, ListChecks, History } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
+import { History, ListChecks, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -15,74 +14,96 @@ export const CAMQuickActions = () => {
         animate={{ opacity: 1, y: 0 }}
         className="grid grid-cols-1 md:grid-cols-2 gap-6"
       >
-        {/* Learning Card - Left (Priority) */}
+        {/* History Card - View Sessions */}
         <motion.div
-          whileHover={{ scale: 1.05 }}
-          onClick={() => router.push("/learning/vocabulary/cam-method/sessions/active")}
+          whileHover={{ y: -5 }}
+          onClick={() => router.push("/learning/vocabulary/cam-method/sessions")}
           className={cn(
-            "relative min-h-[130px] p-6 rounded-3xl transition-all duration-500 cursor-pointer group",
-            "bg-white dark:bg-zinc-900 border-2 border-brand-primary/30 text-zinc-900 dark:text-white shadow-xl shadow-brand-primary/10",
-            "flex flex-row items-center justify-between gap-4"
+            "group relative flex flex-col gap-4 p-8 rounded-2xl border transition-all duration-300 overflow-hidden h-full cursor-pointer",
+            "bg-card hover:bg-accent/50 hover:shadow-xl hover:border-primary/50"
           )}
         >
-          <div className="space-y-1.5 relative z-10">
-            <h3 className="text-[20px] font-black font-raleway tracking-tight uppercase text-brand-primary dark:text-blue-400">Tiếp tục học</h3>
-            <p className="text-muted-foreground font-semibold text-[13px] leading-tight">Ghi nhớ sâu hơn từ vựng đã học</p>
-            <div className="pt-2">
-              <Link 
-                href="/learning/vocabulary/cam-method/sessions" 
-                onClick={(e) => e.stopPropagation()}
-                className="text-[12px] font-bold hover:underline flex items-center gap-1.5 opacity-70 hover:opacity-100 transition-all cursor-link"
-              >
-                <History size={14} />
+          <div className="absolute top-0 right-0 w-32 h-32 rounded-full -mr-16 -mt-16 bg-primary-subtle group-hover:scale-[1.8] transition-transform duration-500 z-0" />
+          
+          <div className="relative z-10 flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-primary-subtle text-primary">
+                <History className="w-5 h-5" />
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
                 Lịch sử học tập
-              </Link>
+              </h2>
+            </div>
+
+            <div className="relative z-20">
+              <div className="p-2.5 rounded-full bg-primary text-white shadow-lg shadow-primary/30 transition-all duration-300 group-hover:scale-110">
+                <History className="w-5 h-5" />
+              </div>
             </div>
           </div>
           
-          <div className="relative">
-            <div className="absolute inset-0 bg-brand-primary/10 blur-xl rounded-full scale-150 group-hover:bg-brand-primary/20 transition-colors" />
-            <div className="relative p-4 rounded-full bg-brand-primary/5 backdrop-blur-md border border-brand-primary/20 group-hover:bg-brand-primary/20 transition-all duration-300">
-              <Play size={24} strokeWidth={2.5} className="fill-brand-primary text-brand-primary ml-0.5" />
-            </div>
-          </div>
-
-          <div className="absolute -top-10 -left-10 w-32 h-32 bg-brand-primary/5 rounded-full blur-3xl p-0" />
-        </motion.div>
-
-        {/* Creation Card - Right (Secondary) */}
-        <motion.div
-          whileHover={{ scale: 1.05 }}
-          onClick={() => router.push("/learning/vocabulary/cam-method/sessions")}
-          className={cn(
-            "relative min-h-[130px] p-6 rounded-3xl transition-all duration-500 cursor-pointer group",
-            "bg-white dark:bg-zinc-900 border-2 border-amber-500/30 text-zinc-900 dark:text-white shadow-lg",
-            "flex flex-row items-center justify-between gap-4"
-          )}
-        >
-          <div className="space-y-1.5 relative z-10">
-            <h3 className="text-[20px] font-black font-raleway tracking-tight uppercase text-amber-600 dark:text-amber-500">Bắt đầu mới</h3>
-            <p className="text-muted-foreground font-semibold text-[13px] leading-tight">Kiến tạo hành trình học tập mới</p>
+          <div className="space-y-3 relative z-10">
+            <p className="text-muted-foreground leading-relaxed max-w-[90%] font-medium">
+              Xem lại các phiên học và tiến độ ghi nhớ từ vựng của bạn.
+            </p>
+            
             <div className="pt-2">
               <Link 
                 href="/learning/vocabulary/cam-method/sessions" 
                 onClick={(e) => e.stopPropagation()}
-                className="text-[12px] font-bold hover:underline flex items-center gap-1.5 opacity-60 hover:opacity-100 transition-all cursor-link"
+                className="text-sm font-bold text-primary hover:underline flex items-center gap-2 transition-all"
               >
                 <ListChecks size={14} />
                 Quản lý Sessions
               </Link>
             </div>
           </div>
+        </motion.div>
 
-          <div className="relative">
-            <div className="absolute inset-0 bg-amber-500/10 blur-xl rounded-full scale-150 group-hover:bg-amber-500/20 transition-colors" />
-            <div className="relative p-4 rounded-full bg-amber-500/5 backdrop-blur-sm border border-amber-500/20 group-hover:bg-amber-500/10 transition-all duration-300">
-              <Plus size={24} strokeWidth={3} className="text-amber-600 dark:text-amber-500" />
+        {/* Creation Card - New Session */}
+        <motion.div
+          whileHover={{ y: -5 }}
+          onClick={() => router.push("/learning/vocabulary/cam-method/sessions")}
+          className={cn(
+            "group relative flex flex-col gap-4 p-8 rounded-2xl border transition-all duration-300 overflow-hidden h-full cursor-pointer",
+            "bg-card hover:bg-accent/50 hover:shadow-xl hover:border-orange/50"
+          )}
+        >
+          <div className="absolute top-0 right-0 w-32 h-32 rounded-full -mr-16 -mt-16 bg-orange-subtle group-hover:scale-[1.8] transition-transform duration-500 z-0" />
+          
+          <div className="relative z-10 flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-orange-subtle text-orange">
+                <Plus className="w-5 h-5" />
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-orange to-orange/60 bg-clip-text text-transparent">
+                Bắt đầu mới
+              </h2>
+            </div>
+
+            <div className="relative z-20">
+              <div className="p-2.5 rounded-full bg-orange text-white shadow-lg shadow-orange/30 transition-all duration-300 group-hover:scale-110">
+                <Plus className="w-5 h-5" />
+              </div>
             </div>
           </div>
           
-          <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl" />
+          <div className="space-y-3 relative z-10">
+            <p className="text-muted-foreground leading-relaxed max-w-[90%] font-medium">
+              Kiến tạo hành trình học tập mới với các chủ đề từ vựng đa dạng.
+            </p>
+            
+            <div className="pt-2">
+              <Link 
+                href="/learning/vocabulary/cam-method/sessions" 
+                onClick={(e) => e.stopPropagation()}
+                className="text-sm font-bold text-orange hover:underline flex items-center gap-2 transition-all"
+              >
+                <ListChecks size={14} />
+                Quản lý Sessions
+              </Link>
+            </div>
+          </div>
         </motion.div>
       </motion.div>
     </div>

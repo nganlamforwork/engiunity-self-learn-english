@@ -46,7 +46,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -58,6 +57,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableHeader,
   TableRow,
@@ -70,9 +70,10 @@ import {
   useDeleteUser,
   useUpdateUser
 } from "@/hooks/features/use-admin-users";
+import { formatFullDateTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   Calendar as CalendarIcon,
@@ -82,7 +83,6 @@ import {
   MoreHorizontal,
   Plus,
   RefreshCw,
-  RotateCcw,
   Search,
   Settings,
   Shield,
@@ -90,7 +90,6 @@ import {
   X,
   XCircle
 } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -461,7 +460,7 @@ export default function UserManagementPage() {
         </AnimatePresence>
       </div>
 
-      <div className="rounded-xl border border-border overflow-hidden shadow-sm bg-card">
+      <TableContainer>
         <Table>
           <TableHeader>
             <TableRow className="bg-secondary/50 hover:bg-secondary/50">
@@ -568,7 +567,7 @@ export default function UserManagementPage() {
                       <CalendarIcon className="h-3.5 w-3.5" />
                       <span>
                         {user.createdAt
-                          ? format(new Date(user.createdAt), "dd/MM/yyyy")
+                          ? formatFullDateTime(user.createdAt)
                           : "---"}
                       </span>
                     </div>
@@ -644,7 +643,7 @@ export default function UserManagementPage() {
             )}
           </TableBody>
         </Table>
-      </div>
+      </TableContainer>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col overflow-hidden">

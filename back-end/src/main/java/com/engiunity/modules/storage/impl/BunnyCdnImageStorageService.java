@@ -22,8 +22,6 @@ import java.net.http.HttpResponse;
 @Service
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.storage.provider", havingValue = "BUNNY_CDN")
-@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
-        prefix = "app.storage.bunny", name = "storage-zone-name", matchIfMissing = false)
 public class BunnyCdnImageStorageService implements ImageStorageService {
 
     private final StorageProperties properties;
@@ -55,6 +53,32 @@ public class BunnyCdnImageStorageService implements ImageStorageService {
         }
 
         return resolvePublicUrl(objectKey);
+    }
+
+    @Override
+    public void delete(String objectKey) {
+        StorageProperties.BunnyCdn cfg = properties.getBunny();
+        String region = cfg.getRegion();
+        String zone = cfg.getStorageZoneName();
+        String endpoint = "https://" + region + ".storage.bunnycdn.com/" + zone + "/" + objectKey;
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(endpoint))
+                .header("AccessKey", cfg.getStorageZonePassword())
+                .DELETE()
+                .build();
+
+        try {
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                // Ignore 404 - file already gone or key was wrong, no need to fail cleanup
+                if (response.statusCode() != 404) {
+                    log.error("BunnyCDN delete failed key={} status={} body={}", objectKey, response.statusCode(), response.body());
+                }
+            }
+        } catch (IOException | InterruptedException e) {
+            log.warn("BunnyCDN delete error key={}", objectKey, e);
+        }
     }
 
     @Override

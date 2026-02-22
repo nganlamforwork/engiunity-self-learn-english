@@ -7,7 +7,6 @@ import { Archive, PlayCircle, RefreshCw, Search } from 'lucide-react';
 import React, { useState } from 'react';
 
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader } from '@/components/ui/page-header';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LayoutGrid, List } from 'lucide-react';
 
@@ -83,14 +82,7 @@ export const SimulationSessionList: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Speaking Simulation Sessions"
-        description="Danh sách các phiên luyện tập IELTS Speaking"
-        backHref="/learning/speaking"
-      />
-
-      <div className="space-y-6">
-        {/* Top Header Row: Tabs & General Actions */}
+      {/* Top Header Row: Tabs & General Actions */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <Tabs value={currentTab} onValueChange={handleTabChange}>
             <TabsList>
@@ -141,7 +133,7 @@ export const SimulationSessionList: React.FC = () => {
               >
                 <RefreshCw size={18} className={isFetching ? 'animate-spin' : ''} />
               </Button>
-              
+            
               <CreateSessionDialog />
             </div>
           </div>
@@ -200,7 +192,6 @@ export const SimulationSessionList: React.FC = () => {
             }
           />
         )}
-      </div>
 
       <CloneSessionDialog 
         session={selectedSessionForClone}

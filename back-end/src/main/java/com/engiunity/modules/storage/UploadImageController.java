@@ -53,8 +53,9 @@ public class UploadImageController {
             contentType = "application/octet-stream";
         }
         String[] allowed = storageProperties.getAllowedImageTypes();
+        final String contentTypeToCheck = contentType;
         if (allowed != null && allowed.length > 0) {
-            boolean allowedType = Arrays.stream(allowed).anyMatch(t -> t.equalsIgnoreCase(contentType));
+            boolean allowedType = Arrays.stream(allowed).anyMatch(t -> t.equalsIgnoreCase(contentTypeToCheck));
             if (!allowedType) {
                 throw new IllegalArgumentException("File type not allowed. Allowed: " + String.join(", ", allowed));
             }

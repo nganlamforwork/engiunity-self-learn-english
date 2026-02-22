@@ -11,7 +11,7 @@ export interface AIFeatureInfo {
 export const AI_FEATURE_GROUPS: Record<AIFeatureGroup, { label: string; variant: string; palette: string }> = {
   CAM_METHOD: { label: "CAM Method", variant: "orange", palette: "orange" },
   SPEAKING_SIMULATION: { label: "IELTS Speaking Simulation", variant: "pink", palette: "pink" },
-  WRITING_SIMULATION: { label: "IELTS Writing Simulation", variant: "blue", palette: "blue" },
+  WRITING_SIMULATION: { label: "IELTS Writing Simulation", variant: "cyan", palette: "cyan" },
   GENERAL: { label: "Tổng quan & Khác", variant: "secondary", palette: "slate" },
 };
 

@@ -2,21 +2,21 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState } from '@/components/ui/empty-state';
 import { HighlightedText } from '@/components/ui/highlighted-text';
 import { TTSButton } from '@/components/ui/tts-button';
 import { WordPOSTag } from '@/components/ui/word-pos-tag';
 import { WordTranscription } from '@/components/ui/word-transcription';
+import { formatFullDateTime } from '@/lib/date-utils';
 import { toSentenceCase } from '@/lib/utils';
 import { VocabWordbook } from '@/types/vocab';
-import { format } from 'date-fns';
 import { ArrowRight, BookOpenText, History as HistoryIcon, Plus } from 'lucide-react';
 
 interface WordbookDialogsProps {
@@ -192,7 +192,7 @@ export function WordbookDialogs({
                   <span className="text-muted-foreground font-medium">Lần cuối ôn tập:</span>
                   <span className="font-bold">
                     {detailWord.masteryStats.lastReviewedAt 
-                      ? format(detailWord.masteryStats.lastReviewedAt, 'HH:mm dd/MM/yyyy')
+                      ? formatFullDateTime(detailWord.masteryStats.lastReviewedAt)
                       : 'Chưa từng ôn'}
                   </span>
                 </div>
@@ -244,7 +244,7 @@ export function WordbookDialogs({
                             {isSession ? 'CAM Method Session' : 'Manual Entry'}
                           </Badge>
                           <time className="text-xs text-muted-foreground">
-                            {format(source.addedAt, 'dd/MM/yyyy • HH:mm')}
+                            {formatFullDateTime(source.addedAt)}
                           </time>
                         </div>
                         <div className="text-sm font-bold text-foreground leading-relaxed">
@@ -309,7 +309,7 @@ export function WordbookDialogs({
                               <span className="text-sm font-medium">Ôn tập lần {reviewNumber}</span>
                             </div>
                             <time className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md">
-                              {format(timestamp, 'dd/MM/yyyy • HH:mm:ss')}
+                              {formatFullDateTime(timestamp)}
                             </time>
                           </div>
                       );

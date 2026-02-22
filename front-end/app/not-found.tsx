@@ -40,7 +40,7 @@ export default function NotFound() {
             Quay lại
           </Link>
         </Button>
-        <Button asChild size="lg" className="gap-2 shadow-lg shadow-primary/20">
+        <Button asChild size="lg">
           <Link href="/">
             <Home className="h-4 w-4" />
             Về trang chủ
@@ -48,7 +48,7 @@ export default function NotFound() {
         </Button>
       </div>
       
-      <div className="mt-16 text-sm text-muted-foreground/40 font-mono">
+      <div className="mt-4 text-sm text-muted-foreground">
         Đường dẫn: {pathname}
       </div>
     </div>

@@ -3,26 +3,29 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import { SourceBadge } from '@/components/ui/source-badge';
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@/components/ui/table';
 import { useArchiveSimulationSession, useDeleteSimulationSession, useExportSimulationSession, useUnarchiveSimulationSession } from '@/hooks/features/use-speaking-sessions';
 import { getIELTSBandInfo } from '@/lib/constants/ielts-mapping';
-import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP, SPEAKING_SOURCE_LABELS } from '@/lib/constants/speaking-simulation';
+import { SPEAKING_GRADING_MODE_LABELS, SPEAKING_SESSION_STATUS_MAP } from '@/lib/constants/speaking-simulation';
+import { SPEAKING_SOURCE_BADGE } from '@/lib/constants/speaking-source-badges';
+import { formatDateTime, formatFullDateTime } from '@/lib/date-utils';
 import { getNextInProgressPart } from '@/lib/speaking-utils';
 import { cn } from '@/lib/utils';
 import { SessionStatus, SpeakingSimulationSession } from '@/types/speaking-simulation';
-import { format } from 'date-fns';
 import { Archive, ArrowRight, Copy, FileDown, LayoutDashboard, MoreVertical, Pencil, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
@@ -48,7 +51,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
   };
 
   return (
-    <div className="rounded-xl border border-border overflow-hidden shadow-sm bg-card">
+    <TableContainer>
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary/50 hover:bg-secondary/50">
@@ -121,9 +124,11 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                   </span>
                 </TableCell>
                 <TableCell className="px-2 text-center">
-                  <Badge variant="secondary" className={SPEAKING_SOURCE_LABELS[session.questionsSource].className}>
-                    {SPEAKING_SOURCE_LABELS[session.questionsSource].label}
-                  </Badge>
+                  <SourceBadge
+                    variant={SPEAKING_SOURCE_BADGE[session.questionsSource].variant}
+                    label={SPEAKING_SOURCE_BADGE[session.questionsSource].label}
+                    size="xs"
+                  />
                 </TableCell>
                 <TableCell className="text-center">
                   <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-xs font-bold shadow-none border whitespace-nowrap", status.className)}>
@@ -144,7 +149,7 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
                   )}
                 </TableCell>
                 <TableCell className="text-muted-foreground font-medium text-xs whitespace-nowrap">
-                   {format(new Date(updatedAt || createdAt), 'HH:mm • dd/MM/yyyy')}
+                   {formatFullDateTime(updatedAt || createdAt)}
                 </TableCell>
                 <TableCell className="text-right pr-6">
                   <div className="flex items-center justify-end gap-1">
@@ -250,6 +255,6 @@ export const SimulationSessionTableView: React.FC<SimulationSessionTableViewProp
           })}
         </TableBody>
       </Table>
-    </div>
+    </TableContainer>
   );
 };

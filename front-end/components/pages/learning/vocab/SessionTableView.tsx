@@ -4,23 +4,24 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow
 } from '@/components/ui/table';
 import { useArchiveSession, useDeleteSession, useSyncToWordbook, useUnarchiveSession } from '@/hooks/features/use-vocab-sessions';
+import { formatDateTime, formatFullDateTime } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import { SESSION_PHASE_METADATA, SessionPhase, SessionStatus, VocabSessionResponse } from '@/types/vocab';
-import { format } from 'date-fns';
 import { Archive, ArrowRight, LayoutDashboard, MoreVertical, RefreshCw, RotateCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -58,7 +59,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
   const { mutate: syncToWordbook, isPending: isSyncing } = useSyncToWordbook();
 
   return (
-    <div className="rounded-xl border overflow-hidden">
+    <TableContainer>
       <Table>
         <TableHeader>
           <TableRow className="bg-secondary">
@@ -118,7 +119,7 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
                 </TableCell>
                 <TableCell className="text-muted-foreground font-medium text-xs whitespace-nowrap">
                   <div className="flex flex-col gap-1">
-                    <span>{format(new Date(updatedAt || createdAt), 'HH:mm • dd/MM/yyyy')}</span>
+                    <span>{formatFullDateTime(updatedAt || createdAt)}</span>
                     {session.syncStatus?.syncedToWordbook && (
                       <span className="text-palette-blue flex items-center gap-1 font-bold">
                         <RefreshCw size={10} />
@@ -213,6 +214,6 @@ export const SessionTableView = ({ sessions }: SessionTableViewProps) => {
           })}
         </TableBody>
       </Table>
-    </div>
+    </TableContainer>
   );
 };

@@ -2,49 +2,52 @@
 
 **Document purpose:** This is the single source of truth for the IELTS Writing mock test feature. Developers must follow the constraints, validation rules, and API contracts below to avoid misunderstanding and rework.
 
+**Terminology:** In this doc, **task** (or **exam task**) = the writing đề thi that users see and answer. **AI prompt** = the text we send to the AI model for generation/grading (not the exam task).
+
 ---
 
 ## 1. Feature Overview
 
-This feature provides an **IELTS Writing mock test** experience: users choose or generate a writing prompt (Task 1 or Task 2), write their response in a full-screen exam-like interface, submit, and receive **AI grading** aligned with IELTS criteria. Each attempt can also trigger **sample answer generation** in two modes: **REFINE** (improve the current attempt by +0.5–1.0 band, once per attempt) and **CREATE** (generate a new sample at a chosen band, 0.5–2.0, without duplicating band per prompt).
+This feature provides an **IELTS Writing mock test** experience: users choose or generate a **writing task** (Task 1 or Task 2), write their response in a full-screen exam-like interface, submit, and receive **AI grading** aligned with IELTS criteria. Each attempt can also trigger **sample answer generation** in two modes: **REFINE** (improve the current attempt by +0.5–1.0 band, once per attempt) and **CREATE** (generate a new sample at a chosen band, 0.5–2.0, without duplicating band per task).
 
 ### 1.1 Goals
 
-- Match **computer-delivered IELTS Writing** UX: full-screen, timer, word count, split view (prompt | response), resizable columns.
-- Support three **prompt sources**: SYSTEM (admin-uploaded), USER (user-uploaded), AI (Task 2 only).
+- Match **computer-delivered IELTS Writing** UX: full-screen, timer, word count, split view (task | response), resizable columns.
+- Support three **task sources**: SYSTEM (admin-uploaded), USER (user-uploaded), AI (Task 2 only).
 - Grade each **attempt** exactly **once** with IELTS-aligned criteria and **segment-level feedback** (highlight spans in the essay with error type, explanation, and improvement).
 - Offer **sample answers**: REFINE tied to one attempt (once per attempt); CREATE independent of attempts, with band choice and no duplicate bands to control token usage.
-- Allow **editing prompt name and metadata** (like Speaking Simulation) for SYSTEM and USER prompts (and AI after creation).
+- Allow **editing task name and metadata** (like Speaking Simulation) for SYSTEM and USER tasks (and AI after creation).
 
 ### 1.2 Users and Permissions
 
-| User type | Can list prompts | Can create | Can edit name/metadata | Can delete | Can start attempt | Can view grading / sample answers |
-|-----------|------------------|------------|------------------------|------------|-------------------|-----------------------------------|
-| **Learner** (any logged-in user) | SYSTEM + shared USER | — | — | — | Any prompt they can see | Own attempts only |
-| **User (owner)** | SYSTEM + own USER/AI | USER, AI (Task 2) | Own USER/AI prompts | Own USER/AI | Any | Own attempts |
-| **Admin / Superadmin** | All | SYSTEM (Task 1 & 2) | SYSTEM (+ optionally any) | SYSTEM (+ optionally any) | Any | — |
+**We do not support:** learners as a separate role, or sharing tasks between users. Each user sees only SYSTEM tasks (visible to all) and their own USER/AI tasks.
+
+| User type | Can list tasks | Can create | Can edit name/metadata | Can delete | Can start attempt | Can view grading / sample answers |
+|-----------|----------------|------------|------------------------|------------|-------------------|-----------------------------------|
+| **User** (logged-in) | SYSTEM + own USER/AI | USER, AI (Task 2) | Own USER/AI tasks | Own USER/AI | Any task they can see | Own attempts only |
+| **Admin / Superadmin** | All (admin API: SYSTEM) | SYSTEM (Task 1 & Task 2) | SYSTEM (+ optionally any) | SYSTEM (+ optionally any) | Any | — |
 
 **Rules (DO / DON'T):**
 
-- **DO** enforce ownership: a user can only edit/delete prompts where they are `ownerId` (USER/AI) or they have admin role (SYSTEM).
+- **DO** enforce ownership: a user can only edit/delete tasks where they are `ownerId` (USER/AI) or they have admin role (SYSTEM).
 - **DON'T** allow changing `source`, `taskType`, `body`, `illustrationImageUrl`, `topic`, `subtopic`, `createdBy`, `ownerId` via the **edit** (PATCH) endpoint; PATCH is for **name and metadata only**.
-- **DO** allow listing SYSTEM prompts to all logged-in users; USER prompts only to owner (and optionally admins if product rule says so); AI prompts only to owner.
+- **DO** allow listing SYSTEM tasks to all logged-in users; USER/AI tasks only to owner. **DON'T** support sharing tasks between users or a separate "learner" role.
 
 ---
 
 ## 2. Sub-features and Implementation Order
 
-1. **Prompt (Exam) management** — CRUD; display name (§3.4); PATCH for name and metadata (§4).
+1. **Task (exam) management** — CRUD; display name (§3.4); PATCH for name and metadata (§4).
 2. **Test-taking UI** — Full-screen, timer, word count, draft, resizable two columns, submit on exit (§5).
 3. **AI grading** — One per attempt; IELTS criteria; segment-level feedback (§6).
 4. **Grading display** — Highlight segments by error type; popover or list linked to spans (§6.4).
-5. **Sample answer generation** — REFINE (once per attempt); CREATE (per prompt, no duplicate band) (§7).
+5. **Sample answer generation** — REFINE (once per attempt); CREATE (per task, no duplicate band) (§7).
 6. **AI feature tracking** — All AI calls recorded with Writing feature codes (§11).
 7. **Supporting features** — Backlog (§13).
 
 ---
 
-## 3. Exam Prompts (Writing Tasks)
+## 3. Exam Tasks (Writing Tasks)
 
 ### 3.1 Source Modes
 
@@ -52,15 +55,17 @@ This feature provides an **IELTS Writing mock test** experience: users choose or
 |------|-------------|--------|--------|--------------|---------|
 | **SYSTEM** | Admin-uploaded, curated | Yes | Yes | Admin / Superadmin | `null` or system |
 | **USER** | User-uploaded for self practice | Yes | Yes | Logged-in user | `userId` (required) |
-| **AI** | AI-generated prompt (text only) | **No** | Yes only | Logged-in user | `userId` (required) |
+| **AI** | AI-generated task (text only; we send an AI prompt to the model to generate it) | **No** | Yes only | Logged-in user | `userId` (required) |
 
 **Constraints:**
 
 - **DO** store `ownerId` as `null` (or dedicated system id) for SYSTEM; **DO** require non-null `ownerId` for USER and AI.
-- **DON'T** allow creating an AI prompt with `taskType: TASK_1`; backend must reject (e.g. 400 Bad Request).
-- Prompts are **not** tied to a session; one prompt = one task; one attempt = one submission for that prompt.
+- **DON'T** allow creating an AI task with `taskType: TASK_1`; backend must reject (e.g. 400 Bad Request).
+- Tasks are **not** tied to a session; one task = one exam task; one attempt = one submission for that task.
 
-### 3.2 Prompt Data Model
+### 3.2 Task Data Model
+
+**Storage:** Writing tasks are stored in **MongoDB** (collection `writing_tasks`) to allow flexible schema changes. Same database as Speaking Simulation sessions and AI config.
 
 | Field | Type | Required | Editable via PATCH | Max length / constraints |
 |-------|------|----------|--------------------|---------------------------|
@@ -82,7 +87,7 @@ This feature provides an **IELTS Writing mock test** experience: users choose or
 
 | Subfield | Type | Max length |
 |----------|------|------------|
-| `difficulty` | enum: `EASY` \| `MEDIUM` \| `HARD` or string | 20 chars |
+| `difficulty` | enum `WritingTaskDifficulty`: `EASY` \| `MEDIUM` \| `HARD` (difficulty of the exam task, not AI prompt) | 20 chars |
 | `sourceLabel` | string (e.g. "Cambridge 18") | 100 chars |
 | `notes` | string | 500 chars |
 
@@ -90,17 +95,17 @@ This feature provides an **IELTS Writing mock test** experience: users choose or
 
 - **DO** reject if `body` is empty or whitespace-only.
 - **DO** reject if `topic` is empty or whitespace-only.
-- **DO** reject AI prompt if `taskType !== TASK_2`.
-- **DO** reject USER/AI prompt if `ownerId` is missing or not the current user.
+- **DO** reject AI task if `taskType !== TASK_2`.
+- **DO** reject USER/AI task if `ownerId` is missing or not the current user.
 
-### 3.3 AI-Generated Prompts (Task 2 Only)
+### 3.3 AI-Generated Tasks (Task 2 Only)
 
 - **Inputs:** `taskType: TASK_2`, `topic` (required), `subtopic` (optional). No image.
-- **Output:** One prompt text; store as prompt with `source: AI`, `taskType: TASK_2`, `illustrationImageUrl: null`, `ownerId: currentUserId`.
-- **DO** generate prompt text in **English** only; follow IELTS Task 2 format (e.g. essay question).
+- **Flow:** We send an **AI prompt** (text) to the model; it returns one exam task text. We store it as a task with `source: AI`, `taskType: TASK_2`, `illustrationImageUrl: null`, `ownerId: currentUserId`.
+- **DO** generate the task text in **English** only; the AI prompt we send must ask for IELTS Task 2 format (e.g. essay question).
 - **DO** record AI usage with feature code `WRITING_TASK_GEN`.
 
-### 3.4 Display Name for Prompts (UI)
+### 3.4 Display Name for Tasks (UI)
 
 | Source | Who sets name at create | Rule |
 |--------|-------------------------|------|
@@ -126,7 +131,7 @@ This feature provides an **IELTS Writing mock test** experience: users choose or
 
 ## 4. Edit Name and Metadata (PATCH)
 
-Only **name** and **metadata** (difficulty, sourceLabel, notes) are editable after creation. No other prompt fields may be changed via this endpoint.
+Only **name** and **metadata** (difficulty, sourceLabel, notes) are editable after creation. No other task fields may be changed via this endpoint.
 
 ### 4.1 Allowed Updates
 
@@ -135,7 +140,7 @@ Only **name** and **metadata** (difficulty, sourceLabel, notes) are editable aft
 - `metadata.sourceLabel` — optional string, max 100.
 - `metadata.notes` — optional string, max 500.
 
-### 4.2 API Contract: PATCH /api/v1/writing/prompts/:id
+### 4.2 API Contract: PATCH /api/v1/writing/tasks/:id
 
 **Request:**
 
@@ -148,15 +153,15 @@ Only **name** and **metadata** (difficulty, sourceLabel, notes) are editable aft
 
 **Authorization:**
 
-- User: may PATCH only if `prompt.ownerId === currentUserId` (USER/AI prompts).
-- Admin/Superadmin: may PATCH SYSTEM prompts (and optionally any prompt per product rule).
+- User: may PATCH only if `task.ownerId === currentUserId` (USER/AI tasks).
+- Admin/Superadmin: may PATCH SYSTEM tasks (and optionally any task per product rule).
 
 **Response:**
 
-- 200 OK + full updated prompt resource (or minimal representation with updated fields).
+- 200 OK + full updated task resource (or minimal representation with updated fields).
 - 400 Bad Request — validation error (e.g. name too long).
 - 403 Forbidden — not owner and not admin.
-- 404 Not Found — prompt id does not exist.
+- 404 Not Found — task id does not exist.
 
 **DON'T** allow PATCH to change `body`, `taskType`, `source`, `topic`, `subtopic`, `illustrationImageUrl`, `ownerId`, `createdBy`.
 
@@ -164,7 +169,7 @@ Only **name** and **metadata** (difficulty, sourceLabel, notes) are editable aft
 
 - Show **Edit** only when the current user can edit (owner or admin).
 - Form: Name, Difficulty, Source (sourceLabel), Notes.
-- On submit: PATCH with only changed fields; then refresh prompt in UI.
+- On submit: PATCH with only changed fields; then refresh task in UI.
 
 ---
 
@@ -172,17 +177,17 @@ Only **name** and **metadata** (difficulty, sourceLabel, notes) are editable aft
 
 ### 5.1 Rules
 
-- **One attempt** = one `attemptId`, one `promptId`, one `userId`, one `startedAt`, one `submittedAt`, one `content`.
-- A user may have **multiple attempts** for the same prompt (retry for practice).
+- **One attempt** = one `attemptId`, one `taskId`, one `userId`, one `startedAt`, one `submittedAt`, one `content`.
+- A user may have **multiple attempts** for the same task (retry for practice).
 - **DO** create the attempt when the user **enters** the test (e.g. "Start" or full-screen enter); store `startedAt` at that moment.
 - **DO** set `submittedAt` when the user submits (exit full-screen or click Submit); store `content` as submitted (paragraphs preserved).
 
 ### 5.2 UI Requirements
 
 - **Full-screen** mode while writing (exam-like).
-- **Countdown timer:** e.g. 20 min for Task 1, 40 min for Task 2 (configurable per task type or per prompt).
+- **Countdown timer:** e.g. 20 min for Task 1, 40 min for Task 2 (configurable per task type or per task).
 - **Word count:** live count of words in response area; show minimum target (150 Task 1, 250 Task 2) and current count.
-- **Two-column layout:** left = prompt + image (if Task 1); right = response; **resizable** split (e.g. draggable divider; define min width for each column so neither collapses).
+- **Two-column layout:** left = task (body + image if Task 1); right = response; **resizable** split (e.g. draggable divider; define min width for each column so neither collapses).
 - **Draft area:** optional scratch space (not submitted as part of `content`).
 - **Exit = submit:** Leaving full-screen or clicking Submit **must** submit the attempt (save `submittedAt` and `content`). **DO** confirm if user tries to close/leave with unsaved changes to avoid accidental loss.
 
@@ -191,13 +196,13 @@ Only **name** and **metadata** (difficulty, sourceLabel, notes) are editable aft
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
 | `attemptId` | string (UUID) | Yes | — |
-| `promptId` | string | Yes | FK to prompt |
+| `taskId` | string | Yes | FK to task |
 | `userId` | number/string | Yes | Owner of attempt |
 | `startedAt` | ISO 8601 | Yes | Set when attempt is created |
 | `submittedAt` | ISO 8601 | Yes | Set when user submits |
 | `content` | string (or structured) | Yes | Full response; **preserve paragraphs** (e.g. newlines or array of paragraphs) |
 
-Optional denormalized: `wordCount`, `taskType` (from prompt).
+Optional denormalized: `wordCount`, `taskType` (from task).
 
 **Validation on submit (PUT):**
 
@@ -209,7 +214,7 @@ Optional denormalized: `wordCount`, `taskType` (from prompt).
 
 - **Timer expired:** When time is up, FE should auto-submit or block further editing and show "Time's up – submit now?". Backend accepts submit even if `submittedAt` is after the configured duration.
 - **Very long content:** Define a max length (e.g. 5000 words or 30,000 chars); reject or truncate with 400 if exceeded.
-- **Concurrent start:** One user starting the same prompt twice in quick succession should create two distinct attempts (two `attemptId`s).
+- **Concurrent start:** One user starting the same task twice in quick succession should create two distinct attempts (two `attemptId`s).
 
 ---
 
@@ -292,8 +297,8 @@ Backend **must** return data that allows the frontend to **locate each issue in 
 
 | Mode | Input | Output | Stored with | Limit |
 |------|--------|--------|-------------|--------|
-| **REFINE** | Prompt + **user's attempt text** + target band increment | Improved essay at (current_band + increment) | **Attempt** | **Exactly one** REFINE per attempt |
-| **CREATE** | Prompt + **target band** (no user text) | New sample essay at target band | **Prompt** (or user-prompt) | **One per band** per prompt; no duplicate band |
+| **REFINE** | Task + **user's attempt text** + target band increment | Improved essay at (current_band + increment) | **Attempt** | **Exactly one** REFINE per attempt |
+| **CREATE** | Task + **target band** (no user text) | New sample essay at target band | **Task** | **One per band** per task; no duplicate band |
 
 **REFINE:**
 
@@ -305,7 +310,7 @@ Backend **must** return data that allows the frontend to **locate each issue in 
 **CREATE:**
 
 - **DO** require **target band** (e.g. 6.0, 6.5, 7.0) in 0.5 steps, typically in range e.g. 4.0–9.0 (or product-defined).
-- **DO** reject with **409** (or 400) if a sample for **this prompt at this band** already exists (e.g. "Sample at band 6.5 already exists for this prompt"). **DON'T** generate again to avoid token waste.
+- **DO** reject with **409** (or 400) if a sample for **this task at this band** already exists (e.g. "Sample at band 6.5 already exists for this task"). **DON'T** generate again to avoid token waste.
 - **DO** record AI usage with `WRITING_SAMPLE_ANSWER_CREATE`.
 
 ### 7.2 Design for Future REFINE Bands
@@ -315,7 +320,7 @@ Backend **must** return data that allows the frontend to **locate each issue in 
 ### 7.3 Frontend Explanation (Copy)
 
 - **REFINE:** "Improves your current essay to a higher band (same ideas, better vocabulary and grammar). **One per submission.** Available after grading."
-- **CREATE:** "Generates a new sample answer at the chosen band. You can request different bands; **each band is generated only once per prompt** to save tokens."
+- **CREATE:** "Generates a new sample answer at the chosen band. You can request different bands; **each band is generated only once per task** to save tokens."
 
 **DO** disable REFINE until the attempt is graded; **DO** disable CREATE for a band that already has a sample (e.g. grey out or hide that band option).
 
@@ -327,20 +332,20 @@ Backend **must** return data that allows the frontend to **locate each issue in 
 
 ## 8. Backend Requirements (Summary)
 
-- **Prompts:** CRUD; validation and length limits (§3.2); PATCH only for name and metadata (§4); ownership and source rules (§3.1).
+- **Tasks:** CRUD; validation and length limits (§3.2); PATCH only for name and metadata (§4); ownership and source rules (§3.1).
 - **Attempts:** Create on start; submit with content and timestamps; validation and max length (§5).
 - **Grading:** One per attempt; idempotent; segment feedback with exact span or index; record `WRITING_GRADING` (§6).
-- **Sample answers:** REFINE one per attempt, after grading; CREATE one per band per prompt; record feature codes (§7).
+- **Sample answers:** REFINE one per attempt, after grading; CREATE one per band per task; record feature codes (§7).
 - **APIs:** See §10; auth and ownership on every mutation.
 
 ---
 
 ## 9. Frontend Requirements (Summary)
 
-- **Prompt list/detail:** Display name or fallback (§3.4); filters (source, task type, topic); Edit only when user can edit (§4.3).
+- **Task list/detail:** Display name or fallback (§3.4); filters (source, task type, topic); Edit only when user can edit (§4.3).
 - **Test-taking:** Full-screen, timer, word count, resizable columns, submit on exit; confirm before leave with unsaved changes (§5.2).
 - **Results:** Band + criteria; essay with highlighted segments by error type; popover or list with message, suggestion, sample sentence; handle missing span gracefully (§6.4).
-- **Sample answers:** REFINE after grading, once per attempt; CREATE per band, disable already-generated bands; explain REFINE vs CREATE (§7.3).
+- **Sample answers:** REFINE after grading, once per attempt; CREATE per task per band, disable already-generated bands; explain REFINE vs CREATE (§7.3).
 - **AI usage:** Use Writing feature constants in usage/history (§11).
 
 ---
@@ -349,19 +354,19 @@ Backend **must** return data that allows the frontend to **locate each issue in 
 
 Base path: `/api/v1/writing`. All endpoints require authentication unless stated otherwise.
 
-### 10.1 Prompts
+### 10.1 Tasks
 
 | Method | Path | Description | Request body | Response | Errors |
 |--------|------|-------------|--------------|----------|--------|
-| GET | `/prompts` | List prompts | — | 200 + list; support query `source`, `taskType`, `topic`, `page`, `limit` | 401 |
-| GET | `/prompts/:id` | Get one prompt | — | 200 + prompt | 403, 404 |
-| POST | `/prompts` | Create prompt (USER/SYSTEM; not AI) | See create schema below | 201 + prompt | 400, 401, 403 |
-| PUT | `/prompts/:id` | Full replace (if supported) | — | — | Prefer PATCH for name/metadata only |
-| **PATCH** | **`/prompts/:id`** | **Edit name and metadata only** | `{ name?, difficulty?, sourceLabel?, notes? }` | 200 + prompt | 400, 403, 404 |
-| DELETE | `/prompts/:id` | Delete prompt | — | 204 or 200 | 403, 404 |
-| POST | `/prompts/generate` | AI generate Task 2 prompt | `{ taskType: "TASK_2", topic, subtopic? }` | 201 + prompt | 400, 401 |
+| GET | `/tasks` | List tasks | — | 200 + list; support query `source`, `taskType`, `topic`, `page`, `limit` | 401 |
+| GET | `/tasks/:id` | Get one task | — | 200 + task | 403, 404 |
+| POST | `/tasks` | Create task (USER/SYSTEM; not AI) | See create schema below | 201 + task | 400, 401, 403 |
+| PUT | `/tasks/:id` | Full replace (if supported) | — | — | Prefer PATCH for name/metadata only |
+| **PATCH** | **`/tasks/:id`** | **Edit name and metadata only** | `{ name?, difficulty?, sourceLabel?, notes? }` | 200 + task | 400, 403, 404 |
+| DELETE | `/tasks/:id` | Delete task | — | 204 or 200 | 403, 404 |
+| POST | `/tasks/generate` | AI generate Task 2 (sends AI prompt to model; stores result as task) | `{ taskType: "TASK_2", topic, subtopic? }` | 201 + task | 400, 401 |
 
-**Create prompt (POST) body (USER/SYSTEM):**  
+**Create task (POST) body (USER/SYSTEM):**  
 `source`, `taskType`, `body`, `topic`, `name?`, `subtopic?`, `illustrationImageUrl?`, `metadata?`. For USER: `ownerId` = current user (or omit and set server-side).  
 **Image upload:** Use `POST /api/v1/upload/image` (multipart `file`) to get a public URL; set that as `illustrationImageUrl`. See [Image upload setup](../../setup/image-upload-setup.md) (Cloudflare R2 / BunnyCDN).
 
@@ -369,7 +374,7 @@ Base path: `/api/v1/writing`. All endpoints require authentication unless stated
 
 | Method | Path | Description | Request body | Response | Errors |
 |--------|------|-------------|--------------|----------|--------|
-| POST | `/attempts` | Start attempt | `{ promptId }` | 201 + attempt (attemptId, startedAt, …) | 400, 401, 403, 404 |
+| POST | `/attempts` | Start attempt | `{ taskId }` | 201 + attempt (attemptId, startedAt, …) | 400, 401, 403, 404 |
 | GET | `/attempts/:id` | Get attempt | — | 200 + attempt | 403, 404 |
 | PUT | `/attempts/:id` | Submit attempt | `{ content, submittedAt? }` | 200 + attempt | 400, 403, 404 |
 | POST | `/attempts/:id/grade` | Trigger grading (idempotent) | — | 200 + grading (existing or new) | 400 (e.g. no content), 403, 404 |
@@ -381,15 +386,15 @@ Base path: `/api/v1/writing`. All endpoints require authentication unless stated
 
 | Method | Path | Description | Request body | Response | Errors |
 |--------|------|-------------|--------------|----------|--------|
-| POST | `/prompts/:id/sample-answer/create` | Generate CREATE sample at band | `{ targetBand: number }` | 201 + sample | 400 (invalid band), 409 (band already exists), 403, 404 |
-| GET | `/prompts/:id/sample-answers` | List CREATE samples for prompt | — | 200 + list (include band per sample) | 403, 404 |
+| POST | `/tasks/:id/sample-answer/create` | Generate CREATE sample at band | `{ targetBand: number }` | 201 + sample | 400 (invalid band), 409 (band already exists), 403, 404 |
+| GET | `/tasks/:id/sample-answers` | List CREATE samples for task | — | 200 + list (include band per sample) | 403, 404 |
 
 ### 10.4 Error Codes (Suggested)
 
 | Code | HTTP | Meaning |
 |------|------|--------|
-| `WRITING_PROMPT_NOT_FOUND` | 404 | Prompt id invalid |
-| `WRITING_PROMPT_FORBIDDEN` | 403 | No permission to access/edit this prompt |
+| `WRITING_TASK_NOT_FOUND` | 404 | Task id invalid |
+| `WRITING_TASK_FORBIDDEN` | 403 | No permission to access/edit this task |
 | `WRITING_PROMPT_VALIDATION` | 400 | Invalid body (e.g. missing body, invalid taskType for AI) |
 | `WRITING_ATTEMPT_NOT_FOUND` | 404 | Attempt id invalid |
 | `WRITING_ATTEMPT_FORBIDDEN` | 403 | Not owner of attempt |
@@ -404,10 +409,10 @@ Base path: `/api/v1/writing`. All endpoints require authentication unless stated
 
 | Code | When to record |
 |------|-----------------|
-| `WRITING_TASK_GEN` | After successfully generating an AI Task 2 prompt |
+| `WRITING_TASK_GEN` | After successfully generating an AI Task 2 (model returns task text; we store as task) |
 | `WRITING_GRADING` | After each grading call (one per attempt) |
 | `WRITING_SAMPLE_ANSWER_REFINE` | After each REFINE generation (one per attempt) |
-| `WRITING_SAMPLE_ANSWER_CREATE` | After each CREATE generation (one per band per prompt) |
+| `WRITING_SAMPLE_ANSWER_CREATE` | After each CREATE generation (one per band per task) |
 
 Backend: use in `AIFeature` enum and in usage/analytics. Frontend: use in AI feature list and usage/history.
 
@@ -429,11 +434,11 @@ Optional/future: band history, compare with sample, quick-fix (copy suggestion),
 
 ## 14. Summary Checklist for Developers
 
-- [ ] **Prompts:** source/taskType/ownerId rules; name 1–200 chars; PATCH only name + metadata; validation on create; display name fallback when null.
+- [ ] **Tasks:** source/taskType/ownerId rules; name 1–200 chars; PATCH only name + metadata; validation on create; display name fallback when null.
 - [ ] **Attempts:** create on start; submit with content + timestamps; preserve paragraphs; max content length; idempotent submit if required.
 - [ ] **Grading:** exactly one per attempt; idempotent; segmentFeedback with exact span or index; errorType enum; record WRITING_GRADING.
 - [ ] **REFINE:** only after grading; exactly one per attempt; targetBandIncrement 0.5 or 1.0; idempotent or 409; record WRITING_SAMPLE_ANSWER_REFINE.
-- [ ] **CREATE:** one per band per prompt; reject duplicate band (409); record WRITING_SAMPLE_ANSWER_CREATE.
+- [ ] **CREATE:** one per band per task; reject duplicate band (409); record WRITING_SAMPLE_ANSWER_CREATE.
 - [ ] **APIs:** auth and ownership on all mutations; error codes as in §10.4; request/response shapes as above.
 - [ ] **FE:** Edit only when allowed; disable REFINE until graded, disable CREATE for existing bands; explain REFINE vs CREATE; handle missing span in highlights.
 - [ ] **Language:** All AI prompts and user-facing feedback in English.

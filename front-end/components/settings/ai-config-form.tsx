@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AIConfig, AIKey, useDeleteAIKey, useRearrangeAIKeys, useSyncAIKeyModels, useSyncAllAIKeys, useUpdateAIPreferences } from "@/hooks/features/use-ai-config";
+import { formatDate, formatTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import {
   closestCenter,
@@ -25,7 +26,6 @@ import {
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { format } from "date-fns";
 import {
   Calendar,
   Clock,
@@ -137,13 +137,13 @@ function SortableKeyItem({ apiKey, onDelete, onClick, onSync, isSyncing, isMutat
             
             <span className="flex items-center gap-1">
               <Calendar className="h-3 w-3" />
-              {format(apiKey.createdAt, "dd/MM/yyyy")}
+              {formatDate(apiKey.createdAt)}
             </span>
 
             {apiKey.lastSynced && (
               <span className={cn("flex items-center gap-1 font-medium text-primary")}>
                 <Clock className="h-3 w-3" />
-                Sync: {format(apiKey.lastSynced, "HH:mm")}
+                Sync: {formatTime(apiKey.lastSynced)}
               </span>
             )}
           </div>

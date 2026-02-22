@@ -18,6 +18,11 @@ apiClient.interceptors.request.use(
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
+    // FormData: remove Content-Type so the browser sets multipart/form-data with the correct boundary.
+    // In Axios 1.x, config.headers is an AxiosHeaders instance; must use .delete() not the JS delete operator.
+    if (config.data instanceof FormData) {
+      config.headers.delete('Content-Type');
+    }
     return config;
   },
   (error) => Promise.reject(error)

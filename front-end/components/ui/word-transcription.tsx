@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
 import { cn } from "@/lib/utils";
+import React from "react";
 
 interface WordTranscriptionProps {
   transcription?: string;
@@ -24,7 +24,7 @@ export const WordTranscription: React.FC<WordTranscriptionProps> = ({
   return (
     <span 
       className={cn(
-        "font-mono text-muted-foreground bg-secondary/50 rounded transition-all",
+        "font-mono text-muted-foreground bg-secondary rounded transition-all",
         size === "sm" && "text-xs px-1",
         size === "md" && "text-xs px-1.5 py-0.5",
         size === "lg" && "text-sm px-2 py-1",
