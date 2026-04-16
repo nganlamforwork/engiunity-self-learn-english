@@ -15,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -37,7 +38,7 @@ public class SpeakingSimulationController {
     @PostMapping
     public ResponseEntity<SimulationSessionResponse> createSession(
             @CurrentUser User user,
-            @RequestBody CreateSimulationSessionRequest request) {
+            @Valid @RequestBody CreateSimulationSessionRequest request) {
         log.info("Creating simulation session for user: {}", user.getId());
         SpeakingSimulationSession session = simulationService.createSession(user.getId(), request);
         return ResponseEntity.ok(speakingMapper.toResponse(session));
@@ -62,7 +63,7 @@ public class SpeakingSimulationController {
     public ResponseEntity<SimulationSessionResponse> submitResponse(
             @CurrentUser User user,
             @PathVariable String id,
-            @RequestBody SubmitResponseRequest request) {
+            @Valid @RequestBody SubmitResponseRequest request) {
         log.info("Submitting response for session: {} by user: {}", id, user.getId());
         SpeakingSimulationSession session = simulationService.submitResponse(id, user.getId(), request);
         return ResponseEntity.ok(speakingMapper.toDetailedResponse(session));

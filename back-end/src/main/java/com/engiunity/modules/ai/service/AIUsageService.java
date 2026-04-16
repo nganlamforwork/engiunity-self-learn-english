@@ -22,20 +22,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Service
-@RequiredArgsConstructor
 /**
  * Service for tracking AI usage and enforcing limits.
- * <p>
- * Key functionalities:
- * - Limit Enforcement: Checks daily and monthly token limits before
- * allowing requests.
- * - Usage Tracking: Logs every request with token counts, latency, and
- * status.
- * - Cost Calculation: Estimates cost based on input/output tokens and
- * model pricing.
- * - Reporting: Aggregates usage data for user dashboards.
+ *
+ * <p>Key responsibilities:
+ * <ul>
+ *   <li>Limit Enforcement — checks daily/monthly token limits before allowing requests</li>
+ *   <li>Usage Tracking — logs every request with token counts, latency, and status</li>
+ *   <li>Cost Calculation — estimates cost based on input/output tokens and model pricing</li>
+ *   <li>Reporting — aggregates usage data for user dashboards</li>
+ * </ul>
  */
+@Service
+@RequiredArgsConstructor
 public class AIUsageService {
 
     private final AIUsageHistoryRepository aiUsageHistoryRepository;

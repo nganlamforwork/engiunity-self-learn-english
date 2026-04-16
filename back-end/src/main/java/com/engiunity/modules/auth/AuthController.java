@@ -1,16 +1,21 @@
 package com.engiunity.modules.auth;
 
+import com.engiunity.common.annotations.CurrentUser;
 import com.engiunity.common.annotations.RequireRole;
 import com.engiunity.common.dto.ApiError;
 import com.engiunity.exceptions.ErrorCode;
 import com.engiunity.exceptions.UnauthorizedException;
+import com.engiunity.modules.auth.dtos.ForgotPasswordRequest;
 import com.engiunity.modules.auth.dtos.JwtResponse;
 import com.engiunity.modules.auth.dtos.LoginRequest;
+import com.engiunity.modules.auth.dtos.ResetPasswordRequest;
 import com.engiunity.modules.auth.jwt.JwtConfig;
 import com.engiunity.modules.auth.jwt.JwtService;
 import com.engiunity.modules.user.UserService;
+import com.engiunity.modules.user.dtos.UserDto;
 import com.engiunity.modules.user.entities.AuthProvider;
 import com.engiunity.modules.user.entities.Role;
+import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
 import jakarta.servlet.http.Cookie;
@@ -22,7 +27,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -88,7 +92,8 @@ public class AuthController {
             throw new UnauthorizedException(ErrorCode.REFRESH_TOKEN_EXPIRED);
         }
 
-        var user = userRepository.findById(jwt.getUserId()).orElseThrow();
+        var user = userRepository.findById(jwt.getUserId())
+                .orElseThrow(() -> new UnauthorizedException(ErrorCode.UNAUTHORIZED));
         var accessToken = jwtService.generateAccessToken(user);
 
         return ResponseEntity.ok(new JwtResponse(accessToken.toString()));
@@ -99,28 +104,16 @@ public class AuthController {
      */
     @GetMapping("/me")
     @RequireRole({ Role.USER, Role.ADMIN, Role.SUPERADMIN })
-    public ResponseEntity<?> me() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        var userId = (Long) authentication.getPrincipal();
-
-        var user = userRepository.findById(userId)
-                .orElseThrow(() -> new UnauthorizedException(ErrorCode.UNAUTHORIZED));
-
-        var userDto = userMapper.toDto(user);
-
-        return ResponseEntity.ok(userDto);
+    public ResponseEntity<UserDto> me(@CurrentUser User user) {
+        return ResponseEntity.ok(userMapper.toDto(user));
     }
 
     /**
      * Initiates the password reset process by sending an email with a reset link.
      */
     @PostMapping("/forgot-password")
-    public ResponseEntity<?> forgotPassword(@RequestBody java.util.Map<String, String> request) {
-        String email = request.get("email");
-        if (email == null || email.isBlank()) {
-            throw new com.engiunity.exceptions.BusinessException(ErrorCode.INVALID_REQUEST, "Email is required");
-        }
-        userService.initiateForgotPassword(email);
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        userService.initiateForgotPassword(request.getEmail());
         return ResponseEntity.ok().build();
     }
 
@@ -128,15 +121,8 @@ public class AuthController {
      * Resets the user's password using a valid token.
      */
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@RequestBody java.util.Map<String, String> request) {
-        String token = request.get("token");
-        String newPassword = request.get("password");
-
-        if (token == null || token.isBlank() || newPassword == null || newPassword.isBlank()) {
-            throw new com.engiunity.exceptions.BusinessException(ErrorCode.INVALID_REQUEST, "Token and password are required");
-        }
-
-        userService.completeResetPassword(token, newPassword);
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        userService.completeResetPassword(request.getToken(), request.getPassword());
         return ResponseEntity.ok().build();
     }
 

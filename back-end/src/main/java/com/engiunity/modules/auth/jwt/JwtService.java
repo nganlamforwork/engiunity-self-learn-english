@@ -9,12 +9,14 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
 
 @AllArgsConstructor
 @Service
+@Slf4j
 public class JwtService {
     private final JwtConfig jwtConfig;
 
@@ -31,6 +33,7 @@ public class JwtService {
             var claims = getClaims(token);
             return new Jwt(claims, jwtConfig.getSecretKey());
         } catch (JwtException e) {
+            log.debug("JWT parsing failed: {}", e.getMessage());
             return null;
         }
     }

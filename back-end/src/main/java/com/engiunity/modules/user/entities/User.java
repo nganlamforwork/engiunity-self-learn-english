@@ -2,7 +2,6 @@ package com.engiunity.modules.user.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import org.hibernate.annotations.SQLDelete;
 
 import org.springframework.data.annotation.LastModifiedBy;
@@ -23,12 +22,14 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "users")
 @SQLDelete(sql = "UPDATE users SET deleted_at = NOW() WHERE id = ?")
-@ToString(exclude = "password")
+@ToString(exclude = {"password", "profile"})
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @EntityListeners(AuditingEntityListener.class)
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(name = "name")
@@ -92,11 +93,4 @@ public class User {
         }
     }
 
-    // @Override
-    // public String toString() {
-    // return getClass().getSimpleName() + "(" +
-    // "id = " + id + ", " +
-    // "name = " + name + ", " +
-    // "email = " + email + ")";
-    // }
 }

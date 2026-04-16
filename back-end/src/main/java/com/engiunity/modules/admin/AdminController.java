@@ -72,12 +72,12 @@ public class AdminController {
     }
 
     /**
-     * Deletes a user.
+     * Deletes a user (soft-delete).
      */
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable Long id,
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id,
             @CurrentUser User currentUser) {
         adminService.deleteUser(id, currentUser);
-        return ResponseEntity.ok(ApiResponse.success("User deleted successfully"));
+        return ResponseEntity.noContent().build();
     }
 }

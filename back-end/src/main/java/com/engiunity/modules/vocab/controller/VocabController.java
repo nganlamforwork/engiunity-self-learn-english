@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,7 +43,7 @@ public class VocabController {
     @PostMapping
     public ResponseEntity<VocabSessionResponse> createSession(
             @CurrentUser User user,
-            @RequestBody CreateSessionRequest request) {
+            @Valid @RequestBody CreateSessionRequest request) {
         log.info("Creating vocab session for user: {}", user.getId());
         VocabMasterySession session = vocabMasteryService.createSession(user.getId(), request);
         return ResponseEntity.ok(vocabMapper.toResponse(session));
@@ -70,7 +71,7 @@ public class VocabController {
     public ResponseEntity<VocabSessionResponse> updateVocabularyList(
             @CurrentUser User user,
             @PathVariable String sessionId,
-            @RequestBody UpdateVocabularyRequest request) {
+            @Valid @RequestBody UpdateVocabularyRequest request) {
         log.info("Updating vocabulary list for session {} for user: {}", sessionId, user.getId());
         VocabMasterySession session = vocabMasteryService.updateVocabularyList(sessionId, user.getId(), request.getWords());
         return ResponseEntity.ok(vocabMapper.toResponse(session));

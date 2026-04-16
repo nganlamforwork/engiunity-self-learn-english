@@ -70,7 +70,7 @@ public class UserController {
     @PutMapping("/{id}")
     @RequireRole({ Role.USER })
     public ResponseEntity<ApiResponse<UserDto>> updateUser(@PathVariable(name = "id") Long id,
-            @RequestBody UpdateUserRequest request,
+            @Valid @RequestBody UpdateUserRequest request,
             @CurrentUser User currentUser) {
 
         UserDto userDto = userService.updateUser(id, request, currentUser);
@@ -82,11 +82,11 @@ public class UserController {
      */
     @PostMapping("/{id}/change-password")
     @RequireRole({ Role.USER })
-    public ResponseEntity<ApiResponse<Void>> changePassword(@PathVariable("id") Long id,
+    public ResponseEntity<Void> changePassword(@PathVariable("id") Long id,
             @Valid @RequestBody ChangePasswordRequest request,
             @CurrentUser User currentUser) {
 
         userService.changePassword(id, request, currentUser);
-        return ResponseEntity.ok(ApiResponse.success("Password changed successfully"));
+        return ResponseEntity.noContent().build();
     }
 }

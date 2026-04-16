@@ -16,7 +16,7 @@ import com.engiunity.modules.writing.entities.WritingTaskDifficulty;
 import com.engiunity.modules.writing.entities.WritingTaskSubtype;
 import com.engiunity.modules.writing.repositories.WritingTaskRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -30,11 +30,13 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
  * Service for administrative operations on writing tasks (đề thi).
  */
+@Slf4j
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -42,12 +44,8 @@ public class AdminWritingTaskService {
 
     private final WritingTaskRepository writingTaskRepository;
     private final MongoTemplate mongoTemplate;
-
-    @Autowired(required = false)
-    private ImageStorageService imageStorageService;
-
-    @Autowired(required = false)
-    private StorageProperties storageProperties;
+    private final Optional<ImageStorageService> imageStorageService;
+    private final StorageProperties storageProperties;
 
     public WritingTaskResponse createSystemTask(AdminCreateWritingTaskRequest request, User admin) {
         if (request.getTaskType() == TaskType.TASK_1) {
@@ -83,7 +81,7 @@ public class AdminWritingTaskService {
         if (request.getTaskType() != TaskType.TASK_1) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Illustration file is only for Task 1.");
         }
-        if (imageStorageService == null || storageProperties == null) {
+        if (imageStorageService.isEmpty()) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Image storage is not configured.");
         }
         validateIllustrationFile(illustrationFile);
@@ -113,7 +111,7 @@ public class AdminWritingTaskService {
         String objectKey = "writing/illustrations/" + task.getId() + "_task1_1" + ext;
         try {
             byte[] bytes = illustrationFile.getBytes();
-            String url = imageStorageService.upload(bytes, contentType, objectKey);
+            String url = imageStorageService.get().upload(bytes, contentType, objectKey);
             task.setIllustrationImageUrl(url);
             task.onBeforeUpdate();
             task = writingTaskRepository.save(task);
@@ -300,8 +298,8 @@ public class AdminWritingTaskService {
     }
 
     private void cleanupOldImage(String imageUrl) {
-        if (imageStorageService == null || storageProperties == null) return;
-        
+        if (imageStorageService.isEmpty()) return;
+
         String cdnBase = null;
         if (storageProperties.getProvider() == StorageProperties.StorageProvider.BUNNY_CDN) {
             cdnBase = storageProperties.getBunny().getPublicBaseUrl();
@@ -311,14 +309,11 @@ public class AdminWritingTaskService {
 
         if (cdnBase != null && imageUrl.startsWith(cdnBase)) {
             String objectKey = imageUrl.substring(cdnBase.length());
-            if (objectKey.startsWith("/")) {
-                objectKey = objectKey.substring(1);
-            }
+            if (objectKey.startsWith("/")) objectKey = objectKey.substring(1);
             try {
-                imageStorageService.delete(objectKey);
+                imageStorageService.get().delete(objectKey);
             } catch (Exception e) {
-                org.slf4j.LoggerFactory.getLogger(AdminWritingTaskService.class)
-                    .warn("Failed to cleanup old image from storage: {}", objectKey, e);
+                log.warn("Failed to cleanup old image from storage: {}", objectKey, e);
             }
         }
     }

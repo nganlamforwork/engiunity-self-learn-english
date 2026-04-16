@@ -23,7 +23,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,6 +41,10 @@ public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final com.engiunity.common.services.EmailService emailService;
+
+    @Value("${frontend.url:http://localhost:3000}")
+    private String frontendUrl;
 
     @Override
     @Transactional(readOnly = true)
@@ -152,10 +158,7 @@ public class UserService implements UserDetailsService {
         return user;
     }
 
-    private final com.engiunity.common.services.EmailService emailService;
-
-    @Value("${frontend.url:http://localhost:3000}")
-    private String frontendUrl;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     public void initiateForgotPassword(String email) {
         User user = userRepository.findByEmailAndDeletedAtIsNull(email)
@@ -165,7 +168,10 @@ public class UserService implements UserDetailsService {
             throw new BusinessException(ErrorCode.FORBIDDEN, "Please login with your social account.");
         }
 
-        String token = java.util.UUID.randomUUID().toString();
+        byte[] tokenBytes = new byte[32];
+        SECURE_RANDOM.nextBytes(tokenBytes);
+        String token = HexFormat.of().formatHex(tokenBytes);
+
         user.setResetPasswordToken(token);
         user.setResetPasswordExpiresAt(LocalDateTime.now().plusMinutes(15));
         userRepository.save(user);

@@ -11,7 +11,8 @@ import com.engiunity.modules.user.entities.Role;
 import com.engiunity.modules.user.entities.User;
 import com.engiunity.modules.user.mapper.UserMapper;
 import com.engiunity.modules.user.repositories.UserRepository;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -25,9 +26,10 @@ import java.util.Objects;
  * AdminService handles administrative operations for users and system
  * management.
  */
+@Slf4j
 @Service
 @Transactional
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class AdminService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;

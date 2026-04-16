@@ -18,6 +18,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,9 +30,10 @@ import java.util.UUID;
  * Service layer for Speaking Simulation sessions.
  * Handles session lifecycle, status management, and business logic.
  */
-@Service
-@RequiredArgsConstructor
 @Slf4j
+@Service
+@Transactional
+@RequiredArgsConstructor
 public class SpeakingSimulationService {
 
     private final SpeakingSimulationSessionRepository sessionRepository;

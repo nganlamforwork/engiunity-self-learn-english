@@ -1,23 +1,37 @@
-/**
- * Author: lamlevungan
- * Date: 22/04/2025
- **/
 package com.engiunity.filters;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.ContentCachingResponseWrapper;
 
 import java.io.IOException;
+import java.util.Set;
 
+/**
+ * Logs all inbound API requests with method, URI, status, and duration.
+ *
+ * <p>Request/response bodies are logged at DEBUG level only. Paths that may
+ * carry credentials (login, password reset) are never body-logged to prevent
+ * plaintext secrets appearing in log streams.</p>
+ */
+@Slf4j
 @Component
-@lombok.extern.slf4j.Slf4j
 public class LoggingFilter extends OncePerRequestFilter {
+
+    private static final Set<String> SENSITIVE_PATHS = Set.of(
+            "/auth/login",
+            "/auth/refresh",
+            "/auth/forgot-password",
+            "/auth/reset-password",
+            "/users",
+            "/api/ai/keys"
+    );
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -30,34 +44,27 @@ public class LoggingFilter extends OncePerRequestFilter {
             filterChain.doFilter(requestWrapper, responseWrapper);
         } finally {
             long duration = System.currentTimeMillis() - startTime;
+            String uri = request.getRequestURI();
 
-            String requestBody = getBody(requestWrapper.getContentAsByteArray(), request.getCharacterEncoding());
-            String responseBody = getBody(responseWrapper.getContentAsByteArray(), response.getCharacterEncoding());
+            log.info("{} {} → {} ({}ms)", request.getMethod(), uri, response.getStatus(), duration);
 
-            // Only log simple logs if body is empty to reduce noise
-            if (requestBody.isEmpty() && responseBody.isEmpty()) {
-                log.info("API: {} {} | Status: {} | Time: {}ms", request.getMethod(), request.getRequestURI(),
-                        response.getStatus(), duration);
-            } else {
-                log.info("----------------------------------------------------------------");
-                log.info("API REQUEST: {} {}", request.getMethod(), request.getRequestURI());
-                if (!requestBody.isEmpty())
-                    log.info("Request Body: {}", requestBody);
-                log.info("API RESPONSE: Status {}", response.getStatus());
-                if (!responseBody.isEmpty())
-                    log.info("Response Body: {}", responseBody);
-                log.info("Time Taken: {}ms", duration);
-                log.info("----------------------------------------------------------------");
+            if (log.isDebugEnabled() && !isSensitivePath(uri)) {
+                String reqBody = getBody(requestWrapper.getContentAsByteArray(), request.getCharacterEncoding());
+                String resBody = getBody(responseWrapper.getContentAsByteArray(), response.getCharacterEncoding());
+                if (!reqBody.isEmpty()) log.debug("Request body:  {}", reqBody);
+                if (!resBody.isEmpty()) log.debug("Response body: {}", resBody);
             }
 
             responseWrapper.copyBodyToResponse();
         }
     }
 
+    private boolean isSensitivePath(String uri) {
+        return SENSITIVE_PATHS.stream().anyMatch(uri::contains);
+    }
+
     private String getBody(byte[] content, String encoding) {
-        if (content == null || content.length == 0) {
-            return "";
-        }
+        if (content == null || content.length == 0) return "";
         try {
             return new String(content, encoding != null ? encoding : "UTF-8");
         } catch (java.io.UnsupportedEncodingException e) {

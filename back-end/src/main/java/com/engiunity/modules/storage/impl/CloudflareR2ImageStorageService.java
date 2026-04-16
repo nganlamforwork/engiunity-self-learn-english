@@ -25,7 +25,7 @@ import java.net.URI;
 public class CloudflareR2ImageStorageService implements ImageStorageService {
 
     private final StorageProperties properties;
-    private volatile S3Client s3Client;
+    private final S3Client s3Client;
 
     public CloudflareR2ImageStorageService(StorageProperties properties) {
         this.properties = properties;

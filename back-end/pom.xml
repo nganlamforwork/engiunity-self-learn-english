@@ -8,11 +8,11 @@
         <version>3.4.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.codewithmosh</groupId>
-    <artifactId>english</artifactId>
+    <groupId>com.engiunity</groupId>
+    <artifactId>engiunity-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>store</name>
-    <description>store</description>
+    <name>engiunity</name>
+    <description>Engiunity — AI-powered English learning platform</description>
     <url/>
     <licenses>
         <license/>
@@ -152,15 +152,22 @@
 
     <build>
         <plugins>
+            <!--
+                Flyway Maven plugin — for manual migration commands only (mvn flyway:migrate, etc.)
+                Credentials are intentionally NOT hardcoded here. Pass them on the command line:
+                  mvn flyway:migrate -Dflyway.url=... -Dflyway.user=... -Dflyway.password=...
+                Or set SPRING_FLYWAY_URL / SPRING_FLYWAY_USER / SPRING_FLYWAY_PASSWORD env vars
+                and rely on the application.yaml bindings above.
+            -->
             <plugin>
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
                 <version>10.15.0</version>
                 <configuration>
-                    <url>jdbc:mysql://localhost:3306/store_api?createDatabaseIfNotExist=true</url>
-                    <user>root</user>
-                    <password>MyPassword!</password>
-                    <cleanDisabled>false</cleanDisabled>
+                    <url>${flyway.url}</url>
+                    <user>${flyway.user}</user>
+                    <password>${flyway.password}</password>
+                    <cleanDisabled>true</cleanDisabled>
                 </configuration>
             </plugin>
 

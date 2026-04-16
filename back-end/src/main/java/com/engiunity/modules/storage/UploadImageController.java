@@ -50,12 +50,11 @@ public class UploadImageController {
 
         String contentType = file.getContentType();
         if (contentType == null || contentType.isBlank()) {
-            contentType = "application/octet-stream";
+            throw new IllegalArgumentException("File content-type is required");
         }
         String[] allowed = storageProperties.getAllowedImageTypes();
-        final String contentTypeToCheck = contentType;
         if (allowed != null && allowed.length > 0) {
-            boolean allowedType = Arrays.stream(allowed).anyMatch(t -> t.equalsIgnoreCase(contentTypeToCheck));
+            boolean allowedType = Arrays.stream(allowed).anyMatch(t -> t.equalsIgnoreCase(contentType));
             if (!allowedType) {
                 throw new IllegalArgumentException("File type not allowed. Allowed: " + String.join(", ", allowed));
             }
@@ -67,9 +66,11 @@ public class UploadImageController {
         try {
             byte[] bytes = file.getBytes();
             String url = imageStorageService.upload(bytes, contentType, objectKey);
-            return ResponseEntity.ok(Map.of("url", url));
+            return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(Map.of("url", url));
+        } catch (IllegalStateException e) {
+            throw e;
         } catch (Exception e) {
-            log.error("Upload failed", e);
+            log.error("Upload failed for key={}", objectKey, e);
             throw new RuntimeException("Upload failed", e);
         }
     }

@@ -12,7 +12,6 @@ import com.engiunity.modules.writing.repositories.WritingAttemptRepository;
 import com.engiunity.modules.writing.repositories.WritingTaskRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
@@ -42,12 +42,8 @@ public class WritingTaskService {
     private final WritingAIService writingAIService;
     private final AIUsageService aiUsageService;
     private final WritingAttemptRepository attemptRepository;
-
-    @Autowired(required = false)
-    private ImageStorageService imageStorageService;
-
-    @Autowired(required = false)
-    private StorageProperties storageProperties;
+    private final Optional<ImageStorageService> imageStorageService;
+    private final StorageProperties storageProperties;
 
     /**
      * List tasks for current user.
@@ -260,7 +256,7 @@ public class WritingTaskService {
         if (request.getTaskType() != TaskType.TASK_1) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Illustration file is only for Task 1.");
         }
-        if (imageStorageService == null || storageProperties == null) {
+        if (imageStorageService.isEmpty()) {
             throw new BusinessException(ErrorCode.SERVER_ERROR, "Image storage is not configured.");
         }
         validateIllustrationFile(illustrationFile);
@@ -290,7 +286,7 @@ public class WritingTaskService {
         String objectKey = "writing/illustrations/users/" + userId + "/" + task.getId() + "_task1" + ext;
         try {
             byte[] bytes = illustrationFile.getBytes();
-            String url = imageStorageService.upload(bytes, contentType, objectKey);
+            String url = imageStorageService.get().upload(bytes, contentType, objectKey);
             task.setIllustrationImageUrl(url);
             task.onBeforeUpdate();
             task = writingTaskRepository.save(task);
