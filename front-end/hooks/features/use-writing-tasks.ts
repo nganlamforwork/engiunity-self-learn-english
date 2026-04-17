@@ -1,7 +1,12 @@
 "use client";
 
 import { writingService, type WritingListParams } from "@/lib/services/writing-service";
-import { AdminCreateWritingTaskRequest, AdminUpdateWritingTaskRequest, CreateWritingExampleRequest } from "@/types/writing";
+import {
+  AdminCreateWritingTaskRequest,
+  AdminUpdateWritingTaskRequest,
+  CreateAIWritingTaskRequest,
+  CreateWritingExampleRequest,
+} from "@/types/writing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -117,4 +122,3 @@ export function useCreateSampleAnswer() {
 }
 
 
-import { CreateAIWritingTaskRequest } from "@/types/writing";

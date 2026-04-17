@@ -1,5 +1,6 @@
-import { apiClient } from '@/lib/api-client';
+import { apiClient, type ApiErrorResponse } from '@/lib/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import { toast } from 'sonner';
 
 // Types
@@ -127,14 +128,12 @@ export const useAIUsageHistory = (page = 0, size = 20, filters: AIUsageFilters =
   return useQuery({
     queryKey: [...aiKeys.history(page, size), filters],
     queryFn: async () => {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        size: size.toString(),
-        ...Object.fromEntries(
-          Object.entries(filters).filter(([_, v]) => v !== undefined && v !== "")
-        ),
+      const cleanFilters = Object.fromEntries(
+        Object.entries(filters).filter(([, v]) => v !== undefined && v !== '')
+      );
+      const response = await apiClient.get<PagedResponse<AIUsageHistory>>('/api/v1/users/ai/history', {
+        params: { page, size, ...cleanFilters },
       });
-      const response = await apiClient.get<PagedResponse<AIUsageHistory>>(`/api/v1/users/ai/history?${params.toString()}`);
       return response.data;
     },
   });
@@ -161,7 +160,7 @@ export const useSetupAI = () => {
       toast.success('Thiết lập AI thành công!');
       queryClient.invalidateQueries({ queryKey: aiKeys.config() });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message || 'Thiết lập thất bại');
     },
   });
@@ -178,7 +177,7 @@ export const useAddAIKey = () => {
       toast.success('Đã thêm API Key!');
       queryClient.invalidateQueries({ queryKey: aiKeys.config() });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message || 'Thêm key thất bại');
     },
   });
@@ -201,9 +200,8 @@ export const useUpdateAIKey = () => {
 export const useDeleteAIKey = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (keyId: string) => {
-      const response = await apiClient.delete<AIConfig>(`/api/v1/users/ai/keys/${keyId}`);
-      return response.data;
+    mutationFn: async (keyId: string): Promise<void> => {
+      await apiClient.delete(`/api/v1/users/ai/keys/${keyId}`);
     },
     onSuccess: () => {
       toast.success('Đã xóa API Key');
@@ -216,7 +214,7 @@ export const useRearrangeAIKeys = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (orderedKeyIds: string[]) => {
-      const response = await apiClient.put<AIConfig>('/api/v1/users/ai/keys/rearrange', { orderedKeyIds });
+      const response = await apiClient.post<AIConfig>('/api/v1/users/ai/keys/rearrange', { orderedKeyIds });
       return response.data;
     },
     onSuccess: () => {
@@ -260,7 +258,7 @@ export const useUpdateAIPreferences = () => {
       toast.success('Đã cập nhật cấu hình AI!');
       queryClient.invalidateQueries({ queryKey: aiKeys.config() });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message || 'Cập nhật cấu hình thất bại');
     },
   });
@@ -293,7 +291,7 @@ export const useSyncAIKeyModels = () => {
       toast.success('Đã cập nhật danh sách model mới nhất!');
       queryClient.invalidateQueries({ queryKey: aiKeys.config() });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message || 'Không thể đồng bộ models');
     },
   });
@@ -309,7 +307,7 @@ export const useSyncAllAIKeys = () => {
       toast.success('Đã đồng bộ tất cả API Keys!');
       queryClient.invalidateQueries({ queryKey: aiKeys.config() });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message || 'Lỗi khi đồng bộ tất cả');
     },
   });
@@ -325,7 +323,7 @@ export const useUpdateAIUsageLimits = () => {
       toast.success('Đã cập nhật hạn mức sử dụng!');
       queryClient.invalidateQueries({ queryKey: aiKeys.config() });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message || 'Cập nhật hạn mức thất bại');
     },
   });

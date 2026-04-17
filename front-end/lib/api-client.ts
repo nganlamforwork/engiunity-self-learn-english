@@ -3,6 +3,12 @@ import axios from 'axios';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_BE_URL || 'http://localhost:8080';
 
+/** Shape of error bodies returned by the Spring GlobalExceptionHandler */
+export interface ApiErrorResponse {
+  message: string;
+  code: string;
+}
+
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,

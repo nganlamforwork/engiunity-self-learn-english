@@ -4,12 +4,23 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
+interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+interface RegisterUserRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+
 export const useLogin = () => {
   const router = useRouter();
   const { setAuth } = useAuthStore();
 
   return useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: LoginRequest) => {
       const response = await apiClient.post('/auth/login', data);
       return response.data;
     },
@@ -40,7 +51,7 @@ export const useSignup = () => {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: RegisterUserRequest) => {
       await apiClient.post('/users', data);
     },
     onSuccess: () => {

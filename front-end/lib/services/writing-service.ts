@@ -1,5 +1,16 @@
 import { apiClient } from "@/lib/api-client";
-import { AdminCreateWritingTaskRequest, AdminUpdateWritingTaskRequest, CreateWritingExampleRequest, WritingExampleResponse, WritingTaskFilter, WritingTaskPageResponse, WritingTaskResponse } from "@/types/writing";
+import {
+  AdminCreateWritingTaskRequest,
+  AdminUpdateWritingTaskRequest,
+  CreateAIWritingTaskRequest,
+  CreateWritingExampleRequest,
+  WritingExampleResponse,
+  WritingTaskFilter,
+  WritingTaskPageResponse,
+  WritingTaskResponse,
+} from "@/types/writing";
+
+export type WritingListParams = WritingTaskFilter & { page?: number; size?: number };
 
 /**
  * Service for user-facing writing task operations.
@@ -10,7 +21,7 @@ class WritingService {
   /**
    * Search tasks for the current user.
    */
-  async listTasks(params: WritingListParams & { page?: number; size?: number }): Promise<WritingTaskPageResponse> {
+  async listTasks(params: WritingListParams): Promise<WritingTaskPageResponse> {
     const { page = 0, size = 12, ...filter } = params;
     const response = await apiClient.post(`${this.baseUrl}/search?page=${page}&size=${size}`, filter);
     return response.data.data;
@@ -67,6 +78,3 @@ class WritingService {
 }
 
 export const writingService = new WritingService();
-export type WritingListParams = WritingTaskFilter & { page?: number; size?: number };
-
-import { CreateAIWritingTaskRequest } from "@/types/writing";

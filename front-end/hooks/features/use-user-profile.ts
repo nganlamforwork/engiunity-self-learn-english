@@ -3,6 +3,26 @@ import { apiClient } from '@/lib/api-client';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/store/auth-store';
 
+export interface UpdateProfileRequest {
+  bio?: string;
+  phoneNumber?: string;
+  dateOfBirth?: string;
+  addresses?: string;
+  avatarUrl?: string;
+  preferences?: Record<string, unknown>;
+}
+
+export interface UpdateUserRequest {
+  name?: string;
+  email?: string;
+  profile?: UpdateProfileRequest;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 // Query Keys
 export const userKeys = {
   all: ['users'] as const,
@@ -26,7 +46,7 @@ export const useUpdateProfile = () => {
   const { user, updateUser } = useAuthStore();
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+    mutationFn: async ({ id, data }: { id: number; data: UpdateUserRequest }) => {
       const response = await apiClient.put(`/users/${id}`, data);
       return response.data.data;
     },
@@ -48,7 +68,7 @@ export const useUpdateProfile = () => {
 
 export const useChangePassword = () => {
   return useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+    mutationFn: async ({ id, data }: { id: number; data: ChangePasswordRequest }) => {
       await apiClient.post(`/users/${id}/change-password`, data);
     },
     onSuccess: () => {
