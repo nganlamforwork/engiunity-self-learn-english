@@ -35,30 +35,30 @@ export const EmptyState = ({
   };
 
   return (
-    <div className={cn(
-      "flex flex-col items-center justify-center rounded-3xl p-8 text-center animate-in fade-in zoom-in duration-500",
-      containerVariants[variant],
-      className
-    )}>
-      <div className={cn(
-        "mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-subtle text-primary shrink-0",
-        iconClassName
-      )}>
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center rounded-3xl p-8 text-center animate-in fade-in zoom-in duration-500",
+        containerVariants[variant],
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          "mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-subtle text-primary shrink-0",
+          iconClassName,
+        )}
+      >
         <Icon size={40} strokeWidth={1.5} />
       </div>
-      <h3 className="mb-2 text-xl font-bold tracking-tight text-foreground">{title}</h3>
+      <h3 className="mb-2 text-xl font-bold text-foreground">{title}</h3>
       <p className="mb-8 max-w-sm text-muted-foreground font-medium leading-relaxed">
         {description}
       </p>
-      
+
       {footer ? (
-        <div className="flex items-center gap-3">
-          {footer}
-        </div>
+        <div className="flex items-center gap-3">{footer}</div>
       ) : actionLabel && onAction ? (
-        <Button onClick={onAction}>
-          {actionLabel}
-        </Button>
+        <Button onClick={onAction}>{actionLabel}</Button>
       ) : null}
     </div>
   );

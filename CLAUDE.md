@@ -27,6 +27,8 @@ All in-depth references live in `.claude/`:
 | [FEATURES.md](.claude/FEATURES.md) | Feature specs: Vocab CAM, Writing, Speaking, AI, Auth |
 | [DEVELOPMENT_STANDARDS.md](.claude/DEVELOPMENT_STANDARDS.md) | Coding conventions, patterns, naming rules |
 | [EXTENDING.md](.claude/EXTENDING.md) | How to add new modules, AI providers, storage providers |
+| [skills/fe-visual-style.md](.claude/skills/fe-visual-style.md) | Frontend visual design: personality, tonal hierarchy per page type, color mood, typography feel |
+| [skills/fe-implementation-rules.md](.claude/skills/fe-implementation-rules.md) | Frontend implementation rules: Tailwind classes, component APIs, spacing tokens, animation utilities |
 
 ## Key Paths
 

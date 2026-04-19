@@ -6,10 +6,13 @@ trigger: always_on
 
 ## 1. Zero Hard-coding Policy
 - **Colors:** STRICTLY PROHIBITED to use HEX, RGBA, or HSL (e.g., `#FFFFFF`, `rgba(0,0,0,0.5)`). Use theme variables or Tailwind’s default palette.
-- **Typography:** - NO arbitrary sizes (e.g., `text-[13px]`). 
+- **Typography:**
+    - NO arbitrary sizes (e.g., `text-[13px]`).
     - NO custom line-height/leading (e.g., `leading-[22px]`).
     - NO custom tracking/letter-spacing (e.g., `tracking-[0.1em]`).
-    - Use standard Tailwind utility classes only (e.g., `text-sm`, `leading-relaxed`, `tracking-tight`).
+    - Use standard Tailwind utility classes only (e.g., `text-sm`, `leading-relaxed`).
+    - **Avoid `tracking-tight` unless genuinely needed** (e.g., large display headings `text-3xl+` where tight spacing aids readability). Do NOT add it to body text, card titles, or labels by default.
+    - **Avoid overusing `uppercase`**. Reserve it for rare, intentional emphasis — e.g. a single status badge or a section divider label. Never apply it to card titles, descriptions, or any running text. When in doubt, leave text in its natural case.
 - **Shadows:** Use standard utility classes (`shadow-sm`, `shadow-md`, etc.). No custom `shadow-[...]`.
 - **Exceptions:** Absolute positioning (`top`, `left`) or fixed dimensions (`w-[440px]`) are allowed only when strictly necessary for unique layout requirements.
 
@@ -37,7 +40,35 @@ trigger: always_on
 - **Theming Logic:** Always use ShadcnUI CSS variables (e.g., `bg-background`, `text-foreground`) to ensure seamless theme switching.
 - **Responsive First:** Prioritize a Mobile-first approach. Use Tailwind breakpoints (`sm:`, `md:`, `lg:`, `xl:`) effectively.
 
-## 6. Clean Code Workflow
+## 6. Component-First Development
+- **Reuse Before Building:** Before writing any new UI element, check `components/ui/` (ShadcnUI primitives) and `components/common/` (custom shared components) first. Only create a new component when nothing suitable exists.
+- **Prefer Existing Components:** Use `Button`, `Badge`, `Card`, `Tabs`, `Dialog`, `Tooltip`, `PageBanner`, `PageHeader`, `LoadingBlock`, etc. Do not re-implement what is already there.
+- **Extend, Don't Duplicate:** If an existing component almost fits but lacks a variant or prop, extend it via `cva` or a new prop — do not copy-paste and restyle ad hoc.
+- **No Raw HTML for UI Primitives:** Never use raw `<button>`, `<input>`, `<select>`, or `<dialog>` tags in page/feature files. Always use the component library equivalent.
+
+## 7. Section Heading Consistency
+When a page contains multiple sections, all section titles and subtitles **must use the same style** throughout that page. Do not mix heading sizes, weights, or subtitle colors across sections.
+
+**Standard section heading pattern:**
+```tsx
+<div className="space-y-1">
+  <h2 className="text-2xl font-bold">{title}</h2>
+  <p className="text-muted-foreground">{subtitle}</p>
+</div>
+```
+
+- Title: always `text-2xl font-bold` (or `text-3xl font-bold` if the page is content-heavy — pick one and stick to it)
+- Subtitle: always `text-muted-foreground`, same size (`text-sm` or default) across all sections
+- Spacing wrapper: always `space-y-1` or `space-y-2` — do not mix
+- **Never** use `text-xl`, `text-3xl`, `font-black`, or `font-medium` for section titles on the same page that also uses `text-2xl font-bold`
+
+## 8. Clean Code Workflow
 - **S.O.T (Single Source of Truth):** All UI-related styling must be encapsulated within the `components/ui/` directory.
-- **Verification Protocol:** Before delivering code, scan for raw color codes, custom tracking/spacing, inline state styling, and proper form implementation (RHF + Zod).
+- **Verification Protocol:** Before delivering code, scan for:
+  - Raw color codes or arbitrary CSS values
+  - Custom tracking/leading/font-size (e.g., `text-[13px]`, `leading-[22px]`)
+  - Inline state styling instead of component variants
+  - Raw HTML elements instead of component library equivalents
+  - Missing `dark:` variants
+  - Forms not using React Hook Form + Zod
 - **Refactor Policy:** If any violation is found, refactor it into the appropriate component variant or standard library immediately.

@@ -1,56 +1,68 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { AlertCircle, Layers, ShieldCheck, TrendingUp } from "lucide-react";
-import React from "react";
+import { AlertCircle, Layers, LucideIcon, ShieldCheck } from "lucide-react";
 
 interface StatCardProps {
   title: string;
   value: number;
   description: string;
-  icon: React.ElementType;
+  icon: LucideIcon;
   variant: "info" | "success" | "error";
-  trend?: string;
 }
 
-const StatCard = ({ title, value, description, icon: Icon, variant, trend }: StatCardProps) => {
-  const variants = {
-    info: "bg-info-subtle text-info",
-    success: "bg-success-subtle text-success",
-    error: "bg-destructive-subtle text-destructive",
-  };
+const variantStyles = {
+  info: {
+    iconBg: "bg-info-subtle text-info",
+    circleBg: "bg-info-subtle",
+    title: "from-info to-info/60",
+  },
+  success: {
+    iconBg: "bg-success-subtle text-success",
+    circleBg: "bg-success-subtle",
+    title: "from-success to-success/60",
+  },
+  error: {
+    iconBg: "bg-destructive-subtle text-destructive",
+    circleBg: "bg-destructive-subtle",
+    title: "from-destructive to-destructive/60",
+  },
+};
+
+const StatCard = ({ title, value, description, icon: Icon, variant }: StatCardProps) => {
+  const styles = variantStyles[variant];
 
   return (
-    <Card className={cn("group overflow-hidden border-0 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.05]", variants[variant])}>
-      <CardContent className="p-6 relative">
-        <div className="flex items-center justify-between">
-          <div className="space-y-2">
-            <p className="text-sm font-semibold">{title}</p>
-            <div className="flex items-baseline gap-2">
-              <h3 className="text-4xl font-bold">{value}</h3>
-              {trend && (
-                <span className="flex items-center text-xs font-bold text-success capitalize">
-                  <TrendingUp size={12} className="mr-0.5" />
-                  {trend}
-                </span>
-              )}
-            </div>
-            <p className="text-xs font-medium max-w-[80%]">
-              {description}
-            </p>
-          </div>
-          <div className={cn("transition-all duration-500 group-hover:rotate-12 group-hover:scale-110")}>
-            <Icon size={56} strokeWidth={2} />
-          </div>
+    <div className="group relative flex flex-col gap-4 p-8 rounded-2xl border bg-card overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5">
+      {/* Expanding circle decoration — mirrors PracticeModeCard */}
+      <div className={cn(
+        "absolute top-0 right-0 w-32 h-32 rounded-full -mr-16 -mt-16 group-hover:scale-[1.8] transition-transform duration-500 z-0",
+        styles.circleBg
+      )} />
+
+      {/* Icon */}
+      <div className="relative z-10">
+        <div className={cn("p-2.5 rounded-xl w-fit", styles.iconBg)}>
+          <Icon className="w-5 h-5" />
         </div>
-        
-        {/* Decorative elements */}
-        <div className="absolute -right-4 -bottom-4 opacity-[0.1] pointer-events-none transition-all duration-700 group-hover:scale-125 group-hover:-rotate-12 group-hover:opacity-[0.15]">
-          <Icon size={140} />
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      {/* Value + title */}
+      <div className="relative z-10 space-y-0.5">
+        <p className={cn(
+          "text-4xl font-bold bg-gradient-to-r bg-clip-text text-transparent",
+          styles.title
+        )}>
+          {value}
+        </p>
+        <p className="text-base font-bold text-foreground">{title}</p>
+      </div>
+
+      {/* Description */}
+      <p className="relative z-10 text-sm text-muted-foreground leading-relaxed max-w-[90%]">
+        {description}
+      </p>
+    </div>
   );
 };
 

@@ -76,7 +76,7 @@ export const WritingTaskList: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header Row: Source Tabs & View Mode & Actions */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <Tabs value={currentTab} onValueChange={handleTabChange} className="w-full sm:w-auto">
           <TabsList>
             <TabsTrigger 

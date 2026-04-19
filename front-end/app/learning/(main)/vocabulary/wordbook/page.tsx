@@ -10,7 +10,6 @@ import { WordbookStats } from '@/components/pages/learning/vocabulary/wordbook/W
 import { Badge } from '@/components/ui/badge';
 import { BatchActionBar } from '@/components/ui/batch-action-bar';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { CEFRBadge } from '@/components/ui/cefr-badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -296,7 +295,7 @@ export default function WordbookPage() {
   }, [tempFilters]);
 
   return (
-    <div className="p-6 space-y-4 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-700">
       <PageHeader
         title="Wordbook"
         description="Lưu trữ và quản lý tất cả từ vựng bạn đã học."
@@ -304,43 +303,41 @@ export default function WordbookPage() {
         icon={BookOpenText}
       />
 
-      <WordbookStats 
+      <WordbookStats
         total={globalStats?.total || 0}
         mastered={globalStats?.mastered || 0}
         unmastered={globalStats?.unmastered || 0}
       />
 
       {/* Actions Row */}
-      <div className="flex items-center justify-end gap-4 px-1">
-        <Button 
-          variant="ghost" 
+      <div className="flex items-center justify-end gap-3">
+        <Button
+          variant="ghost"
           size="sm"
           onClick={() => setShowExportDialog(true)}
-          title="Xuất dữ liệu"
           startIcon={<Download size={16} />}
         >
           Xuất CSV
         </Button>
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           size="sm"
           onClick={() => setShowImportDialog(true)}
-          title="Nhập từ CSV"
           startIcon={<Upload size={16} />}
         >
           Nhập CSV
         </Button>
-        <Button 
-          variant="outline" 
-          size="sm"
-          onClick={() => refetch()} 
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-10 w-10 rounded-xl bg-background hover:bg-secondary/50"
+          onClick={() => refetch()}
           title="Làm mới"
-          startIcon={<RefreshCw size={16} className={cn("transition-transform duration-500", isLoading ? 'animate-spin' : 'group-hover:rotate-180')} />}
         >
-          Làm mới
+          <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
         </Button>
-        <Button 
-          startIcon={<Plus size={18} />} 
+        <Button
+          startIcon={<Plus size={18} />}
           onClick={() => setShowAddDialog(true)}
         >
           Thêm từ vựng
@@ -359,9 +356,7 @@ export default function WordbookPage() {
         hasClearActive={hasActiveFilters || hasTempFilters}
       />
 
-      <Card className="border-none shadow-none bg-transparent">
-        <CardContent className="p-0">
-          {!isLoading && words.length === 0 ? (
+      {!isLoading && words.length === 0 ? (
             <EmptyState
               icon={HistoryIcon}
               title={hasActiveFilters ? "Không tìm thấy từ vựng phù hợp" : "Wordbook trống"}
@@ -561,9 +556,7 @@ export default function WordbookPage() {
                 className="mt-4"
               />
             </div>
-          )}
-        </CardContent>
-      </Card>
+      )}
 
       <WordbookDialogs
         deleteId={deleteId}

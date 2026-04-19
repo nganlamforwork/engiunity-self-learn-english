@@ -5,14 +5,10 @@ import { SpeakingModes } from "@/components/pages/learning/speaking/overview/Spe
 
 export default function SpeakingPage() {
   return (
-    <div className="flex flex-col gap-10 w-full animate-in fade-in duration-700 relative min-h-screen pb-20 focus:outline-none">
-      <div className="space-y-16">
-        <SpeakingHero />
+    <div className="flex flex-col gap-6 w-full animate-in fade-in duration-700 relative min-h-screen pb-20 focus:outline-none">
+      <SpeakingHero />
 
-        <section className="container-mx-auto">
-          <SpeakingModes />
-        </section>
-      </div>
+      <SpeakingModes />
     </div>
   );
 }

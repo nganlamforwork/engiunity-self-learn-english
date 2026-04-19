@@ -86,18 +86,16 @@ export const SimulationSessionList: React.FC = () => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <Tabs value={currentTab} onValueChange={handleTabChange}>
             <TabsList>
-              <TabsTrigger 
-                value="active" 
-                className="gap-2 flex-1 sm:flex-none"
+              <TabsTrigger
+                value="active"
+                startIcon={<PlayCircle size={16} />}
               >
-                <PlayCircle size={16} />
                 Đang học
               </TabsTrigger>
-              <TabsTrigger 
-                value="archived" 
-                className="gap-2 flex-1 sm:flex-none"
+              <TabsTrigger
+                value="archived"
+                startIcon={<Archive size={16} />}
               >
-                <Archive size={16} />
                 Lưu trữ
               </TabsTrigger>
             </TabsList>

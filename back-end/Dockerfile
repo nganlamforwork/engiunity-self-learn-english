@@ -10,7 +10,7 @@ RUN mvn package -DskipTests
 # Run stage
 FROM eclipse-temurin:23-jre
 WORKDIR /app
-COPY --from=build /app/target/english-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=build /app/target/engiunity-backend-0.0.1-SNAPSHOT.jar app.jar
 
 # Expose the application port
 EXPOSE 8080
